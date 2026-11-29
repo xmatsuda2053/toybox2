@@ -3,7 +3,7 @@
   "name": "HubAddress",
   "version": "1.0.1",
   "description": "職員情報・組織情報をサイドパネルで素早く検索・参照できる拡張機能",
-  "permissions": ["sidePanel", "storage"],
+  "permissions": ["sidePanel", "storage", "contextMenus"],
   "side_panel": {
     "default_path": "sidepanel.html"
   },
