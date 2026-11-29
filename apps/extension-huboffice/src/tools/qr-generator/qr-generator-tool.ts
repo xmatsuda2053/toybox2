@@ -1,6 +1,17 @@
-import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import {
+  LitElement,
+  html,
+  nothing,
+  unsafeCSS,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
+import { customElement, property, query, state } from "lit/decorators.js";
 import type WaQrCode from "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
+import {
+  normalizeQrSelectionText,
+  type ExternalToolInputRequest,
+} from "../../storage/pending-tool-storage";
 import { triggerBlobDownload } from "../../utils/download.utils";
 import {
   QR_ERROR_CORRECTION_LEVEL,
@@ -22,8 +33,32 @@ const PREVIEW_QR_SIZE = 192;
 export class QrGeneratorTool extends LitElement {
   static styles = [unsafeCSS(styles)];
 
+  @property({ attribute: false })
+  externalRequest: ExternalToolInputRequest | null = null;
+
   @state() private inputText = "";
   @query("#qr-preview-code") private qrElement?: WaQrCode;
+
+  private lastHandledRequestId = -1;
+
+  protected override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    if (!changedProperties.has("externalRequest") || !this.externalRequest) {
+      return;
+    }
+    if (this.externalRequest.requestId === this.lastHandledRequestId) {
+      return;
+    }
+    this.lastHandledRequestId = this.externalRequest.requestId;
+    this.applyExternalInput(this.externalRequest.inputText);
+  }
+
+  /**
+   * 右クリックメニュー等から受け取ったテキスト・URL を入力欄へ適用する
+   */
+  applyExternalInput(rawText: string): void {
+    this.inputText = normalizeQrSelectionText(rawText);
+  }
 
   private emitToast(message: string): void {
     this.dispatchEvent(

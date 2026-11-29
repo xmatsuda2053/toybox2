@@ -88,10 +88,18 @@ export class HubOfficeApp extends LitElement {
 
   private renderActiveTool(toolId: string): TemplateResult {
     if (toolId === "wareki-converter") {
-      return html`<wareki-converter-tool></wareki-converter-tool>`;
+      return html`<wareki-converter-tool
+        .externalRequest=${this.controller.getToolExternalRequest(
+          "wareki-converter",
+        )}
+      ></wareki-converter-tool>`;
     }
     if (toolId === "qr-generator") {
-      return html`<qr-generator-tool></qr-generator-tool>`;
+      return html`<qr-generator-tool
+        .externalRequest=${this.controller.getToolExternalRequest(
+          "qr-generator",
+        )}
+      ></qr-generator-tool>`;
     }
     return html`<p class="huboffice-shell__empty">ツールが見つかりません。</p>`;
   }

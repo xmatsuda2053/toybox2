@@ -1,10 +1,19 @@
-import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import {
+  LitElement,
+  html,
+  nothing,
+  unsafeCSS,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
+import { customElement, property, state } from "lit/decorators.js";
 import "@shared/components";
 import type { DatePickerChangeEventDetail } from "@shared/components";
+import type { ExternalToolInputRequest } from "../../storage/pending-tool-storage";
 import {
   buildCopyFormats,
   convertSeirekiToWareki,
+  parseFlexibleDateInput,
   parseWarekiInput,
   type CopyFormatItem,
   type WarekiConversionValue,
@@ -18,10 +27,46 @@ import styles from "./wareki-converter-tool.scss?inline";
 export class WarekiConverterTool extends LitElement {
   static styles = [unsafeCSS(styles)];
 
+  @property({ attribute: false })
+  externalRequest: ExternalToolInputRequest | null = null;
+
   @state() private seirekiValue = "";
   @state() private warekiInput = "";
   @state() private result: WarekiConversionValue | null = null;
   @state() private errorMessage = "";
+
+  private lastHandledRequestId = -1;
+
+  protected override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    if (!changedProperties.has("externalRequest") || !this.externalRequest) {
+      return;
+    }
+    if (this.externalRequest.requestId === this.lastHandledRequestId) {
+      return;
+    }
+    this.lastHandledRequestId = this.externalRequest.requestId;
+    this.applyExternalInput(this.externalRequest.inputText);
+  }
+
+  /**
+   * 右クリックメニュー等から受け取った日付文字列を自動判別して変換適用する
+   */
+  applyExternalInput(rawText: string): void {
+    const parsed = parseFlexibleDateInput(rawText);
+    if (!parsed.ok) {
+      this.seirekiValue = "";
+      this.warekiInput = "";
+      this.result = null;
+      this.errorMessage = parsed.error;
+      return;
+    }
+
+    this.result = parsed.value;
+    this.seirekiValue = parsed.value.isoDate ?? "";
+    this.warekiInput = parsed.value.warekiFull;
+    this.errorMessage = "";
+  }
 
   private emitCopy(label: string, value: string): void {
     this.dispatchEvent(

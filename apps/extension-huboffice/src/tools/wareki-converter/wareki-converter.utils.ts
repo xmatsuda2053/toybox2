@@ -604,6 +604,164 @@ export function convertSeirekiToWareki(
   };
 }
 
+interface SeirekiParts {
+  readonly year: number;
+  readonly month?: number;
+  readonly day?: number;
+}
+
+function extractSeirekiParts(normalized: string): SeirekiParts | undefined {
+  const compact8 = normalized.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (compact8) {
+    return {
+      year: Number(compact8[1]),
+      month: Number(compact8[2]),
+      day: Number(compact8[3]),
+    };
+  }
+
+  const compact6 = normalized.match(/^(\d{4})(\d{2})$/);
+  if (compact6) {
+    return { year: Number(compact6[1]), month: Number(compact6[2]) };
+  }
+
+  const compact4 = normalized.match(/^(\d{4})$/);
+  if (compact4) {
+    return { year: Number(compact4[1]) };
+  }
+
+  const kanjiMatch = normalized.match(
+    /^(\d{4})\s*年(?:\s*(\d{1,2})\s*月(?:\s*(\d{1,2})\s*日?)?)?$/,
+  );
+  if (kanjiMatch) {
+    return {
+      year: Number(kanjiMatch[1]),
+      month: kanjiMatch[2] ? Number(kanjiMatch[2]) : undefined,
+      day: kanjiMatch[3] ? Number(kanjiMatch[3]) : undefined,
+    };
+  }
+
+  const sepMatch = normalized.match(
+    /^(\d{4})[\s./-]+(\d{1,2})(?:[\s./-]+(\d{1,2}))?$/,
+  );
+  if (sepMatch) {
+    return {
+      year: Number(sepMatch[1]),
+      month: Number(sepMatch[2]),
+      day: sepMatch[3] ? Number(sepMatch[3]) : undefined,
+    };
+  }
+
+  return undefined;
+}
+
+function buildSeirekiDayResult(
+  year: number,
+  month: number,
+  day: number,
+): WarekiConversionResult {
+  if (!isValidCalendarDate(year, month, day)) {
+    return { ok: false, error: "存在しない日付です。" };
+  }
+  const era = findEraByYmd(year, month, day);
+  if (!era) {
+    return {
+      ok: false,
+      error: "明治（1868年9月8日）以降の日付を指定してください。",
+    };
+  }
+  return {
+    ok: true,
+    value: createDayConversionValue(
+      era,
+      year - era.startYear + 1,
+      year,
+      month,
+      day,
+    ),
+  };
+}
+
+function buildSeirekiMonthResult(
+  year: number,
+  month: number,
+): WarekiConversionResult {
+  if (month < 1 || month > 12) {
+    return { ok: false, error: "月は 1〜12 の範囲で入力してください。" };
+  }
+  const era = findEraByYm(year, month);
+  if (!era) {
+    return {
+      ok: false,
+      error: "明治（1868年9月）以降の年月を指定してください。",
+    };
+  }
+  return buildParsedMonthResult(era, year - era.startYear + 1, year, month);
+}
+
+function buildSeirekiYearResult(year: number): WarekiConversionResult {
+  const era = findEraByYear(year);
+  if (!era) {
+    return {
+      ok: false,
+      error: "明治（1868年）以降の年を指定してください。",
+    };
+  }
+  return buildParsedYearResult(era, year - era.startYear + 1, year);
+}
+
+/**
+ * 自由書式の西暦文字列（年月日 / 年月 / 年のみ）を和暦へ変換する
+ */
+export function parseSeirekiInput(input: string): WarekiConversionResult {
+  const normalized = normalizeWarekiInput(input);
+  if (!normalized) {
+    return { ok: false, error: "西暦日付を入力してください。" };
+  }
+
+  const parts = extractSeirekiParts(normalized);
+  if (!parts) {
+    return {
+      ok: false,
+      error:
+        "西暦日付の形式を解釈できません（例: 2026/11/29・2026年11月・2026）。",
+    };
+  }
+
+  if (parts.month !== undefined && parts.day !== undefined) {
+    return buildSeirekiDayResult(parts.year, parts.month, parts.day);
+  }
+  if (parts.month !== undefined) {
+    return buildSeirekiMonthResult(parts.year, parts.month);
+  }
+  return buildSeirekiYearResult(parts.year);
+}
+
+/**
+ * 選択テキストが西暦か和暦かを自動判別して相互変換する
+ */
+export function parseFlexibleDateInput(input: string): WarekiConversionResult {
+  const trimmed = input.trim();
+  const normalized = normalizeWarekiInput(trimmed);
+  if (!normalized) {
+    return { ok: false, error: "日付を入力してください。" };
+  }
+
+  const isWareki = extractEraAndRemainder(normalized) !== undefined;
+  const result = isWareki
+    ? parseWarekiInput(normalized)
+    : parseSeirekiInput(normalized);
+
+  if (result.ok) {
+    return result;
+  }
+
+  return {
+    ok: false,
+    error: `「${trimmed}」は日付として解釈できませんでした（${result.error}）`,
+  };
+}
+
 /**
  * 変換結果からワンクリックコピー用フォーマット一覧を生成する
  */
