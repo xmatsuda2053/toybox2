@@ -21,9 +21,20 @@ import {
   saveLastView,
   savePinnedToolIds,
 } from "../storage/office-storage";
+import {
+  consumePendingToolAction,
+  subscribePendingToolAction,
+  type ExternalToolInputRequest,
+  type PendingToolAction,
+  type PendingToolId,
+  type SessionStorageAreaLike,
+  type StorageOnChangedLike,
+} from "../storage/pending-tool-storage";
 
 export interface HubOfficeControllerOptions {
   storageArea?: StorageAreaLike;
+  sessionStorage?: SessionStorageAreaLike;
+  storageOnChanged?: StorageOnChangedLike;
   tools?: readonly ToolDefinition[];
 }
 
@@ -35,6 +46,8 @@ const TOAST_DURATION_MS = 2200;
 export class HubOfficeController implements ReactiveController {
   private readonly host: ReactiveControllerHost;
   private readonly storageArea?: StorageAreaLike;
+  private readonly sessionStorage?: SessionStorageAreaLike;
+  private readonly storageOnChanged?: StorageOnChangedLike;
   private readonly tools: readonly ToolDefinition[];
 
   activeView: ActiveView = "home";
@@ -46,6 +59,13 @@ export class HubOfficeController implements ReactiveController {
 
   private toastTimerId: ReturnType<typeof setTimeout> | undefined;
   private mediaQuery: MediaQueryList | undefined;
+  private unsubscribePendingAction: (() => void) | undefined;
+  private isInitializing = false;
+  private externalRequestSeq = 0;
+  private readonly toolExternalRequests = new Map<
+    PendingToolId,
+    ExternalToolInputRequest
+  >();
 
   private readonly handleSystemThemeChange = (): void => {
     if (this.themeMode === "system") {
@@ -59,6 +79,8 @@ export class HubOfficeController implements ReactiveController {
   ) {
     this.host = host;
     this.storageArea = options.storageArea;
+    this.sessionStorage = options.sessionStorage;
+    this.storageOnChanged = options.storageOnChanged;
     this.tools = options.tools ?? TOOL_REGISTRY;
     this.host.addController(this);
   }
@@ -73,6 +95,7 @@ export class HubOfficeController implements ReactiveController {
       );
       this.mediaQuery.addEventListener("change", this.handleSystemThemeChange);
     }
+    this.attachPendingActionListener();
     void this.initialize();
   }
 
@@ -81,10 +104,47 @@ export class HubOfficeController implements ReactiveController {
       "change",
       this.handleSystemThemeChange,
     );
+    this.unsubscribePendingAction?.();
+    this.unsubscribePendingAction = undefined;
     if (this.toastTimerId !== undefined) {
       clearTimeout(this.toastTimerId);
       this.toastTimerId = undefined;
     }
+  }
+
+  private attachPendingActionListener(): void {
+    this.unsubscribePendingAction?.();
+    this.unsubscribePendingAction = subscribePendingToolAction(
+      (action) => {
+        if (this.isInitializing) {
+          return;
+        }
+        void consumePendingToolAction(this.sessionStorage);
+        this.applyExternalToolAction(action);
+      },
+      { onChanged: this.storageOnChanged },
+    );
+  }
+
+  getToolExternalRequest(
+    toolId: PendingToolId,
+  ): ExternalToolInputRequest | null {
+    return this.toolExternalRequests.get(toolId) ?? null;
+  }
+
+  applyExternalToolAction(action: PendingToolAction): void {
+    if (!this.validToolIds.includes(action.toolId)) {
+      return;
+    }
+    this.externalRequestSeq += 1;
+    this.toolExternalRequests.set(action.toolId, {
+      requestId: this.externalRequestSeq,
+      inputText: action.inputText,
+    });
+    this.activeView = action.toolId;
+    this.previousNonSettingsView = action.toolId;
+    this.host.requestUpdate();
+    void saveLastView(action.toolId, this.storageArea);
   }
 
   get validToolIds(): string[] {
@@ -107,20 +167,31 @@ export class HubOfficeController implements ReactiveController {
   }
 
   async initialize(): Promise<void> {
-    const [theme, pinned, lastView] = await Promise.all([
-      loadTheme(this.storageArea),
-      loadPinnedToolIds(this.validToolIds, this.storageArea),
-      loadLastView(this.validToolIds, this.storageArea),
-    ]);
+    this.isInitializing = true;
+    try {
+      const [theme, pinned, lastView, pendingAction] = await Promise.all([
+        loadTheme(this.storageArea),
+        loadPinnedToolIds(this.validToolIds, this.storageArea),
+        loadLastView(this.validToolIds, this.storageArea),
+        consumePendingToolAction(this.sessionStorage),
+      ]);
 
-    this.themeMode = theme;
-    applyThemeToRoot(this.themeMode);
-    this.pinnedToolIds = pinned;
-    this.activeView = lastView;
-    if (lastView !== "settings") {
-      this.previousNonSettingsView = lastView;
+      this.themeMode = theme;
+      applyThemeToRoot(this.themeMode);
+      this.pinnedToolIds = pinned;
+      this.activeView = lastView;
+      if (lastView !== "settings") {
+        this.previousNonSettingsView = lastView;
+      }
+
+      if (pendingAction) {
+        this.applyExternalToolAction(pendingAction);
+        return;
+      }
+      this.host.requestUpdate();
+    } finally {
+      this.isInitializing = false;
     }
-    this.host.requestUpdate();
   }
 
   async openTool(toolId: string): Promise<void> {
