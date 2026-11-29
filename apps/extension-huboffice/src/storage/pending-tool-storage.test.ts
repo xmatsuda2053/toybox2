@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import {
   PENDING_TOOL_ACTION_STORAGE_KEY,
   normalizeQrSelectionText,
+  normalizeTableSelectionText,
   normalizeWarekiSelectionText,
   savePendingToolAction,
   consumePendingToolAction,
@@ -59,9 +60,10 @@ function createMockStorageEvents(): StorageOnChangedLike & {
  *
  * - 仕様1: normalizeQrSelectionText が前後の空白・改行のみトリムし、途中の改行は維持すること
  * - 仕様2: normalizeWarekiSelectionText が前後空白・改行をトリムすること
- * - 仕様3: savePendingToolAction で保存し、consumePendingToolAction で取得と同時に削除すること
- * - 仕様4: 空白のみの入力では savePendingToolAction が保存せず false を返すこと
- * - 仕様5: subscribePendingToolAction が対象エリア・キーの変更を検知し、解除関数で購読停止できること
+ * - 仕様3: normalizeTableSelectionText が前後空白・改行のみトリムし、Markdown テーブルの複数行構造を維持すること
+ * - 仕様4: savePendingToolAction で保存し、consumePendingToolAction で取得と同時に削除すること（table-converter 含む）
+ * - 仕様5: 空白のみの入力では savePendingToolAction が保存せず false を返すこと
+ * - 仕様6: subscribePendingToolAction が対象エリア・キーの変更を検知し、解除関数で購読停止できること
  */
 describe("HubOffice Pending Tool Storage Tests", () => {
   it("QR 向け前処理が前後空白・改行のみトリムし、途中の改行は維持すること", () => {
@@ -77,6 +79,25 @@ describe("HubOffice Pending Tool Storage Tests", () => {
   it("和暦変換向け前処理が前後空白・改行をトリムすること", () => {
     expect(normalizeWarekiSelectionText("  2026/11/29 \n")).toBe("2026/11/29");
     expect(normalizeWarekiSelectionText(" \t\n ")).toBe("");
+  });
+
+  it("表変換向け前処理が前後空白・改行のみトリムしテーブル複数行を維持すること", async () => {
+    const raw = "\n  | A | B |\n| --- | --- |\n| 1 | 2 |  \n";
+    expect(normalizeTableSelectionText(raw)).toBe(
+      "| A | B |\n| --- | --- |\n| 1 | 2 |",
+    );
+    expect(normalizeTableSelectionText("  \n\t ")).toBe("");
+
+    const storage = createMemorySessionStorage();
+    const saved = await savePendingToolAction(
+      { toolId: "table-converter", inputText: raw },
+      storage,
+    );
+    expect(saved).toBe(true);
+
+    const consumed = await consumePendingToolAction(storage);
+    expect(consumed?.toolId).toBe("table-converter");
+    expect(consumed?.inputText).toBe("| A | B |\n| --- | --- |\n| 1 | 2 |");
   });
 
   it("保留ツールアクションを保存し、消費時に取得・削除すること", async () => {

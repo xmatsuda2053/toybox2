@@ -1,6 +1,7 @@
 export const PENDING_TOOL_ACTION_STORAGE_KEY = "huboffice:pendingToolAction";
 
-export type PendingToolId = "wareki-converter" | "qr-generator";
+export type PendingToolId =
+  "wareki-converter" | "qr-generator" | "table-converter";
 
 export interface PendingToolAction {
   readonly toolId: PendingToolId;
@@ -71,7 +72,11 @@ function resolveDefaultSessionStorage(): {
 }
 
 function isPendingToolId(value: unknown): value is PendingToolId {
-  return value === "wareki-converter" || value === "qr-generator";
+  return (
+    value === "wareki-converter" ||
+    value === "qr-generator" ||
+    value === "table-converter"
+  );
 }
 
 /**
@@ -88,10 +93,21 @@ export function normalizeWarekiSelectionText(raw: string): string {
   return raw.trim();
 }
 
+/**
+ * Markdown・Excel表変換向け前処理: 前後の空白・改行のみトリムし、テーブルの複数行構造を維持する
+ */
+export function normalizeTableSelectionText(raw: string): string {
+  return raw.trim();
+}
+
 function normalizeToolInput(toolId: PendingToolId, raw: string): string {
-  return toolId === "qr-generator"
-    ? normalizeQrSelectionText(raw)
-    : normalizeWarekiSelectionText(raw);
+  if (toolId === "qr-generator") {
+    return normalizeQrSelectionText(raw);
+  }
+  if (toolId === "table-converter") {
+    return normalizeTableSelectionText(raw);
+  }
+  return normalizeWarekiSelectionText(raw);
 }
 
 function parsePendingToolAction(value: unknown): PendingToolAction | null {

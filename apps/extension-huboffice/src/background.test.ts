@@ -6,6 +6,7 @@ import {
   CONTEXT_MENU_QR_SELECTION_ID,
   CONTEXT_MENU_QR_LINK_ID,
   CONTEXT_MENU_QR_PAGE_ID,
+  CONTEXT_MENU_TABLE_MD_TO_TSV_ID,
   initSidePanelBehavior,
   handleCommand,
   setupContextMenus,
@@ -60,8 +61,8 @@ function createMockPort(windowId?: number): SidePanelPortLike & {
  * - 仕様5: パネルが開いている状態（ポート接続中）で handleCommand が呼ばれた場合、sidePanel.close またはポート経由で閉じること
  * - 仕様6: ポート切断後は再び sidePanel.open が呼ばれること
  * - 仕様7: 対象外コマンドでは開閉処理を行わないこと
- * - 仕様8: setupContextMenus が %s を含まない簡潔なラベルで 4 つのメニュー項目（selection 2項目 / link 1項目 / page 1項目）を登録すること
- * - 仕様9: handleContextMenuClick が同期的に sidePanel.open を呼び出し、各メニューに応じたツールID・入力テキストを保存すること
+ * - 仕様8: setupContextMenus が %s を含まない簡潔なラベルで 5 つのメニュー項目（selection 3項目 / link 1項目 / page 1項目）を登録すること
+ * - 仕様9: handleContextMenuClick が同期的に sidePanel.open を呼び出し、各メニューに応じたツールID・入力テキストを保存すること（表変換は Markdown → TSV のみ受付）
  * - 仕様10: 対象外メニューIDまたは空の入力ではパネル起動・保存を行わないこと
  */
 describe("HubOffice Background Service Worker Tests", () => {
@@ -165,7 +166,7 @@ describe("HubOffice Background Service Worker Tests", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
-  it("setupContextMenus が %s を含まない簡潔なラベルで 4 つのメニュー項目を登録すること", async () => {
+  it("setupContextMenus が %s を含まない簡潔なラベルで 5 つのメニュー項目を登録すること", async () => {
     const removeAll = vi.fn((cb?: () => void) => {
       cb?.();
     });
@@ -174,7 +175,7 @@ describe("HubOffice Background Service Worker Tests", () => {
     await setupContextMenus({ removeAll, create });
 
     expect(removeAll).toHaveBeenCalledTimes(1);
-    expect(create).toHaveBeenCalledTimes(4);
+    expect(create).toHaveBeenCalledTimes(5);
     expect(create).toHaveBeenNthCalledWith(1, {
       id: CONTEXT_MENU_WAREKI_ID,
       title: "西暦・和暦変換",
@@ -194,6 +195,11 @@ describe("HubOffice Background Service Worker Tests", () => {
       id: CONTEXT_MENU_QR_PAGE_ID,
       title: "このページのURLからQRコード生成",
       contexts: ["page"],
+    });
+    expect(create).toHaveBeenNthCalledWith(5, {
+      id: CONTEXT_MENU_TABLE_MD_TO_TSV_ID,
+      title: "Markdown表をExcel(TSV)へ変換",
+      contexts: ["selection"],
     });
 
     for (const call of create.mock.calls) {
@@ -293,6 +299,41 @@ describe("HubOffice Background Service Worker Tests", () => {
         inputText: "https://example.com/page",
       }),
     ]);
+  });
+
+  it("handleContextMenuClick が Markdown表→Excel(TSV) クリック時に同期的にパネルを開き table-converter 用入力を保存すること", async () => {
+    const open = vi.fn().mockResolvedValue(undefined);
+    const set = vi.fn().mockResolvedValue(undefined);
+    const md = "| A | B |\n| --- | --- |\n| 1 | 2 |";
+
+    const promise = handleContextMenuClick(
+      {
+        menuItemId: CONTEXT_MENU_TABLE_MD_TO_TSV_ID,
+        selectionText: `  \n${md}\n  `,
+      },
+      { id: 12, windowId: 77 },
+      {
+        sidePanel: { open },
+        sessionStorage: {
+          get: vi.fn().mockResolvedValue({}),
+          set,
+          remove: vi.fn().mockResolvedValue(undefined),
+        },
+      },
+    );
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith({ windowId: 77 });
+
+    await promise;
+    const saved = set.mock.calls[0]?.[0] as Record<
+      string,
+      { toolId: string; inputText: string }
+    >;
+    expect(saved[PENDING_TOOL_ACTION_STORAGE_KEY]).toMatchObject({
+      toolId: "table-converter",
+      inputText: md,
+    });
   });
 
   it("対象外メニューIDまたは空入力ではパネル起動も保存も行わないこと", async () => {

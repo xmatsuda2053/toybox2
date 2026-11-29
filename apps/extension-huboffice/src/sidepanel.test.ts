@@ -19,8 +19,9 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様7: 設定画面にカラーテーマ切替（ライト/ダーク/システム）、Alt+Shift+O ショートカット案内、HubOffice バージョン情報が表示されること
  * - 仕様8: 西暦・和暦変換ツールで既存の datepicker-input を使用し、今日ボタンが存在しないこと
  * - 仕様9: QRコード生成ツールで wa-textarea・wa-qr-code（error-correction="M"）・S/M/L ダウンロードおよびクリップボードコピーが実装されていること
- * - 仕様10: 配布用 ZIP 生成スクリプトおよび huboffice-extension.zip（直下に manifest.json）が整備されていること
- * - 仕様11: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
+ * - 仕様10: Excel表・Markdown相互変換ツールで上段Excel(TSV)・下段Markdownの2つの wa-textarea、オプション切替（wa-switch）、簡易テーブルプレビューが実装されていること
+ * - 仕様11: 配布用 ZIP 生成スクリプトおよび huboffice-extension.zip（直下に manifest.json）が整備されていること
+ * - 仕様12: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -30,6 +31,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     resolve(srcRoot, "components/settings-view.scss"),
     resolve(srcRoot, "tools/wareki-converter/wareki-converter-tool.scss"),
     resolve(srcRoot, "tools/qr-generator/qr-generator-tool.scss"),
+    resolve(srcRoot, "tools/table-converter/table-converter-tool.scss"),
   ];
   const templateFiles = [
     resolve(srcRoot, "huboffice-app.ts"),
@@ -37,6 +39,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     resolve(srcRoot, "components/settings-view.ts"),
     resolve(srcRoot, "tools/wareki-converter/wareki-converter-tool.ts"),
     resolve(srcRoot, "tools/qr-generator/qr-generator-tool.ts"),
+    resolve(srcRoot, "tools/table-converter/table-converter-tool.ts"),
   ];
 
   it("全 SCSS ファイルにカラー直値・!important・@extend が含まれないこと", () => {
@@ -137,6 +140,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(htmlStr).toContain("with-clear");
     expect(htmlStr).toContain("西暦・和暦変換");
     expect(htmlStr).toContain("QRコード生成");
+    expect(htmlStr).toContain("Excel表・Markdown相互変換");
     expect(htmlStr).toContain("ピン留め");
   });
 
@@ -189,6 +193,73 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(qrSource).toContain("QR_ERROR_CORRECTION_LEVEL");
     expect(qrSource).toContain("ClipboardItem");
     expect(HubOfficeApp).toBeDefined();
+  });
+
+  it("Excel表・Markdown相互変換ツールが上段Excel(TSV)・下段Markdownの2つの wa-textarea、オプション切替、簡易テーブルプレビューを備えること", () => {
+    const tableSource = readFileSync(
+      resolve(srcRoot, "tools/table-converter/table-converter-tool.ts"),
+      "utf-8",
+    );
+    const textareaCount = (tableSource.match(/<wa-textarea\b/g) ?? []).length;
+    expect(textareaCount).toBe(2);
+    const renderBody = tableSource.slice(
+      tableSource.indexOf("override render("),
+    );
+    expect(renderBody.indexOf("renderTsvField()")).toBeGreaterThan(-1);
+    expect(renderBody.indexOf("renderMarkdownField()")).toBeGreaterThan(
+      renderBody.indexOf("renderTsvField()"),
+    );
+    expect(tableSource).toContain("<wa-switch");
+    expect(tableSource).toContain("<table");
+    expect(tableSource).toContain("up-down-solid-full");
+    expect(tableSource).toContain(
+      '<span class="table-tool__cell-text">${cell}</span>',
+    );
+    expect(tableSource).toContain('name="copy-solid-full"');
+    expect(tableSource).toContain('name="wand-magic-sparkles-solid-full"');
+    expect(tableSource).not.toContain("列幅を整形する");
+    const headerMethod = tableSource.slice(
+      tableSource.indexOf("renderFieldHeader("),
+      tableSource.indexOf("renderClearAction("),
+    );
+    expect(headerMethod.indexOf("renderFormatAction(")).toBeGreaterThan(-1);
+    expect(headerMethod.indexOf("copy-solid-full")).toBeGreaterThan(
+      headerMethod.indexOf("renderFormatAction("),
+    );
+    expect(tableSource).not.toMatch(
+      /<wa-icon[^>]*name="copy-solid-full"[^>]*><\/wa-icon>\s*コピー/,
+    );
+    expect(
+      (tableSource.match(/@click=\$\{\(\) => this\.resetAll\(\)\}/g) ?? [])
+        .length,
+    ).toBe(1);
+    expect(tableSource).not.toContain('aria-label="${label}をクリア"');
+    const clearMethod = tableSource.slice(
+      tableSource.indexOf("renderClearAction("),
+      tableSource.indexOf("renderOptionsBar("),
+    );
+    expect(clearMethod).toContain('variant="danger"');
+    expect(clearMethod).toContain('name="trash-solid-full"');
+    expect(clearMethod).not.toMatch(
+      /<wa-icon[^>]*name="trash-solid-full"[^>]*><\/wa-icon>\s*クリア/,
+    );
+
+    const tableScss = readFileSync(
+      resolve(srcRoot, "tools/table-converter/table-converter-tool.scss"),
+      "utf-8",
+    );
+    expect(tableScss).not.toMatch(
+      /\.table-tool__th,\s*\.table-tool__td\s*\{[^}]*white-space:\s*pre-wrap/s,
+    );
+    expect(tableScss).toMatch(
+      /\.table-tool__cell-text\s*\{[^}]*white-space:\s*pre-wrap/s,
+    );
+
+    const appSource = readFileSync(
+      resolve(srcRoot, "huboffice-app.ts"),
+      "utf-8",
+    );
+    expect(appSource).toContain("<table-converter-tool");
   });
 
   it("配布用 ZIP スクリプトが整備され huboffice-extension.zip 直下に manifest.json が格納されていること", () => {

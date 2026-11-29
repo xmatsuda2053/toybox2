@@ -5,6 +5,7 @@ import { renderHomeView } from "./components/home-view";
 import { renderSettingsView } from "./components/settings-view";
 import "./tools/wareki-converter/wareki-converter-tool";
 import "./tools/qr-generator/qr-generator-tool";
+import "./tools/table-converter/table-converter-tool";
 import shellStyles from "./huboffice-app.scss?inline";
 import homeStyles from "./components/home-view.scss?inline";
 import settingsStyles from "./components/settings-view.scss?inline";
@@ -100,6 +101,13 @@ export class HubOfficeApp extends LitElement {
           "qr-generator",
         )}
       ></qr-generator-tool>`;
+    }
+    if (toolId === "table-converter") {
+      return html`<table-converter-tool
+        .externalRequest=${this.controller.getToolExternalRequest(
+          "table-converter",
+        )}
+      ></table-converter-tool>`;
     }
     return html`<p class="huboffice-shell__empty">ツールが見つかりません。</p>`;
   }
