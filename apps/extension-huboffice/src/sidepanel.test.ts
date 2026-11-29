@@ -20,6 +20,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様8: 西暦・和暦変換ツールで既存の datepicker-input を使用し、今日ボタンが存在しないこと
  * - 仕様9: QRコード生成ツールで wa-textarea・wa-qr-code（error-correction="M"）・S/M/L ダウンロードおよびクリップボードコピーが実装されていること
  * - 仕様10: 配布用 ZIP 生成スクリプトおよび huboffice-extension.zip（直下に manifest.json）が整備されていること
+ * - 仕様11: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -213,5 +214,41 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(zipBuf.includes(Buffer.from("manifest.json"))).toBe(true);
     expect(zipBuf.includes(Buffer.from("dist/manifest.json"))).toBe(false);
     expect(zipBuf.includes(Buffer.from("dist\\manifest.json"))).toBe(false);
+  });
+
+  it("ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること", () => {
+    const themeCss = readFileSync(
+      resolve(srcRoot, "styles/theme.css"),
+      "utf-8",
+    );
+    expect(themeCss).toMatch(/--huboffice-qr-bg:\s*white\b/);
+    expect(themeCss).toMatch(/--huboffice-qr-fg:\s*black\b/);
+
+    const qrScss = readFileSync(
+      resolve(srcRoot, "tools/qr-generator/qr-generator-tool.scss"),
+      "utf-8",
+    );
+    expect(qrScss).not.toContain("--wa-color-neutral-100");
+    expect(qrScss).toMatch(
+      /\.qr-tool__qr-frame\s*\{[^}]*background-color:\s*var\(--huboffice-qr-bg\)/s,
+    );
+    expect(qrScss).toMatch(
+      /\.qr-tool__qr-frame\s*\{[^}]*color:\s*var\(--huboffice-qr-fg\)/s,
+    );
+    expect(qrScss).toMatch(
+      /\.qr-tool__qr-code\s*\{[^}]*--corner-color:\s*var\(--huboffice-qr-fg\)/s,
+    );
+    expect(qrScss).toMatch(
+      /\.qr-tool__qr-code\s*\{[^}]*color:\s*var\(--huboffice-qr-fg\)/s,
+    );
+    expect(qrScss).toMatch(
+      /\.qr-tool__qr-code\s*\{[^}]*background-color:\s*var\(--huboffice-qr-bg\)/s,
+    );
+
+    const qrSource = readFileSync(
+      resolve(srcRoot, "tools/qr-generator/qr-generator-tool.ts"),
+      "utf-8",
+    );
+    expect(qrSource).toContain('class="qr-tool__qr-code"');
   });
 });
