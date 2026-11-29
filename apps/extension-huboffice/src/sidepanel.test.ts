@@ -22,6 +22,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様10: Excel表・Markdown相互変換ツールで上段Excel(TSV)・下段Markdownの2つの wa-textarea、オプション切替（wa-switch）、簡易テーブルプレビューが実装されていること
  * - 仕様11: 配布用 ZIP 生成スクリプトおよび huboffice-extension.zip（直下に manifest.json）が整備されていること
  * - 仕様12: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
+ * - 仕様13: .huboffice-shell__body に scrollbar-gutter: stable が指定されておらず、scrollbar-width: thin により右側余白が最小限に保たれていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -321,5 +322,16 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
       "utf-8",
     );
     expect(qrSource).toContain('class="qr-tool__qr-code"');
+  });
+
+  it(".huboffice-shell__body に scrollbar-gutter: stable がなく scrollbar-width: thin が指定されていること", () => {
+    const appScss = readFileSync(
+      resolve(srcRoot, "huboffice-app.scss"),
+      "utf-8",
+    );
+    expect(appScss).not.toMatch(/scrollbar-gutter\s*:\s*stable/i);
+    expect(appScss).toMatch(
+      /\.huboffice-shell__body\s*\{[^}]*scrollbar-width:\s*thin\b/s,
+    );
   });
 });
