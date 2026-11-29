@@ -16,6 +16,8 @@ import {
   QR_MAX_UTF8_BYTES,
   validateQrInput,
 } from "../tools/qr-generator/qr-generator.utils";
+import { TableConverterTool } from "../tools/table-converter/table-converter-tool";
+import type { TableData } from "../tools/table-converter/table-converter.utils";
 
 function createMockHost(): ReactiveControllerHost & {
   requestUpdate: ReturnType<typeof vi.fn<() => void>>;
@@ -92,7 +94,8 @@ function createMockStorageEvents(): StorageOnChangedLike & {
  * - 仕様2: hostConnected() 中にストレージ変更イベントを受信すると即座に対象ツールへ遷移し、同内容再送でも新しい requestId が発行されること
  * - 仕様3: hostDisconnected() でストレージ変更購読が解除されること
  * - 仕様4: QrGeneratorTool.applyExternalInput が前後空白・改行のみトリムして途中改行を維持し、上限超過でも値を保持してエラー判定できること
- * - 仕様5: public/manifest.json に contextMenus 権限が宣言されていること
+ * - 仕様5: TableConverterTool.applyExternalInput が Markdown テーブルを TSV・プレビューへ変換し、非 Markdown テーブル入力ではエラー表示・結果クリアを行うこと（Markdown → TSV のみ受付）
+ * - 仕様6: public/manifest.json に contextMenus 権限が宣言されていること
  */
 describe("HubOffice Controller Context Menu Integration Tests", () => {
   it("initialize 時に保留ツールアクションがあれば lastView より優先して対象ツールを開き消費すること", async () => {
@@ -194,6 +197,56 @@ describe("HubOffice Controller Context Menu Integration Tests", () => {
     tool.applyExternalInput(`  ${tooLong}  `);
     expect(tool.inputText).toBe(tooLong);
     expect(validateQrInput(tool.inputText).status).toBe("too-long");
+  });
+
+  it("TableConverterTool.applyExternalInput が Markdown テーブルを TSV・プレビューへ変換し、不正入力ではエラーとすること", () => {
+    interface TableToolTestView {
+      applyExternalInput: (rawText: string) => void;
+      formatMarkdown: () => void;
+      markdownText: string;
+      tsvText: string;
+      previewTable: TableData | null;
+      errorMessage: string;
+    }
+
+    const tool = Object.assign(
+      Object.create(TableConverterTool.prototype) as Record<string, unknown>,
+      { requestUpdate: () => {}, dispatchEvent: () => true },
+    ) as unknown as TableToolTestView;
+
+    const md = "| 項目 | 値 |\n| --- | --- |\n| りんご | 120 |";
+    tool.applyExternalInput(`  \n${md}\n  `);
+    expect(tool.markdownText).toBe(md);
+    expect(tool.tsvText).toBe("項目\t値\nりんご\t120");
+    expect(tool.previewTable?.headers).toEqual(["項目", "値"]);
+    expect(tool.previewTable?.rows).toEqual([["りんご", "120"]]);
+    expect(tool.errorMessage).toBe("");
+
+    // 任意のタイミングで整形メソッドを呼ぶと列幅がパディング整形されること
+    tool.formatMarkdown();
+    expect(tool.markdownText).toBe(
+      "| 項目   | 値  |\n| ------ | --- |\n| りんご | 120 |",
+    );
+
+    // Chrome 右クリック選択（info.selectionText）のように改行がスペースへ潰れた入力でも改行復元して変換すること
+    const flattened =
+      "| 項目 | 値 | | --- | --- | | りんご | 120 | | みかん | 80 |";
+    tool.applyExternalInput(flattened);
+    expect(tool.markdownText).toBe(
+      "| 項目 | 値 |\n| --- | --- |\n| りんご | 120 |\n| みかん | 80 |",
+    );
+    expect(tool.tsvText).toBe("項目\t値\nりんご\t120\nみかん\t80");
+    expect(tool.previewTable?.rows).toEqual([
+      ["りんご", "120"],
+      ["みかん", "80"],
+    ]);
+    expect(tool.errorMessage).toBe("");
+
+    // 右クリックは Markdown → TSV のみ受付のため、TSV や通常テキストはエラーにする
+    tool.applyExternalInput("りんご\t120\nみかん\t80");
+    expect(tool.tsvText).toBe("");
+    expect(tool.previewTable).toBeNull();
+    expect(tool.errorMessage).not.toBe("");
   });
 
   it("public/manifest.json に contextMenus 権限が宣言されていること", () => {

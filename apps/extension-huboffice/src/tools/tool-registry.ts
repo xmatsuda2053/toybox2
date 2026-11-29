@@ -31,6 +31,24 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     keywords: ["qr", "qrcode", "バーコード", "画像", "png", "url"],
     icon: "qrcode-solid-full",
   },
+  {
+    id: "table-converter",
+    name: "Excel表・Markdown相互変換",
+    description: "Excel用TSVとMarkdownテーブルを相互変換・プレビュー",
+    keywords: [
+      "markdown",
+      "md",
+      "excel",
+      "tsv",
+      "table",
+      "表",
+      "テーブル",
+      "エクセル",
+      "マークダウン",
+      "タブ区切り",
+    ],
+    icon: "table-solid-full",
+  },
 ] as const;
 
 /**

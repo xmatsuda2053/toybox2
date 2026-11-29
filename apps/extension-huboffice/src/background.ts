@@ -8,6 +8,7 @@ import {
 } from "@shared/utils";
 import {
   normalizeQrSelectionText,
+  normalizeTableSelectionText,
   normalizeWarekiSelectionText,
   savePendingToolAction,
   type PendingToolId,
@@ -21,6 +22,7 @@ export const CONTEXT_MENU_WAREKI_ID = "huboffice-wareki-selection";
 export const CONTEXT_MENU_QR_SELECTION_ID = "huboffice-qr-selection";
 export const CONTEXT_MENU_QR_LINK_ID = "huboffice-qr-link";
 export const CONTEXT_MENU_QR_PAGE_ID = "huboffice-qr-page";
+export const CONTEXT_MENU_TABLE_MD_TO_TSV_ID = "huboffice-table-md-to-tsv";
 
 export type {
   CommandHandlerDeps,
@@ -91,6 +93,11 @@ const CONTEXT_MENU_ITEMS: readonly ContextMenusCreateProperties[] = [
     title: "このページのURLからQRコード生成",
     contexts: ["page"],
   },
+  {
+    id: CONTEXT_MENU_TABLE_MD_TO_TSV_ID,
+    title: "Markdown表をExcel(TSV)へ変換",
+    contexts: ["selection"],
+  },
 ] as const;
 
 function getChromeContextMenuApi(): ChromeContextMenuGlobalLike | undefined {
@@ -132,6 +139,10 @@ function resolveContextMenuAction(
   if (info.menuItemId === CONTEXT_MENU_QR_PAGE_ID) {
     const inputText = normalizeQrSelectionText(info.pageUrl ?? tab?.url ?? "");
     return inputText ? { toolId: "qr-generator", inputText } : null;
+  }
+  if (info.menuItemId === CONTEXT_MENU_TABLE_MD_TO_TSV_ID) {
+    const inputText = normalizeTableSelectionText(info.selectionText ?? "");
+    return inputText ? { toolId: "table-converter", inputText } : null;
   }
   return null;
 }
