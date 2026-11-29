@@ -183,6 +183,7 @@ export class QrGeneratorTool extends LitElement {
         <div class="qr-tool__qr-frame">
           <wa-qr-code
             id="qr-preview-code"
+            class="qr-tool__qr-code"
             value=${this.inputText}
             size=${PREVIEW_QR_SIZE}
             error-correction=${QR_ERROR_CORRECTION_LEVEL}
