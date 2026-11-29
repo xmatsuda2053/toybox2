@@ -21,6 +21,13 @@ import {
   type StorageAreaLike,
 } from "../storage/theme-storage";
 import {
+  consumePendingSearch,
+  normalizeSelectionSearchQuery,
+  subscribePendingSearch,
+  type SessionStorageAreaLike,
+  type StorageOnChangedLike,
+} from "../storage/pending-search-storage";
+import {
   copyRawTextToClipboard,
   copyTextToClipboard,
   type ClipboardLike,
@@ -62,6 +69,8 @@ import { serializeDirectoryJson } from "../utils/json-codec";
 
 export interface DirectoryControllerDeps {
   storage?: StorageAreaLike;
+  sessionStorage?: SessionStorageAreaLike;
+  storageOnChanged?: StorageOnChangedLike;
   clipboard?: ClipboardLike;
 }
 
@@ -82,6 +91,7 @@ export class DirectoryController implements ReactiveController {
   private toastTimerId: ReturnType<typeof setTimeout> | undefined;
   private staffSearchTimerId: ReturnType<typeof setTimeout> | undefined;
   private organizationSearchTimerId: ReturnType<typeof setTimeout> | undefined;
+  private unsubscribePendingSearch: (() => void) | undefined;
   private mediaQuery: MediaQueryList | undefined;
   private indexedStaff: IndexedSearchItem<StaffRecord>[] = [];
   private indexedOrganizations: IndexedSearchItem<OrganizationRecord>[] = [];
@@ -123,6 +133,7 @@ export class DirectoryController implements ReactiveController {
 
   hostConnected(): void {
     this.attachThemeListener();
+    this.attachPendingSearchListener();
     void this.loadInitialData();
   }
 
@@ -132,6 +143,8 @@ export class DirectoryController implements ReactiveController {
     }
     this.clearStaffSearchTimer();
     this.clearOrganizationSearchTimer();
+    this.unsubscribePendingSearch?.();
+    this.unsubscribePendingSearch = undefined;
     this.mediaQuery?.removeEventListener(
       "change",
       this.handleSystemThemeChange,
@@ -163,6 +176,20 @@ export class DirectoryController implements ReactiveController {
       "(prefers-color-scheme: dark)",
     );
     this.mediaQuery.addEventListener("change", this.handleSystemThemeChange);
+  }
+
+  private attachPendingSearchListener(): void {
+    this.unsubscribePendingSearch?.();
+    this.unsubscribePendingSearch = subscribePendingSearch(
+      (request) => {
+        if (this.isLoading) {
+          return;
+        }
+        void consumePendingSearch(this.deps.sessionStorage);
+        this.applyExternalSearchQuery(request.query);
+      },
+      { onChanged: this.deps.storageOnChanged },
+    );
   }
 
   private updateStaffStore(records: StaffRecord[]): void {
@@ -206,6 +233,10 @@ export class DirectoryController implements ReactiveController {
       this.updateOrganizationStore(organizations);
       this.themeMode = themeMode;
       applyThemeToRoot(themeMode);
+      const pending = await consumePendingSearch(this.deps.sessionStorage);
+      if (pending) {
+        this.applyExternalSearchQuery(pending.query);
+      }
     } finally {
       this.isLoading = false;
       this.host.requestUpdate();
@@ -326,6 +357,44 @@ export class DirectoryController implements ReactiveController {
     this.organizationSearchQuery = query;
     this.appliedOrganizationSearchQuery = query;
     this.organizationFilterCache = null;
+    this.host.requestUpdate();
+  }
+
+  /**
+   * 右クリックメニュー等の外部入力クエリを職員・組織の両検索欄へ即時適用し、
+   * 職員0件かつ組織ヒット時のみ組織タブへ自動切替（職員検索条件はクリア）する
+   */
+  applyExternalSearchQuery(rawQuery: string): void {
+    const query = normalizeSelectionSearchQuery(rawQuery);
+    if (!query) {
+      return;
+    }
+
+    this.clearStaffSearchTimer();
+    this.clearOrganizationSearchTimer();
+
+    this.staffSearchQuery = query;
+    this.appliedStaffSearchQuery = query;
+    this.staffFilterCache = null;
+
+    this.organizationSearchQuery = query;
+    this.appliedOrganizationSearchQuery = query;
+    this.organizationFilterCache = null;
+
+    if (
+      this.filteredStaff.length === 0 &&
+      this.filteredOrganizations.length > 0
+    ) {
+      this.activeTab = "organizations";
+      this.lastDirectoryTab = "organizations";
+      this.staffSearchQuery = "";
+      this.appliedStaffSearchQuery = "";
+      this.staffFilterCache = null;
+    } else {
+      this.activeTab = "staff";
+      this.lastDirectoryTab = "staff";
+    }
+
     this.host.requestUpdate();
   }
 
