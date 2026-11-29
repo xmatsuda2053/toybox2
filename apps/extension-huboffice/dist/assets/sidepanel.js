@@ -3100,7 +3100,7 @@ import{n as e,o as t,r as n,t as r}from"./pending-tool-storage.js";var i=Object.
               ${fs(n.length>0?`その他のツール`:`ツール一覧`,r,t,e)}
             `}
     </div>
-  `}var ms=`0.1.0`,hs=[{value:`light`,id:`theme-btn-light`,label:`ライト`,icon:`sun-solid-full`},{value:`dark`,id:`theme-btn-dark`,label:`ダーク`,icon:`moon-solid-full`},{value:`system`,id:`theme-btn-system`,label:`システム`,icon:`display-solid-full`}];function gs(e,t,n){let r=t===e.value;return D`
+  `}var ms=`1.0.0`,hs=[{value:`light`,id:`theme-btn-light`,label:`ライト`,icon:`sun-solid-full`},{value:`dark`,id:`theme-btn-dark`,label:`ダーク`,icon:`moon-solid-full`},{value:`system`,id:`theme-btn-system`,label:`システム`,icon:`display-solid-full`}];function gs(e,t,n){let r=t===e.value;return D`
     <wa-button
       id=${e.id}
       size="s"

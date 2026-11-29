@@ -5043,7 +5043,7 @@ import{i as e,n as t,t as n}from"./pending-search-storage.js";var r=Object.creat
             `:A}
       ${e.notes?k`<p class="directory-card__notes">${e.notes}</p>`:A}
     </article>
-  `}var au=`1.0.1`,ou=[{value:`light`,id:`theme-btn-light`,label:`ライト`,icon:`sun-solid-full`},{value:`dark`,id:`theme-btn-dark`,label:`ダーク`,icon:`moon-solid-full`},{value:`system`,id:`theme-btn-system`,label:`システム`,icon:`display-solid-full`}];function su(e,t,n){let r=t===e.value;return k`
+  `}var au=`1.1.0`,ou=[{value:`light`,id:`theme-btn-light`,label:`ライト`,icon:`sun-solid-full`},{value:`dark`,id:`theme-btn-dark`,label:`ダーク`,icon:`moon-solid-full`},{value:`system`,id:`theme-btn-system`,label:`システム`,icon:`display-solid-full`}];function su(e,t,n){let r=t===e.value;return k`
     <wa-button
       id=${e.id}
       size="s"
