@@ -2,6 +2,13 @@
 
 本ファイルは HubOffice のリリース履歴を記録します。
 
+## [v1.0.1] - 2026-11-30
+
+### ビルド・保守改善
+
+- **ビルド出力 CSS ファイル名の明確化** ([#613](https://github.com/xmatsuda2053/toybox2/issues/613))
+  - `dist/assets/` 配下のスタイルシート出力名を `sidepanel.css` から `sidepanel-styles.css` へ変更し、同名 JS ファイル（`sidepanel.js`）との判別性を向上しました。
+
 ## [v1.0.0] - 2026-11-29
 
 ### 正式リリース（v1.0.0）
