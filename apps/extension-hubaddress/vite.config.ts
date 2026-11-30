@@ -28,7 +28,10 @@ export default defineConfig({
             ? "background.js"
             : "assets/[name].js",
         chunkFileNames: "assets/[name].js",
-        assetFileNames: "assets/[name][extname]",
+        assetFileNames: (assetInfo) =>
+          assetInfo.names.includes("sidepanel.css")
+            ? "assets/sidepanel-styles.css"
+            : "assets/[name][extname]",
       },
     },
   },
