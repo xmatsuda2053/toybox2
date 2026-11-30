@@ -172,6 +172,44 @@ export class HubAddressApp extends LitElement {
     return this.cachedStaffRenderer;
   }
 
+  private renderTabActions(): TemplateResult {
+    const { activeTab, hasActiveSearchFilter } = this.controller;
+    const isSettings = activeTab === "settings";
+
+    return html`
+      <div class="hubaddress-shell__tab-actions">
+        <wa-button
+          id="clear-all-filters-btn"
+          size="s"
+          variant="neutral"
+          appearance="outlined"
+          ?disabled=${activeTab === "settings" || !hasActiveSearchFilter}
+          aria-label="職員・組織のフィルタをクリア"
+          @click=${() => this.controller.clearAllSearchQueries()}
+        >
+          <wa-icon name="xmark-solid-full"></wa-icon>
+        </wa-button>
+        <wa-tooltip for="clear-all-filters-btn" trigger="hover"
+          >職員・組織のフィルタをクリア</wa-tooltip
+        >
+        <wa-button
+          id="hubaddress-settings-btn"
+          size="s"
+          variant=${isSettings ? "brand" : "neutral"}
+          appearance=${isSettings ? "filled" : "outlined"}
+          aria-label="設定"
+          aria-pressed=${String(activeTab === "settings")}
+          @click=${() => this.controller.toggleSettingsTab()}
+        >
+          <wa-icon name="gear-solid-full"></wa-icon>
+        </wa-button>
+        <wa-tooltip for="hubaddress-settings-btn" trigger="hover"
+          >設定</wa-tooltip
+        >
+      </div>
+    `;
+  }
+
   private renderTabButtons(): TemplateResult {
     const { activeTab, filteredStaff, filteredOrganizations } = this.controller;
     const tabVariant = (tab: ActiveTab) =>
@@ -201,17 +239,7 @@ export class HubAddressApp extends LitElement {
           <wa-icon slot="start" name="building-solid-full"></wa-icon>
           組織 (${filteredOrganizations.length})
         </wa-button>
-        <wa-button
-          class="hubaddress-shell__tab-btn"
-          size="s"
-          variant=${tabVariant("settings")}
-          appearance=${tabAppearance("settings")}
-          aria-pressed=${String(activeTab === "settings")}
-          @click=${() => this.controller.toggleSettingsTab()}
-        >
-          <wa-icon slot="start" name="gear-solid-full"></wa-icon>
-          設定
-        </wa-button>
+        ${this.renderTabActions()}
       </nav>
     `;
   }

@@ -43,6 +43,7 @@ function createMemoryStorage(): StorageAreaLike {
  * - 仕様12: saveStaff / removeStaff では組織テーブルを再取得せず、saveOrganization / removeOrganization では職員テーブルを再取得しないこと
  * - 仕様13: organizationSortMode のデフォルトが registered であり、setOrganizationSortMode で即時並替・永続化・復元および追加後の並び順維持ができること
  * - 仕様14: copyStaffRecord / copyOrganizationRecord で1件を labeled / tsv 形式でコピーでき、copyFilteredStaff / copyFilteredOrganizations で表示中（フィルタ・ソート適用後）の全データを見出し付きTSVでコピーできること
+ * - 仕様15: hasActiveSearchFilter が職員・組織いずれかの検索フィルタ入力中を判定し、clearAllSearchQueries が待機中タイマーを含め両検索クエリを一括クリアしてソート順維持＋トースト通知すること
  */
 describe("DirectoryController Tests", () => {
   beforeEach(async () => {
@@ -513,5 +514,45 @@ describe("DirectoryController Tests", () => {
     controller.setStaffSearchQuery("存在しない職員名");
     expect(await controller.copyFilteredStaff()).toBe(false);
     expect(writeText).toHaveBeenCalledTimes(3);
+  });
+
+  it("hasActiveSearchFilter と clearAllSearchQueries が両検索フィルタと待機中タイマーを一括クリアしソート順を維持すること", async () => {
+    const controller = new DirectoryController(createMockHost(), {
+      storage: createMemoryStorage(),
+    });
+    await controller.loadInitialData();
+    await controller.setStaffSortMode("name");
+    await controller.setOrganizationSortMode("location");
+
+    vi.useFakeTimers();
+    try {
+      // 初期状態（未入力）では false、クリア実行してもトーストは出ない
+      expect(controller.hasActiveSearchFilter).toBe(false);
+      controller.clearAllSearchQueries();
+      expect(controller.toastMessage).toBeNull();
+
+      // 職員は即時検索、組織はデバウンス待機中として入力
+      controller.setStaffSearchQuery("田中");
+      controller.scheduleOrganizationSearchQuery("営業", 150);
+      expect(controller.hasActiveSearchFilter).toBe(true);
+      expect(controller.filteredStaff).toHaveLength(1);
+
+      // 一括クリア実行
+      controller.clearAllSearchQueries();
+      expect(controller.hasActiveSearchFilter).toBe(false);
+      expect(controller.staffSearchQuery).toBe("");
+      expect(controller.organizationSearchQuery).toBe("");
+      expect(controller.filteredStaff).toHaveLength(2);
+      expect(controller.filteredOrganizations).toHaveLength(2);
+      expect(controller.staffSortMode).toBe("name");
+      expect(controller.organizationSortMode).toBe("location");
+      expect(controller.toastMessage).toBe("検索フィルタをクリアしました");
+
+      // キャンセル済みのデバウンスタイマーが後から発火しないこと
+      vi.advanceTimersByTime(200);
+      expect(controller.filteredOrganizations).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
