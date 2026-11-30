@@ -80,14 +80,15 @@ function createMockStorageEvents(): StorageOnChangedLike & {
 /**
  * テスト仕様: HubAddress 右クリック検索連携 (DirectoryController + manifest.json)
  *
- * - 仕様1: applyExternalSearchQuery が前後空白・改行を整理して職員・組織の両検索欄へ即座に反映し、職員ヒット時は職員タブを表示すること
- * - 仕様2: 職員が 0 件かつ組織に 1 件以上ヒットする場合、自動で組織タブへ切り替わり、職員タブの検索条件がクリアされること
- * - 仕様3: 職員・組織ともに 0 件の場合は職員タブを表示し、両検索欄にクエリが残ること
- * - 仕様4: 設定タブ表示中に呼び出された場合も、職員タブ（組織のみヒット時は組織タブ）へ切り替わること
- * - 仕様5: 予約中の検索デバウンスがある場合でもキャンセルして新しいクエリで即座に上書き反映すること
- * - 仕様6: loadInitialData 完了時に保留検索が sessionStorage にあればデータ読み込み完了後に自動適用・消費されること
- * - 仕様7: パネル接続中（hostConnected）にストレージ変更イベントを受信すると即座に検索が反映され、hostDisconnected で購読解除されること
- * - 仕様8: public/manifest.json に contextMenus 権限が宣言されていること
+ * - 仕様1: applyExternalSearchQuery が前後空白・改行を整理して適用し、職員・組織の両方にヒットする場合は両検索欄に残して職員タブを表示すること
+ * - 仕様2: 職員に 1 件以上ヒットし組織が 0 件の場合（職員氏名検索など）、職員タブを表示し、組織タブの検索条件がクリアされること
+ * - 仕様3: 職員が 0 件かつ組織に 1 件以上ヒットする場合、自動で組織タブへ切り替わり、職員タブの検索条件がクリアされること
+ * - 仕様4: 職員・組織ともに 0 件の場合は職員タブを表示し、両検索欄にクエリが残ること
+ * - 仕様5: 設定タブ表示中に呼び出された場合も、職員タブ（組織のみヒット時は組織タブ）へ切り替わり、片側のみヒット時は反対側の検索条件がクリアされること
+ * - 仕様6: 予約中の検索デバウンスがある場合でもキャンセルして新しいクエリで即座に上書き反映すること
+ * - 仕様7: loadInitialData 完了時に保留検索が sessionStorage にあればデータ読み込み完了後に自動適用・消費されること
+ * - 仕様8: パネル接続中（hostConnected）にストレージ変更イベントを受信すると即座に検索が反映され、hostDisconnected で購読解除されること
+ * - 仕様9: public/manifest.json に contextMenus 権限が宣言されていること
  */
 describe("DirectoryController Context Menu Search Tests", () => {
   beforeEach(async () => {
@@ -135,7 +136,7 @@ describe("DirectoryController Context Menu Search Tests", () => {
     );
   });
 
-  it("職員にヒットする場合は職員・組織の両検索欄にセットし、職員タブを表示すること", async () => {
+  it("職員・組織の両方にヒットする場合は両検索欄にセットし、職員タブを表示すること", async () => {
     const host = createMockHost();
     const controller = new DirectoryController(host, {
       storage: createMemoryStorage(),
@@ -151,6 +152,25 @@ describe("DirectoryController Context Menu Search Tests", () => {
     expect(controller.organizationSearchQuery).toBe("総務課");
     expect(controller.filteredStaff).toHaveLength(1);
     expect(controller.filteredOrganizations).toHaveLength(1);
+  });
+
+  it("職員にヒットし組織が 0 件の場合は職員タブを表示し、組織タブの検索条件をクリアすること", async () => {
+    const host = createMockHost();
+    const controller = new DirectoryController(host, {
+      storage: createMemoryStorage(),
+      sessionStorage: createMemorySessionStorage(),
+    });
+    await controller.loadInitialData();
+    controller.setOrganizationSearchQuery("広報室");
+
+    controller.applyExternalSearchQuery("  田中 太郎\n ");
+
+    expect(controller.activeTab).toBe("staff");
+    expect(controller.staffSearchQuery).toBe("田中 太郎");
+    expect(controller.filteredStaff).toHaveLength(1);
+    expect(controller.filteredStaff[0]?.name).toBe("田中 太郎");
+    expect(controller.organizationSearchQuery).toBe("");
+    expect(controller.filteredOrganizations).toHaveLength(2);
   });
 
   it("職員が 0 件かつ組織にヒットする場合は組織タブへ自動切替し、職員タブの検索条件をクリアすること", async () => {
@@ -203,6 +223,7 @@ describe("DirectoryController Context Menu Search Tests", () => {
 
     controller.applyExternalSearchQuery("鈴木");
     expect(controller.activeTab).toBe("staff");
+    expect(controller.organizationSearchQuery).toBe("");
 
     controller.setActiveTab("settings");
     controller.applyExternalSearchQuery("5501");
