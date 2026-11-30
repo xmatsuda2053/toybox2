@@ -9,7 +9,8 @@ import viteConfig from "./vite.config";
  * - entryFileNames が background チャンクに対して固定名 "background.js" を返すこと
  * - entryFileNames が sidepanel 等の他エントリーに対してハッシュを含まない "assets/[name].js" を返すこと
  * - chunkFileNames がハッシュを含まない固定名 "assets/[name].js" に設定されていること
- * - assetFileNames がハッシュを含まない固定名 "assets/[name][extname]" に設定されていること
+ * - assetFileNames が sidepanel.css に対して "assets/sidepanel-styles.css" を返すこと
+ * - assetFileNames がその他のアセットに対してハッシュを含まない "assets/[name][extname]" を返すこと
  * - define.__APP_VERSION__ に package.json の version が設定されていること
  */
 
@@ -33,6 +34,16 @@ function createPreRenderedChunk(name: string): Rollup.PreRenderedChunk {
     isImplicitEntry: false,
     moduleIds: [],
     type: "chunk",
+  };
+}
+
+function createPreRenderedAsset(name: string): Rollup.PreRenderedAsset {
+  return {
+    name,
+    names: [name],
+    originalFileNames: [],
+    source: "",
+    type: "asset",
   };
 }
 
@@ -63,8 +74,24 @@ describe("extension-hubaddress vite.config.ts ビルド出力ファイル名設�
     expect(output.chunkFileNames).toBe("assets/[name].js");
   });
 
-  it("assetFileNames がハッシュなしの assets/[name][extname] であること", () => {
-    expect(output.assetFileNames).toBe("assets/[name][extname]");
+  it("assetFileNames が sidepanel.css に対して assets/sidepanel-styles.css を返すこと", () => {
+    expect(typeof output.assetFileNames).toBe("function");
+    if (typeof output.assetFileNames !== "function") {
+      return;
+    }
+    expect(output.assetFileNames(createPreRenderedAsset("sidepanel.css"))).toBe(
+      "assets/sidepanel-styles.css",
+    );
+  });
+
+  it("assetFileNames がその他のアセットに対してハッシュなしの assets/[name][extname] を返すこと", () => {
+    expect(typeof output.assetFileNames).toBe("function");
+    if (typeof output.assetFileNames !== "function") {
+      return;
+    }
+    const result = output.assetFileNames(createPreRenderedAsset("logo.svg"));
+    expect(result).toBe("assets/[name][extname]");
+    expect(result).not.toContain("[hash]");
   });
 
   it("define.__APP_VERSION__ に package.json の version が設定されていること", () => {
