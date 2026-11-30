@@ -40,6 +40,7 @@ import {
  * - 仕様26: 組織一覧の追加ボタン左隣に size="xs" のソート順切替ドロップダウン（登録順・組織名・場所）とホバーツールチップが配置されていること
  * - 仕様27: 職員・組織カードの編集・削除操作がハンバーガーメニュー（wa-dropdown / bars-solid-full）へ統合され、wa-select で onEdit / onDelete が発火し、両カードのメニューボタンがヘッダー右上に統一配置されること
  * - 仕様28: 各カード右上のハンバーガーメニュー左隣に1件コピー（ラベル付き／見出し付きTSV選択）ボタン、各一覧ヘッダーのソートボタン左隣に表示中全件TSVコピーボタンが配置されていること
+ * - 仕様29: 上部タブバーの設定ボタンがラベルなしのアイコンのみ（ホバーツールチップ付き）になり、左隣に職員・組織フィルタ一括クリアボタンが右寄せアクション群として配置されていること
  */
 describe("Side Panel Shell & SCSS Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -1008,5 +1009,57 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     );
     expect(orgCopyIdx).toBeGreaterThan(orgColIdx);
     expect(orgSortIdx).toBeGreaterThan(orgCopyIdx);
+  });
+
+  it("上部タブバーの設定ボタンがアイコンのみで、左隣にフィルタ一括クリアボタンが右寄せ配置されていること", () => {
+    const appSource = readFileSync(
+      resolve(srcRoot, "hubaddress-app.ts"),
+      "utf-8",
+    );
+    const shellScss = readFileSync(
+      resolve(srcRoot, "hubaddress-app.scss"),
+      "utf-8",
+    );
+
+    const settingsBtnMatch = appSource.match(
+      /<wa-button[^>]*id="hubaddress-settings-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
+    );
+    expect(settingsBtnMatch).not.toBeNull();
+    expect(settingsBtnMatch?.[0]).toContain('aria-label="設定"');
+    expect(settingsBtnMatch?.[1]).toContain('name="gear-solid-full"');
+    expect(settingsBtnMatch?.[1]).not.toContain("設定");
+    expect(appSource).toMatch(
+      /<wa-tooltip[^>]*for="hubaddress-settings-btn"[^>]*trigger="hover"/,
+    );
+
+    const clearBtnMatch = appSource.match(
+      /<wa-button[^>]*id="clear-all-filters-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
+    );
+    expect(clearBtnMatch).not.toBeNull();
+    expect(clearBtnMatch?.[0]).toContain(
+      'aria-label="職員・組織のフィルタをクリア"',
+    );
+    expect(clearBtnMatch?.[0]).toContain(
+      '?disabled=${activeTab === "settings" || !hasActiveSearchFilter}',
+    );
+    expect(clearBtnMatch?.[0]).toContain(
+      "this.controller.clearAllSearchQueries()",
+    );
+    expect(clearBtnMatch?.[1]).toContain('name="xmark-solid-full"');
+    expect(appSource).toMatch(
+      /<wa-tooltip[^>]*for="clear-all-filters-btn"[^>]*trigger="hover"/,
+    );
+
+    const clearIdx = appSource.indexOf('id="clear-all-filters-btn"');
+    const settingsIdx = appSource.indexOf('id="hubaddress-settings-btn"');
+    expect(clearIdx).toBeGreaterThan(-1);
+    expect(settingsIdx).toBeGreaterThan(clearIdx);
+
+    expect(shellScss).toMatch(
+      /\.hubaddress-shell__tab-actions\s*\{[^}]*margin-left:\s*auto/s,
+    );
+    expect(shellScss).toMatch(
+      /\.hubaddress-shell__tab-actions\s*\{[^}]*flex-shrink:\s*0/s,
+    );
   });
 });

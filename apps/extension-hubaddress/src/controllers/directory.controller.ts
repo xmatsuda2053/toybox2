@@ -330,6 +330,15 @@ export class DirectoryController implements ReactiveController {
     this.host.requestUpdate();
   }
 
+  get hasActiveSearchFilter(): boolean {
+    return (
+      this.staffSearchQuery.length > 0 ||
+      this.organizationSearchQuery.length > 0 ||
+      this.appliedStaffSearchQuery.length > 0 ||
+      this.appliedOrganizationSearchQuery.length > 0
+    );
+  }
+
   setStaffSearchQuery(query: string): void {
     this.clearStaffSearchTimer();
     this.staffSearchQuery = query;
@@ -358,6 +367,24 @@ export class DirectoryController implements ReactiveController {
     this.appliedOrganizationSearchQuery = query;
     this.organizationFilterCache = null;
     this.host.requestUpdate();
+  }
+
+  /**
+   * 職員・組織双方の検索フィルタと待機中デバウンスタイマーを一括クリアする
+   */
+  clearAllSearchQueries(): void {
+    if (!this.hasActiveSearchFilter) {
+      return;
+    }
+    this.clearStaffSearchTimer();
+    this.clearOrganizationSearchTimer();
+    this.staffSearchQuery = "";
+    this.appliedStaffSearchQuery = "";
+    this.staffFilterCache = null;
+    this.organizationSearchQuery = "";
+    this.appliedOrganizationSearchQuery = "";
+    this.organizationFilterCache = null;
+    this.showToast("検索フィルタをクリアしました");
   }
 
   /**
