@@ -389,7 +389,7 @@ export class DirectoryController implements ReactiveController {
 
   /**
    * 右クリックメニュー等の外部入力クエリを職員・組織の両検索欄へ即時適用し、
-   * 職員0件かつ組織ヒット時のみ組織タブへ自動切替（職員検索条件はクリア）する
+   * 片側のみヒット時はヒット側のタブを表示しつつ反対側の検索条件をクリアする
    */
   applyExternalSearchQuery(rawQuery: string): void {
     const query = normalizeSelectionSearchQuery(rawQuery);
@@ -408,10 +408,10 @@ export class DirectoryController implements ReactiveController {
     this.appliedOrganizationSearchQuery = query;
     this.organizationFilterCache = null;
 
-    if (
-      this.filteredStaff.length === 0 &&
-      this.filteredOrganizations.length > 0
-    ) {
+    const hasStaffHit = this.filteredStaff.length > 0;
+    const hasOrganizationHit = this.filteredOrganizations.length > 0;
+
+    if (!hasStaffHit && hasOrganizationHit) {
       this.activeTab = "organizations";
       this.lastDirectoryTab = "organizations";
       this.staffSearchQuery = "";
@@ -420,6 +420,11 @@ export class DirectoryController implements ReactiveController {
     } else {
       this.activeTab = "staff";
       this.lastDirectoryTab = "staff";
+      if (hasStaffHit && !hasOrganizationHit) {
+        this.organizationSearchQuery = "";
+        this.appliedOrganizationSearchQuery = "";
+        this.organizationFilterCache = null;
+      }
     }
 
     this.host.requestUpdate();
