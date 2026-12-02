@@ -1,5 +1,10 @@
-import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import {
+  html,
+  unsafeCSS,
+  type HTMLTemplateResult,
+  type PropertyValues,
+} from "lit";
+import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@shared/components";
 import { dispatchCustomEvent, getCurrentFiscalYear } from "@shared/utils";
@@ -19,9 +24,23 @@ import {
   renderTaskTableHeader,
   renderTaskTableHeaderRow,
   renderTaskTableRow,
+  type ActiveEditCell,
+  type TagPopoverMode,
+  type TaskTableEditableField,
   type TaskTableTemplatesParams,
 } from "./task-table-pane.templates.js";
 import styles from "./task-table-pane.scss?inline";
+
+type ShadowHostElement = HTMLElement & {
+  updateComplete?: Promise<boolean>;
+  renderRoot?: ShadowRoot;
+};
+
+type PopoverTargetElement = HTMLElement & {
+  open?: boolean;
+  updateComplete?: Promise<boolean>;
+  show?: () => Promise<void> | void;
+};
 
 /**
  * タスク一覧表示ペインコンポーネント (TaskTablePane)
@@ -38,6 +57,9 @@ export class TaskTablePane extends WithLabelsController(
   @property({ type: String, attribute: "data-theme" })
   public theme: string = "light";
 
+  @state()
+  public activeEditCell: ActiveEditCell | null = null;
+
   override connectedCallback(): void {
     super.connectedCallback();
     void this.taskTableController?.refresh();
@@ -46,6 +68,65 @@ export class TaskTablePane extends WithLabelsController(
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.subscriber.unsubscribeAll();
+  }
+
+  override updated(changedProperties: PropertyValues): void {
+    super.updated(changedProperties);
+    if (changedProperties.has("activeEditCell") && this.activeEditCell) {
+      void this.openActiveCellPopup(this.activeEditCell);
+    }
+  }
+
+  private async openShadowPopover(
+    hostSelector: string,
+    popoverSelector: string,
+    fallbackSelector?: string,
+  ): Promise<void> {
+    const host =
+      this.renderRoot?.querySelector<ShadowHostElement>(hostSelector);
+    if (!host) return;
+    await host.updateComplete;
+    let popover =
+      host.renderRoot?.querySelector<PopoverTargetElement>(popoverSelector);
+    if (!popover && fallbackSelector) {
+      if (typeof requestAnimationFrame === "function") {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+      await host.updateComplete;
+      popover =
+        host.renderRoot?.querySelector<PopoverTargetElement>(popoverSelector) ??
+        host.renderRoot?.querySelector<PopoverTargetElement>(fallbackSelector);
+    }
+    if (!popover) return;
+    await popover.updateComplete;
+    if (typeof popover.show === "function") {
+      await popover.show();
+    } else {
+      popover.open = true;
+    }
+  }
+
+  private async openActiveCellPopup(cell: ActiveEditCell): Promise<void> {
+    if (cell.field === "dueDate") {
+      await this.openShadowPopover(
+        ".task-table-pane__due-input--active",
+        "#calendar-popover",
+      );
+      return;
+    }
+    if (cell.field === "tags") {
+      const selector =
+        cell.tagPopoverMode === "overflow"
+          ? ".task-tag-bar__overflow-popover"
+          : ".task-tag-bar__add-popover";
+      await this.openShadowPopover(
+        ".task-table-pane__tag-bar--active",
+        selector,
+        ".task-tag-bar__add-popover",
+      );
+    }
   }
 
   private get hasLabels(): boolean {
@@ -133,10 +214,40 @@ export class TaskTablePane extends WithLabelsController(
     });
   };
 
+  public handleActivateCell = (
+    taskId: number,
+    field: TaskTableEditableField,
+    tagPopoverMode: TagPopoverMode = "add",
+  ): void => {
+    this.activeEditCell =
+      field === "tags" ? { taskId, field, tagPopoverMode } : { taskId, field };
+  };
+
+  public handleDeactivateCell = (): void => {
+    this.activeEditCell = null;
+  };
+
+  public handleEditPopupAfterHide = (event: Event): void => {
+    const origin =
+      typeof event.composedPath === "function"
+        ? (event.composedPath()[0] as HTMLElement | undefined)
+        : (event.target as HTMLElement | undefined);
+    const classList = origin?.classList;
+    if (!classList) return;
+    if (
+      classList.contains("datepicker-popover") ||
+      classList.contains("task-tag-bar__add-popover") ||
+      classList.contains("task-tag-bar__overflow-popover")
+    ) {
+      this.activeEditCell = null;
+    }
+  };
+
   public handleRowStatusUpdate = async (
     taskId: number,
     statusCode: TaskStatusCode,
   ): Promise<void> => {
+    this.activeEditCell = null;
     await this.taskTableController?.updateTaskStatus(taskId, statusCode);
   };
 
@@ -144,6 +255,7 @@ export class TaskTablePane extends WithLabelsController(
     taskId: number,
     labelId: number,
   ): Promise<void> => {
+    this.activeEditCell = null;
     await this.taskTableController?.updateTaskLabel(taskId, labelId);
   };
 
@@ -151,6 +263,7 @@ export class TaskTablePane extends WithLabelsController(
     taskId: number,
     date: Date | null,
   ): Promise<void> => {
+    this.activeEditCell = null;
     if (!date) return;
     await this.taskTableController?.updateTaskDueDate(taskId, date);
   };
@@ -167,7 +280,7 @@ export class TaskTablePane extends WithLabelsController(
     return target?.value ?? "";
   }
 
-  private buildEventCallbacks() {
+  private buildToolbarCallbacks() {
     return {
       onCreateTask: this.handleCreateTask,
       onKeywordInput: (e: CustomEvent<SearchInputEventDetail>) => {
@@ -194,6 +307,11 @@ export class TaskTablePane extends WithLabelsController(
       onToggleSelectAll: this.handleToggleSelectAll,
       onClearSelection: this.handleClearSelection,
       onSortClick: this.handleSortClick,
+    };
+  }
+
+  private buildRowCallbacks() {
+    return {
       onToggleRowSelect: (id: number) => {
         this.handleToggleRowSelect(id);
       },
@@ -201,6 +319,9 @@ export class TaskTablePane extends WithLabelsController(
         void this.handleBookmarkClick(e, id);
       },
       onOpenTask: this.handleOpenTask,
+      onActivateCell: this.handleActivateCell,
+      onDeactivateCell: this.handleDeactivateCell,
+      onEditPopupAfterHide: this.handleEditPopupAfterHide,
       onRowStatusUpdate: (id: number, statusCode: TaskStatusCode) => {
         void this.handleRowStatusUpdate(id, statusCode);
       },
@@ -237,7 +358,9 @@ export class TaskTablePane extends WithLabelsController(
       isAllFilteredSelected: ctrl?.isAllFilteredSelected ?? false,
       isSomeFilteredSelected: ctrl?.isSomeFilteredSelected ?? false,
       hasLabels: this.hasLabels,
-      ...this.buildEventCallbacks(),
+      activeEditCell: this.activeEditCell,
+      ...this.buildToolbarCallbacks(),
+      ...this.buildRowCallbacks(),
     };
   }
 
