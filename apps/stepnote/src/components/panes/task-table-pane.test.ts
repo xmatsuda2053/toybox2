@@ -7,6 +7,7 @@ import { flattenTemplate } from "@shared/utils";
 import type { TaskTableController } from "@/controllers/task-table.controller.js";
 import type { TaskTableRowViewModel } from "@/types";
 import { TaskTablePane } from "./task-table-pane.js";
+import { renderTaskTableRow } from "./task-table-pane.templates.js";
 
 /**
  * 【TaskTablePane 仕様 (タスク一覧テーブル表示ペイン)】
@@ -26,7 +27,7 @@ import { TaskTablePane } from "./task-table-pane.js";
  *    - 3-2. 全選択チェックボックスおよびソート可能列のクリックハンドラーが taskTableController の対応メソッドを呼び出すこと
  *
  * 4. テーブル行セル描画・インタラクション・空状態
- *    - 4-1. 行に ID, 状態, ラベル, ブックマークボタン, タスク名ボタン, 期限日, 関係者サマリー＋全件詳細ツールチップ, compact付きタグバー, Issue進捗（2/5等）＋期限アイコンが描画されること
+ *    - 4-1. 非アクティブな行では軽量な表示トリガー（ID, 状態, ラベル, ブックマーク, タスク名, 期限日, 関係者, タグチップ, Issue進捗）のみが描画され、行内 wa-dropdown・datepicker-input・task-tag-bar が先行描画されないこと
  *    - 4-2. ブックマークボタンクリックで toggleBookmark(taskId) が呼び出されること
  *    - 4-3. タスク名クリック（handleOpenTask）で task-table-open-task イベントが発火し、clearSelection() が呼び出されること
  *    - 4-4. 行データが空の場合は空状態メッセージ「該当するタスクがありません」が表示されること
@@ -40,6 +41,16 @@ import { TaskTablePane } from "./task-table-pane.js";
  *    - 5-5. 期限フィルタ幅が「期限: すべて」の折り返しを防ぐ 160px であり、調整分としてキーワード検索の最小幅が 156px へ調整されていること
  *    - 5-6. タグ列幅が 300px へ拡張され、タスク名列（width: auto）の最小幅が 180px へ調整されていること
  *    - 5-7. 関係者セルにツールチップ（[title]）がある場合に cursor: help が定義されていること
+ *    - 5-8. インラインセル用軽量トリガー（.task-table-pane__inline-trigger）およびアクティブ状態（--active）のスタイルが定義され、テーブル本体と同じ var(--wa-font-size-s) に揃っていること
+ *
+ * 6. インライン更新 UI・オンデマンド描画・ハンドラー仕様
+ *    - 6-1. 状態セルをアクティブ化したときのみ task-table-pane__status-dropdown が描画され、未完了 Issue がある行のみ「完了 (9)」が disabled となること
+ *    - 6-2. ラベル・期限日・タグセルをアクティブ化したときのみ task-table-pane__label-dropdown・datepicker-input・task-tag-bar が描画されること
+ *    - 6-3. 各セル更新ハンドラーが taskTableController の対応更新メソッドを呼び出すこと
+ *    - 6-4. 複数行存在する場合でも、アクティブ化した 1 行・1 セルのみに編集 UI が描画され、他行には軽量トリガーのみ描画されること
+ *    - 6-5. 編集完了・deactivate・ポップオーバー本体閉鎖（wa-after-hide）でアクティブ状態が解除され、子ツールチップ由来の wa-after-hide では解除されないこと
+ *    - 6-6. 状態・ラベルのアクティブ時トリガーが非アクティブ時と同一の button.task-table-pane__inline-trigger 構造（slot="trigger" / --active）で描画され、アイコンとラベルの余白ずれが生じないこと
+ *    - 6-7. セルアクティブ化トリガーのクリック時に stopPropagation() が呼ばれ、openShadowPopover が popover.updateComplete を待機してから show() を実行すること
  */
 
 interface RepeatDirectiveNode {
@@ -389,7 +400,7 @@ describe("TaskTablePane Component", () => {
   });
 
   describe("4. テーブル行セル描画・インタラクション・空状態", () => {
-    it("4-1. 行に必要な情報（ID, 状態, ラベル, ブックマーク, タスク名, 期限日, 関係者, タグバー, Issue進捗2/5）が描画されること", () => {
+    it("4-1. 非アクティブな行では軽量な表示トリガー（ID, 状態, ラベル, ブックマーク, タスク名, 期限日, 関係者, タグチップ, Issue進捗）のみが描画され、行内 wa-dropdown・datepicker-input・task-tag-bar が先行描画されないこと", () => {
       const htmlStr = flattenTemplate(pane.render());
       expect(htmlStr).toContain("#101");
       expect(htmlStr).toContain("対応中");
@@ -399,10 +410,14 @@ describe("TaskTablePane Component", () => {
       expect(htmlStr).toContain("山田 太郎 +1");
       expect(htmlStr).toContain("開発 / 山田 太郎");
       expect(htmlStr).toContain("企画 / 佐藤 花子");
-      expect(htmlStr).toContain("<task-tag-bar");
-      expect(htmlStr).toContain("compact");
+      expect(htmlStr).toContain("重要");
       expect(htmlStr).toContain("2/5");
       expect(htmlStr).toContain("fire-solid-full");
+
+      expect(htmlStr).not.toContain("task-table-pane__status-dropdown");
+      expect(htmlStr).not.toContain("task-table-pane__label-dropdown");
+      expect(htmlStr).not.toContain("<datepicker-input");
+      expect(htmlStr).not.toContain("<task-tag-bar");
     });
 
     it("4-2. ブックマーククリックで toggleBookmark(taskId) が呼び出されること", async () => {
@@ -547,10 +562,35 @@ describe("TaskTablePane Component", () => {
         /\.task-table-pane__td--contacts\[title\]\s*\{[^}]*cursor:\s*help/,
       );
     });
+
+    it("5-8. インラインセル用軽量トリガー（.task-table-pane__inline-trigger）およびアクティブ状態（--active）のスタイルが定義され、テーブル本体と同じ var(--wa-font-size-s) に揃っていること", () => {
+      const compiled = sass.compile(scssPath).css;
+      expect(compiled).toMatch(
+        /\.task-table-pane__inline-trigger\s*\{[^}]*font-size:\s*var\(--wa-font-size-s\)/,
+      );
+      expect(compiled).toMatch(
+        /\.task-table-pane__inline-trigger--active\s*\{/,
+      );
+      expect(compiled).toMatch(
+        /\.task-table-pane__tags-overflow\s*\{[^}]*font-size:\s*var\(--wa-font-size-s\)/,
+      );
+    });
   });
 
-  describe("6. インライン更新 UI・ハンドラー仕様", () => {
-    it("6-1. 状態ドロップダウンが描画され、未完了 Issue がある行のみ「完了 (9)」が disabled となること", () => {
+  describe("6. インライン更新 UI・オンデマンド描画・ハンドラー仕様", () => {
+    it("6-1. 状態セルをアクティブ化したときのみ task-table-pane__status-dropdown が描画され、未完了 Issue がある行のみ「完了 (9)」が disabled となること", () => {
+      expect(flattenTemplate(pane.render())).not.toContain(
+        "task-table-pane__status-dropdown",
+      );
+
+      const paneWithActivate = pane as unknown as {
+        handleActivateCell: (
+          taskId: number,
+          field: "status" | "label" | "dueDate" | "tags",
+        ) => void;
+      };
+      paneWithActivate.handleActivateCell(101, "status");
+
       const incompleteHtml = flattenTemplate(pane.render());
       expect(incompleteHtml).toContain("task-table-pane__status-dropdown");
       expect(incompleteHtml).toMatch(
@@ -564,12 +604,31 @@ describe("TaskTablePane Component", () => {
       );
     });
 
-    it("6-2. ラベルドロップダウンおよび datepicker-input・task-tag-bar がセルに描画されること", () => {
-      const htmlStr = flattenTemplate(pane.render());
-      expect(htmlStr).toContain("task-table-pane__label-dropdown");
-      expect(htmlStr).toContain("<datepicker-input");
-      expect(htmlStr).toContain("<task-tag-bar");
-      expect(htmlStr).toContain(".targetTaskId=101");
+    it("6-2. ラベル・期限日・タグセルをアクティブ化したときのみ task-table-pane__label-dropdown・datepicker-input・task-tag-bar が描画されること", () => {
+      const paneWithActivate = pane as unknown as {
+        handleActivateCell: (
+          taskId: number,
+          field: "status" | "label" | "dueDate" | "tags",
+        ) => void;
+      };
+
+      paneWithActivate.handleActivateCell(101, "label");
+      const labelHtml = flattenTemplate(pane.render());
+      expect(labelHtml).toContain("task-table-pane__label-dropdown");
+      expect(labelHtml).not.toContain("<datepicker-input");
+      expect(labelHtml).not.toContain("<task-tag-bar");
+
+      paneWithActivate.handleActivateCell(101, "dueDate");
+      const dueHtml = flattenTemplate(pane.render());
+      expect(dueHtml).toContain("<datepicker-input");
+      expect(dueHtml).not.toContain("task-table-pane__label-dropdown");
+      expect(dueHtml).not.toContain("<task-tag-bar");
+
+      paneWithActivate.handleActivateCell(101, "tags");
+      const tagsHtml = flattenTemplate(pane.render());
+      expect(tagsHtml).toContain("<task-tag-bar");
+      expect(tagsHtml).toContain(".targetTaskId=101");
+      expect(tagsHtml).not.toContain("<datepicker-input");
     });
 
     it("6-3. 各セル更新ハンドラーが taskTableController の対応更新メソッドを呼び出すこと", async () => {
@@ -598,6 +657,237 @@ describe("TaskTablePane Component", () => {
 
       await p.handleRowTagsUpdate(101, [10, 20]);
       expect(mockController.updateTaskTags).toHaveBeenCalledWith(101, [10, 20]);
+    });
+
+    it("6-4. 複数行存在する場合でも、アクティブ化した 1 行・1 セルのみに編集 UI が描画され、他行には軽量トリガーのみ描画されること", () => {
+      const row1 = createMockRow();
+      const row2 = createMockRow({
+        task: { ...createMockRow().task, id: 202, name: "2件目タスク" },
+      });
+      mockController.rows = [row1, row2];
+
+      const paneWithActivate = pane as unknown as {
+        handleActivateCell: (
+          taskId: number,
+          field: "status" | "label" | "dueDate" | "tags",
+        ) => void;
+      };
+      paneWithActivate.handleActivateCell(202, "dueDate");
+
+      const htmlStr = flattenTemplate(pane.render());
+      const datepickerMatches = htmlStr.match(/<datepicker-input\b/g) ?? [];
+      expect(datepickerMatches).toHaveLength(1);
+    });
+
+    it("6-5. 編集完了・deactivate・ポップオーバー本体閉鎖（wa-after-hide）でアクティブ状態が解除され、子ツールチップ由来の wa-after-hide では解除されないこと", async () => {
+      const paneCtrl = pane as unknown as {
+        activeEditCell: { taskId: number; field: string } | null;
+        handleActivateCell: (
+          taskId: number,
+          field: "status" | "label" | "dueDate" | "tags",
+        ) => void;
+        handleDeactivateCell: () => void;
+        handleEditPopupAfterHide: (e: Event) => void;
+        handleRowStatusUpdate: (id: number, code: 0 | 5 | 9) => Promise<void>;
+      };
+
+      paneCtrl.handleActivateCell(101, "status");
+      expect(paneCtrl.activeEditCell).toEqual({ taskId: 101, field: "status" });
+
+      await paneCtrl.handleRowStatusUpdate(101, 9);
+      expect(paneCtrl.activeEditCell).toBeNull();
+
+      paneCtrl.handleActivateCell(101, "tags");
+      const tooltipFakeOrigin = {
+        tagName: "WA-TOOLTIP",
+        classList: { contains: () => false },
+      };
+      paneCtrl.handleEditPopupAfterHide({
+        target: tooltipFakeOrigin,
+        currentTarget: tooltipFakeOrigin,
+        composedPath: () => [tooltipFakeOrigin],
+      } as unknown as Event);
+      expect(paneCtrl.activeEditCell).toEqual({
+        taskId: 101,
+        field: "tags",
+        tagPopoverMode: "add",
+      });
+
+      const popoverFakeOrigin = {
+        tagName: "WA-POPOVER",
+        classList: {
+          contains: (cls: string) => cls === "task-tag-bar__add-popover",
+        },
+      };
+      paneCtrl.handleEditPopupAfterHide({
+        target: popoverFakeOrigin,
+        currentTarget: popoverFakeOrigin,
+        composedPath: () => [popoverFakeOrigin],
+      } as unknown as Event);
+      expect(paneCtrl.activeEditCell).toBeNull();
+    });
+
+    it('6-6. 状態・ラベルのアクティブ時トリガーが非アクティブ時と同一の button.task-table-pane__inline-trigger 構造（slot="trigger" / --active）で描画され、アイコンとラベルの余白ずれが生じないこと', () => {
+      const paneCtrl = pane as unknown as {
+        handleActivateCell: (
+          taskId: number,
+          field: "status" | "label" | "dueDate" | "tags",
+        ) => void;
+      };
+
+      paneCtrl.handleActivateCell(101, "status");
+      const statusHtml = flattenTemplate(pane.render());
+      expect(statusHtml).toContain("task-table-pane__inline-trigger--active");
+      expect(statusHtml).toContain("task-table-pane__inline-content");
+      expect(statusHtml).not.toContain("task-table-pane__cell-trigger");
+      expect(statusHtml).not.toMatch(
+        /<wa-dropdown[^>]*class="[^"]*task-table-pane__status-dropdown[^"]*"[\s\S]*?<wa-button/,
+      );
+
+      paneCtrl.handleActivateCell(101, "label");
+      const labelHtml = flattenTemplate(pane.render());
+      expect(labelHtml).toContain("task-table-pane__inline-trigger--active");
+      expect(labelHtml).not.toContain("task-table-pane__cell-trigger");
+      expect(labelHtml).not.toMatch(
+        /<wa-dropdown[^>]*class="[^"]*task-table-pane__label-dropdown[^"]*"[\s\S]*?<wa-button/,
+      );
+    });
+
+    it("6-7. セルアクティブ化トリガーのクリック時に stopPropagation() が呼ばれ、openShadowPopover が popover.updateComplete を待機してから show() を実行すること", async () => {
+      const clickHandlers: Array<(e: Event) => void> = [];
+      const collectListeners = (node: unknown): void => {
+        if (!node || typeof node !== "object") return;
+        const tpl = node as { values?: unknown[] };
+        if (!Array.isArray(tpl.values)) return;
+        for (const v of tpl.values) {
+          if (typeof v === "function") {
+            clickHandlers.push(v as (e: Event) => void);
+          } else if (Array.isArray(v)) {
+            v.forEach(collectListeners);
+          } else {
+            collectListeners(v);
+          }
+        }
+      };
+
+      const row = createMockRow({
+        tags: [
+          {
+            id: 1,
+            name: "長いタグ名サンプル1",
+            variant: "neutral",
+            description: "",
+          },
+          {
+            id: 2,
+            name: "長いタグ名サンプル2",
+            variant: "neutral",
+            description: "",
+          },
+          {
+            id: 3,
+            name: "長いタグ名サンプル3",
+            variant: "neutral",
+            description: "",
+          },
+          {
+            id: 4,
+            name: "長いタグ名サンプル4",
+            variant: "neutral",
+            description: "",
+          },
+          {
+            id: 5,
+            name: "長いタグ名サンプル5",
+            variant: "neutral",
+            description: "",
+          },
+          {
+            id: 6,
+            name: "長いタグ名サンプル6",
+            variant: "neutral",
+            description: "",
+          },
+        ],
+      });
+      const onActivateCell = vi.fn();
+      const rowTemplate = renderTaskTableRow(row, {
+        labels: [],
+        selectedIds: new Set(),
+        activeEditCell: null,
+        onToggleRowSelect: vi.fn(),
+        onBookmarkClick: vi.fn(),
+        onOpenTask: vi.fn(),
+        onActivateCell,
+        onDeactivateCell: vi.fn(),
+        onEditPopupAfterHide: vi.fn(),
+        onRowStatusUpdate: vi.fn(),
+        onRowLabelUpdate: vi.fn(),
+        onRowDueDateUpdate: vi.fn(),
+        onRowTagsUpdate: vi.fn(),
+      });
+      collectListeners(rowTemplate);
+
+      const activateFns = clickHandlers.filter((fn) =>
+        fn.toString().includes("onActivateCell"),
+      );
+      expect(activateFns).toHaveLength(6);
+
+      for (const fn of activateFns) {
+        const stopPropagation = vi.fn();
+        fn({ stopPropagation } as unknown as Event);
+        expect(stopPropagation).toHaveBeenCalledTimes(1);
+      }
+      expect(onActivateCell).toHaveBeenCalledTimes(6);
+
+      const events: string[] = [];
+      let resolvePopoverUpdate!: (v: boolean) => void;
+      const popoverUpdatePromise = new Promise<boolean>((resolve) => {
+        resolvePopoverUpdate = resolve;
+      });
+      const fakePopover = {
+        updateComplete: popoverUpdatePromise.then((v) => {
+          events.push("popover.updateComplete");
+          return v;
+        }),
+        show: vi.fn(async () => {
+          events.push("popover.show");
+        }),
+      };
+      const fakeHost = {
+        updateComplete: Promise.resolve(true).then((v) => {
+          events.push("host.updateComplete");
+          return v;
+        }),
+        renderRoot: {
+          querySelector: vi.fn().mockReturnValue(fakePopover),
+        },
+      };
+      Object.defineProperty(pane, "renderRoot", {
+        value: { querySelector: vi.fn().mockReturnValue(fakeHost) },
+        configurable: true,
+      });
+
+      const paneInternal = pane as unknown as {
+        openShadowPopover: (
+          hostSelector: string,
+          popoverSelector: string,
+        ) => Promise<void>;
+      };
+      const openPromise = paneInternal.openShadowPopover(
+        ".task-table-pane__due-input--active",
+        "#calendar-popover",
+      );
+      await Promise.resolve();
+      expect(fakePopover.show).not.toHaveBeenCalled();
+
+      resolvePopoverUpdate(true);
+      await openPromise;
+      expect(events).toEqual([
+        "host.updateComplete",
+        "popover.updateComplete",
+        "popover.show",
+      ]);
     });
   });
 });
