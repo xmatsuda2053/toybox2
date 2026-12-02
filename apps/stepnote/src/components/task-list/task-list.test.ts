@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import type { TaskListController } from "@/controllers/task-list.controller.js";
+import type { QuickAccessController } from "@/controllers/quick-access.controller.js";
 import { TaskList } from "./task-list.js";
 
 /**
@@ -21,9 +22,10 @@ import { TaskList } from "./task-list.js";
  *    - [ ] 3-1. 検索部に共通部品 search-input がレンダリングされること
  *    - [ ] 3-2. search-input にサイズ属性（s）が指定されていること
  *
- * 4. リスト部（List）における仮想スクロールコンテナ
- *    - [ ] 4-1. リスト部内に仮想スクロール要素（lit-virtualizer）がレンダリングされること
+ * 4. リスト部（List）における repeat 描画と通常スクロールコンテナ
+ *    - [ ] 4-1. リスト部内に lit-virtualizer が使用されず、.task-list__items 内に repeat（task.id キー指定）でタスク要素がレンダリングされること
  *    - [ ] 4-2. タスクが0件のとき、空状態を示す要素（task-list__empty）がレンダリングされること
+ *    - [ ] 4-3. task-list.scss に .task-list__items が定義され、旧 .task-list__virtualizer や高さ固定用のスタイルが残存しないこと
  *
  * 5. BEM設計およびSCSSスタイルの検証
  *    - [ ] 5-1. SCSSスタイルシート（task-list.scss）が存在し、ルートブロック .task-list および主要要素のBEMセレクタが定義されていること
@@ -47,14 +49,17 @@ import { TaskList } from "./task-list.js";
  *    - [ ] 8-1. タスクが存在する場合、リスト部に task-list-item がレンダリングされること
  *    - [ ] 8-2. handleTaskSelect 実行時に taskListController.selectTask および taskController.setTaskId が呼び出されること
  *    - [ ] 8-3. handleBookmarkToggle 実行時に taskListController.toggleBookmark が呼び出されること
+ *    - [ ] 8-4. タスク一覧がフィルタ結果等で件数減少・増加・並び替えを伴って更新された場合、新しい全件分の task-list-item のみが漏れなくレンダリングされること
  *
  * 9. 検索入力連動（Search Input Integration）
  *    - [ ] 9-1. search-input の search-input カスタムイベント発火時に handleSearchInput が呼ばれ、taskListController.setSearchKeyword が呼び出されること
  *    - [ ] 9-2. 検索キーワードのクリア時（keyword: ""）にも taskListController.setSearchKeyword が呼び出され、検索条件がリセットされること
+ *    - [ ] 9-3. handleSearchInput 実行時、taskListController が注入されている場合は末尾で重複した requestUpdate() を呼び出さないこと
  *
  * 10. QuickAccess 状態連携（QuickAccess Context Integration）
  *    - [ ] 10-1. quickAccessController が注入された際、その状態が taskListController.setQuickAccessFilter に同期されること
  *    - [ ] 10-2. quickAccessController の状態変更リスナーが発火した際、最新状態が taskListController へ反映されること
+ *    - [ ] 10-3. quickAccessController の状態変更リスナー発火時、taskListController が注入されている場合は非同期フィルタ完了前の先行 requestUpdate() を呼び出さないこと
  *
  * 11. 内部描画メソッド分割（renderFiscalYearDropdown）の検証
  *    - [ ] 11-1. renderFiscalYearDropdown により年度選択ドロップダウンが正しくレンダリングされること
@@ -74,6 +79,36 @@ import { TaskList } from "./task-list.js";
  *    - [ ] 14-6. task-list.scss に .task-list__btn-sort が定義されていること
  *
  */
+
+interface RepeatDirectiveNode {
+  _$litDirective$?: unknown;
+  values?: unknown[];
+}
+
+function findRepeatDirective(node: unknown): RepeatDirectiveNode | null {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findRepeatDirective(child);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (typeof node !== "object" || node === null) return null;
+  if ("_$litDirective$" in node) {
+    const values = (node as RepeatDirectiveNode).values;
+    if (
+      Array.isArray(values) &&
+      values.length >= 3 &&
+      Array.isArray(values[0]) &&
+      typeof values[1] === "function" &&
+      typeof values[2] === "function"
+    ) {
+      return node as RepeatDirectiveNode;
+    }
+  }
+  const values = (node as { values?: unknown[] }).values;
+  return Array.isArray(values) ? findRepeatDirective(values) : null;
+}
 
 describe("TaskList Component (Task List ドメイン独立化)", () => {
   let element: TaskList;
@@ -139,30 +174,45 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
     });
   });
 
-  describe("4. リスト部（List）における仮想スクロールコンテナ", () => {
-    it("4-1. リスト部内に仮想スクロール要素（lit-virtualizer）がレンダリングされること", () => {
-      element.tasks = [
-        {
-          id: 1,
-          name: "テストタスク",
-          dueDate: new Date(2026, 3, 1),
-          fiscalYear: 2026,
-          labelId: 1,
-          statusCode: 0,
-          bookmark: false,
-          contacts: [],
-          description: "",
-          selected: false,
-        },
-      ];
-      const htmlStr = flattenTemplate(element.render());
-      expect(htmlStr).toContain("lit-virtualizer");
+  describe("4. リスト部（List）における repeat 描画と通常スクロールコンテナ", () => {
+    it("4-1. リスト部内に lit-virtualizer が使用されず、.task-list__items 内に repeat（task.id キー指定）でタスク要素がレンダリングされること", () => {
+      const sampleTask = {
+        id: 101,
+        name: "テストタスク",
+        dueDate: new Date(2026, 3, 1),
+        fiscalYear: 2026,
+        labelId: 1,
+        statusCode: 0 as const,
+        bookmark: false,
+        contacts: [],
+        description: "",
+        selected: false,
+      };
+      element.tasks = [sampleTask];
+      const tpl = element.render();
+      const htmlStr = flattenTemplate(tpl);
+      expect(htmlStr).not.toContain("lit-virtualizer");
+      expect(htmlStr).toContain("task-list__items");
+
+      const repeatNode = findRepeatDirective(tpl);
+      expect(repeatNode).not.toBeNull();
+      const keyFn = repeatNode!.values![1] as (
+        task: typeof sampleTask,
+      ) => unknown;
+      expect(keyFn(sampleTask)).toBe(101);
     });
 
     it("4-2. タスクが0件のとき、空状態を示す要素（task-list__empty）がレンダリングされること", () => {
       element.tasks = [];
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain("task-list__empty");
+    });
+
+    it("4-3. task-list.scss に .task-list__items が定義され、旧 .task-list__virtualizer が残存しないこと", () => {
+      const scssPath = new URL("./task-list.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+      expect(scssContent).toContain("&__items");
+      expect(scssContent).not.toContain("&__virtualizer");
     });
   });
 
@@ -190,7 +240,9 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
       const scssContent = fs.readFileSync(scssPath, "utf-8");
       const rootBlockMatch = scssContent.match(/\.task-list\s*\{[\s\S]*?\n\}/);
       expect(rootBlockMatch).not.toBeNull();
-      expect(rootBlockMatch![0]).toMatch(/min-width:\s*var\(--stepnote-pane-task-list-width,\s*290px\)/);
+      expect(rootBlockMatch![0]).toMatch(
+        /min-width:\s*var\(--stepnote-pane-task-list-width,\s*290px\)/,
+      );
     });
 
     it("5-4. テンプレートおよびSCSSから旧クラス名（pane-task-list*）が完全に排除されていること", () => {
@@ -206,7 +258,9 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
     it("5-5. 検索エリア（task-list__search）に境界線（border-bottom）が設定されておらず、一覧リストと一体感のあるデザインになっていること", () => {
       const scssPath = new URL("./task-list.scss", import.meta.url);
       const scssContent = fs.readFileSync(scssPath, "utf-8");
-      const searchBlockMatch = scssContent.match(/&__search\s*\{[\s\S]*?\n\s*\}/);
+      const searchBlockMatch = scssContent.match(
+        /&__search\s*\{[\s\S]*?\n\s*\}/,
+      );
       expect(searchBlockMatch).not.toBeNull();
       expect(searchBlockMatch![0]).not.toContain("border-bottom");
     });
@@ -220,10 +274,12 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
   });
 
   describe("7. 年度指定・年度フィルタリング", () => {
-    it("7-1. ヘッダ部に年度選択ドロップダウン（wa-dropdown）がレンダリングされ、年度指定ボタン（task-list__btn-year）がトリガー（slot=\"trigger\"）として配置されること", () => {
+    it('7-1. ヘッダ部に年度選択ドロップダウン（wa-dropdown）がレンダリングされ、年度指定ボタン（task-list__btn-year）がトリガー（slot="trigger"）として配置されること', () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain("wa-dropdown");
-      expect(htmlStr).toMatch(/<wa-button[^>]*class="[^"]*task-list__btn-year[^"]*"[^>]*slot="trigger"/);
+      expect(htmlStr).toMatch(
+        /<wa-button[^>]*class="[^"]*task-list__btn-year[^"]*"[^>]*slot="trigger"/,
+      );
     });
 
     it("7-2. 年度ドロップダウン内に getFiscalYearRange() に基づく年度項目（wa-dropdown-item）がレンダリングされること", () => {
@@ -233,20 +289,26 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
       expect(htmlStr).toContain("2026年度");
     });
 
-    it("7-3. 現在選択中の年度に対応する wa-dropdown-item に type=\"checkbox\" および checked が適用されること", () => {
+    it('7-3. 現在選択中の年度に対応する wa-dropdown-item に type="checkbox" および checked が適用されること', () => {
       element.fiscalYear = 2026;
       const htmlStr = flattenTemplate(element.render());
-      expect(htmlStr).toMatch(/<wa-dropdown-item[^>]*value="2026"[^>]*type="checkbox"[^>]*\bchecked\b/);
+      expect(htmlStr).toMatch(
+        /<wa-dropdown-item[^>]*value="2026"[^>]*type="checkbox"[^>]*\bchecked\b/,
+      );
     });
 
-    it("7-4. 年度選択ボタンのツールチップに trigger=\"hover\" が設定されていること", () => {
+    it('7-4. 年度選択ボタンのツールチップに trigger="hover" が設定されていること', () => {
       const htmlStr = flattenTemplate(element.render());
-      expect(htmlStr).toMatch(/<wa-tooltip[^>]*for="task-list-btn-year"[^>]*trigger="hover"/);
+      expect(htmlStr).toMatch(
+        /<wa-tooltip[^>]*for="task-list-btn-year"[^>]*trigger="hover"/,
+      );
     });
 
     it("7-5. ドロップダウンでの年度選択イベント発生時に handleFiscalYearSelect により年度が更新され、fiscal-year-change イベントがディスパッチされること", () => {
       let dispatchedYear: number | undefined;
-      element.addEventListener("fiscal-year-change", ((e: CustomEvent<{ fiscalYear: number }>) => {
+      element.addEventListener("fiscal-year-change", ((
+        e: CustomEvent<{ fiscalYear: number }>,
+      ) => {
         dispatchedYear = e.detail?.fiscalYear;
       }) as EventListener);
 
@@ -350,7 +412,70 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
 
       await element.handleBookmarkToggle(fakeCustomEvent);
 
-      expect(fakeTaskListController.toggleBookmark).toHaveBeenCalledWith(42, true);
+      expect(fakeTaskListController.toggleBookmark).toHaveBeenCalledWith(
+        42,
+        true,
+      );
+    });
+
+    it("8-4. タスク一覧がフィルタ結果等で件数減少・増加・並び替えを伴って更新された場合、新しい全件分の task-list-item のみが漏れなくレンダリングされること", () => {
+      const task1 = {
+        id: 1,
+        name: "タスクA",
+        statusCode: 0 as const,
+        dueDate: new Date("2026-05-01"),
+        contacts: [],
+        description: "",
+        fiscalYear: 2026,
+        labelId: 1,
+        bookmark: false,
+        selected: false,
+      };
+      const task2 = {
+        id: 2,
+        name: "タスクB",
+        statusCode: 5 as const,
+        dueDate: new Date("2026-05-02"),
+        contacts: [],
+        description: "",
+        fiscalYear: 2026,
+        labelId: 1,
+        bookmark: true,
+        selected: false,
+      };
+      const task3 = {
+        id: 3,
+        name: "タスクC",
+        statusCode: 9 as const,
+        dueDate: new Date("2026-05-03"),
+        contacts: [],
+        description: "",
+        fiscalYear: 2026,
+        labelId: 1,
+        bookmark: false,
+        selected: false,
+      };
+
+      element.tasks = [task1, task2, task3];
+      let htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toMatch(/data-task-id=["']?1["']?/);
+      expect(htmlStr).toMatch(/data-task-id=["']?2["']?/);
+      expect(htmlStr).toMatch(/data-task-id=["']?3["']?/);
+
+      // フィルタによる件数減少（2番のみ残存）
+      element.tasks = [task2];
+      htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).not.toMatch(/data-task-id=["']?1["']?(?=\s|>)/);
+      expect(htmlStr).toMatch(/data-task-id=["']?2["']?/);
+      expect(htmlStr).not.toMatch(/data-task-id=["']?3["']?(?=\s|>)/);
+
+      // フィルタ解除・並び替え（3番 → 1番の順）
+      element.tasks = [task3, task1];
+      htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).not.toMatch(/data-task-id=["']?2["']?(?=\s|>)/);
+      expect(htmlStr.search(/data-task-id=["']?3["']?/)).toBeLessThan(
+        htmlStr.search(/data-task-id=["']?1["']?/),
+      );
     });
   });
 
@@ -371,7 +496,9 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
       await element.handleSearchInput(event);
 
       expect(element.searchKeyword).toBe("test");
-      expect(fakeTaskListController.setSearchKeyword).toHaveBeenCalledWith("test");
+      expect(fakeTaskListController.setSearchKeyword).toHaveBeenCalledWith(
+        "test",
+      );
     });
 
     it("9-2. 検索キーワードのクリア時（keyword: ''）にも taskListController.setSearchKeyword が呼び出され、検索条件がリセットされること", async () => {
@@ -392,6 +519,31 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
 
       expect(element.searchKeyword).toBe("");
       expect(fakeTaskListController.setSearchKeyword).toHaveBeenCalledWith("");
+    });
+
+    it("9-3. handleSearchInput 実行時、taskListController が注入されている場合は末尾で重複した requestUpdate() を呼び出さないこと", async () => {
+      const fakeTaskListController = {
+        setSearchKeyword: vi.fn().mockResolvedValue(undefined),
+        subscribe: vi.fn(() => vi.fn()),
+        state: [],
+        fiscalYear: 2026,
+      };
+      element.taskListController =
+        fakeTaskListController as unknown as TaskListController;
+      const requestUpdateSpy = vi.spyOn(element, "requestUpdate");
+      requestUpdateSpy.mockClear();
+
+      const event = new CustomEvent("search-input", {
+        detail: { value: "abc", keyword: "abc" },
+      });
+      await element.handleSearchInput(event);
+
+      // this.searchKeyword = "abc" によるリアクティブ更新（propertyName = "searchKeyword"）のみ発生し、
+      // 引数なしの強制 requestUpdate() は重複呼び出しされないこと
+      const manualCalls = requestUpdateSpy.mock.calls.filter(
+        (args) => args.length === 0,
+      );
+      expect(manualCalls).toHaveLength(0);
     });
   });
 
@@ -449,6 +601,40 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
         fakeQuickAccessController.state,
       );
     });
+
+    it("10-3. quickAccessController の状態変更リスナー発火時、taskListController が注入されている場合は非同期フィルタ完了前の先行 requestUpdate() を呼び出さないこと", () => {
+      const fakeTaskListController = {
+        setQuickAccessFilter: vi.fn().mockResolvedValue(undefined),
+        subscribe: vi.fn(() => vi.fn()),
+        state: [],
+        fiscalYear: 2026,
+      };
+      element.taskListController =
+        fakeTaskListController as unknown as TaskListController;
+
+      let subscriberCallback: (() => void) | undefined;
+      const fakeQuickAccessController = {
+        state: { isBookmarkSelected: false },
+        subscribe: vi.fn((listener) => {
+          subscriberCallback = listener;
+          return vi.fn();
+        }),
+      };
+
+      element.quickAccessController =
+        fakeQuickAccessController as unknown as QuickAccessController;
+      fakeTaskListController.setQuickAccessFilter.mockClear();
+      const requestUpdateSpy = vi.spyOn(element, "requestUpdate");
+      requestUpdateSpy.mockClear();
+
+      fakeQuickAccessController.state = { isBookmarkSelected: true };
+      subscriberCallback?.();
+
+      expect(fakeTaskListController.setQuickAccessFilter).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(requestUpdateSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe("11. 内部描画メソッド分割（renderFiscalYearDropdown）の検証", () => {
@@ -500,7 +686,9 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
 
     it("13-2. renderTaskItem 呼び出し時に tagsController からタスクの tagIds に対応するタグ一覧が取得されバインドされること", () => {
       const fakeTaskListController = {
-        state: [{ id: 10, name: "テストタスク", fiscalYear: 2026, tagIds: [1, 2] }],
+        state: [
+          { id: 10, name: "テストタスク", fiscalYear: 2026, tagIds: [1, 2] },
+        ],
         getTaskIssueCount: vi.fn().mockReturnValue({ done: 0, total: 0 }),
         subscribe: vi.fn(() => vi.fn()),
       };

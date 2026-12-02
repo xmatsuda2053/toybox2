@@ -44,6 +44,7 @@ import { TaskListItem } from "./task-list-item.js";
  *    - 5-6. 基本色（ボーダー、サーフェス、テキスト、ニュートラル背景、ホバー色）に直値カラーフォールバックが含まれず、セマンティックトークン（var(--wa-color-*)）が指定されていること
  *    - 5-7. 状態アイコン・ブックマーク・期限アイコン・選択境界線において、アクセント・状態カラーのフォールバック直値が一切含まれず、セマンティックトークンで定義されていること
  *    - 5-8. task-list-item.scss 全体においてハードコードされたカラーコード（#[0-9a-fA-F]{3,8}, rgba(...)）が 0 件（完全ゼロ）であること
+ *    - 5-9. task-list-item.scss の :host に content-visibility: auto および contain-intrinsic-size が設定されていること
  */
 describe("TaskListItem Component", () => {
   let element: TaskListItem;
@@ -87,24 +88,36 @@ describe("TaskListItem Component", () => {
   describe("2. 1行目（ヘッダ部: アイコン、タスク名、Issue件数）", () => {
     it("2-1. ステータスコードに応じたアイコンがレンダリングされること", () => {
       element.task = { ...baseTask, statusCode: 0 };
-      expect(flattenTemplate(element.render())).toContain("circle-stop-solid-full");
+      expect(flattenTemplate(element.render())).toContain(
+        "circle-stop-solid-full",
+      );
 
       element.task = { ...baseTask, statusCode: 5 };
-      expect(flattenTemplate(element.render())).toContain("circle-play-solid-full");
+      expect(flattenTemplate(element.render())).toContain(
+        "circle-play-solid-full",
+      );
 
       element.task = { ...baseTask, statusCode: 9 };
-      expect(flattenTemplate(element.render())).toContain("circle-check-solid-full");
+      expect(flattenTemplate(element.render())).toContain(
+        "circle-check-solid-full",
+      );
     });
 
     it("2-2. ステータスコードに応じたステータスアイコン修飾子クラスが付与されること", () => {
       element.task = { ...baseTask, statusCode: 0 };
-      expect(flattenTemplate(element.render())).toContain("task-list-item__status-icon--pending");
+      expect(flattenTemplate(element.render())).toContain(
+        "task-list-item__status-icon--pending",
+      );
 
       element.task = { ...baseTask, statusCode: 5 };
-      expect(flattenTemplate(element.render())).toContain("task-list-item__status-icon--progress");
+      expect(flattenTemplate(element.render())).toContain(
+        "task-list-item__status-icon--progress",
+      );
 
       element.task = { ...baseTask, statusCode: 9 };
-      expect(flattenTemplate(element.render())).toContain("task-list-item__status-icon--done");
+      expect(flattenTemplate(element.render())).toContain(
+        "task-list-item__status-icon--done",
+      );
     });
 
     it("2-3. タスク名（.task-list-item__title）が正しく描画されること", () => {
@@ -130,7 +143,9 @@ describe("TaskListItem Component", () => {
 
     it("2-5. issuesDueInfo が設定されている場合、1行目の進捗部分内に期限アイコンおよび修飾子クラスがレンダリングされること（未設定時は非表示）", () => {
       // 未設定時はアイコンが存在しないこと
-      expect(flattenTemplate(element.render())).not.toContain("task-list-item__issues-due-icon");
+      expect(flattenTemplate(element.render())).not.toContain(
+        "task-list-item__issues-due-icon",
+      );
 
       // 設定時（overdue）
       element.issuesDueInfo = { icon: "fire-solid-full", status: "overdue" };
@@ -149,9 +164,14 @@ describe("TaskListItem Component", () => {
       expect(asapHtml).toContain("triangle-exclamation-solid-full");
 
       // 設定時（upcoming）
-      element.issuesDueInfo = { icon: "calendar-solid-full", status: "upcoming" };
+      element.issuesDueInfo = {
+        icon: "calendar-solid-full",
+        status: "upcoming",
+      };
       const upcomingHtml = flattenTemplate(element.render());
-      expect(upcomingHtml).toContain("task-list-item__issues-due-icon--upcoming");
+      expect(upcomingHtml).toContain(
+        "task-list-item__issues-due-icon--upcoming",
+      );
       expect(upcomingHtml).toContain("calendar-solid-full");
     });
   });
@@ -202,7 +222,7 @@ describe("TaskListItem Component", () => {
       expect(htmlStr).toContain("<wa-divider");
       expect(htmlStr).toContain('orientation="vertical"');
       expect(htmlStr).toContain("task-list-item__divider");
-      expect(htmlStr).not.toContain("task-list-item__divider\">|");
+      expect(htmlStr).not.toContain('task-list-item__divider">|');
     });
 
     it("3-7. 期限情報表示において、期限アイコン（.task-list-item__due-icon）が期限日（.task-list-item__due-date）の直前に配置されていること", () => {
@@ -260,7 +280,10 @@ describe("TaskListItem Component", () => {
     it("4-2. ブックマークボタンのクリック時に event.stopPropagation() が実行され、bookmark-toggle カスタムイベントがディスパッチされること", () => {
       const bookmarkMock = vi.fn();
       element.addEventListener("bookmark-toggle", (e: Event) => {
-        const customEvent = e as CustomEvent<{ taskId: number; bookmark: boolean }>;
+        const customEvent = e as CustomEvent<{
+          taskId: number;
+          bookmark: boolean;
+        }>;
         bookmarkMock(customEvent.detail);
       });
 
@@ -273,13 +296,17 @@ describe("TaskListItem Component", () => {
 
       expect(stopPropagationMock).toHaveBeenCalledTimes(1);
       expect(bookmarkMock).toHaveBeenCalledTimes(1);
-      expect(bookmarkMock).toHaveBeenCalledWith({ taskId: 101, bookmark: false });
+      expect(bookmarkMock).toHaveBeenCalledWith({
+        taskId: 101,
+        bookmark: false,
+      });
     });
   });
 
   describe("5. BEM設計およびSCSSスタイルの検証", () => {
     it("5-1. SCSSスタイルシート（task-list-item.scss）が存在し、ルートブロックおよび主要BEMセレクタが定義されていること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
@@ -293,17 +320,21 @@ describe("TaskListItem Component", () => {
     });
 
     it("5-2. テーマ切替トランジション等のCSS変数指定（var(--stepnote-transition-theme)）が定義されていること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
           : scssPath;
       const content = fs.readFileSync(normalizedPath, "utf-8");
-      expect(content).toMatch(/var\(--stepnote-transition-theme\)|@include\s+theme-transition/);
+      expect(content).toMatch(
+        /var\(--stepnote-transition-theme\)|@include\s+theme-transition/,
+      );
     });
 
     it("5-3. 垂直ディバイダー（.task-list-item__divider）に選択時でも視認可能なカラー（--wa-color-text-quiet）と高さが定義されていること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
@@ -313,7 +344,8 @@ describe("TaskListItem Component", () => {
     });
 
     it("5-4. task-list-item.scss に !important 宣言が一切含まれていないこと", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
@@ -323,17 +355,21 @@ describe("TaskListItem Component", () => {
     });
 
     it("5-5. ブックマークアイコンのアクティブ状態に !important を用いずカラーが定義されていること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
           : scssPath;
       const content = fs.readFileSync(normalizedPath, "utf-8");
-      expect(content).toMatch(/\.task-list-item__btn-bookmark--active\s*\{[^}]*color:\s*var\(--quick-access-icon-active-bookmark\);[^}]*\}/);
+      expect(content).toMatch(
+        /\.task-list-item__btn-bookmark--active\s*\{[^}]*color:\s*var\(--quick-access-icon-active-bookmark\);[^}]*\}/,
+      );
     });
 
     it("5-6. 基本色（ボーダー、サーフェス、テキスト、ニュートラル背景、ホバー色）に直値カラーフォールバックが含まれず、セマンティックトークン（var(--wa-color-*)）が指定されていること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
@@ -353,17 +389,28 @@ describe("TaskListItem Component", () => {
         expect(content).not.toContain(col);
       }
 
-      expect(content).toMatch(/border:\s*1px solid var\(--wa-color-surface-border\);/);
-      expect(content).toMatch(/background-color:\s*var\(--wa-color-surface-default\);/);
+      expect(content).toMatch(
+        /border:\s*1px solid var\(--wa-color-surface-border\);/,
+      );
+      expect(content).toMatch(
+        /background-color:\s*var\(--wa-color-surface-default\);/,
+      );
       expect(content).toMatch(/color:\s*var\(--wa-color-text-normal\);/);
-      expect(content).toMatch(/background-color:\s*var\(--wa-color-neutral-fill-quiet\);/);
-      expect(content).toMatch(/background-color:\s*var\(--wa-color-neutral-fill-normal\);/);
-      expect(content).toMatch(/background-color:\s*var\(--wa-color-neutral-fill-normal-hover\);/);
+      expect(content).toMatch(
+        /background-color:\s*var\(--wa-color-neutral-fill-quiet\);/,
+      );
+      expect(content).toMatch(
+        /background-color:\s*var\(--wa-color-neutral-fill-normal\);/,
+      );
+      expect(content).toMatch(
+        /background-color:\s*var\(--wa-color-neutral-fill-normal-hover\);/,
+      );
       expect(content).toMatch(/color:\s*var\(--wa-color-text-quiet\);/);
     });
 
     it("5-7. 状態アイコン・ブックマーク・期限アイコン・選択境界線において、アクセント・状態カラーのフォールバック直値が一切含まれず、セマンティックトークンで定義されていること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
@@ -384,25 +431,46 @@ describe("TaskListItem Component", () => {
       }
 
       expect(content).toMatch(/border-color:\s*var\(--wa-color-brand-60\);/);
-      expect(content).toMatch(/border-left:\s*3px solid var\(--wa-color-brand-60\);/);
+      expect(content).toMatch(
+        /border-left:\s*3px solid var\(--wa-color-brand-60\);/,
+      );
       expect(content).toMatch(/color:\s*var\(--quick-access-icon-pending\);/);
       expect(content).toMatch(/color:\s*var\(--quick-access-icon-progress\);/);
       expect(content).toMatch(/color:\s*var\(--quick-access-icon-done\);/);
-      expect(content).toMatch(/color:\s*var\(--quick-access-icon-active-bookmark\);/);
+      expect(content).toMatch(
+        /color:\s*var\(--quick-access-icon-active-bookmark\);/,
+      );
       expect(content).toMatch(/color:\s*var\(--quick-access-icon-overdue\);/);
       expect(content).toMatch(/color:\s*var\(--quick-access-icon-asap\);/);
       expect(content).toMatch(/color:\s*var\(--quick-access-icon-upcoming\);/);
     });
 
     it("5-8. task-list-item.scss 全体においてハードコードされたカラーコード（#[0-9a-fA-F]{3,8}, rgba(...)）が 0 件（完全ゼロ）であること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
           : scssPath;
       const content = fs.readFileSync(normalizedPath, "utf-8");
-      const colorMatches = content.match(/(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\))/g);
+      const colorMatches = content.match(
+        /(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\))/g,
+      );
       expect(colorMatches).toBeNull();
+    });
+
+    it("5-9. task-list-item.scss の :host に content-visibility: auto および contain-intrinsic-size が設定されていること", () => {
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
+      const normalizedPath =
+        process.platform === "win32" && scssPath.startsWith("/")
+          ? scssPath.slice(1)
+          : scssPath;
+      const content = fs.readFileSync(normalizedPath, "utf-8");
+      const hostMatch = content.match(/:host\s*\{[\s\S]*?\n\}/);
+      expect(hostMatch).not.toBeNull();
+      expect(hostMatch![0]).toContain("content-visibility: auto;");
+      expect(hostMatch![0]).toMatch(/contain-intrinsic-size:\s*auto\s+\d+px;/);
     });
   });
 
@@ -464,9 +532,24 @@ describe("TaskListItem Component", () => {
 
     it("7-3. タグが多く1行に収まらない場合、+N 省略表示（.task-list-item__tags-overflow）が描画されること", () => {
       element.tags = [
-        { id: 1, name: "非常に長いタグ名その一", description: "", variant: "brand" },
-        { id: 2, name: "非常に長いタグ名その二", description: "", variant: "danger" },
-        { id: 3, name: "非常に長いタグ名その三", description: "", variant: "success" },
+        {
+          id: 1,
+          name: "非常に長いタグ名その一",
+          description: "",
+          variant: "brand",
+        },
+        {
+          id: 2,
+          name: "非常に長いタグ名その二",
+          description: "",
+          variant: "danger",
+        },
+        {
+          id: 3,
+          name: "非常に長いタグ名その三",
+          description: "",
+          variant: "success",
+        },
       ];
       const htmlStr = flattenTemplate(element.render());
 
@@ -475,26 +558,50 @@ describe("TaskListItem Component", () => {
     });
 
     it("7-4. task-list-item.scss において .task-list-item__row--tags に固定高さが定義され、カラー直値と!importantが0件であること", () => {
-      const scssPath = new URL("./task-list-item.scss", import.meta.url).pathname;
+      const scssPath = new URL("./task-list-item.scss", import.meta.url)
+        .pathname;
       const normalizedPath =
         process.platform === "win32" && scssPath.startsWith("/")
           ? scssPath.slice(1)
           : scssPath;
       const content = fs.readFileSync(normalizedPath, "utf-8");
 
-      expect(content).toMatch(/\.task-list-item__row--tags\s*\{[^}]*height:\s*\d+px;/);
+      expect(content).toMatch(
+        /\.task-list-item__row--tags\s*\{[^}]*height:\s*\d+px;/,
+      );
       expect(content).toContain("@include stepnote-tag-styles;");
-      expect(content).toMatch(/\.task-list-item__tag,\s*\.task-list-item__tags-overflow\s*\{[^}]*height:\s*20px;/);
-      expect(content).toMatch(/\.task-list-item__tag,\s*\.task-list-item__tags-overflow\s*\{[^}]*border-width:\s*0;/);
+      expect(content).toMatch(
+        /\.task-list-item__tag,\s*\.task-list-item__tags-overflow\s*\{[^}]*height:\s*20px;/,
+      );
+      expect(content).toMatch(
+        /\.task-list-item__tag,\s*\.task-list-item__tags-overflow\s*\{[^}]*border-width:\s*0;/,
+      );
       expect(content).not.toContain("!important");
-      expect(content.match(/(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\))/g)).toBeNull();
+      expect(
+        content.match(/(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\))/g),
+      ).toBeNull();
     });
 
     it("7-5. タグおよびオーバーフローバッジが appearance='filled' と stepnote-tag クラスを持ち、拡張色(purple)にも対応すること", () => {
       element.tags = [
-        { id: 1, name: "非常に長いタグ名その一", description: "", variant: "purple" as never },
-        { id: 2, name: "非常に長いタグ名その二", description: "", variant: "brand" },
-        { id: 3, name: "非常に長いタグ名その三", description: "", variant: "danger" },
+        {
+          id: 1,
+          name: "非常に長いタグ名その一",
+          description: "",
+          variant: "purple" as never,
+        },
+        {
+          id: 2,
+          name: "非常に長いタグ名その二",
+          description: "",
+          variant: "brand",
+        },
+        {
+          id: 3,
+          name: "非常に長いタグ名その三",
+          description: "",
+          variant: "danger",
+        },
       ];
       const htmlStr = flattenTemplate(element.render());
 

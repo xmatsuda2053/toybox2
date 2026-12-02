@@ -1,7 +1,7 @@
 import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
 import { consume } from "@lit/context";
-import "@lit-labs/virtualizer";
 import "@shared/components";
 import type { SearchInputEventDetail } from "@shared/components";
 import {
@@ -37,7 +37,7 @@ import taskListStyles from "./task-list.scss?inline";
  * Task List コンポーネント (TaskList)
  *
  * タスク一覧領域を担当する。
- * ヘッダ部（タイトル・年度指定・追加）、検索部（search-input）、リスト部（lit-virtualizer）
+ * ヘッダ部（タイトル・年度指定・追加）、検索部（search-input）、リスト部（repeat）
  * の3つの領域で構成される。
  *
  * @export
@@ -113,7 +113,9 @@ export class TaskList extends WithTagsController(
       controller,
       () => {
         this.syncQuickAccessFilter();
-        this.requestUpdate();
+        if (!this.taskListController) {
+          this.requestUpdate();
+        }
       },
     );
     this.syncQuickAccessFilter();
@@ -261,6 +263,7 @@ export class TaskList extends WithTagsController(
     this.searchKeyword = keyword;
     if (this.taskListController) {
       await this.taskListController.setSearchKeyword(keyword);
+      return;
     }
     this.requestUpdate();
   };
@@ -299,11 +302,7 @@ export class TaskList extends WithTagsController(
         placement="bottom-start"
         @wa-select=${this.handleFiscalYearSelect}
       >
-        <wa-tooltip
-          for="task-list-btn-year"
-          placement="bottom"
-          trigger="hover"
-        >
+        <wa-tooltip for="task-list-btn-year" placement="bottom" trigger="hover">
           年度を選択
         </wa-tooltip>
         <wa-button
@@ -376,11 +375,7 @@ export class TaskList extends WithTagsController(
       : "期限日順で並び替え中";
 
     return html`
-      <wa-tooltip
-        for="task-list-btn-sort"
-        placement="bottom"
-        trigger="hover"
-      >
+      <wa-tooltip for="task-list-btn-sort" placement="bottom" trigger="hover">
         ${tooltipText}
       </wa-tooltip>
       <wa-button
@@ -533,7 +528,7 @@ export class TaskList extends WithTagsController(
   };
 
   /**
-   * リスト部（仮想スクロールまたは空状態）を描画する
+   * リスト部（repeat 描画または空状態）を描画する
    */
   private renderList(): HTMLTemplateResult {
     const tasks = this.currentTasks;
@@ -547,11 +542,13 @@ export class TaskList extends WithTagsController(
 
     return html`
       <div class="task-list__list">
-        <lit-virtualizer
-          class="task-list__virtualizer"
-          .items=${tasks}
-          .renderItem=${this.renderTaskItem}
-        ></lit-virtualizer>
+        <div class="task-list__items">
+          ${repeat(
+            tasks,
+            (task) => task.id ?? task,
+            (task) => this.renderTaskItem(task),
+          )}
+        </div>
       </div>
     `;
   }
