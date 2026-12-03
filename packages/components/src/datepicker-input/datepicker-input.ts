@@ -7,7 +7,10 @@ import "@awesome.me/webawesome/dist/components/popover/popover.js";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/tooltip/tooltip.js";
 import "@awesome.me/webawesome/dist/components/divider/divider.js";
+import "@awesome.me/webawesome/dist/components/button/button.js";
+import "@awesome.me/webawesome/dist/components/time-input/time-input.js";
 import type WaPopover from "@awesome.me/webawesome/dist/components/popover/popover.js";
+import type WaTimeInput from "@awesome.me/webawesome/dist/components/time-input/time-input.js";
 
 // Shared Utilities
 import { dispatchCustomEvent, format, getJapaneseEraYear } from "@shared/utils";
@@ -31,10 +34,15 @@ import {
   MIN_PICKER_YEAR,
   YEAR_GRID_SIZE,
   clampYearRangeStart,
+  formatDateTimeValue,
+  formatDisplayDateTime,
+  formatTimeValue,
   getMonthCells,
   getYearCells,
   getYearEraLabel,
   getYearRangeStart,
+  parseDateTimeValue,
+  parseTimeValue,
   parseYearInput,
   shiftYearRange,
   type CalendarViewMode,
@@ -129,7 +137,7 @@ export class DatePickerInput extends LitElement {
   private _value: string = "";
 
   /**
-   * 選択中の日付文字列（yyyy-MM-dd 形式）
+   * 選択中の日付・日時文字列（yyyy-MM-dd または yyyy-MM-dd HH:mm 形式）
    */
   @property({ type: String })
   public get value(): string {
@@ -139,16 +147,15 @@ export class DatePickerInput extends LitElement {
   public set value(val: string) {
     const oldVal = this._value;
     this._value = val;
-    if (val) {
-      const match = val.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (match) {
-        this._currentYear = parseInt(match[1], 10);
-        this._currentMonth = parseInt(match[2], 10);
-        this._yearRangeStart = getYearRangeStart(this._currentYear);
-      }
-    }
+    this.syncStateFromValue(val);
     this.requestUpdate("value", oldVal);
   }
+
+  /**
+   * 時刻選択機能を有効にするフラグ（デフォルトは日付選択のみ）
+   */
+  @property({ type: Boolean, attribute: "enable-time" })
+  public enableTime: boolean = false;
 
   /**
    * 入力欄のラベル
@@ -241,10 +248,48 @@ export class DatePickerInput extends LitElement {
   private _yearJumpError: string = "";
 
   /**
+   * 時刻選択モード時の仮選択日付（yyyy-MM-dd）
+   */
+  @state()
+  private _draftDate: string = "";
+
+  /**
+   * 時刻選択モード時の仮選択時（0〜23、クリア時は null）
+   */
+  @state()
+  private _draftHour: number | null = 0;
+
+  /**
+   * 時刻選択モード時の仮選択分（0〜59、クリア時は null）
+   */
+  @state()
+  private _draftMinute: number | null = 0;
+
+  /**
    * ポップオーバー要素の参照
    */
   @query("#calendar-popover")
   private _calendarPopover?: WaPopover;
+
+  /**
+   * 確定値からカレンダー表示年月および仮選択状態を同期する
+   */
+  private syncStateFromValue(val: string): void {
+    const parsed = parseDateTimeValue(val);
+    if (!parsed) {
+      this._draftDate = "";
+      this._draftHour = 0;
+      this._draftMinute = 0;
+      return;
+    }
+
+    this._currentYear = parsed.year;
+    this._currentMonth = parsed.month;
+    this._yearRangeStart = getYearRangeStart(parsed.year);
+    this._draftDate = parsed.dateStr;
+    this._draftHour = parsed.hour;
+    this._draftMinute = parsed.minute;
+  }
 
   /**
    * ビュー状態および年入力バッファを初期の日ビューへリセットする
@@ -393,6 +438,7 @@ export class DatePickerInput extends LitElement {
       return;
     }
     this.resetViewToDays();
+    this.syncStateFromValue(this._value);
   };
 
   /**
@@ -414,34 +460,42 @@ export class DatePickerInput extends LitElement {
   };
 
   /**
-   * 日付クリア処理（未選択状態にリセット）
+   * datepicker-change カスタムイベントを発火する共通ヘルパー
    */
-  public handleClear = (): void => {
-    if (this.disabled || this.required || !this.clearable) return;
-
-    this.value = "";
-    this.resetViewToDays();
-    if (this._internals?.setFormValue) {
-      this._internals.setFormValue("");
-    }
-
-    if (this._calendarPopover) {
-      this._calendarPopover.open = false;
-    }
-
+  private emitDatePickerChange(value: string, date: Date | null): void {
     dispatchCustomEvent<DatePickerChangeEventDetail>(
       this,
       "datepicker-change",
       {
-        detail: {
-          value: "",
-          date: null,
-        },
+        detail: { value, date },
         bubbles: true,
         composed: true,
         cancelable: true,
       },
     );
+  }
+
+  /**
+   * 確定した値・Date を反映してポップオーバーを閉じイベントを発火する
+   */
+  private commitValue(nextValue: string, dateObj: Date | null): void {
+    this.value = nextValue;
+    this.resetViewToDays();
+    if (this._internals?.setFormValue) {
+      this._internals.setFormValue(nextValue);
+    }
+    if (this._calendarPopover) {
+      this._calendarPopover.open = false;
+    }
+    this.emitDatePickerChange(nextValue, dateObj);
+  }
+
+  /**
+   * 日付クリア処理（未選択状態にリセット）
+   */
+  public handleClear = (): void => {
+    if (this.disabled || this.required || !this.clearable) return;
+    this.commitValue("", null);
   };
 
   /**
@@ -450,37 +504,108 @@ export class DatePickerInput extends LitElement {
   public handleDateClick = (dateStr: string): void => {
     if (this.disabled) return;
 
+    if (this.enableTime) {
+      this._draftDate = dateStr;
+      this._viewMode = "time";
+      return;
+    }
+
     if (this.value === dateStr && this.clearable && !this.required) {
       this.handleClear();
       return;
     }
 
-    this.value = dateStr;
-    this.resetViewToDays();
-    if (this._internals?.setFormValue) {
-      this._internals.setFormValue(dateStr);
-    }
-
-    if (this._calendarPopover) {
-      this._calendarPopover.open = false;
-    }
-
     const [y, m, d] = dateStr.split("-").map(Number);
     const dateObj = new Date(y, m - 1, d);
+    this.commitValue(dateStr, dateObj);
+  };
 
-    dispatchCustomEvent<DatePickerChangeEventDetail>(
-      this,
-      "datepicker-change",
-      {
-        detail: {
-          value: dateStr,
-          date: dateObj,
-        },
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-      },
+  /**
+   * 時刻選択画面から日付選択画面へ戻るハンドラ
+   */
+  public handleBackToDays = (): void => {
+    this._viewMode = "days";
+  };
+
+  /**
+   * 時セレクト変更ハンドラ
+   */
+  public handleTimeHourChange = (hour: number): void => {
+    if (this.disabled) return;
+    const truncated = Number.isFinite(hour) ? Math.trunc(hour) : 0;
+    this._draftHour = Math.max(0, Math.min(23, truncated));
+    if (this._draftMinute === null) {
+      this._draftMinute = 0;
+    }
+  };
+
+  /**
+   * 分セレクト変更ハンドラ
+   */
+  public handleTimeMinuteChange = (minute: number): void => {
+    if (this.disabled) return;
+    const truncated = Number.isFinite(minute) ? Math.trunc(minute) : 0;
+    this._draftMinute = Math.max(0, Math.min(59, truncated));
+    if (this._draftHour === null) {
+      this._draftHour = 0;
+    }
+  };
+
+  /**
+   * wa-time-input のクリアイベントハンドラ
+   */
+  public handleTimeClear = (): void => {
+    if (this.disabled) return;
+    this._draftHour = null;
+    this._draftMinute = null;
+  };
+
+  /**
+   * wa-time-input の入力・変更イベントハンドラ
+   */
+  public handleTimeInputChange = (event: Event): void => {
+    if (this.disabled) return;
+    const target = event.target as WaTimeInput | null;
+    const raw = target?.value ?? "";
+    if (!raw.trim()) {
+      this.handleTimeClear();
+      return;
+    }
+    const parsed = parseTimeValue(raw);
+    if (!parsed) return;
+    this._draftHour = parsed.hour;
+    this._draftMinute = parsed.minute;
+  };
+
+  /**
+   * 時刻選択モード時の確定ボタンハンドラ
+   */
+  public handleTimeConfirm = (): void => {
+    if (this.disabled) return;
+
+    if (this._draftHour === null || this._draftMinute === null) {
+      this.handleClear();
+      return;
+    }
+
+    const targetDateStr = this._draftDate || format(new Date(), "yyyy-MM-dd");
+    const nextValue = formatDateTimeValue(
+      targetDateStr,
+      this._draftHour,
+      this._draftMinute,
     );
+    const parsed = parseDateTimeValue(nextValue);
+    if (!parsed) return;
+
+    const dateObj = new Date(
+      parsed.year,
+      parsed.month - 1,
+      parsed.day,
+      parsed.hour,
+      parsed.minute,
+    );
+    dateObj.setFullYear(parsed.year);
+    this.commitValue(nextValue, dateObj);
   };
 
   /**
@@ -493,6 +618,7 @@ export class DatePickerInput extends LitElement {
     const prevMonthLastDate = new Date(year, month - 1, 0).getDate();
     const currentMonthLastDate = new Date(year, month, 0).getDate();
     const todayStr = format(new Date(), "yyyy-MM-dd");
+    const selectedDate = this.enableTime ? this._draftDate : this.value;
     const cells: CalendarCellData[] = [];
 
     // 1. 前月分の日付（パディング）
@@ -501,14 +627,21 @@ export class DatePickerInput extends LitElement {
     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
       const d = prevMonthLastDate - i;
       cells.push(
-        createCalendarCell(prevYear, prevMonth, d, true, this.value, todayStr),
+        createCalendarCell(
+          prevYear,
+          prevMonth,
+          d,
+          true,
+          selectedDate,
+          todayStr,
+        ),
       );
     }
 
     // 2. 当月分の日付
     for (let d = 1; d <= currentMonthLastDate; d++) {
       cells.push(
-        createCalendarCell(year, month, d, false, this.value, todayStr),
+        createCalendarCell(year, month, d, false, selectedDate, todayStr),
       );
     }
 
@@ -518,7 +651,14 @@ export class DatePickerInput extends LitElement {
     const remaining = 42 - cells.length;
     for (let d = 1; d <= remaining; d++) {
       cells.push(
-        createCalendarCell(nextYear, nextMonth, d, true, this.value, todayStr),
+        createCalendarCell(
+          nextYear,
+          nextMonth,
+          d,
+          true,
+          selectedDate,
+          todayStr,
+        ),
       );
     }
 
@@ -529,15 +669,7 @@ export class DatePickerInput extends LitElement {
    * 入力欄の表示用テキストを取得する
    */
   private getDisplayValue(): string {
-    if (!this.value) return "";
-    const match = this.value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (!match) return this.value;
-    const y = parseInt(match[1], 10);
-    const m = parseInt(match[2], 10);
-    const d = parseInt(match[3], 10);
-    const dateObj = new Date(y, m - 1, d);
-    if (isNaN(dateObj.getTime())) return this.value;
-    return format(dateObj, "yyyy-MM-dd (EEE)");
+    return formatDisplayDateTime(this.value, this.enableTime);
   }
 
   /**
@@ -793,9 +925,43 @@ export class DatePickerInput extends LitElement {
   }
 
   /**
+   * 時刻選択画面のヘッダー部（戻るボタンおよび仮選択日付）を描画する
+   */
+  private renderTimeHeader(): HTMLTemplateResult {
+    const targetDate = this._draftDate || format(new Date(), "yyyy-MM-dd");
+    const dateLabel = formatDisplayDateTime(targetDate, false);
+
+    return html`
+      <div class="datepicker-calendar__header">
+        <wa-button
+          id="btn-time-back"
+          class="datepicker-calendar__time-back"
+          size="s"
+          appearance="plain"
+          variant="neutral"
+          aria-label="日付選択へ戻る"
+          @click=${this.handleBackToDays}
+        >
+          <wa-icon
+            slot="start"
+            library="my-icons"
+            name="angle-left-solid-full"
+          ></wa-icon>
+          日付選択へ
+        </wa-button>
+        <span class="datepicker-calendar__time-date">${dateLabel}</span>
+      </div>
+    `;
+  }
+
+  /**
    * カレンダーヘッダー部（年月・和暦および操作ボタン）を描画する
    */
   private renderCalendarHeader(): HTMLTemplateResult {
+    if (this._viewMode === "time") {
+      return this.renderTimeHeader();
+    }
+
     return html`
       <div class="datepicker-calendar__header">
         ${this.renderHeaderTitle()} ${this.renderCalendarActions()}
@@ -834,7 +1000,7 @@ export class DatePickerInput extends LitElement {
       <div class="datepicker-calendar__grid">
         ${cells.map((c) => {
           const isClearableCurrent =
-            c.isCurrent && !this.required && this.clearable;
+            !this.enableTime && c.isCurrent && !this.required && this.clearable;
           return html`
             <button
               type="button"
@@ -1028,6 +1194,57 @@ export class DatePickerInput extends LitElement {
   }
 
   /**
+   * 仮選択中の時刻文字列（クリア状態時は空文字）を返す
+   */
+  private getDraftTimeValue(): string {
+    if (this._draftHour === null || this._draftMinute === null) {
+      return "";
+    }
+    return formatTimeValue(this._draftHour, this._draftMinute);
+  }
+
+  /**
+   * 時刻選択画面を描画する
+   */
+  private renderTimeView(): HTMLTemplateResult {
+    const canClear = this.clearable && !this.required;
+    const confirmDisabled =
+      this.disabled || (!canClear && this.getDraftTimeValue() === "");
+
+    return html`
+      <div class="datepicker-calendar__time">
+        <wa-time-input
+          id="input-time"
+          class="datepicker-calendar__time-input"
+          aria-label="時刻"
+          size="l"
+          hour-format="24"
+          step="60"
+          ?with-clear=${canClear}
+          with-now
+          .value=${this.getDraftTimeValue()}
+          ?disabled=${this.disabled}
+          @wa-clear=${this.handleTimeClear}
+          @input=${this.handleTimeInputChange}
+          @change=${this.handleTimeInputChange}
+        ></wa-time-input>
+        <wa-button
+          id="btn-time-confirm"
+          class="datepicker-calendar__time-confirm"
+          size="l"
+          variant="brand"
+          aria-label="決定"
+          ?disabled=${confirmDisabled}
+          @click=${this.handleTimeConfirm}
+        >
+          <wa-icon library="my-icons" name="check-solid-full"></wa-icon>
+        </wa-button>
+        <wa-tooltip for="btn-time-confirm" trigger="hover">決定</wa-tooltip>
+      </div>
+    `;
+  }
+
+  /**
    * 現在のビューモードに応じたカレンダー本文を描画する
    */
   private renderCalendarBody(): HTMLTemplateResult {
@@ -1037,6 +1254,10 @@ export class DatePickerInput extends LitElement {
 
     if (this._viewMode === "years") {
       return this.renderYearGrid();
+    }
+
+    if (this._viewMode === "time") {
+      return this.renderTimeView();
     }
 
     const cells = this.getCalendarCells();

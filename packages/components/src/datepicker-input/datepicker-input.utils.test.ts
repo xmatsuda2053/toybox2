@@ -3,9 +3,14 @@ import {
   JAPANESE_ERA_PRESETS,
   YEAR_GRID_SIZE,
   clampYearRangeStart,
+  formatDateTimeValue,
+  formatDisplayDateTime,
+  formatTimeValue,
   getMonthCells,
   getYearCells,
   getYearRangeStart,
+  parseDateTimeValue,
+  parseTimeValue,
   parseYearInput,
   shiftYearRange,
 } from "./datepicker-input.utils";
@@ -30,6 +35,12 @@ import {
  *    - 4-1. 半角数字の有効な西暦年（例: "1985", "2026", "1", "9999"）を数値としてパースできること
  *    - 4-2. 全角数字および前後空白を含む入力（例: " １９８５ "）を半角正規化してパースできること
  *    - 4-3. 空文字・非数値・0以下・10000以上・小数・負数は null を返すこと
+ *
+ * 5. 日時文字列のパース・フォーマット・時刻ユーティリティ
+ *    - 5-1. parseDateTimeValue が "yyyy-MM-dd HH:mm" および "yyyy-MM-dd" を正しくパースし、不正な日付・範囲外時刻には null を返すこと
+ *    - 5-2. formatDateTimeValue が日付文字列と時・分から "yyyy-MM-dd HH:mm" を生成し、範囲外の数値をクランプすること
+ *    - 5-3. formatDisplayDateTime が enableTime: false で "yyyy-MM-dd (EEE)"、enableTime: true で "yyyy-MM-dd (EEE) HH:mm" を返すこと
+ *    - 5-4. parseTimeValue / formatTimeValue が "HH:mm"（および秒付き）を正しくパース・正規化し、範囲外時刻には null を返すこと
  */
 
 describe("datepicker-input.utils", () => {
@@ -159,6 +170,66 @@ describe("datepicker-input.utils", () => {
       expect(parseYearInput("-1985")).toBeNull();
       expect(parseYearInput("10000")).toBeNull();
       expect(parseYearInput("1985.5")).toBeNull();
+    });
+  });
+
+  describe("5. 日時文字列のパース・フォーマット・時刻選択肢生成", () => {
+    it('5-1. parseDateTimeValue が "yyyy-MM-dd HH:mm" および "yyyy-MM-dd" を正しくパースし、不正な日付・範囲外時刻には null を返すこと', () => {
+      expect(parseDateTimeValue("2026-04-15 09:05")).toEqual({
+        dateStr: "2026-04-15",
+        year: 2026,
+        month: 4,
+        day: 15,
+        hour: 9,
+        minute: 5,
+      });
+      expect(parseDateTimeValue("2026-04-15")).toEqual({
+        dateStr: "2026-04-15",
+        year: 2026,
+        month: 4,
+        day: 15,
+        hour: 0,
+        minute: 0,
+      });
+      expect(parseDateTimeValue("")).toBeNull();
+      expect(parseDateTimeValue("2026-02-30 10:00")).toBeNull();
+      expect(parseDateTimeValue("2026-04-15 24:00")).toBeNull();
+      expect(parseDateTimeValue("2026-04-15 12:60")).toBeNull();
+      expect(parseDateTimeValue("invalid")).toBeNull();
+    });
+
+    it('5-2. formatDateTimeValue が日付文字列と時・分から "yyyy-MM-dd HH:mm" を生成し、範囲外の数値をクランプすること', () => {
+      expect(formatDateTimeValue("2026-04-15", 9, 5)).toBe("2026-04-15 09:05");
+      expect(formatDateTimeValue("2026-04-15", -1, 70)).toBe(
+        "2026-04-15 00:59",
+      );
+      expect(formatDateTimeValue("2026-04-15", 25, -3)).toBe(
+        "2026-04-15 23:00",
+      );
+      expect(formatDateTimeValue("", 9, 0)).toBe("");
+    });
+
+    it('5-3. formatDisplayDateTime が enableTime: false で "yyyy-MM-dd (EEE)"、enableTime: true で "yyyy-MM-dd (EEE) HH:mm" を返すこと', () => {
+      expect(formatDisplayDateTime("2026-04-15", false)).toBe(
+        "2026-04-15 (水)",
+      );
+      expect(formatDisplayDateTime("2026-04-15 09:05", true)).toBe(
+        "2026-04-15 (水) 09:05",
+      );
+      expect(formatDisplayDateTime("2026-04-15", true)).toBe(
+        "2026-04-15 (水) 00:00",
+      );
+      expect(formatDisplayDateTime("", true)).toBe("");
+    });
+
+    it('5-4. parseTimeValue / formatTimeValue が "HH:mm" を正しくパース・正規化し、範囲外時刻には null を返すこと', () => {
+      expect(parseTimeValue("09:05")).toEqual({ hour: 9, minute: 5 });
+      expect(parseTimeValue("14:37:00")).toEqual({ hour: 14, minute: 37 });
+      expect(parseTimeValue("")).toBeNull();
+      expect(parseTimeValue("24:00")).toBeNull();
+      expect(parseTimeValue("12:60")).toBeNull();
+      expect(formatTimeValue(9, 5)).toBe("09:05");
+      expect(formatTimeValue(25, -3)).toBe("23:00");
     });
   });
 });

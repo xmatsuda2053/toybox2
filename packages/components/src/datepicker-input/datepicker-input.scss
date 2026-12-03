@@ -442,4 +442,31 @@
   &__year-cell--current &__year-era {
     color: var(--wa-color-brand-on-loud);
   }
+
+  &__time {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    padding: var(--wa-space-m) var(--wa-space-xs) var(--wa-space-xs);
+  }
+
+  &__time-date {
+    font-size: var(--wa-font-size-s);
+    font-weight: 600;
+    color: var(--wa-color-text-quiet);
+    white-space: nowrap;
+  }
+
+  &__time-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__time-input::part(input) {
+    font-size: var(--wa-font-size-xl);
+  }
+
+  &__time-confirm {
+    flex-shrink: 0;
+  }
 }
