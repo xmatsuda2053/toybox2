@@ -1217,7 +1217,7 @@ export class DatePickerInput extends LitElement {
           id="input-time"
           class="datepicker-calendar__time-input"
           aria-label="時刻"
-          size="l"
+          size="m"
           hour-format="24"
           step="60"
           ?with-clear=${canClear}
@@ -1231,7 +1231,7 @@ export class DatePickerInput extends LitElement {
         <wa-button
           id="btn-time-confirm"
           class="datepicker-calendar__time-confirm"
-          size="l"
+          size="m"
           variant="brand"
           aria-label="決定"
           ?disabled=${confirmDisabled}
