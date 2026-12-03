@@ -1,0 +1,375 @@
+import {
+  DEFAULT_REMINDER_SETTINGS,
+  type ReminderRecord,
+  type ReminderSettings,
+} from "../models/reminder.model";
+import {
+  applyLifecycleCleanup,
+  normalizeReminderSettings,
+} from "../utils/reminder.utils";
+
+export const REMINDERS_STORAGE_KEY = "reminder:items";
+export const REMINDER_SETTINGS_STORAGE_KEY = "reminder:settings";
+
+export interface LocalStorageAreaLike {
+  get: (key: string) => Promise<Record<string, unknown>>;
+  set: (items: Record<string, unknown>) => Promise<void>;
+}
+
+export interface StorageChangeRecord {
+  readonly oldValue?: unknown;
+  readonly newValue?: unknown;
+}
+
+export interface StorageOnChangedLike {
+  addListener: (
+    cb: (
+      changes: Record<string, StorageChangeRecord>,
+      areaName: string,
+    ) => void,
+  ) => void;
+  removeListener: (
+    cb: (
+      changes: Record<string, StorageChangeRecord>,
+      areaName: string,
+    ) => void,
+  ) => void;
+}
+
+export interface ReminderStorageOptions {
+  readonly storage?: LocalStorageAreaLike;
+  readonly now?: number;
+  readonly createId?: () => string;
+}
+
+interface ChromeStorageGlobalLike {
+  storage?: {
+    local?: LocalStorageAreaLike;
+    onChanged?: StorageOnChangedLike;
+  };
+}
+
+function getDefaultLocalStorage(): LocalStorageAreaLike | undefined {
+  return (globalThis as { chrome?: ChromeStorageGlobalLike }).chrome?.storage
+    ?.local;
+}
+
+function defaultCreateId(): string {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+  return `rem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function isReminderRecord(value: unknown): value is ReminderRecord {
+  if (typeof value !== "object" || value === null) return false;
+  const r = value as Partial<ReminderRecord>;
+  return (
+    typeof r.id === "string" &&
+    typeof r.description === "string" &&
+    typeof r.scheduledAt === "number" &&
+    typeof r.status === "string"
+  );
+}
+
+/**
+ * 保存済みリマインダー一覧を取得する
+ */
+export async function loadReminders(
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<ReminderRecord[]> {
+  if (!storage) return [];
+
+  try {
+    const result = await storage.get(REMINDERS_STORAGE_KEY);
+    const raw = result[REMINDERS_STORAGE_KEY];
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(isReminderRecord);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * リマインダー一覧を保存する
+ */
+export async function saveReminders(
+  reminders: readonly ReminderRecord[],
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<void> {
+  if (!storage) return;
+  await storage.set({ [REMINDERS_STORAGE_KEY]: [...reminders] });
+}
+
+async function mutateReminders(
+  updater: (current: ReminderRecord[], now: number) => ReminderRecord[],
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord[]> {
+  const storage = options?.storage ?? getDefaultLocalStorage();
+  const now = options?.now ?? Date.now();
+  const current = await loadReminders(storage);
+  const next = updater(current, now);
+  await saveReminders(next, storage);
+  return next;
+}
+
+/**
+ * リマインダーを新規作成して保存する
+ */
+export async function addReminder(
+  input: { readonly description: string; readonly scheduledAt: number },
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord> {
+  const now = options?.now ?? Date.now();
+  const id = (options?.createId ?? defaultCreateId)();
+  const record: ReminderRecord = {
+    id,
+    description: input.description,
+    scheduledAt: input.scheduledAt,
+    notifiedAt: null,
+    snoozedCount: 0,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+    status: "scheduled",
+  };
+
+  await mutateReminders((current) => [...current, record], {
+    ...options,
+    now,
+  });
+  return record;
+}
+
+/**
+ * 既存リマインダーの内容・日時を更新し、予定状態へ戻す
+ */
+export async function updateReminder(
+  id: string,
+  changes: { readonly description: string; readonly scheduledAt: number },
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord | null> {
+  let updated: ReminderRecord | null = null;
+  await mutateReminders(
+    (current, now) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        updated = {
+          ...item,
+          description: changes.description,
+          scheduledAt: changes.scheduledAt,
+          notifiedAt: null,
+          deletedAt: null,
+          updatedAt: now,
+          status: "scheduled",
+        };
+        return updated;
+      }),
+    options,
+  );
+  return updated;
+}
+
+/**
+ * 指定 ID 群のリマインダーを通知済み状態へ更新する
+ */
+export async function markRemindersNotified(
+  ids: readonly string[],
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord[]> {
+  if (ids.length === 0) {
+    return loadReminders(options?.storage);
+  }
+  const idSet = new Set(ids);
+  return mutateReminders(
+    (current, now) =>
+      current.map((item) =>
+        idSet.has(item.id)
+          ? {
+              ...item,
+              status: "notified",
+              notifiedAt: now,
+              updatedAt: now,
+            }
+          : item,
+      ),
+    options,
+  );
+}
+
+/**
+ * 指定リマインダーを指定分数後にスヌーズ再設定する
+ */
+export async function snoozeReminder(
+  id: string,
+  snoozeMinutes: number,
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord | null> {
+  const safeMinutes = Math.max(1, Math.trunc(snoozeMinutes));
+  let snoozed: ReminderRecord | null = null;
+
+  await mutateReminders(
+    (current, now) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        snoozed = {
+          ...item,
+          scheduledAt: now + safeMinutes * 60_000,
+          snoozedCount: item.snoozedCount + 1,
+          deletedAt: null,
+          updatedAt: now,
+          status: "scheduled",
+        };
+        return snoozed;
+      }),
+    options,
+  );
+  return snoozed;
+}
+
+/**
+ * 指定リマインダーを論理削除（ゴミ箱移動）する
+ */
+export async function softDeleteReminder(
+  id: string,
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord | null> {
+  let deleted: ReminderRecord | null = null;
+  await mutateReminders(
+    (current, now) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        deleted = {
+          ...item,
+          deletedAt: now,
+          updatedAt: now,
+          status: "deleted",
+        };
+        return deleted;
+      }),
+    options,
+  );
+  return deleted;
+}
+
+/**
+ * 論理削除されたリマインダーを元の状態（scheduled または notified）へ復元する
+ */
+export async function restoreReminder(
+  id: string,
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord | null> {
+  let restored: ReminderRecord | null = null;
+  await mutateReminders(
+    (current, now) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        restored = {
+          ...item,
+          deletedAt: null,
+          updatedAt: now,
+          status: item.notifiedAt !== null ? "notified" : "scheduled",
+        };
+        return restored;
+      }),
+    options,
+  );
+  return restored;
+}
+
+/**
+ * 指定リマインダーを完全に削除する
+ */
+export async function purgeReminder(
+  id: string,
+  options?: ReminderStorageOptions,
+): Promise<void> {
+  await mutateReminders(
+    (current) => current.filter((item) => item.id !== id),
+    options,
+  );
+}
+
+/**
+ * 設定された保持日数に基づいて自動論理削除・自動完全削除を実行する
+ */
+export async function runLifecycleCleanup(
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord[]> {
+  const storage = options?.storage ?? getDefaultLocalStorage();
+  const now = options?.now ?? Date.now();
+  const [current, settings] = await Promise.all([
+    loadReminders(storage),
+    loadSettings(storage),
+  ]);
+  const { reminders, changed } = applyLifecycleCleanup(current, settings, now);
+  if (changed) {
+    await saveReminders(reminders, storage);
+  }
+  return reminders;
+}
+
+/**
+ * リマインダー設定を読み込む
+ */
+export async function loadSettings(
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<ReminderSettings> {
+  if (!storage) return { ...DEFAULT_REMINDER_SETTINGS };
+
+  try {
+    const result = await storage.get(REMINDER_SETTINGS_STORAGE_KEY);
+    const raw = result[REMINDER_SETTINGS_STORAGE_KEY];
+    if (typeof raw !== "object" || raw === null) {
+      return { ...DEFAULT_REMINDER_SETTINGS };
+    }
+    return normalizeReminderSettings(raw as Partial<ReminderSettings>);
+  } catch {
+    return { ...DEFAULT_REMINDER_SETTINGS };
+  }
+}
+
+/**
+ * リマインダー設定を正規化して保存する
+ */
+export async function saveSettings(
+  settings: Partial<ReminderSettings>,
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<ReminderSettings> {
+  const normalized = normalizeReminderSettings(settings);
+  if (storage) {
+    await storage.set({ [REMINDER_SETTINGS_STORAGE_KEY]: normalized });
+  }
+  return normalized;
+}
+
+/**
+ * リマインダーおよび設定のストレージ変更を購読し、解除関数を返す
+ */
+export function subscribeReminderStorage(
+  onChange: (keys: { itemsChanged: boolean; settingsChanged: boolean }) => void,
+  onChangedApi: StorageOnChangedLike | undefined = (
+    globalThis as { chrome?: ChromeStorageGlobalLike }
+  ).chrome?.storage?.onChanged,
+): () => void {
+  if (!onChangedApi) {
+    return () => {};
+  }
+
+  const listener = (
+    changes: Record<string, StorageChangeRecord>,
+    areaName: string,
+  ): void => {
+    if (areaName !== "local") return;
+    const itemsChanged = REMINDERS_STORAGE_KEY in changes;
+    const settingsChanged = REMINDER_SETTINGS_STORAGE_KEY in changes;
+    if (itemsChanged || settingsChanged) {
+      onChange({ itemsChanged, settingsChanged });
+    }
+  };
+
+  onChangedApi.addListener(listener);
+  return () => {
+    onChangedApi.removeListener(listener);
+  };
+}

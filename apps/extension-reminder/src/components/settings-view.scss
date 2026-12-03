@@ -1,0 +1,89 @@
+@use "../styles/mixins.scss" as mixins;
+
+.settings-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m);
+  padding: var(--wa-space-m);
+
+  &__section {
+    @include mixins.surface-card(var(--wa-space-s));
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: var(--wa-font-size-s);
+    font-weight: var(--wa-font-weight-semibold);
+    color: var(--wa-color-text-normal);
+  }
+
+  &__field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wa-space-s);
+  }
+
+  &__label {
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-normal);
+  }
+
+  &__number-input {
+    width: 84px;
+    height: 32px;
+    padding: 0 var(--wa-space-xs);
+    border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-s);
+    background-color: var(--wa-color-surface-default);
+    color: var(--wa-color-text-normal);
+    font-family: inherit;
+    font-size: var(--wa-font-size-s);
+    text-align: right;
+  }
+
+  &__number-input:focus-visible {
+    outline: 2px solid var(--wa-color-brand-border);
+    outline-offset: 1px;
+  }
+
+  &__theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wa-space-s);
+  }
+
+  &__description {
+    margin: 0;
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-quiet);
+    line-height: 1.5;
+  }
+
+  &__code {
+    padding: 1px var(--wa-space-2xs);
+    border-radius: var(--wa-border-radius-s);
+    background-color: var(--wa-color-surface-lowered);
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-normal);
+  }
+
+  &__info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--wa-space-xs);
+    border-top: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  }
+
+  &__info-name {
+    font-size: var(--wa-font-size-s);
+    font-weight: var(--wa-font-weight-semibold);
+  }
+
+  &__version {
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-quiet);
+  }
+}

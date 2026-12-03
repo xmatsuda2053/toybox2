@@ -1,0 +1,221 @@
+import * as fs from "node:fs";
+import { describe, it, expect, vi } from "vitest";
+import { flattenTemplate } from "@shared/utils";
+import { renderReminderListView } from "./reminder-list-view";
+import { renderSettingsView } from "./settings-view";
+import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
+
+/**
+ * 【Reminder UI Views 仕様 (Side Panel / Settings)】
+ *
+ * 1. Side Panel 一覧ビュー（renderReminderListView）
+ *    - 1-1. 説明の1行目をタイトルとして表示し、2行目以降の概要と日時を表示すること
+ *    - 1-2. 予定タブは編集/削除のみ（スヌーズ非表示）、通知済タブはスヌーズ/編集/削除、ゴミ箱タブは復元/完全削除のアイコンボタンが表示され、wa-tooltip に trigger="hover" が指定されていること
+ *
+ * 2. 設定ビュー（renderSettingsView）
+ *    - 2-1. スヌーズ時間（分）・論理削除までの日数・完全削除までの日数・テーマ切替が表示されること
+ *
+ * 3. SCSS 規約（カラー直値・!important・@extend 禁止）
+ *    - 3-1. 拡張機能内の全 SCSS ファイルで !important / @extend / Hex・RGBカラー直値が 0 件であること
+ *
+ * 4. 登録・編集ダイアログフッターおよびタブ切り替え（ReminderApp）
+ *    - 4-1. キャンセル・登録ボタンがアイコンのみで描画され、wa-tooltip に trigger="hover" が指定されていること
+ *    - 4-2. 冗長なアプリタイトルバーを持たず、同一行に slot="start" アイコンと slot="end" 件数バッジ付き wa-button-group と設定ボタンが描画されること
+ *    - 4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること
+ */
+
+describe("Reminder UI Views", () => {
+  it("1-1 / 1-2. 一覧ビューで説明の1行目をタイトルとして表示し、各タブの操作ボタンが描画されること", () => {
+    const scheduledHtml = flattenTemplate(
+      renderReminderListView({
+        activeTab: "scheduled",
+        items: [
+          {
+            id: "r1",
+            description: "タイトル1行目\n2行目の詳細メモ",
+            scheduledAt: new Date(2026, 11, 3, 14, 0).getTime(),
+            notifiedAt: null,
+            snoozedCount: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            deletedAt: null,
+            status: "scheduled",
+          },
+        ],
+        snoozeMinutes: 10,
+        onEdit: vi.fn(),
+        onSnooze: vi.fn(),
+        onDelete: vi.fn(),
+        onRestore: vi.fn(),
+        onPurge: vi.fn(),
+      }),
+    );
+
+    expect(scheduledHtml).toContain("タイトル1行目");
+    expect(scheduledHtml).toContain("2行目の詳細メモ");
+    expect(scheduledHtml).toContain("スヌーズ 1回");
+    expect(scheduledHtml).not.toContain('aria-label="スヌーズ"');
+    expect(scheduledHtml).toContain('aria-label="編集"');
+    expect(scheduledHtml).toContain('aria-label="削除"');
+
+    const tooltips = scheduledHtml.match(/<wa-tooltip[^>]*>/g) || [];
+    expect(tooltips.length).toBeGreaterThan(0);
+    for (const tag of tooltips) {
+      expect(tag).toMatch(/trigger=["']hover["']/);
+    }
+
+    const notifiedHtml = flattenTemplate(
+      renderReminderListView({
+        activeTab: "notified",
+        items: [
+          {
+            id: "r1n",
+            description: "通知済タスク",
+            scheduledAt: new Date(2026, 11, 3, 12, 0).getTime(),
+            notifiedAt: new Date(2026, 11, 3, 12, 0).getTime(),
+            snoozedCount: 0,
+            createdAt: 1,
+            updatedAt: 1,
+            deletedAt: null,
+            status: "notified",
+          },
+        ],
+        snoozeMinutes: 10,
+        onEdit: vi.fn(),
+        onSnooze: vi.fn(),
+        onDelete: vi.fn(),
+        onRestore: vi.fn(),
+        onPurge: vi.fn(),
+      }),
+    );
+    expect(notifiedHtml).toContain('aria-label="スヌーズ"');
+    expect(notifiedHtml).toContain('aria-label="編集"');
+    expect(notifiedHtml).toContain('aria-label="削除"');
+
+    const deletedHtml = flattenTemplate(
+      renderReminderListView({
+        activeTab: "deleted",
+        items: [
+          {
+            id: "r2",
+            description: "ゴミ箱項目",
+            scheduledAt: 1000,
+            notifiedAt: null,
+            snoozedCount: 0,
+            createdAt: 1,
+            updatedAt: 1,
+            deletedAt: new Date(2026, 11, 3, 15, 0).getTime(),
+            status: "deleted",
+          },
+        ],
+        snoozeMinutes: 10,
+        onEdit: vi.fn(),
+        onSnooze: vi.fn(),
+        onDelete: vi.fn(),
+        onRestore: vi.fn(),
+        onPurge: vi.fn(),
+      }),
+    );
+    expect(deletedHtml).toContain('aria-label="復元"');
+    expect(deletedHtml).toContain('aria-label="完全削除"');
+    expect(deletedHtml).toContain('name="rotate-left-solid-full"');
+    expect(deletedHtml).toContain('name="trash-solid-full"');
+    const deletedTooltips = deletedHtml.match(/<wa-tooltip[^>]*>/g) || [];
+    expect(deletedTooltips.length).toBeGreaterThan(0);
+    for (const tag of deletedTooltips) {
+      expect(tag).toMatch(/trigger=["']hover["']/);
+    }
+  });
+
+  it("2-1. 設定ビューにスヌーズ・保持日数・テーマ設定が表示されること", () => {
+    const htmlStr = flattenTemplate(
+      renderSettingsView({
+        settings: DEFAULT_REMINDER_SETTINGS,
+        themeMode: "system",
+        appVersion: "0.1.0",
+        onSaveSettings: vi.fn(),
+        onChangeTheme: vi.fn(),
+      }),
+    );
+
+    expect(htmlStr).toContain("スヌーズ時間");
+    expect(htmlStr).toContain("通知後の自動論理削除");
+    expect(htmlStr).toContain("論理削除後の自動完全削除");
+    expect(htmlStr).toContain("Alt+Shift+R");
+  });
+
+  it("3-1. 拡張機能内の全 SCSS ファイルで !important / @extend / カラー直値が存在しないこと", () => {
+    const scssFiles = [
+      new URL("../reminder-app.scss", import.meta.url),
+      new URL("./settings-view.scss", import.meta.url),
+    ];
+
+    for (const fileUrl of scssFiles) {
+      expect(fs.existsSync(fileUrl)).toBe(true);
+      const content = fs.readFileSync(fileUrl, "utf-8");
+      expect(content).not.toMatch(/!important/);
+      expect(content).not.toMatch(/@extend\b/);
+      expect(content).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(content).not.toMatch(/rgba?\(/);
+    }
+  });
+
+  it("4-1. 登録・編集ダイアログのキャンセル・登録ボタンがアイコンのみで描画され trigger=hover が指定されていること", async () => {
+    const { ReminderApp } = await import("../reminder-app");
+    const app = new ReminderApp();
+    const htmlStr = flattenTemplate(app.render());
+
+    expect(htmlStr).toContain("reminder-editor-cancel-btn");
+    expect(htmlStr).toContain("reminder-editor-submit-btn");
+    expect(htmlStr).toContain('name="xmark-solid-full"');
+    expect(htmlStr).toContain('name="floppy-disk-solid-full"');
+    const tooltips = htmlStr.match(/<wa-tooltip[^>]*>/g) || [];
+    expect(tooltips.length).toBeGreaterThan(0);
+    for (const tag of tooltips) {
+      expect(tag).toMatch(/trigger=["']hover["']/);
+    }
+  });
+
+  it("4-2. 冗長なタイトルバーを排し、同一行にアイコン・バッジ付き wa-button-group と設定ボタンが描画されること", async () => {
+    const { ReminderApp } = await import("../reminder-app");
+    const app = new ReminderApp();
+    const htmlStr = flattenTemplate(app.render());
+
+    expect(htmlStr).not.toContain("reminder-shell__brand");
+    expect(htmlStr).toContain('class="reminder-shell__tabs-row"');
+    expect(htmlStr).toContain("<wa-button-group");
+    expect(htmlStr).toContain("reminder-settings-btn");
+    expect(htmlStr).toMatch(/size=["']?s["']?/);
+    expect(htmlStr).toMatch(/appearance=["']?filled-outlined["']?/);
+    expect(htmlStr).toMatch(/appearance=["']?outlined["']?/);
+    expect(htmlStr).toContain('slot="start"');
+    expect(htmlStr).toContain("calendar-solid-full");
+    expect(htmlStr).toContain("bell-solid-full");
+    expect(htmlStr).toContain("trash-solid-full");
+    expect(htmlStr).toContain('slot="end"');
+    expect(htmlStr).toContain('class="reminder-shell__tab-badge"');
+    expect(htmlStr).toContain("reminder-shell__tab-count");
+    const badges = htmlStr.match(/<wa-badge[^>]*>/g) || [];
+    expect(badges).toHaveLength(3);
+  });
+
+  it("4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること", async () => {
+    const { ReminderApp } = await import("../reminder-app");
+    const app = new ReminderApp();
+
+    const scheduledHtml = flattenTemplate(app.render());
+    expect(scheduledHtml).toContain('class="reminder-shell__fab"');
+    expect(scheduledHtml).toContain("reminder-add-btn");
+    expect(scheduledHtml).toContain("pill");
+
+    app.controller.setActiveTab("notified");
+    expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+
+    app.controller.setActiveTab("deleted");
+    expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+
+    app.controller.setActiveTab("scheduled");
+    app.controller.toggleSettings();
+    expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+  });
+});

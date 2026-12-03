@@ -1,0 +1,213 @@
+@use "./styles/mixins.scss" as mixins;
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--wa-color-surface-lowered);
+  color: var(--wa-color-text-normal);
+  font-family: "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
+.reminder-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+
+  &__bar {
+    @include mixins.shell-bar;
+  }
+
+  &__title {
+    font-size: var(--wa-font-size-m);
+    font-weight: var(--wa-font-weight-semibold);
+  }
+
+  &__bar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    flex-shrink: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-s);
+    padding: var(--wa-space-s);
+    border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+    background-color: var(--wa-color-surface-default);
+    flex-shrink: 0;
+  }
+
+  &__tabs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wa-space-xs);
+  }
+
+  &__tabs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    &::part(base) {
+      flex: 1;
+      width: 100%;
+    }
+  }
+
+  &__tab-button {
+    flex: 1 1 auto;
+    --wa-form-control-padding-inline: calc(
+      var(--wa-space-2xs) + var(--wa-space-3xs)
+    );
+
+    &[aria-pressed="true"] {
+      z-index: 1;
+    }
+  }
+
+  &__tab-icon {
+    margin-inline-end: var(--wa-space-3xs);
+  }
+
+  &__tab-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: var(--wa-space-3xs);
+  }
+
+  &__tab-count {
+    font-size: var(--wa-font-size-3xs);
+    padding: var(--wa-space-3xs) var(--wa-space-2xs);
+    min-width: 1em;
+  }
+
+  &__list-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--wa-space-m);
+
+    &--with-fab {
+      padding-bottom: var(--wa-space-4xl);
+    }
+  }
+
+  &__fab {
+    position: absolute;
+    inset-block-end: var(--wa-space-m);
+    inset-inline-end: var(--wa-space-m);
+    z-index: 10;
+  }
+
+  &__fab-button::part(base) {
+    box-shadow: var(--wa-shadow-l);
+  }
+}
+
+.reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s);
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--wa-space-xl) var(--wa-space-m);
+    text-align: center;
+  }
+
+  &__empty-text {
+    margin: 0;
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+}
+
+.reminder-card {
+  @include mixins.surface-card(var(--wa-space-xs));
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--wa-space-xs);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--wa-font-size-s);
+    font-weight: var(--wa-font-weight-semibold);
+    color: var(--wa-color-text-normal);
+    word-break: break-word;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-2xs);
+    flex-shrink: 0;
+  }
+
+  &__preview {
+    margin: 0;
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-quiet);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wa-space-xs);
+    flex-wrap: wrap;
+  }
+
+  &__date {
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-quiet);
+  }
+}
+
+.reminder-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m);
+
+  &__datetime {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-xs);
+  }
+
+  &__presets {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    flex-wrap: wrap;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--wa-space-s);
+  }
+}

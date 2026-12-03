@@ -460,10 +460,20 @@
   &__time-input {
     flex: 1;
     min-width: 0;
+    --column-item-height: 28px;
+    --column-width: 2.75em;
   }
 
   &__time-input::part(input) {
-    font-size: var(--wa-font-size-xl);
+    font-size: var(--wa-font-size-m);
+  }
+
+  &__time-input::part(columns) {
+    font-size: var(--wa-font-size-s);
+  }
+
+  &__time-input::part(column) {
+    max-height: 168px;
   }
 
   &__time-confirm {
