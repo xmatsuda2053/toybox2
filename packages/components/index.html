@@ -129,9 +129,21 @@
           </div>
         </section>
 
-        <!-- 11. Markdown Editor & Preview (Standard GFM) -->
+        <!-- 11. Time Selection (enable-time) -->
+        <section class="preview-card">
+          <h2 class="preview-card__title">11. Time Selection DatePickerInput (enable-time)</h2>
+          <p class="preview-card__desc">
+            enable-time 属性を有効にした状態。日付を選択すると時刻選択画面へ切り替わり、時・分（1分単位）を選択して「決定」ボタンで確定します（日付選択画面へ戻ることも可能です）。
+          </p>
+          <div class="preview-card__component" style="display: flex; flex-direction: column; gap: 8px;">
+            <datepicker-input id="date-time-empty" enable-time placeholder="日時を選択..."></datepicker-input>
+            <datepicker-input id="date-time-prefilled" enable-time value="2026-04-15 09:30"></datepicker-input>
+          </div>
+        </section>
+
+        <!-- 12. Markdown Editor & Preview (Standard GFM) -->
         <section class="preview-card preview-card--full">
-          <h2 class="preview-card__title">11. Markdown Editor & Preview (Standard GFM & Split View)</h2>
+          <h2 class="preview-card__title">12. Markdown Editor & Preview (Standard GFM & Split View)</h2>
           <p class="preview-card__desc">
             CodeMirror 6 と unified パイプラインを統合したエディタ＆プレビュー。固定サイズ（height="380"）と自動伸縮（Auto-grow）の切り替え、左右スプリット表示、GFM（表、タスクリスト等）をテスト可能です。
           </p>
@@ -140,9 +152,9 @@
           </div>
         </section>
 
-        <!-- 12. Plugin DI Extension Demo -->
+        <!-- 13. Plugin DI Extension Demo -->
         <section class="preview-card preview-card--full">
-          <h2 class="preview-card__title">12. Plugin DI Extension Demo (Open-Closed Principle)</h2>
+          <h2 class="preview-card__title">13. Plugin DI Extension Demo (Open-Closed Principle)</h2>
           <p class="preview-card__desc">
             コアコードを改修せず、外部から remark プラグインおよびサニタイズスキーマ拡張を注入（DI）した実証デモ。独自記法「:badge[ステータス]:」がリアルタイムにカスタムタグとしてレンダリングされます。
           </p>
@@ -151,9 +163,9 @@
           </div>
         </section>
 
-        <!-- 13. Empty State (Default Edit Mode & Split Disabled) -->
+        <!-- 14. Empty State (Default Edit Mode & Split Disabled) -->
         <section class="preview-card preview-card--full">
-          <h2 class="preview-card__title">13. Empty State Editor (Default Edit Mode & allowSplit=false)</h2>
+          <h2 class="preview-card__title">14. Empty State Editor (Default Edit Mode & allowSplit=false)</h2>
           <p class="preview-card__desc">
             入力内容が空の場合は編集モード（edit）をデフォルトとし、スプリットボタンを非表示（allowSplit=false）に制御したデモです。
           </p>
@@ -162,9 +174,9 @@
           </div>
         </section>
 
-        <!-- 14. Existing Content (Default Preview Mode & Split Disabled) -->
+        <!-- 15. Existing Content (Default Preview Mode & Split Disabled) -->
         <section class="preview-card preview-card--full">
-          <h2 class="preview-card__title">14. Existing Content Note (Default Preview Mode & allowSplit=false)</h2>
+          <h2 class="preview-card__title">15. Existing Content Note (Default Preview Mode & allowSplit=false)</h2>
           <p class="preview-card__desc">
             入力内容が存在する場合はプレビューモード（preview）をデフォルトとし、スプリットボタンを非表示（allowSplit=false）に制御したデモです。
           </p>
@@ -173,9 +185,9 @@
           </div>
         </section>
 
-        <!-- 15. Web App Integration (Delete Button & Commands 0-9) -->
+        <!-- 16. Web App Integration (Delete Button & Commands 0-9) -->
         <section class="preview-card preview-card--full">
-          <h2 class="preview-card__title">15. Web App Integration (Delete Button & Commands 0-9 Submenu)</h2>
+          <h2 class="preview-card__title">16. Web App Integration (Delete Button & Commands 0-9 Submenu)</h2>
           <p class="preview-card__desc">
             Web アプリケーション連携用の「削除ボタン」（show-delete-button）および「カスタムコマンド（0〜9）サブメニュー」（commands）の実装デモ。エディタ操作メニュー（右端アイコン）から「削除」または「コマンド」を実行すると、下部の Event Monitor にイベントが記録されます。
           </p>

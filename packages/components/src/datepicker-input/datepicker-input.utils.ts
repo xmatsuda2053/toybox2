@@ -1,9 +1,9 @@
-import { getJapaneseEraYear } from "@shared/utils";
+import { format, getJapaneseEraYear } from "@shared/utils";
 
 /**
  * カレンダーポップオーバーの表示モード
  */
-export type CalendarViewMode = "days" | "months" | "years";
+export type CalendarViewMode = "days" | "months" | "years" | "time";
 
 /**
  * 年選択グリッドの1ページあたり表示年数（3列 × 4行）
@@ -165,4 +165,137 @@ export function parseYearInput(raw: string): number | null {
   }
 
   return parsed;
+}
+
+/**
+ * パースされた日時情報
+ */
+export interface ParsedDateTimeValue {
+  readonly dateStr: string;
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+  readonly hour: number;
+  readonly minute: number;
+}
+
+/**
+ * パースされた時刻情報
+ */
+export interface ParsedTimeValue {
+  readonly hour: number;
+  readonly minute: number;
+}
+
+const padTwoDigits = (n: number): string => String(n).padStart(2, "0");
+
+const clampInt = (value: number, min: number, max: number): number => {
+  const truncated = Number.isFinite(value) ? Math.trunc(value) : min;
+  if (truncated < min) return min;
+  if (truncated > max) return max;
+  return truncated;
+};
+
+/**
+ * 時刻文字列（HH:mm、秒付き HH:mm:ss も許容）をパース・検証する
+ */
+export function parseTimeValue(raw: string): ParsedTimeValue | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const match = trimmed.match(/^(\d{1,2}):(\d{1,2})(?::\d{1,2})?$/);
+  if (!match) return null;
+
+  const hour = Number.parseInt(match[1], 10);
+  const minute = Number.parseInt(match[2], 10);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+
+  return { hour, minute };
+}
+
+/**
+ * 時・分から HH:mm 形式の時刻文字列を生成する
+ */
+export function formatTimeValue(hour: number, minute: number): string {
+  const h = clampInt(hour, 0, 23);
+  const m = clampInt(minute, 0, 59);
+  return `${padTwoDigits(h)}:${padTwoDigits(m)}`;
+}
+
+/**
+ * 日時文字列（yyyy-MM-dd または yyyy-MM-dd HH:mm）をパース・検証する
+ */
+export function parseDateTimeValue(raw: string): ParsedDateTimeValue | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const match = trimmed.match(
+    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?$/,
+  );
+  if (!match) return null;
+
+  const year = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10);
+  const day = Number.parseInt(match[3], 10);
+  const hour = match[4] !== undefined ? Number.parseInt(match[4], 10) : 0;
+  const minute = match[5] !== undefined ? Number.parseInt(match[5], 10) : 0;
+
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+
+  const checkDate = new Date(year, month - 1, day);
+  checkDate.setFullYear(year);
+  if (
+    checkDate.getFullYear() !== year ||
+    checkDate.getMonth() !== month - 1 ||
+    checkDate.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return {
+    dateStr: `${String(year).padStart(4, "0")}-${padTwoDigits(month)}-${padTwoDigits(day)}`,
+    year,
+    month,
+    day,
+    hour,
+    minute,
+  };
+}
+
+/**
+ * 日付文字列と時・分から yyyy-MM-dd HH:mm 形式の文字列を生成する
+ */
+export function formatDateTimeValue(
+  dateStr: string,
+  hour: number,
+  minute: number,
+): string {
+  const trimmedDate = dateStr.trim();
+  if (!trimmedDate) return "";
+
+  const h = clampInt(hour, 0, 23);
+  const m = clampInt(minute, 0, 59);
+  return `${trimmedDate} ${padTwoDigits(h)}:${padTwoDigits(m)}`;
+}
+
+/**
+ * 入力欄の表示用日時テキストをフォーマットする
+ */
+export function formatDisplayDateTime(
+  value: string,
+  enableTime: boolean,
+): string {
+  if (!value) return "";
+
+  const parsed = parseDateTimeValue(value);
+  if (!parsed) return value;
+
+  const dateObj = new Date(parsed.year, parsed.month - 1, parsed.day);
+  dateObj.setFullYear(parsed.year);
+  if (Number.isNaN(dateObj.getTime())) return value;
+
+  const dateText = format(dateObj, "yyyy-MM-dd (EEE)");
+  if (!enableTime) return dateText;
+
+  return `${dateText} ${padTwoDigits(parsed.hour)}:${padTwoDigits(parsed.minute)}`;
 }

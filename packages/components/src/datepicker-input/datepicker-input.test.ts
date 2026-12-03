@@ -71,6 +71,19 @@ import {
  *    - 7-10. ポップオーバー終了（handlePopoverAfterHide）時にビュー状態が日ビューへリセットされ、入力バッファ・エラーがクリアされること
  *    - 7-11. ビュー切替や元号ジャンプ用の wa-tooltip にすべて trigger="hover" が指定されていること
  *    - 7-12. 子要素（wa-tooltip 等）からバブリングした wa-after-hide イベント（target !== currentTarget）では、年選択ビュー・月選択ビューが解除されないこと
+ *
+ * 8. 時刻選択機能（Time Selection / enableTime・画面切替導線）
+ *    - 8-1. デフォルト状態では enableTime が false であり、日付クリック後も時刻選択 UI がレンダリングされないこと
+ *    - 8-2. enableTime = true の初期状態（日ビュー）では時刻選択 UI は表示されず、日付セルクリック（handleDateClick）により時刻選択画面（.datepicker-calendar__time）へ切り替わること
+ *    - 8-3. 時刻選択画面に日付選択画面へ戻る wa-button（.datepicker-calendar__time-back）、仮選択日付表示、wa-time-input（24時間・step=60・with-clear・with-now）、チェックアイコンのみの決定 wa-button がレンダリングされ、クリアボタンが存在しないこと
+ *    - 8-4. enableTime = true で value = "2026-04-15 09:05" が設定された場合、入力欄に "2026-04-15 (水) 09:05" が反映され、対象日付セルがアクティブになること
+ *    - 8-5. enableTime = true で日付セルをクリック（handleDateClick）しても即座には value 更新や datepicker-change 発火が行われず、時刻選択画面へ遷移すること
+ *    - 8-6. 時刻選択画面から戻る操作（handleBackToDays）を実行すると日付選択画面（.datepicker-calendar__grid）へ戻り、仮選択日付が保持されていること
+ *    - 8-7. 時刻選択画面で時・分を変更して確定（handleTimeConfirm）すると、value が "yyyy-MM-dd HH:mm" 形式で更新され、datepicker-change イベントが発火し日ビューへ戻ること
+ *    - 8-8. enableTime = true で未選択状態（value = ""）から時刻確定（handleTimeConfirm）した場合、当日日付と組み合わせた "yyyy-MM-dd HH:mm" で確定すること
+ *    - 8-9. 確定せずにポップオーバーを閉じた（handlePopoverAfterHide）場合、仮選択値が元の確定値へリセットされ、次回表示時は日付選択画面（日ビュー）から開始すること
+ *    - 8-10. enableTime = true でクリア操作（handleClear および wa-time-input クリア後の確定）を実行すると value が "" にクリアされ datepicker-change が発火すること（required: true / clearable: false 時は with-clear が付与されずクリアされないこと）
+ *    - 8-11. SCSSスタイルシートに時刻選択画面用の簡易BEMセレクタ（&__time / &__time-input / &__time-confirm）が定義されていること
  */
 
 describe("DatePickerInput Component", () => {
@@ -677,6 +690,214 @@ describe("DatePickerInput Component", () => {
       rendered = flattenTemplate(element.render());
       expect(rendered).toContain("datepicker-calendar__grid");
       expect(rendered).not.toContain("datepicker-calendar__months");
+    });
+  });
+
+  describe("8. 時刻選択機能（Time Selection / enableTime・画面切替導線）", () => {
+    it("8-1. デフォルト状態では enableTime が false であり、日付クリック後も時刻選択 UI がレンダリングされないこと", () => {
+      const picker = new DatePickerInput();
+      expect(picker.enableTime).toBe(false);
+      picker.handleDateClick("2026-04-20");
+      const rendered = flattenTemplate(picker.render());
+      expect(rendered).not.toContain("datepicker-calendar__time");
+    });
+
+    it("8-2. enableTime = true の初期状態（日ビュー）では時刻選択 UI は表示されず、日付セルクリックにより時刻選択画面へ切り替わること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+
+      let rendered = flattenTemplate(picker.render());
+      expect(rendered).toContain("datepicker-calendar__grid");
+      expect(rendered).not.toContain("datepicker-calendar__time");
+
+      picker.handleDateClick("2026-04-20");
+      rendered = flattenTemplate(picker.render());
+      expect(rendered).toContain("datepicker-calendar__time");
+      expect(rendered).not.toContain("datepicker-calendar__grid");
+    });
+
+    it("8-3. 時刻選択画面に日付選択画面へ戻る wa-button、仮選択日付表示、wa-time-input（24時間・step=60・with-now）、チェックアイコンのみの決定 wa-button がレンダリングされ、クリアボタンが存在しないこと", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+      const rendered = flattenTemplate(picker.render());
+
+      expect(rendered).toContain("<wa-button");
+      expect(rendered).toContain("datepicker-calendar__time-back");
+      expect(rendered).toContain("2026-04-20 (月)");
+      expect(rendered).toContain("<wa-time-input");
+      expect(rendered).toContain("datepicker-calendar__time-input");
+      expect(rendered).not.toMatch(/<wa-time-input[^>]*\slabel=/);
+      expect(rendered).toContain('aria-label="時刻"');
+      expect(rendered).toContain('hour-format="24"');
+      expect(rendered).toContain('step="60"');
+      expect(rendered).toContain("with-clear");
+      expect(rendered).toContain("with-now");
+      expect(rendered).toContain("09:05");
+      expect(rendered).toContain("datepicker-calendar__time-confirm");
+      expect(rendered).toContain('name="check-solid-full"');
+      expect(rendered).toMatch(
+        /<wa-tooltip[^>]*for="btn-time-confirm"[^>]*trigger="hover"[^>]*>\s*決定\s*<\/wa-tooltip\s*>/,
+      );
+      expect(rendered).not.toContain("datepicker-calendar__time-clear");
+    });
+
+    it('8-4. enableTime = true で value = "2026-04-15 09:05" が設定された場合、入力欄に "2026-04-15 (水) 09:05" が反映され、対象日付セルがアクティブになること', () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      const rendered = flattenTemplate(picker.render());
+
+      expect(rendered).toContain("2026-04-15 (水) 09:05");
+      expect(rendered).toContain("datepicker-calendar__cell--current");
+    });
+
+    it("8-5. enableTime = true で日付セルをクリック（handleDateClick）しても即座には value 更新や datepicker-change 発火が行われず、時刻選択画面へ遷移すること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+
+      const listener = vi.fn();
+      picker.addEventListener("datepicker-change", listener);
+
+      picker.handleDateClick("2026-04-20");
+
+      expect(picker.value).toBe("2026-04-15 09:05");
+      expect(listener).not.toHaveBeenCalled();
+      expect(flattenTemplate(picker.render())).toContain(
+        "datepicker-calendar__time",
+      );
+    });
+
+    it("8-6. 時刻選択画面から戻る操作（handleBackToDays）を実行すると日付選択画面へ戻り、仮選択日付が保持されていること", () => {
+      const picker = new DatePickerInput() as DatePickerInput & {
+        handleBackToDays: () => void;
+      };
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+
+      picker.handleDateClick("2026-04-20");
+      expect(flattenTemplate(picker.render())).toContain(
+        "datepicker-calendar__time",
+      );
+
+      picker.handleBackToDays();
+      const rendered = flattenTemplate(picker.render());
+      expect(rendered).toContain("datepicker-calendar__grid");
+      expect(rendered).not.toContain("datepicker-calendar__time");
+      expect(rendered).toMatch(
+        /datepicker-calendar__cell--current[^>]*data-date=["']?2026-04-20["']?/,
+      );
+    });
+
+    it('8-7. 時刻選択画面で wa-time-input の変更イベント（handleTimeInputChange）または時・分変更のうえ確定（handleTimeConfirm）すると、value が "yyyy-MM-dd HH:mm" 形式で更新され、datepicker-change イベントが発火し日ビューへ戻ること', () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+
+      let capturedDetail: DatePickerChangeEventDetail | null = null;
+      picker.addEventListener("datepicker-change", (e: Event) => {
+        capturedDetail = (e as CustomEvent<DatePickerChangeEventDetail>).detail;
+      });
+
+      picker.handleDateClick("2026-04-20");
+      picker.handleTimeInputChange({
+        target: { value: "14:37" },
+      } as unknown as Event);
+      picker.handleTimeConfirm();
+
+      expect(picker.value).toBe("2026-04-20 14:37");
+      expect(capturedDetail).not.toBeNull();
+      expect(capturedDetail!.value).toBe("2026-04-20 14:37");
+      expect(capturedDetail!.date).toBeInstanceOf(Date);
+      expect(capturedDetail!.date?.getFullYear()).toBe(2026);
+      expect(capturedDetail!.date?.getMonth()).toBe(3);
+      expect(capturedDetail!.date?.getDate()).toBe(20);
+      expect(capturedDetail!.date?.getHours()).toBe(14);
+      expect(capturedDetail!.date?.getMinutes()).toBe(37);
+      expect(flattenTemplate(picker.render())).toContain(
+        "datepicker-calendar__grid",
+      );
+    });
+
+    it('8-8. enableTime = true で未選択状態（value = ""）から時刻確定（handleTimeConfirm）した場合、当日日付と組み合わせた "yyyy-MM-dd HH:mm" で確定すること', () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "";
+
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const todayPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+      picker.handleTimeHourChange(8);
+      picker.handleTimeMinuteChange(45);
+      picker.handleTimeConfirm();
+
+      expect(picker.value).toBe(`${todayPrefix} 08:45`);
+    });
+
+    it("8-9. 確定せずにポップオーバーを閉じた（handlePopoverAfterHide）場合、仮選択値が元の確定値へリセットされ、次回表示時は日付選択画面（日ビュー）から開始すること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+
+      picker.handleDateClick("2026-04-20");
+      picker.handleTimeHourChange(18);
+      picker.handleTimeMinuteChange(30);
+      picker.handlePopoverAfterHide();
+
+      expect(flattenTemplate(picker.render())).toContain(
+        "datepicker-calendar__grid",
+      );
+      expect(flattenTemplate(picker.render())).not.toContain(
+        "datepicker-calendar__time",
+      );
+
+      picker.handleTimeConfirm();
+      expect(picker.value).toBe("2026-04-15 09:05");
+    });
+
+    it('8-10. enableTime = true でクリア操作（handleClear および wa-time-input クリア後の確定）を実行すると value が "" にクリアされ datepicker-change が発火すること', () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+
+      let capturedDetail: DatePickerChangeEventDetail | null = null;
+      picker.addEventListener("datepicker-change", (e: Event) => {
+        capturedDetail = (e as CustomEvent<DatePickerChangeEventDetail>).detail;
+      });
+
+      picker.handleClear();
+      expect(picker.value).toBe("");
+      expect(capturedDetail).toEqual({ value: "", date: null });
+
+      // wa-time-input のクリア操作後に決定すると値がクリアされること
+      capturedDetail = null;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+      picker.handleTimeClear();
+      expect(flattenTemplate(picker.render())).not.toContain(".value=09:05");
+      picker.handleTimeConfirm();
+      expect(picker.value).toBe("");
+      expect(capturedDetail).toEqual({ value: "", date: null });
+
+      // required: true または clearable: false 時は with-clear が無効でクリアされないこと
+      picker.value = "2026-04-15 09:05";
+      picker.required = true;
+      picker.handleDateClick("2026-04-20");
+      expect(flattenTemplate(picker.render())).not.toContain("with-clear");
+      picker.handleClear();
+      expect(picker.value).toBe("2026-04-15 09:05");
+    });
+
+    it("8-11. SCSSスタイルシートに時刻選択画面用の簡易BEMセレクタ（&__time / &__time-input / &__time-confirm）が定義されていること", () => {
+      const scssPath = new URL("./datepicker-input.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+      expect(scssContent).toContain("&__time");
+      expect(scssContent).toContain("&__time-input");
+      expect(scssContent).toContain("&__time-confirm");
     });
   });
 });
