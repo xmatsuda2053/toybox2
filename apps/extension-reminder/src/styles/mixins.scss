@@ -10,6 +10,15 @@
   background-color: var(--wa-color-surface-default);
 }
 
+@mixin shell-host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--wa-color-surface-lowered);
+  color: var(--wa-color-text-normal);
+  font-family: "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
 @mixin shell-bar {
   display: flex;
   align-items: center;

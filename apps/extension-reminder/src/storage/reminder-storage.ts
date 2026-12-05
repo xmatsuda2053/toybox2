@@ -5,11 +5,15 @@ import {
 } from "../models/reminder.model";
 import {
   applyLifecycleCleanup,
+  mergePopupIds,
   normalizeReminderSettings,
+  removePopupId,
 } from "../utils/reminder.utils";
 
 export const REMINDERS_STORAGE_KEY = "reminder:items";
 export const REMINDER_SETTINGS_STORAGE_KEY = "reminder:settings";
+export const REMINDER_POPUP_IDS_STORAGE_KEY = "reminder:popupIds";
+export const REMINDER_POPUP_WINDOW_ID_STORAGE_KEY = "reminder:popupWindowId";
 
 export interface LocalStorageAreaLike {
   get: (key: string) => Promise<Record<string, unknown>>;
@@ -344,10 +348,106 @@ export async function saveSettings(
 }
 
 /**
- * リマインダーおよび設定のストレージ変更を購読し、解除関数を返す
+ * 常駐通知ポップアップに表示する未確認リマインダーID一覧を読み込む
+ */
+export async function loadPopupIds(
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<string[]> {
+  if (!storage) return [];
+  try {
+    const result = await storage.get(REMINDER_POPUP_IDS_STORAGE_KEY);
+    const raw = result[REMINDER_POPUP_IDS_STORAGE_KEY];
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(
+      (id): id is string => typeof id === "string" && id !== "",
+    );
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * 常駐通知ポップアップに表示する未確認リマインダーID一覧を保存する
+ */
+export async function savePopupIds(
+  ids: readonly string[],
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<void> {
+  if (!storage) return;
+  await storage.set({ [REMINDER_POPUP_IDS_STORAGE_KEY]: [...ids] });
+}
+
+/**
+ * 常駐通知ポップアップの未確認ID一覧へ新規ID群を追記する
+ */
+export async function appendPopupIds(
+  incomingIds: readonly string[],
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<string[]> {
+  const current = await loadPopupIds(storage);
+  const merged = mergePopupIds(current, incomingIds);
+  await savePopupIds(merged, storage);
+  return merged;
+}
+
+/**
+ * 常駐通知ポップアップの未確認ID一覧から指定IDを除外して保存する
+ */
+export async function removePopupIdFromStorage(
+  targetId: string,
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<string[]> {
+  const current = await loadPopupIds(storage);
+  const next = removePopupId(current, targetId);
+  await savePopupIds(next, storage);
+  return next;
+}
+
+/**
+ * 常駐通知ポップアップの未確認ID一覧をすべてクリアする
+ */
+export async function clearPopupIds(
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<void> {
+  await savePopupIds([], storage);
+}
+
+/**
+ * 常駐通知ポップアップのウィンドウIDを読み込む
+ */
+export async function loadPopupWindowId(
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<number | null> {
+  if (!storage) return null;
+  try {
+    const result = await storage.get(REMINDER_POPUP_WINDOW_ID_STORAGE_KEY);
+    const raw = result[REMINDER_POPUP_WINDOW_ID_STORAGE_KEY];
+    return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 常駐通知ポップアップのウィンドウIDを保存（null でクリア）する
+ */
+export async function savePopupWindowId(
+  windowId: number | null,
+  storage: LocalStorageAreaLike | undefined = getDefaultLocalStorage(),
+): Promise<void> {
+  if (!storage) return;
+  await storage.set({ [REMINDER_POPUP_WINDOW_ID_STORAGE_KEY]: windowId });
+}
+
+/**
+ * リマインダーおよび設定・ポップアップIDのストレージ変更を購読し、解除関数を返す
  */
 export function subscribeReminderStorage(
-  onChange: (keys: { itemsChanged: boolean; settingsChanged: boolean }) => void,
+  onChange: (keys: {
+    itemsChanged: boolean;
+    settingsChanged: boolean;
+    popupIdsChanged: boolean;
+  }) => void,
   onChangedApi: StorageOnChangedLike | undefined = (
     globalThis as { chrome?: ChromeStorageGlobalLike }
   ).chrome?.storage?.onChanged,
@@ -363,8 +463,9 @@ export function subscribeReminderStorage(
     if (areaName !== "local") return;
     const itemsChanged = REMINDERS_STORAGE_KEY in changes;
     const settingsChanged = REMINDER_SETTINGS_STORAGE_KEY in changes;
-    if (itemsChanged || settingsChanged) {
-      onChange({ itemsChanged, settingsChanged });
+    const popupIdsChanged = REMINDER_POPUP_IDS_STORAGE_KEY in changes;
+    if (itemsChanged || settingsChanged || popupIdsChanged) {
+      onChange({ itemsChanged, settingsChanged, popupIdsChanged });
     }
   };
 

@@ -1,0 +1,96 @@
+@use "./styles/mixins.scss" as mixins;
+
+:host {
+  @include mixins.shell-host;
+}
+
+.notification-popup {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+
+  &__bar {
+    @include mixins.shell-bar;
+  }
+
+  &__title-group {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    min-width: 0;
+  }
+
+  &__bell {
+    color: var(--wa-color-brand-fill-loud);
+    font-size: var(--wa-font-size-m);
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-size: var(--wa-font-size-s);
+    font-weight: var(--wa-font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-s);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--wa-space-m);
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+}
+
+.notification-card {
+  @include mixins.surface-card(var(--wa-space-s));
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-2xs);
+  }
+
+  &__title {
+    font-size: var(--wa-font-size-m);
+    font-weight: var(--wa-font-weight-semibold);
+    color: var(--wa-color-text-normal);
+    word-break: break-word;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-text-quiet);
+  }
+
+  &__body {
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-normal);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--wa-space-xs);
+    padding-top: var(--wa-space-2xs);
+    border-top: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  }
+}

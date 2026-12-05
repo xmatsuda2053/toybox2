@@ -14,6 +14,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *
  * 2. 設定ビュー（renderSettingsView）
  *    - 2-1. スヌーズ時間（分）・論理削除までの日数・完全削除までの日数・テーマ切替が表示されること
+ *    - 2-2. OS通知表示（setting-os-notification）および操作するまで閉じない通知ポップアップ表示（setting-persistent-popup）の wa-switch が描画されること
  *
  * 3. SCSS 規約（カラー直値・!important・@extend 禁止）
  *    - 3-1. 拡張機能内の全 SCSS ファイルで !important / @extend / Hex・RGBカラー直値が 0 件であること
@@ -23,6 +24,9 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-2. 冗長なアプリタイトルバーを持たず、同一行に slot="start" アイコンと slot="end" 件数バッジ付き wa-button-group と設定ボタンが描画されること
  *    - 4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること
  *    - 4-4. 編集ダイアログ内の datepicker-input に enable-time, required, default-now が付与されていること
+ *
+ * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
+ *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/削除）が描画され、wa-tooltip に trigger="hover" が指定されていること
  */
 
 describe("Reminder UI Views", () => {
@@ -145,10 +149,29 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).toContain("Alt+Shift+R");
   });
 
+  it("2-2. OS通知および操作するまで閉じない通知ポップアップ表示の wa-switch が描画されること", () => {
+    const htmlStr = flattenTemplate(
+      renderSettingsView({
+        settings: DEFAULT_REMINDER_SETTINGS,
+        themeMode: "system",
+        appVersion: "0.1.0",
+        onSaveSettings: vi.fn(),
+        onChangeTheme: vi.fn(),
+      }),
+    );
+
+    expect(htmlStr).toContain("<wa-switch");
+    expect(htmlStr).toContain("setting-os-notification");
+    expect(htmlStr).toContain("OS通知を表示");
+    expect(htmlStr).toContain("setting-persistent-popup");
+    expect(htmlStr).toContain("操作するまで閉じない通知ウィンドウを表示");
+  });
+
   it("3-1. 拡張機能内の全 SCSS ファイルで !important / @extend / カラー直値が存在しないこと", () => {
     const scssFiles = [
       new URL("../reminder-app.scss", import.meta.url),
       new URL("./settings-view.scss", import.meta.url),
+      new URL("../notification-popup-app.scss", import.meta.url),
     ];
 
     for (const fileUrl of scssFiles) {
@@ -228,5 +251,45 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).toMatch(/<datepicker-input[^>]*enable-time/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*required/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*default-now/);
+  });
+
+  it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {
+    const { NotificationPopupApp } = await import("../notification-popup-app");
+    const popup = new NotificationPopupApp();
+    popup.controller.settings = { ...DEFAULT_REMINDER_SETTINGS };
+    popup.controller.items = [
+      {
+        id: "pop-1",
+        description: "定例会議\n資料を準備する",
+        scheduledAt: new Date(2026, 11, 5, 14, 30).getTime(),
+        notifiedAt: new Date(2026, 11, 5, 14, 30).getTime(),
+        snoozedCount: 1,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+        status: "notified",
+      },
+    ];
+
+    const htmlStr = flattenTemplate(popup.render());
+    expect(htmlStr).toContain("リマインダー通知");
+    expect(htmlStr).toContain("定例会議");
+    expect(htmlStr).toContain("資料を準備する");
+    expect(htmlStr).toContain("popup-dismiss-all-btn");
+    expect(htmlStr).toContain("popup-snooze-pop-1");
+    expect(htmlStr).toContain("popup-dismiss-pop-1");
+    expect(htmlStr).toContain("popup-delete-pop-1");
+    expect(htmlStr).toMatch(
+      /<wa-button[\s\S]*?id="popup-dismiss-all-btn"[\s\S]*?aria-label="すべて閉じる"[\s\S]*?>\s*<wa-icon name="xmark-solid-full"><\/wa-icon>\s*<\/wa-button>/,
+    );
+    expect(htmlStr).toMatch(
+      /<wa-button[\s\S]*?id="popup-dismiss-pop-1"[\s\S]*?aria-label="閉じる"[\s\S]*?>\s*<wa-icon name="check-solid-full"><\/wa-icon>\s*<\/wa-button>/,
+    );
+
+    const tooltips = htmlStr.match(/<wa-tooltip[^>]*>/g) || [];
+    expect(tooltips.length).toBeGreaterThan(0);
+    for (const tag of tooltips) {
+      expect(tag).toMatch(/trigger=["']hover["']/);
+    }
   });
 });

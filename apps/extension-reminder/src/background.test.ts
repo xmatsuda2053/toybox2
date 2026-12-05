@@ -10,7 +10,9 @@ import {
   handleContextMenuClick,
   handleNotificationButtonClick,
   handleNotificationClick,
+  handlePopupWindowRemoved,
   initSidePanelBehavior,
+  NOTIFICATION_POPUP_PAGE,
   processDueReminders,
   registerSidePanelPort,
   setupContextMenus,
@@ -24,7 +26,10 @@ import {
 } from "./models/reminder.model";
 import {
   addReminder,
+  loadPopupIds,
+  loadPopupWindowId,
   loadReminders,
+  savePopupWindowId,
   saveSettings,
   type LocalStorageAreaLike,
 } from "./storage/reminder-storage";
@@ -46,10 +51,16 @@ import {
  *    - 2-2. processDueReminders が期限到来済みかつ未通知のリマインダーに OS 通知（1行目タイトル・2行目以降本文・スヌーズ/閉じるボタン）を発行し notified へ更新すること
  *    - 2-3. 次回起動時等で複数件が期限超過している場合もすべて検知・通知され、次の予定があれば再スケジュールされること
  *    - 2-4. クリーンアップアラーム（reminder:cleanup）発火時に自動論理削除・完全削除が実行されること
+ *    - 2-5. persistentPopup 有効時、期限到来で popupIds を追記し type: "popup" ウィンドウを作成して windowId を保存すること
+ *    - 2-6. 既に通知ポップアップウィンドウが存在する場合は新規作成せず windows.update({ focused: true }) で前面化すること
+ *    - 2-7. persistentPopup 無効時は通知ポップアップウィンドウを作成しないこと
+ *    - 2-8. osNotification 無効時は OS 通知を発行せず、常駐ポップアップウィンドウのみ表示すること
  *
- * 3. OS 通知インタラクション（handleNotificationButtonClick / handleNotificationClick）
+ * 3. OS 通知・ポップアップ連動インタラクション（handleNotificationButtonClick / handleNotificationClick / handlePopupWindowRemoved）
  *    - 3-1. スヌーズボタン（buttonIndex: 0）押下で設定分数後に再スケジュールされ、通知がクリアされること
  *    - 3-2. 閉じるボタン（buttonIndex: 1）または通知本体クリックで通知がクリアされること
+ *    - 3-3. OS 通知操作で popupIds から対象IDが除外され、残件 0 件時はポップアップウィンドウも閉じられること
+ *    - 3-4. 通知ポップアップウィンドウが閉じられた際（handlePopupWindowRemoved）、popupWindowId と popupIds がクリアされること
  */
 
 function createDualMemoryStorage(): LocalStorageAreaLike &
@@ -274,6 +285,149 @@ describe("background Service Worker", () => {
       const list = await loadReminders(localStorage);
       expect(list[0].status).toBe("deleted");
     });
+
+    it('2-5 / 2-6. persistentPopup 有効時は type: "popup" ウィンドウを作成し、既存ウィンドウがある場合は focused: true で前面化すること', async () => {
+      await addReminder(
+        { description: "会議1", scheduledAt: 10_000 },
+        { storage: localStorage, now: 1_000, createId: () => "p-1" },
+      );
+
+      const createWindow = vi.fn().mockResolvedValue({ id: 777 });
+      const updateWindow = vi.fn().mockResolvedValue({ id: 777 });
+
+      await processDueReminders({
+        localStorage,
+        notifications: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        alarms: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        windows: {
+          create: createWindow,
+          update: updateWindow,
+        },
+        getPopupUrl: () => `chrome-extension://ext/${NOTIFICATION_POPUP_PAGE}`,
+        now: () => 20_000,
+      });
+
+      expect(createWindow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: `chrome-extension://ext/${NOTIFICATION_POPUP_PAGE}`,
+          type: "popup",
+          focused: true,
+        }),
+      );
+      expect(await loadPopupIds(localStorage)).toEqual(["p-1"]);
+      expect(await loadPopupWindowId(localStorage)).toBe(777);
+
+      // 2件目到来時は既存ウィンドウを前面化し、create は再実行しないこと
+      await addReminder(
+        { description: "会議2", scheduledAt: 25_000 },
+        { storage: localStorage, now: 20_000, createId: () => "p-2" },
+      );
+
+      await processDueReminders({
+        localStorage,
+        notifications: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        alarms: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        windows: {
+          create: createWindow,
+          update: updateWindow,
+        },
+        getPopupUrl: () => `chrome-extension://ext/${NOTIFICATION_POPUP_PAGE}`,
+        now: () => 30_000,
+      });
+
+      expect(createWindow).toHaveBeenCalledTimes(1);
+      expect(updateWindow).toHaveBeenCalledWith(777, { focused: true });
+      expect(await loadPopupIds(localStorage)).toEqual(["p-1", "p-2"]);
+    });
+
+    it("2-7. persistentPopup 無効時は通知ポップアップウィンドウを作成しないこと", async () => {
+      await saveSettings(
+        {
+          snoozeMinutes: 10,
+          autoTrashDays: 7,
+          autoPurgeDays: 14,
+          persistentPopup: false,
+        },
+        localStorage,
+      );
+      await addReminder(
+        { description: "OS通知のみ", scheduledAt: 10_000 },
+        { storage: localStorage, now: 1_000, createId: () => "os-only" },
+      );
+
+      const createWindow = vi.fn().mockResolvedValue({ id: 888 });
+      await processDueReminders({
+        localStorage,
+        notifications: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        alarms: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        windows: {
+          create: createWindow,
+          update: vi.fn(),
+        },
+        now: () => 20_000,
+      });
+
+      expect(createWindow).not.toHaveBeenCalled();
+      expect(await loadPopupIds(localStorage)).toEqual([]);
+    });
+
+    it("2-8. osNotification 無効時は OS 通知を発行せず、常駐ポップアップウィンドウのみ表示すること", async () => {
+      await saveSettings(
+        {
+          snoozeMinutes: 10,
+          autoTrashDays: 7,
+          autoPurgeDays: 14,
+          osNotification: false,
+          persistentPopup: true,
+        },
+        localStorage,
+      );
+      await addReminder(
+        { description: "ポップアップのみ", scheduledAt: 10_000 },
+        { storage: localStorage, now: 1_000, createId: () => "popup-only" },
+      );
+
+      const createNotification = vi.fn().mockResolvedValue(undefined);
+      const createWindow = vi.fn().mockResolvedValue({ id: 999 });
+      await processDueReminders({
+        localStorage,
+        notifications: {
+          create: createNotification,
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        alarms: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        windows: {
+          create: createWindow,
+          update: vi.fn(),
+        },
+        now: () => 20_000,
+      });
+
+      expect(createNotification).not.toHaveBeenCalled();
+      expect(createWindow).toHaveBeenCalledTimes(1);
+      expect(await loadPopupIds(localStorage)).toEqual(["popup-only"]);
+    });
   });
 
   describe("3. OS 通知インタラクション", () => {
@@ -343,6 +497,74 @@ describe("background Service Worker", () => {
         2,
         `${REMINDER_NOTIFICATION_PREFIX}y`,
       );
+    });
+
+    it("3-3. OS 通知操作で popupIds から対象IDが除外され、残件 0 件時はポップアップウィンドウも閉じられること", async () => {
+      await addReminder(
+        { description: "通知1", scheduledAt: 10_000 },
+        { storage: localStorage, now: 1_000, createId: () => "n-1" },
+      );
+      const createWindow = vi.fn().mockResolvedValue({ id: 555 });
+      const removeWindow = vi.fn().mockResolvedValue(undefined);
+      const deps: BackgroundDeps = {
+        localStorage,
+        notifications: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        alarms: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        windows: {
+          create: createWindow,
+          update: vi.fn().mockResolvedValue({ id: 555 }),
+          remove: removeWindow,
+        },
+        now: () => 20_000,
+      };
+
+      await processDueReminders(deps);
+      expect(await loadPopupIds(localStorage)).toEqual(["n-1"]);
+
+      await handleNotificationClick(`${REMINDER_NOTIFICATION_PREFIX}n-1`, deps);
+      expect(await loadPopupIds(localStorage)).toEqual([]);
+      expect(removeWindow).toHaveBeenCalledWith(555);
+      expect(await loadPopupWindowId(localStorage)).toBeNull();
+    });
+
+    it("3-4. 通知ポップアップウィンドウが閉じられた際、popupWindowId と popupIds がクリアされること", async () => {
+      await savePopupWindowId(900, localStorage);
+      await addReminder(
+        { description: "通知A", scheduledAt: 10_000 },
+        { storage: localStorage, now: 1_000, createId: () => "n-a" },
+      );
+      await processDueReminders({
+        localStorage,
+        notifications: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        alarms: {
+          create: vi.fn().mockResolvedValue(undefined),
+          clear: vi.fn().mockResolvedValue(true),
+        },
+        windows: {
+          create: vi.fn().mockResolvedValue({ id: 900 }),
+          update: vi.fn().mockResolvedValue({ id: 900 }),
+        },
+        now: () => 20_000,
+      });
+
+      // 別ウィンドウIDは無視されること
+      await handlePopupWindowRemoved(111, { localStorage });
+      expect(await loadPopupWindowId(localStorage)).toBe(900);
+      expect(await loadPopupIds(localStorage)).toEqual(["n-a"]);
+
+      // 対象ウィンドウIDが閉じられたらクリアされること
+      await handlePopupWindowRemoved(900, { localStorage });
+      expect(await loadPopupWindowId(localStorage)).toBeNull();
+      expect(await loadPopupIds(localStorage)).toEqual([]);
     });
   });
 });
