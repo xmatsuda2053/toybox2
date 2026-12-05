@@ -19,13 +19,14 @@
   font-family: "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
 }
 
-@mixin shell-bar {
+@mixin shell-bar($height: 44px, $padding: 0 var(--wa-space-m)) {
+  box-sizing: content-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--wa-space-s);
-  height: 44px;
-  padding: 0 var(--wa-space-m);
+  height: $height;
+  padding: $padding;
   border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
   background-color: var(--wa-color-surface-default);
   flex-shrink: 0;

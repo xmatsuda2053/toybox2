@@ -1,4 +1,6 @@
 import * as fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import * as sass from "sass-embedded";
 import { describe, it, expect, vi } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import { renderReminderListView } from "./reminder-list-view";
@@ -24,6 +26,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-2. 冗長なアプリタイトルバーを持たず、同一行に slot="start" アイコンと slot="end" 件数バッジ付き wa-button-group と設定ボタンが描画されること
  *    - 4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること
  *    - 4-4. 編集ダイアログ内の datepicker-input に enable-time, required, default-now が付与されていること
+ *    - 4-5. 通常画面のタブ行と設定画面のヘッダが同じ高さ・左右余白に揃っており、設定ボタン位置が一致すること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/削除）が描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -172,6 +175,7 @@ describe("Reminder UI Views", () => {
       new URL("../reminder-app.scss", import.meta.url),
       new URL("./settings-view.scss", import.meta.url),
       new URL("../notification-popup-app.scss", import.meta.url),
+      new URL("../styles/mixins.scss", import.meta.url),
     ];
 
     for (const fileUrl of scssFiles) {
@@ -251,6 +255,42 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).toMatch(/<datepicker-input[^>]*enable-time/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*required/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*default-now/);
+  });
+
+  it("4-5. 通常画面のタブ行と設定画面のヘッダが同じ高さ・左右余白に揃っており、設定ボタン位置が一致すること", () => {
+    const scssPath = fileURLToPath(
+      new URL("../reminder-app.scss", import.meta.url),
+    );
+    const compiled = sass.compile(scssPath).css;
+
+    const barMatch = compiled.match(/\.reminder-shell__bar\s*\{([^}]+)\}/);
+    const toolbarMatch = compiled.match(
+      /\.reminder-shell__toolbar\s*\{([^}]+)\}/,
+    );
+    const tabsRowMatch = compiled.match(
+      /\.reminder-shell__tabs-row\s*\{([^}]+)\}/,
+    );
+
+    expect(barMatch).not.toBeNull();
+    expect(toolbarMatch).not.toBeNull();
+    expect(tabsRowMatch).not.toBeNull();
+
+    const barRule = barMatch![1];
+    const toolbarRule = toolbarMatch![1];
+    const tabsRowRule = tabsRowMatch![1];
+
+    expect(barRule).toMatch(/box-sizing:\s*content-box/);
+    expect(barRule).toMatch(/height:\s*54px/);
+    expect(barRule).toMatch(/padding:\s*0\s+var\(--wa-space-s\)/);
+    expect(barRule).toMatch(/align-items:\s*center/);
+
+    expect(tabsRowRule).toMatch(/box-sizing:\s*content-box/);
+    expect(tabsRowRule).toMatch(/height:\s*54px/);
+    expect(tabsRowRule).toMatch(/align-items:\s*center/);
+
+    expect(toolbarRule).toMatch(
+      /padding:\s*0\s+var\(--wa-space-s\)\s+var\(--wa-space-s\)/,
+    );
   });
 
   it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {
