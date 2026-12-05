@@ -18,8 +18,9 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 2-1. スヌーズ時間（分）・論理削除までの日数・完全削除までの日数・テーマ切替が表示されること
  *    - 2-2. OS通知表示（setting-os-notification）および操作するまで閉じない通知ポップアップ表示（setting-persistent-popup）の wa-switch が描画されること
  *
- * 3. SCSS 規約（カラー直値・!important・@extend 禁止）
+ * 3. SCSS 規約（カラー直値・!important・@extend・深いネスト禁止）
  *    - 3-1. 拡張機能内の全 SCSS ファイルで !important / @extend / Hex・RGBカラー直値が 0 件であること
+ *    - 3-2. reminder-app.scss に 3階層以上の深いセレクタネストが存在しないこと
  *
  * 4. 登録・編集ダイアログフッターおよびタブ切り替え（ReminderApp）
  *    - 4-1. キャンセル・登録ボタンがアイコンのみで描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -186,6 +187,31 @@ describe("Reminder UI Views", () => {
       expect(content).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(content).not.toMatch(/rgba?\(/);
     }
+  });
+
+  it("3-2. reminder-app.scss に 3階層以上の深いセレクタネストが存在しないこと", () => {
+    const scssPath = new URL("../reminder-app.scss", import.meta.url);
+    const scssContent = fs.readFileSync(scssPath, "utf-8");
+    const lines = scssContent.split("\n");
+    let currentNesting = 0;
+    let maxNestingOnSelector = 0;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (
+        trimmed.startsWith("//") ||
+        trimmed.startsWith("/*") ||
+        trimmed.startsWith("*")
+      ) {
+        continue;
+      }
+      const openBraces = (line.match(/\{/g) || []).length;
+      const closeBraces = (line.match(/\}/g) || []).length;
+      currentNesting += openBraces - closeBraces;
+      if (openBraces > 0 && currentNesting > maxNestingOnSelector) {
+        maxNestingOnSelector = currentNesting;
+      }
+    }
+    expect(maxNestingOnSelector).toBeLessThanOrEqual(2);
   });
 
   it("4-1. 登録・編集ダイアログのキャンセル・登録ボタンがアイコンのみで描画され trigger=hover が指定されていること", async () => {

@@ -60,28 +60,6 @@ $reminder-header-height: 54px;
     height: $reminder-header-height;
   }
 
-  &__tabs {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-
-    &::part(base) {
-      flex: 1;
-      width: 100%;
-    }
-  }
-
-  &__tab-button {
-    flex: 1 1 auto;
-    --wa-form-control-padding-inline: calc(
-      var(--wa-space-2xs) + var(--wa-space-3xs)
-    );
-
-    &[aria-pressed="true"] {
-      z-index: 1;
-    }
-  }
-
   &__tab-icon {
     margin-inline-end: var(--wa-space-3xs);
   }
@@ -98,17 +76,6 @@ $reminder-header-height: 54px;
     min-width: 1em;
   }
 
-  &__list-scroll {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: var(--wa-space-m);
-
-    &--with-fab {
-      padding-bottom: var(--wa-space-4xl);
-    }
-  }
-
   &__fab {
     position: absolute;
     inset-block-end: var(--wa-space-m);
@@ -118,6 +85,39 @@ $reminder-header-height: 54px;
 
   &__fab-button::part(base) {
     box-shadow: var(--wa-shadow-l);
+  }
+}
+
+.reminder-shell__tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  &::part(base) {
+    flex: 1;
+    width: 100%;
+  }
+}
+
+.reminder-shell__tab-button {
+  flex: 1 1 auto;
+  --wa-form-control-padding-inline: calc(
+    var(--wa-space-2xs) + var(--wa-space-3xs)
+  );
+
+  &[aria-pressed="true"] {
+    z-index: 1;
+  }
+}
+
+.reminder-shell__list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--wa-space-m);
+
+  &--with-fab {
+    padding-bottom: var(--wa-space-4xl);
   }
 }
 

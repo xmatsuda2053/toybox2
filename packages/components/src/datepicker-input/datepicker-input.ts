@@ -34,6 +34,11 @@ export interface DatePickerChangeEventDetail {
 
 import { normalizeWaSize, type ComponentSize } from "../utils/size.utils";
 import {
+  detectIsDarkMode,
+  observeThemeChanges,
+  syncHostTheme,
+} from "../markdown/utils/theme-sync";
+import {
   JAPANESE_ERA_PRESETS,
   MAX_PICKER_YEAR,
   MIN_PICKER_YEAR,
@@ -133,6 +138,8 @@ export class DatePickerInput extends LitElement {
   // ブラウザの Form 連携インターフェース
   private _internals: ElementInternals | null = null;
 
+  private disconnectThemeObserver?: () => void;
+
   constructor() {
     super();
     if (typeof this.attachInternals === "function") {
@@ -142,6 +149,20 @@ export class DatePickerInput extends LitElement {
         this._internals = null;
       }
     }
+  }
+
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    syncHostTheme(this, detectIsDarkMode(this));
+    this.disconnectThemeObserver = observeThemeChanges(() => {
+      syncHostTheme(this, detectIsDarkMode(this));
+    });
+  }
+
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.disconnectThemeObserver?.();
+    this.disconnectThemeObserver = undefined;
   }
 
   private _value: string = "";

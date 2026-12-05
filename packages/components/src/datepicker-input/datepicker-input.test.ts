@@ -57,6 +57,7 @@ import {
  *    - 5-5. SCSSスタイルシートにおいて :host([borderless]) が定義され、--wa-form-control-border-color: transparent および --wa-form-control-background-color: transparent が設定されていること
  *    - 5-6. 年月ビュー切替用の簡易BEMセレクタ（.datepicker-calendar__months / __years / __eras / __year-jump）が定義されていること
  *    - 5-7. 狭い表示領域（Side Panel 等）でもヘッダーの西暦年月と和暦年が折り返さないよう、.datepicker-popover::part(body) のコンパクトパディング、レスポンシブ幅、&__title の white-space: nowrap、&__actions の flex-shrink: 0 が定義されていること
+ *    - 5-8. datepicker-input.scss で :host-context() を使用せず、:host(.wa-dark) / :host([data-theme="dark"]) によりダークテーマ用週末カラーが定義されていること
  *
  * 7. 年・月ビュー切替およびクイックジャンプ操作（View Switching & Quick Jump）
  *    - 7-1. 日ビューでヘッダー年月タイトルクリック（handleTitleClick）により月選択ビューへ切り替わり、1月〜12月の12セルが表示されること
@@ -461,6 +462,15 @@ describe("DatePickerInput Component", () => {
       expect(scssContent).toMatch(/width:\s*min\(320px,/);
       expect(scssContent).toMatch(/&__title\s*\{[^}]*white-space:\s*nowrap;/);
       expect(scssContent).toMatch(/&__actions\s*\{[^}]*flex-shrink:\s*0;/);
+    });
+
+    it('5-8. datepicker-input.scss で :host-context() を使用せず、:host(.wa-dark) / :host([data-theme="dark"]) によりダークテーマ用週末カラーが定義されていること', () => {
+      const scssPath = new URL("./datepicker-input.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+
+      expect(scssContent).not.toContain(":host-context(");
+      expect(scssContent).toContain(":host(.wa-dark)");
+      expect(scssContent).toContain(':host([data-theme="dark"])');
     });
   });
 
