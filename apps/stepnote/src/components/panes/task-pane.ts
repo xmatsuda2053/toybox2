@@ -175,8 +175,7 @@ export class TaskPane extends WithLayoutUIController(
       const targetSelector =
         tabName === "issues" ? "issues-view" : "notes-view";
       const targetView = this.renderRoot?.querySelector(targetSelector) as
-        | (HTMLElement & { resetModesToPreview?: () => void })
-        | null;
+        (HTMLElement & { resetModesToPreview?: () => void }) | null;
       targetView?.resetModesToPreview?.();
     }
   };
@@ -187,14 +186,16 @@ export class TaskPane extends WithLayoutUIController(
   public navigateToIssue = async (issueId: number): Promise<void> => {
     this.activeTab = "issues";
     const tabGroup = this.renderRoot?.querySelector("wa-tab-group") as
-      | (HTMLElement & { show?: (name: string) => void })
-      | null;
+      (HTMLElement & { show?: (name: string) => void }) | null;
     tabGroup?.show?.("issues");
     if (this.isConnected) {
       await this.updateComplete;
     }
     const issuesView = this.renderRoot?.querySelector("issues-view") as
-      | (HTMLElement & { expandIssue?: (id: number) => void; updateComplete?: Promise<unknown> })
+      | (HTMLElement & {
+          expandIssue?: (id: number) => void;
+          updateComplete?: Promise<unknown>;
+        })
       | null;
     if (issuesView?.isConnected) {
       await issuesView.updateComplete;
@@ -208,14 +209,16 @@ export class TaskPane extends WithLayoutUIController(
   public navigateToNote = async (noteId: number): Promise<void> => {
     this.activeTab = "notes";
     const tabGroup = this.renderRoot?.querySelector("wa-tab-group") as
-      | (HTMLElement & { show?: (name: string) => void })
-      | null;
+      (HTMLElement & { show?: (name: string) => void }) | null;
     tabGroup?.show?.("notes");
     if (this.isConnected) {
       await this.updateComplete;
     }
     const notesView = this.renderRoot?.querySelector("notes-view") as
-      | (HTMLElement & { handleSelectNote?: (id: number) => void; updateComplete?: Promise<unknown> })
+      | (HTMLElement & {
+          handleSelectNote?: (id: number) => void;
+          updateComplete?: Promise<unknown>;
+        })
       | null;
     if (notesView?.isConnected) {
       await notesView.updateComplete;
@@ -264,14 +267,37 @@ export class TaskPane extends WithLayoutUIController(
   }
 
   /**
+   * ヘッダータイトル（通常時: TASK #ID / 集中モード時: タスク名 #ID）の描画
+   */
+  private renderHeaderTitle(): HTMLTemplateResult {
+    const task = this.taskController?.state;
+    const isZenMode = this.layoutUIController?.state.isZenMode ?? false;
+    if (!isZenMode) {
+      return html`<span class="task-pane__title">TASK #${task?.id}</span>`;
+    }
+
+    const taskName = task?.name ?? "";
+    return html`
+      <span
+        id="task-pane-title-zen"
+        class="task-pane__title task-pane__title--zen"
+      >
+        <span class="task-pane__title-name">${taskName}</span>
+        <span class="task-pane__title-id">#${task?.id}</span>
+      </span>
+      <wa-tooltip for="task-pane-title-zen" trigger="hover">
+        ${taskName}
+      </wa-tooltip>
+    `;
+  }
+
+  /**
    * ヘッダー左側（一覧戻る・タスク識別子・コピーボタン）の描画
    */
   private renderHeaderLeft(): HTMLTemplateResult {
-    const task = this.taskController?.state;
     return html`
       <div class="task-pane__header-left">
-        ${this.renderBackToListButton()}
-        <span class="task-pane__title">TASK #${task?.id}</span>
+        ${this.renderBackToListButton()} ${this.renderHeaderTitle()}
         <wa-tooltip for="task-pane-btn-copy-tag" trigger="hover">
           ジャンプ用タグをコピー
         </wa-tooltip>
@@ -347,11 +373,7 @@ export class TaskPane extends WithLayoutUIController(
   private renderDropdownDeleteAction(): HTMLTemplateResult {
     return html`
       <wa-divider></wa-divider>
-      <wa-dropdown-item
-        value="delete"
-        variant="danger"
-        type="checkbox"
-      >
+      <wa-dropdown-item value="delete" variant="danger" type="checkbox">
         <wa-icon
           slot="icon"
           library="my-icons"
@@ -403,17 +425,19 @@ export class TaskPane extends WithLayoutUIController(
           )}
           ${this.renderDropdownDeleteAction()}
         </wa-dropdown>
-        ${!this.canComplete
-          ? html`
-              <wa-tooltip
-                for="task-pane-status-done"
-                placement="left"
-                trigger="hover"
-              >
-                未完了のIssueが存在するため完了にできません
-              </wa-tooltip>
-            `
-          : null}
+        ${
+          !this.canComplete
+            ? html`
+                <wa-tooltip
+                  for="task-pane-status-done"
+                  placement="left"
+                  trigger="hover"
+                >
+                  未完了のIssueが存在するため完了にできません
+                </wa-tooltip>
+              `
+            : null
+        }
       </div>
     `;
   }
@@ -481,13 +505,17 @@ export class TaskPane extends WithLayoutUIController(
         @wa-tab-show=${this.handleTabShow}
       >
         <wa-tab slot="nav" panel="summary">Summary</wa-tab>
-        <wa-tab slot="nav" panel="issues">Issues${issuesDueInfo
-          ? html`<wa-icon
-              class="task-pane__tab-due-icon task-pane__tab-due-icon--${issuesDueInfo.status}"
-              library="my-icons"
-              name=${issuesDueInfo.icon}
-            ></wa-icon>`
-          : null}</wa-tab>
+        <wa-tab slot="nav" panel="issues"
+          >Issues${
+            issuesDueInfo
+              ? html`<wa-icon
+                  class="task-pane__tab-due-icon task-pane__tab-due-icon--${issuesDueInfo.status}"
+                  library="my-icons"
+                  name=${issuesDueInfo.icon}
+                ></wa-icon>`
+              : null
+          }</wa-tab
+        >
         <wa-tab slot="nav" panel="notes">Notes</wa-tab>
         <wa-tab slot="nav" panel="property">Property</wa-tab>
 
@@ -533,4 +561,3 @@ declare global {
     "task-pane": TaskPane;
   }
 }
-

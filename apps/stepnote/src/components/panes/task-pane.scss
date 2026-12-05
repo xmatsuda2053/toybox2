@@ -38,6 +38,27 @@
   @include theme-transition;
 }
 
+.task-pane__title--zen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 4px);
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: min(45%, 520px);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.task-pane__title-name {
+  @include text-ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.task-pane__title-id {
+  flex-shrink: 0;
+}
+
 .task-pane__btn-back-to-list,
 .task-pane__btn-copy-tag {
   @include pane-header-icon-btn;
