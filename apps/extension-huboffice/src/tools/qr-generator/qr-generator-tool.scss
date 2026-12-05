@@ -13,10 +13,7 @@
 }
 
 .qr-tool__input-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wa-space-xs);
+  @include tool-flex-between;
 }
 
 .qr-tool__label {
@@ -60,9 +57,7 @@
 }
 
 .qr-tool__export-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include tool-stack;
 }
 
 .qr-tool__section-heading {
@@ -70,17 +65,12 @@
 }
 
 .qr-tool__size-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include tool-stack;
 }
 
 .qr-tool__size-row {
   @include surface-row-card;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wa-space-xs);
+  @include tool-flex-between;
 }
 
 .qr-tool__size-meta {

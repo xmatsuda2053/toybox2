@@ -6,6 +6,7 @@
 
 .table-tool {
   @include tool-container;
+  @include tool-direction-indicator;
 }
 
 .table-tool__inputs {
@@ -13,16 +14,11 @@
 }
 
 .table-tool__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-2xs);
+  @include tool-stack(var(--wa-space-2xs));
 }
 
 .table-tool__field-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wa-space-xs);
+  @include tool-flex-between;
 }
 
 .table-tool__label {
@@ -41,31 +37,6 @@
   line-height: 1.5;
   white-space: pre;
   overflow-x: auto;
-}
-
-.table-tool__direction {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-}
-
-.table-tool__direction-line {
-  flex: 1;
-  height: var(--wa-border-width-s);
-  background-color: var(--wa-color-surface-border);
-}
-
-.table-tool__direction-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: var(--wa-border-radius-pill);
-  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
-  background-color: var(--wa-color-surface-lowered);
-  color: var(--wa-color-brand-on-quiet);
-  font-size: var(--wa-font-size-m);
 }
 
 .table-tool__options {
@@ -90,16 +61,11 @@
 }
 
 .table-tool__preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include tool-stack;
 }
 
 .table-tool__preview-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wa-space-xs);
+  @include tool-flex-between;
 }
 
 .table-tool__section-heading {

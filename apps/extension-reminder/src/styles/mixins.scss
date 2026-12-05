@@ -27,3 +27,18 @@
   background-color: var(--wa-color-surface-default);
   flex-shrink: 0;
 }
+
+@mixin shell-actions($gap: var(--wa-space-xs), $justify: flex-start) {
+  display: flex;
+  align-items: center;
+  justify-content: $justify;
+  gap: $gap;
+  flex-shrink: 0;
+}
+
+@mixin full-column-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
