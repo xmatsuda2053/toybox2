@@ -111,6 +111,9 @@ export class JournalPane extends WithLayoutUIController(
   private renderHeader(): HTMLTemplateResult {
     const isOpen = this.isJournalOpen;
     const toggleTooltip = isOpen ? "ジャーナルを閉じる" : "ジャーナルを開く";
+    const toggleIcon = isOpen
+      ? "angles-right-solid-full"
+      : "clock-rotate-left-solid-full";
 
     return html`
       <div class="journal-pane__header">
@@ -133,8 +136,8 @@ export class JournalPane extends WithLayoutUIController(
           >
             <wa-icon
               library="my-icons"
-              name="chevron-right"
-              class="journal-pane__toggle-icon ${isOpen ? "is-open" : "is-closed"}"
+              name=${toggleIcon}
+              class="journal-pane__toggle-icon"
               label=${toggleTooltip}
             ></wa-icon>
           </wa-button>

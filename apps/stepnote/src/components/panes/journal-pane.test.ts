@@ -19,9 +19,9 @@ import { JournalPane } from "./journal-pane.js";
  * 2. ペイン基本構造とヘッダー描画（タスク選択時）
  *    - 2-1. ルート要素 .journal-pane がレンダリングされること
  *    - 2-2. ヘッダー部 (.journal-pane__header) が存在し、タイトルとして「JOURNAL」(.journal-pane__title) が表示されること
- *    - 2-3. ヘッダー部 (.journal-pane__header) 内に右端アクション領域（.journal-pane__actions）、開閉トグルボタン（wa-button[class*='journal-pane__toggle-btn']）、ツールチップ（wa-tooltip）、および chevron-right アイコンがレンダリングされること
- *    - 2-4. isJournalAreaOpen が true（開状態）の際、アイコンに is-open クラスが付与され、ツールチップが「ジャーナルを閉じる」となること
- *    - 2-5. isJournalAreaOpen が false（閉・縮小状態）の際、アイコンに is-closed クラスが付与され、ツールチップが「ジャーナルを開く」となること
+ *    - 2-3. ヘッダー部 (.journal-pane__header) 内に右端アクション領域（.journal-pane__actions）、開閉トグルボタン（wa-button[class*='journal-pane__toggle-btn']）、ツールチップ（wa-tooltip）、およびトグルアイコン（.journal-pane__toggle-icon）がレンダリングされること
+ *    - 2-4. isJournalAreaOpen が true（開状態）の際、アイコン名が angles-right-solid-full となり、ツールチップが「ジャーナルを閉じる」となること
+ *    - 2-5. isJournalAreaOpen が false（閉・縮小状態）の際、アイコン名が clock-rotate-left-solid-full となり、ツールチップが「ジャーナルを開く」となること
  *    - 2-6. isJournalAreaOpen が false（閉・縮小状態）の際、ルート要素に journal-pane--collapsed クラスが付与され、タイトルおよびタブ群がレンダリングされないこと
  *    - 2-7. トグルボタンのクリック（または handleToggleJournalArea の呼び出し）により layoutUIController.toggleJournalArea が呼び出されること
  *
@@ -45,7 +45,7 @@ import { JournalPane } from "./journal-pane.js";
  *    - 4-7. journal-pane.scss において .journal-pane__tab-panel がデフォルトで display: none となり、&[active] にのみ display: flex が指定されていること
  *    - 4-8. テンプレートおよびSCSSから旧クラス名（pane-journal*）が完全に排除されていること
  *    - 4-9. journal-pane.scss において .journal-pane__toggle-btn, .journal-pane__toggle-icon, .journal-pane--collapsed が定義されていること
- *    - 4-10. journal-pane.scss において .journal-pane__toggle-icon の .is-open に rotate(0deg)、.is-closed に rotate(90deg) が設定されていること
+ *    - 4-10. journal-pane.scss において .journal-pane__toggle-icon に不要な回転（rotate）指定が含まれないこと
  *    - 4-11. journal-pane.scss において .journal-pane__actions に幅固定（--stepnote-pane-menu-width）、margin-left: auto、flex-shrink: 0 が指定され、縮小時スタイルに justify-content: center が含まれないこと
  */
 describe("JournalPane Component", () => {
@@ -144,28 +144,32 @@ describe("JournalPane Component", () => {
       expect(htmlStr).toContain("JOURNAL");
     });
 
-    it("2-3. ヘッダー部 (.journal-pane__header) 内に右端アクション領域（.journal-pane__actions）、開閉トグルボタン（wa-button[class*='journal-pane__toggle-btn']）、ツールチップ（wa-tooltip）、および chevron-right アイコンがレンダリングされること", () => {
+    it("2-3. ヘッダー部 (.journal-pane__header) 内に右端アクション領域（.journal-pane__actions）、開閉トグルボタン（wa-button[class*='journal-pane__toggle-btn']）、ツールチップ（wa-tooltip）、およびトグルアイコンがレンダリングされること", () => {
       const template = element.render();
       const htmlStr = flattenTemplate(template);
       expect(htmlStr).toContain("journal-pane__actions");
       expect(htmlStr).toContain("journal-pane__toggle-btn");
       expect(htmlStr).toContain("wa-tooltip");
-      expect(htmlStr).toContain("chevron-right");
+      expect(htmlStr).toContain("journal-pane__toggle-icon");
     });
 
-    it("2-4. isJournalAreaOpen が true（開状態）の際、アイコンに is-open クラスが付与され、ツールチップが「ジャーナルを閉じる」となること", () => {
+    it("2-4. isJournalAreaOpen が true（開状態）の際、アイコン名が angles-right-solid-full となり、ツールチップが「ジャーナルを閉じる」となること", () => {
       mockLayoutUIController.state.isJournalAreaOpen = true;
       const template = element.render();
       const htmlStr = flattenTemplate(template);
-      expect(htmlStr).toContain("is-open");
+      expect(htmlStr).toContain("angles-right-solid-full");
+      expect(htmlStr).not.toContain("clock-rotate-left-solid-full");
+      expect(htmlStr).not.toContain("chevron-right");
       expect(htmlStr).toContain("ジャーナルを閉じる");
     });
 
-    it("2-5. isJournalAreaOpen が false（閉・縮小状態）の際、アイコンに is-closed クラスが付与され、ツールチップが「ジャーナルを開く」となること", () => {
+    it("2-5. isJournalAreaOpen が false（閉・縮小状態）の際、アイコン名が clock-rotate-left-solid-full となり、ツールチップが「ジャーナルを開く」となること", () => {
       mockLayoutUIController.state.isJournalAreaOpen = false;
       const template = element.render();
       const htmlStr = flattenTemplate(template);
-      expect(htmlStr).toContain("is-closed");
+      expect(htmlStr).toContain("clock-rotate-left-solid-full");
+      expect(htmlStr).not.toContain("angles-right-solid-full");
+      expect(htmlStr).not.toContain("chevron-right");
       expect(htmlStr).toContain("ジャーナルを開く");
     });
 
@@ -386,13 +390,10 @@ describe("JournalPane Component", () => {
       expect(scssContent).toMatch(/\.journal-pane--collapsed\b/);
     });
 
-    it("4-10. journal-pane.scss において .journal-pane__toggle-icon の .is-open に rotate(0deg)、.is-closed に rotate(90deg) が設定されていること", () => {
-      expect(scssContent).toMatch(
-        /\.is-open\s*\{[\s\S]*?transform:\s*rotate\(0deg\);/,
-      );
-      expect(scssContent).toMatch(
-        /\.is-closed\s*\{[\s\S]*?transform:\s*rotate\(90deg\);/,
-      );
+    it("4-10. journal-pane.scss において .journal-pane__toggle-icon に不要な回転（rotate）指定が含まれないこと", () => {
+      expect(scssContent).not.toMatch(/\.is-open\s*\{/);
+      expect(scssContent).not.toMatch(/\.is-closed\s*\{/);
+      expect(scssContent).not.toMatch(/rotate\(/);
     });
 
     it("4-11. journal-pane.scss において .journal-pane__actions に幅固定（--stepnote-pane-menu-width）、margin-left: auto、flex-shrink: 0 が指定され、縮小時スタイルに justify-content: center が含まれないこと", () => {
