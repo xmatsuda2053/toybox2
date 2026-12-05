@@ -2,6 +2,18 @@
 
 本ファイルは Step-Note のリリース履歴を記録します。
 
+## [v1.3.0] - 2026-12-05
+
+### 機能追加・操作性改善
+
+- **Scratch タブを Task ペイン（Property の右隣）へ移動し区切り線を追加** ([#657](https://github.com/xmatsuda2053/toybox2/issues/657))
+  - Journal ペインに配置されていた Scratch タブを Task ペインの右端（Property タブの右側）へ再配置し、Property と Scratch の間に縦方向の区切り線を設けました。
+  - Journal ペインの Logs を参照・記入しながら Scratch を並行確認でき、Journal ペインを閉じた状態や一覧詳細ビューからも Scratch へのアクセスおよび ID ジャンプ遷移ができるようになりました。
+- **Journal ペインをデフォルト閉状態・手動開閉のみへ変更し開閉アイコンを刷新** ([#659](https://github.com/xmatsuda2053/toybox2/issues/659))
+  - 初期表示・ホーム復帰・Scratch / Settings モード解除時に Journal ペインが自動で開かないよう変更し、普段は Task ペインを広く使えるようにしました。
+  - 集中モード有効化時は Journal ペインを閉じつつ、集中モード中にユーザーが Journal を開いた場合や集中モード解除時には開閉状態を維持するようにしました。
+  - 開閉ボタンのアイコンを閉時は履歴アイコン（`clock-rotate-left-solid-full`）、開時は折りたたみアイコン（`angles-right-solid-full`）へ置き換えました。
+
 ## [v1.2.0] - 2026-12-05
 
 ### 機能追加・操作性改善
