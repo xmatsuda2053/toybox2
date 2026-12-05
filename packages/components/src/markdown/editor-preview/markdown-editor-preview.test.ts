@@ -126,6 +126,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import * as sass from "sass-embedded";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import { MarkdownEditorPreview } from "./markdown-editor-preview.js";
@@ -1052,14 +1053,15 @@ describe("MarkdownEditorPreview (<markdown-editor-preview>)", () => {
     const scssContent = fs.readFileSync(scssPath, "utf-8");
 
     it("ツールバーボタンの最小幅・高さが 24px、アイコンが 15px にコンパクト化されていること", () => {
-      expect(scssContent).toMatch(
+      const compiledCss = sass.compile(scssPath).css;
+      expect(compiledCss).toMatch(
         /\.markdown-editor-preview__toolbar-btn\s*\{[^}]*min-width:\s*24px;/,
       );
-      expect(scssContent).toMatch(
+      expect(compiledCss).toMatch(
         /\.markdown-editor-preview__toolbar-btn\s*\{[^}]*min-height:\s*24px;/,
       );
-      expect(scssContent).toMatch(
-        /\.markdown-editor-preview__toolbar-btn[\s\S]*?wa-icon\s*\{[^}]*font-size:\s*15px;/,
+      expect(compiledCss).toMatch(
+        /\.markdown-editor-preview__toolbar-btn wa-icon\s*\{[^}]*font-size:\s*15px;/,
       );
     });
 

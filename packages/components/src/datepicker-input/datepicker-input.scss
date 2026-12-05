@@ -1,3 +1,21 @@
+@mixin focus-ring($border-color: var(--wa-color-brand-border)) {
+  outline: 2px solid $border-color;
+  outline-offset: 1px;
+}
+
+@mixin interactive-color-transition {
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+@mixin selected-cell-state {
+  background-color: var(--wa-color-brand-fill-loud);
+  color: var(--wa-color-brand-on-loud);
+  font-weight: 700;
+}
+
 *,
 *::before,
 *::after {
@@ -68,10 +86,7 @@
     font-size: var(--wa-font-size-s);
     color: var(--wa-color-text-normal);
     white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include interactive-color-transition;
   }
 
   &__title:hover {
@@ -80,8 +95,7 @@
   }
 
   &__title:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border);
-    outline-offset: 1px;
+    @include focus-ring;
   }
 
   &__title-caret {
@@ -114,10 +128,7 @@
     background: transparent;
     border-radius: var(--wa-border-radius-s, 4px);
     color: var(--wa-color-text-normal, #1f2328);
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include interactive-color-transition;
   }
 
   &__btn:hover {
@@ -126,8 +137,7 @@
   }
 
   &__btn:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border, #1f6feb);
-    outline-offset: 1px;
+    @include focus-ring(var(--wa-color-brand-border, #1f6feb));
   }
 
   &__btn-icon {
@@ -178,14 +188,11 @@
     min-width: 26px;
     min-height: 26px;
     border-radius: 50%;
-    cursor: pointer;
     border: none;
     background: transparent;
     color: var(--wa-color-text-normal);
     font-size: var(--wa-font-size-s, 14px);
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include interactive-color-transition;
   }
 
   &__cell:hover {
@@ -193,8 +200,7 @@
   }
 
   &__cell:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border, #1f6feb);
-    outline-offset: 1px;
+    @include focus-ring(var(--wa-color-brand-border, #1f6feb));
   }
 
   &__cell--other-month {
@@ -241,10 +247,7 @@
     font-family: inherit;
     font-size: var(--wa-font-size-s);
     font-weight: 500;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include interactive-color-transition;
   }
 
   &__month-cell:hover {
@@ -252,8 +255,7 @@
   }
 
   &__month-cell:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border);
-    outline-offset: 1px;
+    @include focus-ring;
   }
 
   &__month-cell--today {
@@ -262,14 +264,11 @@
   }
 
   &__month-cell--current {
-    background-color: var(--wa-color-brand-fill-loud);
-    color: var(--wa-color-brand-on-loud);
-    font-weight: 700;
+    @include selected-cell-state;
   }
 
   &__month-cell--current:hover {
-    background-color: var(--wa-color-brand-fill-loud);
-    color: var(--wa-color-brand-on-loud);
+    @include selected-cell-state;
   }
 
   &__years-panel {
@@ -312,8 +311,7 @@
   }
 
   &__era-btn:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border);
-    outline-offset: 1px;
+    @include focus-ring;
   }
 
   &__era-btn--active {
@@ -343,8 +341,7 @@
   }
 
   &__year-input:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border);
-    outline-offset: 1px;
+    @include focus-ring;
   }
 
   &__year-submit {
@@ -369,8 +366,7 @@
   }
 
   &__year-submit:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border);
-    outline-offset: 1px;
+    @include focus-ring;
   }
 
   &__year-error {
@@ -398,10 +394,7 @@
     background: transparent;
     color: var(--wa-color-text-normal);
     font-family: inherit;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include interactive-color-transition;
   }
 
   &__year-cell:hover {
@@ -409,8 +402,7 @@
   }
 
   &__year-cell:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border);
-    outline-offset: 1px;
+    @include focus-ring;
   }
 
   &__year-cell--today {
@@ -418,13 +410,11 @@
   }
 
   &__year-cell--current {
-    background-color: var(--wa-color-brand-fill-loud);
-    color: var(--wa-color-brand-on-loud);
+    @include selected-cell-state;
   }
 
   &__year-cell--current:hover {
-    background-color: var(--wa-color-brand-fill-loud);
-    color: var(--wa-color-brand-on-loud);
+    @include selected-cell-state;
   }
 
   &__year-number {
@@ -491,8 +481,7 @@
   }
 
   &__time-digit:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border-loud);
-    outline-offset: 1px;
+    @include focus-ring(var(--wa-color-brand-border-loud));
   }
 
   &__time-digit--active {
@@ -606,10 +595,7 @@
     font-size: var(--wa-font-size-s);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include interactive-color-transition;
   }
 
   &__clock-number:hover {
@@ -619,8 +605,7 @@
   }
 
   &__clock-number:focus-visible {
-    outline: 2px solid var(--wa-color-brand-border-loud);
-    outline-offset: 1px;
+    @include focus-ring(var(--wa-color-brand-border-loud));
   }
 
   &__clock-number--inner {

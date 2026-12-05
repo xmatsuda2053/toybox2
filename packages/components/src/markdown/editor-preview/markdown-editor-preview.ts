@@ -23,74 +23,27 @@ import type { MarkdownPreview } from "../preview/markdown-preview.js";
 import "../preview/markdown-preview.js";
 import type { EditorScrollPosition } from "../utils/scroll-sync.utils.js";
 import { formatMarkdown } from "../formatter/markdown-formatter.js";
-import { customBadgeExtension } from "../extensions/custom-badge.extension.js";
-import { colorExtension } from "../extensions/color.extension.js";
-import { calloutExtension } from "../extensions/callout.extension.js";
-import { idLinkExtension } from "../extensions/id-link.extension.js";
 import "@awesome.me/webawesome/dist/components/dropdown/dropdown.js";
 import "@awesome.me/webawesome/dist/components/dropdown-item/dropdown-item.js";
 import "@awesome.me/webawesome/dist/components/divider/divider.js";
+import {
+  DEFAULT_MARKDOWN_EXTENSIONS,
+  type MarkdownDisplayMode,
+} from "./markdown-editor-preview.constants.js";
+import {
+  renderActionMenuTemplate,
+  renderExtensionMenuTemplate,
+  renderFormatButtonTemplate,
+  renderHelpBasicTableTemplate,
+  renderHelpExtensionTableTemplate,
+  renderHelpModalTemplate,
+  renderModeSwitchTabsTemplate,
+  renderToolbarBasicActionsTemplate,
+  renderToolbarSecondaryActionsTemplate,
+  renderToolbarTemplate,
+} from "./markdown-editor-preview.templates.js";
 
-export type MarkdownDisplayMode = "split" | "edit" | "preview";
-
-interface ToolbarButtonDef {
-  readonly action: MarkdownActionType;
-  readonly icon: string;
-  readonly label: string;
-}
-
-const BASIC_TOOLBAR_BUTTONS: readonly ToolbarButtonDef[] = [
-  { action: "heading", icon: "heading-solid-full", label: "見出し" },
-  { action: "bold", icon: "bold-solid-full", label: "太字" },
-  {
-    action: "bullet-list",
-    icon: "list-ul-solid-full",
-    label: "箇条書きリスト",
-  },
-  { action: "task-list", icon: "list-check-solid-full", label: "タスクリスト" },
-];
-
-const SECONDARY_TOOLBAR_BUTTONS: readonly ToolbarButtonDef[] = [
-  {
-    action: "ordered-list",
-    icon: "list-ol-solid-full",
-    label: "番号付きリスト",
-  },
-  { action: "quote", icon: "blockquote-left", label: "引用" },
-  { action: "code", icon: "code-solid-full", label: "コード" },
-  { action: "link", icon: "link-solid-full", label: "リンク" },
-  { action: "table", icon: "table-solid-full", label: "テーブル" },
-];
-
-interface ModeTabDef {
-  readonly mode: MarkdownDisplayMode;
-  readonly icon: string;
-  readonly label: string;
-}
-
-const MODE_TABS: readonly ModeTabDef[] = [
-  { mode: "edit", icon: "markdown-brands-solid-full", label: "編集" },
-  { mode: "preview", icon: "html5-brands-solid-full", label: "プレビュー" },
-];
-
-const BASIC_MARKDOWN_HELP_ROWS = [
-  { name: "見出し", syntax: "### 見出し3", result: "小見出し" },
-  { name: "太字", syntax: "**太字**", result: html`<strong>太字</strong>` },
-  { name: "斜体", syntax: "*斜体*", result: html`<em>斜体</em>` },
-  { name: "箇条書き", syntax: "- リスト項目", result: "箇条書きリスト" },
-  { name: "番号付き", syntax: "1. リスト項目", result: "順序付きリスト" },
-  { name: "タスク", syntax: "- [ ] 未完了タスク", result: "チェックボックス" },
-  { name: "引用", syntax: "> 引用文", result: "引用ブロック" },
-  { name: "コード", syntax: "`code`", result: "インラインコード" },
-  { name: "リンク", syntax: "[テキスト](URL)", result: "ハイパーリンク" },
-  { name: "テーブル", syntax: "| A | B |", result: "表組" },
-];
-
-/**
- * MarkdownEditorPreview の標準拡張機能リスト
- */
-export const DEFAULT_MARKDOWN_EXTENSIONS: readonly MarkdownFeatureExtension[] =
-  [customBadgeExtension, colorExtension, calloutExtension, idLinkExtension];
+export { DEFAULT_MARKDOWN_EXTENSIONS, type MarkdownDisplayMode };
 
 /**
  * 拡張機能設定をマージした MarkdownProcessorOptions を生成する純粋関数
@@ -834,401 +787,74 @@ export class MarkdownEditorPreview extends LitElement {
   }
 
   /**
-   * ツールバーのアクションボタンを描画する内部ヘルパー
+   * @internal テスト互換用デリゲータ: ツールバーの主要書式アクションボタングループを描画する。
    */
-  private renderToolbarButton(btn: ToolbarButtonDef, isSecondary = false) {
-    const secondaryClass = isSecondary
-      ? " markdown-editor-preview__toolbar-item--secondary"
-      : "";
-    return html`
-      <button
-        type="button"
-        class="markdown-editor-preview__toolbar-btn${secondaryClass}"
-        title="${btn.label}"
-        aria-label="${btn.label}"
-        @click=${() => this.handleToolbarAction(btn.action)}
-      >
-        <wa-icon
-          library="my-icons"
-          name="${btn.icon}"
-          label="${btn.label}"
-        ></wa-icon>
-      </button>
-    `;
+  renderToolbarBasicActions() {
+    return renderToolbarBasicActionsTemplate((action) =>
+      this.handleToolbarAction(action),
+    );
   }
 
   /**
-   * ツールバーの主要書式アクションボタングループを描画する。
+   * @internal テスト互換用デリゲータ: ツールバーの二次的書式アクションボタングループを描画する。
    */
-  private renderToolbarBasicActions() {
-    return html`
-      ${BASIC_TOOLBAR_BUTTONS.slice(0, 2).map((btn) => this.renderToolbarButton(btn))}
-      <span class="markdown-editor-preview__toolbar-separator"></span>
-      ${BASIC_TOOLBAR_BUTTONS.slice(2).map((btn) => this.renderToolbarButton(btn))}
-    `;
+  renderToolbarSecondaryActions() {
+    return renderToolbarSecondaryActionsTemplate((action) =>
+      this.handleToolbarAction(action),
+    );
   }
 
   /**
-   * ツールバーの二次的書式アクションボタングループを描画する。
+   * @internal テスト互換用デリゲータ: 拡張機能ドロップダウンメニューを描画する。
    */
-  private renderToolbarSecondaryActions() {
-    return html`
-      ${SECONDARY_TOOLBAR_BUTTONS.slice(0, 2).map((btn) => this.renderToolbarButton(btn, true))}
-      <span
-        class="markdown-editor-preview__toolbar-separator markdown-editor-preview__toolbar-item--secondary"
-      ></span>
-      ${SECONDARY_TOOLBAR_BUTTONS.slice(2).map((btn) => this.renderToolbarButton(btn, true))}
-    `;
+  renderExtensionMenu() {
+    return renderExtensionMenuTemplate(this.extensions, (e) =>
+      this.handleExtensionMenuSelect(e),
+    );
   }
 
   /**
-   * 拡張メニュー内の追加書式セクションを描画する。
+   * @internal テスト互換用デリゲータ: 表示モード切替タブグループを描画する。
    */
-  private renderMenuSecondaryActions() {
-    return html`
-      <div
-        class="markdown-editor-preview__menu-section markdown-editor-preview__menu-section--secondary"
-      >
-        <h3 class="markdown-editor-preview__extension-menu-title">
-          追加の書式
-        </h3>
-        ${SECONDARY_TOOLBAR_BUTTONS.map(
-          (btn) => html`
-            <wa-dropdown-item value="action:${btn.action}">
-              <wa-icon
-                slot="icon"
-                library="my-icons"
-                name="${btn.icon}"
-                class="markdown-editor-preview__extension-menu-item-icon"
-              ></wa-icon>
-              ${btn.label}
-            </wa-dropdown-item>
-          `,
-        )}
-      </div>
-    `;
+  renderModeSwitchTabs() {
+    return renderModeSwitchTabsTemplate(this.mode, this.allowSplit, (mode) =>
+      this.setMode(mode),
+    );
   }
 
   /**
-   * 拡張機能の各メニュー項目（またはサブメニュー）を描画する。
+   * @internal テスト互換用デリゲータ: エディタ操作メニューを描画する。
    */
-  private renderExtensionMenuItem(ext: MarkdownFeatureExtension) {
-    const iconName = ext.toolbarItem?.icon || "tag-solid-full";
+  renderActionMenu() {
+    return renderActionMenuTemplate({
+      commands: this.commands,
+      showDeleteButton: this.showDeleteButton,
+      onSelect: (e) => this.handleActionMenuSelect(e),
+    });
+  }
 
-    if (ext.subItems && ext.subItems.length > 0) {
-      return html`
-        <wa-dropdown-item>
-          <wa-icon
-            slot="icon"
-            library="my-icons"
-            name="${iconName}"
-            class="markdown-editor-preview__extension-menu-item-icon"
-          ></wa-icon>
-          ${ext.label}
-          ${ext.subItems.map(
-            (sub) => html`
-              <wa-dropdown-item slot="submenu" value="sub:${ext.id}:${sub.id}">
-                <wa-icon
-                  slot="icon"
-                  library="my-icons"
-                  name="${sub.icon || iconName}"
-                  class="markdown-editor-preview__extension-menu-item-icon markdown-editor-preview__extension-menu-item-icon--${sub.id}"
-                ></wa-icon>
-                ${sub.label}
-              </wa-dropdown-item>
-            `,
+  /**
+   * ツールバーヘッダーを描画する。
+   */
+  private renderHeader() {
+    const toolbar = renderToolbarTemplate({
+      extensions: this.extensions,
+      onAction: (action) => this.handleToolbarAction(action),
+      onExtensionSelect: (e) => this.handleExtensionMenuSelect(e),
+    });
+
+    return html`
+      <header class="markdown-editor-preview__header">
+        <div class="markdown-editor-preview__header-left">
+          ${this.mode !== "preview" ? toolbar : this.renderTitle()}
+        </div>
+        <div class="markdown-editor-preview__header-right">
+          ${renderFormatButtonTemplate(this.mode, () =>
+            this.handleMenuFormatAction(),
           )}
-        </wa-dropdown-item>
-      `;
-    }
-
-    return html`
-      <wa-dropdown-item value="ext:${ext.id}">
-        <wa-icon
-          slot="icon"
-          library="my-icons"
-          name="${iconName}"
-          class="markdown-editor-preview__extension-menu-item-icon"
-        ></wa-icon>
-        ${ext.label}
-      </wa-dropdown-item>
-    `;
-  }
-
-  /**
-   * 拡張メニュー内の独自記法・拡張機能セクションを描画する。
-   */
-  private renderMenuExtensions() {
-    if (this.extensions.length === 0) return "";
-    return html`
-      <h3 class="markdown-editor-preview__extension-menu-title">
-        独自記法・拡張機能
-      </h3>
-      ${this.extensions.map((ext) => this.renderExtensionMenuItem(ext))}
-    `;
-  }
-
-  /**
-   * 拡張機能ドロップダウンメニューコンテナを描画する。
-   */
-  private renderExtensionMenu() {
-    const containerClass =
-      this.extensions.length > 0
-        ? ""
-        : "markdown-editor-preview__extension-menu-container--responsive";
-
-    return html`
-      <div
-        class="markdown-editor-preview__extension-menu-container ${containerClass}"
-      >
-        <wa-dropdown
-          placement="bottom-start"
-          class="markdown-editor-preview__extension-menu-dropdown"
-          @wa-select=${(e: CustomEvent<{ item: { value: string } }>) =>
-            this.handleExtensionMenuSelect(e)}
-        >
-          <button
-            slot="trigger"
-            type="button"
-            class="markdown-editor-preview__toolbar-btn markdown-editor-preview__toolbar-btn--extension-menu"
-            title="拡張機能"
-            aria-label="拡張機能"
-          >
-            <wa-icon
-              library="my-icons"
-              name="ellipsis-solid-full"
-              label="拡張機能"
-            ></wa-icon>
-          </button>
-          ${this.renderMenuSecondaryActions()} ${this.renderMenuExtensions()}
-        </wa-dropdown>
-      </div>
-    `;
-  }
-
-  /**
-   * Markdown 書式ツールバーを描画する。
-   */
-  private renderToolbar() {
-    const separatorClass =
-      this.extensions.length > 0
-        ? ""
-        : "markdown-editor-preview__toolbar-menu-separator--responsive";
-
-    return html`
-      <div
-        class="markdown-editor-preview__toolbar"
-        role="toolbar"
-        aria-label="Markdown 書式ツールバー"
-      >
-        ${this.renderToolbarBasicActions()}
-        <span
-          class="markdown-editor-preview__toolbar-separator markdown-editor-preview__toolbar-item--secondary"
-        ></span>
-        ${this.renderToolbarSecondaryActions()}
-        <span
-          class="markdown-editor-preview__toolbar-separator markdown-editor-preview__toolbar-menu-separator ${separatorClass}"
-        ></span>
-        ${this.renderExtensionMenu()}
-      </div>
-    `;
-  }
-
-  /**
-   * 編集・スプリットモード時のワンタッチ整形ボタンを描画する。
-   */
-  private renderFormatButton() {
-    if (this.mode === "preview") return nothing;
-
-    return html`
-      <button
-        type="button"
-        class="markdown-editor-preview__toolbar-btn markdown-editor-preview__format-btn"
-        title="整形"
-        aria-label="整形"
-        @click=${() => this.handleMenuFormatAction()}
-      >
-        <wa-icon
-          library="my-icons"
-          name="wand-magic-sparkles-solid-full"
-          label="整形"
-        ></wa-icon>
-      </button>
-    `;
-  }
-
-  /**
-   * スプリットモード切替タブボタンを描画する。
-   */
-  private renderSplitTabButton() {
-    if (!this.allowSplit) return "";
-    const activeClass =
-      this.mode === "split" ? "markdown-editor-preview__mode-btn--active" : "";
-
-    return html`
-      <button
-        type="button"
-        class="markdown-editor-preview__mode-btn ${activeClass}"
-        role="tab"
-        aria-selected=${this.mode === "split"}
-        title="スプリット"
-        aria-label="スプリット"
-        @click=${() => this.setMode("split")}
-      >
-        <wa-icon
-          library="my-icons"
-          name="table-columns-solid-full"
-          label="スプリット"
-        ></wa-icon>
-      </button>
-    `;
-  }
-
-  /**
-   * 表示モード切替タブグループを描画する。
-   */
-  private renderModeSwitchTabs() {
-    return html`
-      <div
-        class="markdown-editor-preview__mode-group"
-        role="tablist"
-        aria-label="表示モード切替"
-      >
-        ${this.renderSplitTabButton()}
-        ${MODE_TABS.map(
-          (tab) => html`
-            <button
-              type="button"
-              class="markdown-editor-preview__mode-btn ${
-                this.mode === tab.mode
-                  ? "markdown-editor-preview__mode-btn--active"
-                  : ""
-              }"
-              role="tab"
-              aria-selected=${this.mode === tab.mode}
-              title="${tab.label}"
-              aria-label="${tab.label}"
-              @click=${() => this.setMode(tab.mode)}
-            >
-              <wa-icon
-                library="my-icons"
-                name="${tab.icon}"
-                label="${tab.label}"
-              ></wa-icon>
-            </button>
-          `,
-        )}
-      </div>
-    `;
-  }
-
-  /**
-   * カスタムコマンド（コマンド0〜9）のサブメニューを描画する。
-   */
-  private renderCommandSubmenu() {
-    const activeCommands = this.commands.slice(0, 10);
-    if (activeCommands.length === 0) return nothing;
-
-    return html`
-      <wa-dropdown-item>
-        <wa-icon
-          slot="icon"
-          library="my-icons"
-          name="terminal-solid-full"
-          class="markdown-editor-preview__action-menu-item-icon"
-        ></wa-icon>
-        コマンド
-        ${activeCommands.map(
-          (cmd, index) => html`
-            <wa-dropdown-item slot="submenu" value="command:${index}">
-              <wa-icon
-                slot="icon"
-                library="my-icons"
-                name="number-${index}-solid-full"
-                class="markdown-editor-preview__action-menu-item-icon"
-              ></wa-icon>
-              ${cmd.label}
-            </wa-dropdown-item>
-          `,
-        )}
-      </wa-dropdown-item>
-    `;
-  }
-
-  /**
-   * エディタ操作メニューの各アクション項目を描画する。
-   */
-  private renderActionMenuItems() {
-    const hasExtendedActions =
-      this.commands.length > 0 || this.showDeleteButton;
-
-    return html`
-      <wa-dropdown-item value="copy">
-        <wa-icon
-          slot="icon"
-          library="my-icons"
-          name="copy-solid-full"
-          class="markdown-editor-preview__action-menu-item-icon"
-        ></wa-icon>
-        コピー
-      </wa-dropdown-item>
-      <wa-dropdown-item value="help">
-        <wa-icon
-          slot="icon"
-          library="my-icons"
-          name="question-solid-full"
-          class="markdown-editor-preview__action-menu-item-icon"
-        ></wa-icon>
-        構文ヘルプ
-      </wa-dropdown-item>
-      ${hasExtendedActions ? html`<wa-divider></wa-divider>` : nothing}
-      ${this.renderCommandSubmenu()}
-      ${
-        this.showDeleteButton
-          ? html`
-              <wa-dropdown-item variant="danger" value="delete">
-                <wa-icon
-                  slot="icon"
-                  library="my-icons"
-                  name="trash-solid-full"
-                  class="markdown-editor-preview__action-menu-item-icon"
-                ></wa-icon>
-                削除
-              </wa-dropdown-item>
-            `
-          : nothing
-      }
-    `;
-  }
-
-  /**
-   * エディタ操作メニュー（最右端ドロップダウン）を描画する。
-   */
-  private renderActionMenu() {
-    return html`
-      <div class="markdown-editor-preview__action-menu-container">
-        <wa-dropdown
-          placement="bottom-end"
-          class="markdown-editor-preview__action-menu-dropdown"
-          @wa-select=${(e: CustomEvent<{ item: { value: string } }>) =>
-            this.handleActionMenuSelect(e)}
-        >
-          <button
-            slot="trigger"
-            type="button"
-            class="markdown-editor-preview__action-menu-btn"
-            title="エディタメニュー"
-            aria-label="エディタメニュー"
-          >
-            <wa-icon
-              library="my-icons"
-              name="bars-solid-full"
-              label="エディタメニュー"
-            ></wa-icon>
-          </button>
-          ${this.renderActionMenuItems()}
-        </wa-dropdown>
-      </div>
+          ${this.renderModeSwitchTabs()} ${this.renderActionMenu()}
+        </div>
+      </header>
     `;
   }
 
@@ -1244,23 +870,6 @@ export class MarkdownEditorPreview extends LitElement {
       <span class="markdown-editor-preview__title" title="${this.titleText}">
         ${this.titleText}
       </span>
-    `;
-  }
-
-  /**
-   * ツールバーヘッダーを描画する。
-   */
-  private renderHeader() {
-    return html`
-      <header class="markdown-editor-preview__header">
-        <div class="markdown-editor-preview__header-left">
-          ${this.mode !== "preview" ? this.renderToolbar() : this.renderTitle()}
-        </div>
-        <div class="markdown-editor-preview__header-right">
-          ${this.renderFormatButton()} ${this.renderModeSwitchTabs()}
-          ${this.renderActionMenu()}
-        </div>
-      </header>
     `;
   }
 
@@ -1312,138 +921,31 @@ export class MarkdownEditorPreview extends LitElement {
   }
 
   /**
-   * 構文ヘルプダイアログ内の拡張機能・独自タグテーブルを描画する。
+   * @internal テスト互換用デリゲータ: 構文ヘルプダイアログ内の拡張機能・独自タグテーブルを描画する。
    */
-  private renderHelpExtensionTable() {
-    if (this.extensions.length === 0) return "";
-
-    return html`
-      <section class="markdown-editor-preview__help-section">
-        <h4 class="markdown-editor-preview__help-subtitle">
-          拡張機能・独自タグ
-        </h4>
-        <table class="markdown-editor-preview__help-table">
-          <thead>
-            <tr>
-              <th>機能名</th>
-              <th>構文</th>
-              <th>説明</th>
-              <th>使用例</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${this.extensions.map(
-              (ext) => html`
-                <tr>
-                  <td class="markdown-editor-preview__help-col-label">
-                    ${ext.label}
-                  </td>
-                  <td class="markdown-editor-preview__help-col-syntax">
-                    <code>${ext.template}</code>
-                  </td>
-                  <td class="markdown-editor-preview__help-col-desc">
-                    ${ext.description || "-"}
-                  </td>
-                  <td class="markdown-editor-preview__help-col-example">
-                    <code>${ext.example || ext.template}</code>
-                  </td>
-                  <td class="markdown-editor-preview__help-col-action">
-                    <button
-                      type="button"
-                      class="markdown-editor-preview__help-insert-btn"
-                      @click=${() => this.insertExtensionTemplate(ext)}
-                    >
-                      挿入
-                    </button>
-                  </td>
-                </tr>
-              `,
-            )}
-          </tbody>
-        </table>
-      </section>
-    `;
+  renderHelpExtensionTable() {
+    return renderHelpExtensionTableTemplate(this.extensions, (ext) =>
+      this.insertExtensionTemplate(ext),
+    );
   }
 
   /**
-   * 構文ヘルプダイアログ内の基本 Markdown 記法テーブルを描画する。
+   * @internal テスト互換用デリゲータ: 構文ヘルプダイアログ内の基本 Markdown 記法テーブルを描画する。
    */
-  private renderHelpBasicTable() {
-    return html`
-      <section class="markdown-editor-preview__help-section">
-        <h4 class="markdown-editor-preview__help-subtitle">
-          基本 Markdown 記法
-        </h4>
-        <table class="markdown-editor-preview__help-table">
-          <thead>
-            <tr>
-              <th>記法</th>
-              <th>入力例</th>
-              <th>結果</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${BASIC_MARKDOWN_HELP_ROWS.map(
-              (row) => html`
-                <tr>
-                  <td>${row.name}</td>
-                  <td><code>${row.syntax}</code></td>
-                  <td>${row.result}</td>
-                </tr>
-              `,
-            )}
-          </tbody>
-        </table>
-      </section>
-    `;
+  renderHelpBasicTable() {
+    return renderHelpBasicTableTemplate();
   }
 
   /**
    * 構文ヘルプダイアログモーダルを描画する。
    */
   private renderHelpModal() {
-    return html`
-      <div
-        class="markdown-editor-preview__help-modal ${
-          this.isHelpOpen ? "markdown-editor-preview__help-modal--open" : ""
-        }"
-        role="dialog"
-        aria-modal="true"
-        aria-label="構文ヘルプ"
-      >
-        <div
-          class="markdown-editor-preview__help-backdrop"
-          @click=${(e: Event) => this.handleCloseHelp(e)}
-        ></div>
-        <div
-          class="markdown-editor-preview__help-dialog"
-          @click=${(e: Event) => e.stopPropagation()}
-        >
-          <header class="markdown-editor-preview__help-header">
-            <h3 class="markdown-editor-preview__help-title">
-              Markdown 構文ヘルプ
-            </h3>
-            <button
-              type="button"
-              class="markdown-editor-preview__help-close-btn"
-              title="閉じる"
-              aria-label="閉じる"
-              @click=${(e: Event) => this.handleCloseHelp(e)}
-            >
-              <wa-icon
-                library="my-icons"
-                name="xmark-solid-full"
-                label="閉じる"
-              ></wa-icon>
-            </button>
-          </header>
-          <div class="markdown-editor-preview__help-content">
-            ${this.renderHelpExtensionTable()} ${this.renderHelpBasicTable()}
-          </div>
-        </div>
-      </div>
-    `;
+    return renderHelpModalTemplate({
+      isHelpOpen: this.isHelpOpen,
+      extensions: this.extensions,
+      onClose: (e) => this.handleCloseHelp(e),
+      onInsertExtension: (ext) => this.insertExtensionTemplate(ext),
+    });
   }
 
   override render() {

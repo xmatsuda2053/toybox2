@@ -474,23 +474,28 @@ export class MarkdownEditor extends LitElement {
     });
   }
 
-  private emitCursorPosition(): void {
+  private emitPositionSnapshot(
+    source: "cursor" | "scroll",
+    getLineAndBlockTop: (view: EditorView) => {
+      lineNumber: number;
+      blockTop: number;
+    },
+    hasValidViewport: (scroller: HTMLElement) => boolean,
+  ): void {
     const view = this.editorView;
     if (!view) return;
     const scroller = view.scrollDOM;
-    if (scroller.clientHeight <= 0) {
+    if (!hasValidViewport(scroller)) {
       return;
     }
 
     try {
-      const head = view.state.selection.main.head;
-      const line = view.state.doc.lineAt(head);
-      const block = view.lineBlockAt(head);
+      const { lineNumber, blockTop } = getLineAndBlockTop(view);
       const payload = buildEditorPositionPayload({
-        source: "cursor",
-        lineNumber: line.number,
+        source,
+        lineNumber,
         totalLines: view.state.doc.lines,
-        blockTop: block.top,
+        blockTop,
         scrollTop: scroller.scrollTop,
         scrollHeight: scroller.scrollHeight,
         clientHeight: scroller.clientHeight,
@@ -501,30 +506,30 @@ export class MarkdownEditor extends LitElement {
     }
   }
 
-  private emitScrollPosition(): void {
-    const view = this.editorView;
-    if (!view) return;
-    const scroller = view.scrollDOM;
-    if (!canScrollContainer(scroller.scrollHeight, scroller.clientHeight)) {
-      return;
-    }
+  private emitCursorPosition(): void {
+    this.emitPositionSnapshot(
+      "cursor",
+      (view) => {
+        const head = view.state.selection.main.head;
+        const line = view.state.doc.lineAt(head);
+        const block = view.lineBlockAt(head);
+        return { lineNumber: line.number, blockTop: block.top };
+      },
+      (scroller) => scroller.clientHeight > 0,
+    );
+  }
 
-    try {
-      const block = view.lineBlockAtHeight(scroller.scrollTop);
-      const line = view.state.doc.lineAt(block.from);
-      const payload = buildEditorPositionPayload({
-        source: "scroll",
-        lineNumber: line.number,
-        totalLines: view.state.doc.lines,
-        blockTop: block.top,
-        scrollTop: scroller.scrollTop,
-        scrollHeight: scroller.scrollHeight,
-        clientHeight: scroller.clientHeight,
-      });
-      this.notifyPositionChange(payload);
-    } catch {
-      // 未計測・非表示状態での位置取得失敗時はスキップする
-    }
+  private emitScrollPosition(): void {
+    this.emitPositionSnapshot(
+      "scroll",
+      (view) => {
+        const block = view.lineBlockAtHeight(view.scrollDOM.scrollTop);
+        const line = view.state.doc.lineAt(block.from);
+        return { lineNumber: line.number, blockTop: block.top };
+      },
+      (scroller) =>
+        canScrollContainer(scroller.scrollHeight, scroller.clientHeight),
+    );
   }
 
   /**
