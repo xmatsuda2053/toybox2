@@ -1,18 +1,13 @@
 import {
   html,
-  nothing,
   unsafeCSS,
   type HTMLTemplateResult,
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { live } from "lit/directives/live.js";
 import { dispatchCustomEvent } from "@shared/utils";
 import "@shared/components";
-import {
-  TAG_VARIANT_LIST,
-  DEFAULT_TAG_VARIANT,
-} from "@/constants/tag.constants.js";
+import { DEFAULT_TAG_VARIANT } from "@/constants/tag.constants.js";
 import type { TagRecord, TagVariant } from "@/db/models/tag.model.js";
 import {
   SubscriberElement,
@@ -24,14 +19,22 @@ import {
   mergeTagIds,
   normalizeTagIds,
   normalizeTagName,
-  normalizeTagVariant,
-  resolveWaTagVariant,
 } from "@/utils/tag.utils.js";
 import {
   canCreateNewTag,
   computeVisibleTagCount,
   filterTagsByKeyword,
 } from "./task-tag-bar.utils.js";
+import {
+  renderAddSearchInput,
+  renderCreateTagSection,
+  renderTagBarAddControl,
+  renderTagBarMeasureLayer,
+  renderTagBarOverflowControl,
+  renderTagChecklist,
+  renderTagChip,
+  renderTagSetSection,
+} from "./task-tag-bar.templates.js";
 import styles from "./task-tag-bar.scss?inline";
 
 const ADD_BTN_RESERVED_WIDTH = 40;
@@ -239,16 +242,12 @@ export class TaskTagBar extends WithTagSetsController(
     this.resetCreateForm();
   };
 
-  /**
-   * タグ追加ポップオーバーを閉じる
-   */
+  /** タグ追加ポップオーバーを閉じる */
   private closeAddPopover(): void {
     const popover = this.renderRoot?.querySelector<
       HTMLElement & { open?: boolean; hide?: () => Promise<void> | void }
     >(".task-tag-bar__add-popover");
-    if (!popover) {
-      return;
-    }
+    if (!popover) return;
     if (typeof popover.hide === "function") {
       void popover.hide();
     } else {
@@ -256,9 +255,7 @@ export class TaskTagBar extends WithTagSetsController(
     }
   }
 
-  /**
-   * 選択されたタグセット内の全タグを現在のタスクへマージ付与する
-   */
+  /** 選択されたタグセット内の全タグを現在のタスクへマージ付与する */
   public handleApplyTagSet = async (): Promise<void> => {
     const setId = Number(this.selectedTagSetId);
     if (
@@ -270,18 +267,14 @@ export class TaskTagBar extends WithTagSetsController(
       return;
     }
     const tagSet = this.tagSetsController.getTagSetById(setId);
-    if (!tagSet) {
-      return;
-    }
+    if (!tagSet) return;
     const tagIdsToApply = [...tagSet.tagIds];
     this.selectedTagSetId = "";
     this.closeAddPopover();
     await this.applyAddTags(tagIdsToApply);
   };
 
-  /**
-   * ポップオーバー内の入力状態をリセットする
-   */
+  /** ポップオーバー内の入力状態をリセットする */
   public resetCreateForm = (): void => {
     this.searchKeyword = "";
     this.newTagVariant = DEFAULT_TAG_VARIANT;
@@ -289,27 +282,19 @@ export class TaskTagBar extends WithTagSetsController(
     this.selectedTagSetId = "";
   };
 
-  /**
-   * タグ追加ポップオーバー自身の閉鎖完了時のみ入力状態をリセットする
-   * （子要素 wa-select 等からバブリングした wa-after-hide は無視する）
-   */
+  /** タグ追加ポップオーバー自身の閉鎖完了時のみ入力状態をリセットする */
   public handleAddPopoverAfterHide = (e: Event): void => {
-    if (e.target !== e.currentTarget) {
-      return;
+    if (e.target === e.currentTarget) {
+      this.resetCreateForm();
     }
-    this.resetCreateForm();
   };
 
-  /**
-   * 子要素の開閉系カスタムイベントが親ポップオーバーへ伝播するのを抑止する
-   */
+  /** 子要素の開閉系カスタムイベントの親ポップオーバー伝播を抑止する */
   private stopChildPopupEvent = (e: Event): void => {
     e.stopPropagation();
   };
 
-  /**
-   * 表示対象と省略対象のタグ数を算出する
-   */
+  /** 表示対象と省略対象のタグ数を算出する */
   private resolveDisplaySlice(tags: readonly TagRecord[]): {
     visibleTags: readonly TagRecord[];
     hiddenCount: number;
@@ -325,319 +310,49 @@ export class TaskTagBar extends WithTagSetsController(
     };
   }
 
-  /**
-   * タグチップ1件の描画
-   */
-  private renderTagChip(tag: TagRecord): HTMLTemplateResult {
-    return html`
-      <wa-tag
-        class="task-tag-bar__tag stepnote-tag stepnote-tag--${tag.variant}"
-        size="s"
-        pill
-        appearance="filled"
-        variant=${resolveWaTagVariant(tag.variant)}
-        with-remove
-        title=${tag.description || tag.name}
-        @wa-remove=${() => this.handleRemoveTag(tag.id)}
-      >
-        ${tag.name}
-      </wa-tag>
-    `;
-  }
-
-  /**
-   * 省略表示 (+N) ボタンおよび全タグ確認ポップオーバーの描画
-   */
-  private renderOverflowControl(
-    assigned: readonly TagRecord[],
-    hiddenCount: number,
-  ): HTMLTemplateResult | typeof nothing {
-    if (hiddenCount <= 0) {
-      return nothing;
-    }
-
-    return html`
-      <wa-button
-        id="task-tag-bar-overflow-btn"
-        class="task-tag-bar__overflow-btn"
-        variant="neutral"
-        appearance="outlined"
-        size="xs"
-        pill
-        aria-label="すべてのタグを表示"
-      >
-        +${hiddenCount}
-      </wa-button>
-      <wa-popover
-        for="task-tag-bar-overflow-btn"
-        class="task-tag-bar__overflow-popover"
-        placement="bottom-start"
-      >
-        <div class="task-tag-bar__popover-body">
-          <div class="task-tag-bar__popover-header">
-            付与中のタグ（${assigned.length}件）
-          </div>
-          <div class="task-tag-bar__overflow-list">
-            ${assigned.map((tag) => this.renderTagChip(tag))}
-          </div>
-        </div>
-      </wa-popover>
-    `;
-  }
-
-  /**
-   * ポップオーバー内の既存タグチェックリストの描画
-   */
-  private renderTagChecklist(
-    filteredTags: readonly TagRecord[],
-    assignedIdSet: ReadonlySet<number>,
-  ): HTMLTemplateResult {
-    if (filteredTags.length === 0) {
-      return html`<div class="task-tag-bar__empty">
-        一致するタグがありません
-      </div>`;
-    }
-
-    return html`
-      <div class="task-tag-bar__checklist">
-        ${filteredTags.map((tag) => {
-          const checked = tag.id !== undefined && assignedIdSet.has(tag.id);
-          return html`
-            <div class="task-tag-bar__check-item">
-              <wa-checkbox
-                size="s"
-                class="task-tag-bar__checkbox"
-                .checked=${live(checked)}
-                @change=${() => this.handleToggleTag(tag.id)}
-              >
-                <wa-tag
-                  size="xs"
-                  pill
-                  appearance="filled"
-                  class="stepnote-tag stepnote-tag--${tag.variant}"
-                  variant=${resolveWaTagVariant(tag.variant)}
-                  title=${tag.description}
-                >
-                  ${tag.name}
-                </wa-tag>
-              </wa-checkbox>
-            </div>
-          `;
-        })}
-      </div>
-    `;
-  }
-
-  /**
-   * 新規タグのカラー選択セレクトを描画する
-   */
-  private renderVariantSelect(): HTMLTemplateResult {
-    return html`
-      <wa-select
-        size="s"
-        class="task-tag-bar__variant-select task-tag-bar__variant-select--${
-          this.newTagVariant
-        }"
-        .value=${this.newTagVariant}
-        @wa-show=${this.stopChildPopupEvent}
-        @wa-after-show=${this.stopChildPopupEvent}
-        @wa-hide=${this.stopChildPopupEvent}
-        @wa-after-hide=${this.stopChildPopupEvent}
-        @change=${(e: Event) => {
-          const target = e.target as HTMLElement & { value?: string };
-          this.newTagVariant = normalizeTagVariant(target.value);
-        }}
-      >
-        ${TAG_VARIANT_LIST.map(
-          (opt) => html`
-            <wa-option
-              class="task-tag-bar__variant-option task-tag-bar__variant-option--${opt.value}"
-              value=${opt.value}
-              >${opt.label}</wa-option
-            >
-          `,
-        )}
-      </wa-select>
-    `;
-  }
-
-  /**
-   * ポップオーバー内の新規タグ作成セクションの描画
-   */
-  private renderCreateTagSection(
-    allTags: readonly TagRecord[],
-  ): HTMLTemplateResult | typeof nothing {
-    const normalized = normalizeTagName(this.searchKeyword);
-    if (!canCreateNewTag(allTags, normalized)) {
-      return nothing;
-    }
-
-    return html`
-      <div class="task-tag-bar__create-section">
-        <span class="task-tag-bar__create-title">
-          新規タグ「#${normalized}」を作成
-        </span>
-        <wa-input
-          size="s"
-          class="task-tag-bar__desc-input"
-          placeholder="説明（任意）"
-          .value=${this.newTagDescription}
-          @input=${(e: Event) => {
-            this.newTagDescription = (e.target as HTMLInputElement).value;
-          }}
-        ></wa-input>
-        <div class="task-tag-bar__create-row">
-          ${this.renderVariantSelect()}
-          <wa-button
-            size="s"
-            variant="brand"
-            @click=${this.handleCreateAndAttachTag}
-          >
-            追加
-          </wa-button>
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * ポップオーバー内のタグセット一括追加セクションの描画
-   */
-  private renderTagSetSection(): HTMLTemplateResult | typeof nothing {
-    const tagSets = this.tagSetsController?.state ?? [];
-    if (tagSets.length === 0) {
-      return nothing;
-    }
-
-    return html`
-      <div class="task-tag-bar__tagset-section">
-        <span class="task-tag-bar__create-title">タグセットから一括追加</span>
-        <div class="task-tag-bar__tagset-row">
-          <wa-select
-            size="s"
-            class="task-tag-bar__tagset-select"
-            placeholder="セットを選択..."
-            .value=${this.selectedTagSetId}
-            @wa-show=${this.stopChildPopupEvent}
-            @wa-after-show=${this.stopChildPopupEvent}
-            @wa-hide=${this.stopChildPopupEvent}
-            @wa-after-hide=${this.stopChildPopupEvent}
-            @change=${(e: Event) => {
-              const target = e.target as HTMLElement & { value?: string };
-              this.selectedTagSetId = target.value ?? "";
-            }}
-          >
-            ${tagSets.map(
-              (set) => html`
-                <wa-option value=${String(set.id ?? "")}>${set.name}</wa-option>
-              `,
-            )}
-          </wa-select>
-          <wa-button
-            size="s"
-            variant="brand"
-            class="task-tag-bar__tagset-apply-btn"
-            ?disabled=${!this.selectedTagSetId}
-            @click=${this.handleApplyTagSet}
-          >
-            適用
-          </wa-button>
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * タグ検索／新規作成入力欄の描画
-   */
-  private renderAddSearchInput(): HTMLTemplateResult {
-    return html`
-      <wa-input
-        size="s"
-        class="task-tag-bar__search-input"
-        placeholder="タグを検索または新規作成..."
-        .value=${this.searchKeyword}
-        @input=${(e: Event) => {
-          this.searchKeyword = (e.target as HTMLInputElement).value;
-        }}
-        @keydown=${(e: KeyboardEvent) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            void this.handleCreateAndAttachTag();
-          }
-        }}
-      ></wa-input>
-    `;
-  }
-
-  /**
-   * タグ追加・編集トリガーボタンおよびポップオーバーの描画
-   */
   private renderAddControl(): HTMLTemplateResult {
     const allTags = this.tagsController?.state ?? [];
     const assignedIdSet = new Set(this.effectiveTagIds);
     const filteredTags = filterTagsByKeyword(allTags, this.searchKeyword);
 
-    return html`
-      <wa-tooltip for="task-tag-bar-add-btn" placement="bottom" trigger="hover">
-        タグを追加・編集
-      </wa-tooltip>
-      <wa-button
-        id="task-tag-bar-add-btn"
-        class="task-tag-bar__btn-add"
-        variant="neutral"
-        appearance="plain"
-        size="s"
-        aria-label="タグを追加・編集"
-      >
-        <wa-icon
-          class="task-tag-bar__btn-add-icon"
-          library="my-icons"
-          name="tags-solid-full"
-          label="タグを追加・編集"
-        ></wa-icon>
-      </wa-button>
-      <wa-popover
-        for="task-tag-bar-add-btn"
-        class="task-tag-bar__add-popover"
-        placement="bottom-start"
-        @wa-after-hide=${this.handleAddPopoverAfterHide}
-      >
-        <div class="task-tag-bar__popover-body">
-          ${this.renderTagSetSection()} ${this.renderAddSearchInput()}
-          ${this.renderTagChecklist(filteredTags, assignedIdSet)}
-          ${this.renderCreateTagSection(allTags)}
-        </div>
-      </wa-popover>
-    `;
-  }
-
-  /**
-   * 幅計測用の非表示タグ一覧を描画する
-   */
-  private renderMeasureLayer(
-    assigned: readonly TagRecord[],
-  ): HTMLTemplateResult | typeof nothing {
-    if (this.visibleTagCount !== undefined || assigned.length === 0) {
-      return nothing;
-    }
-    return html`
-      <div class="task-tag-bar__measure" aria-hidden="true">
-        ${assigned.map(
-          (tag) => html`
-            <wa-tag
-              class="task-tag-bar__measure-item stepnote-tag"
-              size="s"
-              pill
-              appearance="filled"
-              with-remove
-            >
-              ${tag.name}
-            </wa-tag>
-          `,
-        )}
-      </div>
-    `;
+    return renderTagBarAddControl({
+      onAfterHide: this.handleAddPopoverAfterHide,
+      tagSetSectionContent: renderTagSetSection({
+        tagSets: this.tagSetsController?.state ?? [],
+        selectedTagSetId: this.selectedTagSetId,
+        onStopPopupEvent: this.stopChildPopupEvent,
+        onSelectTagSet: (id) => {
+          this.selectedTagSetId = id;
+        },
+        onApplyTagSet: this.handleApplyTagSet,
+      }),
+      searchInputContent: renderAddSearchInput(
+        this.searchKeyword,
+        (keyword) => {
+          this.searchKeyword = keyword;
+        },
+        this.handleCreateAndAttachTag,
+      ),
+      checklistContent: renderTagChecklist(
+        filteredTags,
+        assignedIdSet,
+        this.handleToggleTag,
+      ),
+      createSectionContent: renderCreateTagSection({
+        allTags,
+        searchKeyword: this.searchKeyword,
+        newTagDescription: this.newTagDescription,
+        newTagVariant: this.newTagVariant,
+        onStopPopupEvent: this.stopChildPopupEvent,
+        onDescriptionInput: (value) => {
+          this.newTagDescription = value;
+        },
+        onVariantChange: (variant) => {
+          this.newTagVariant = variant;
+        },
+        onCreateAndAttach: this.handleCreateAndAttachTag,
+      }),
+    });
   }
 
   override render(): HTMLTemplateResult {
@@ -646,11 +361,16 @@ export class TaskTagBar extends WithTagSetsController(
 
     return html`
       <div class="task-tag-bar">
-        ${this.renderMeasureLayer(assigned)} ${this.renderAddControl()}
+        ${renderTagBarMeasureLayer(assigned, this.visibleTagCount !== undefined)}
+        ${this.renderAddControl()}
         <div class="task-tag-bar__list">
-          ${visibleTags.map((tag) => this.renderTagChip(tag))}
+          ${visibleTags.map((tag) => renderTagChip(tag, this.handleRemoveTag))}
         </div>
-        ${this.renderOverflowControl(assigned, hiddenCount)}
+        ${renderTagBarOverflowControl(
+          assigned,
+          hiddenCount,
+          this.handleRemoveTag,
+        )}
       </div>
     `;
   }

@@ -3,6 +3,7 @@ import { property } from "lit/decorators.js";
 import { consume } from "@lit/context";
 import {
   labelsContext,
+  quickAccessContext,
   taskContext,
   taskListContext,
   taskTableContext,
@@ -18,6 +19,7 @@ import {
   tagSetsContext,
 } from "@/contexts/index.js";
 import type { LabelsController } from "@/controllers/labels.controller";
+import type { QuickAccessController } from "@/controllers/quick-access.controller";
 import type { TagsController } from "@/controllers/tags.controller";
 import type { TagSetsController } from "@/controllers/tag-sets.controller";
 import type { TaskController } from "@/controllers/task.controller";
@@ -132,7 +134,9 @@ export function WithTaskTableController<T extends LitElementConstructor>(
 
     @consume({ context: taskTableContext, subscribe: true })
     @property({ attribute: false })
-    public set taskTableController(controller: TaskTableController | undefined) {
+    public set taskTableController(
+      controller: TaskTableController | undefined,
+    ) {
       this._taskTableController = this.subscriber.bind(
         "taskTable",
         this._taskTableController,
@@ -245,7 +249,9 @@ export function WithLogsController<T extends LitElementConstructor>(Base: T) {
  * @param {T} Base 適用対象の SubscriberElement 派生クラス
  * @return {*}
  */
-export function WithLayoutUIController<T extends LitElementConstructor>(Base: T) {
+export function WithLayoutUIController<T extends LitElementConstructor>(
+  Base: T,
+) {
   class LayoutUIConsumerClass extends Base {
     private _layoutUIController?: LayoutUIController;
 
@@ -276,7 +282,9 @@ export function WithLayoutUIController<T extends LitElementConstructor>(Base: T)
  * @param {T} Base 適用対象の SubscriberElement 派生クラス
  * @return {*}
  */
-export function WithScratchController<T extends LitElementConstructor>(Base: T) {
+export function WithScratchController<T extends LitElementConstructor>(
+  Base: T,
+) {
   class ScratchConsumerClass extends Base {
     private _scratchController?: ScratchController;
 
@@ -307,7 +315,9 @@ export function WithScratchController<T extends LitElementConstructor>(Base: T) 
  * @param {T} Base 適用対象の SubscriberElement 派生クラス
  * @return {*}
  */
-export function WithTaskListController<T extends LitElementConstructor>(Base: T) {
+export function WithTaskListController<T extends LitElementConstructor>(
+  Base: T,
+) {
   class TaskListConsumerClass extends Base {
     private _taskListController?: TaskListController;
 
@@ -490,4 +500,33 @@ export function WithTagSetsController<T extends LitElementConstructor>(
     }
   }
   return TagSetsConsumerClass;
+}
+
+/**
+ * QuickAccessController を Lit Context 経由で受信・購読する Mixin。
+ */
+export function WithQuickAccessController<T extends LitElementConstructor>(
+  Base: T,
+) {
+  class QuickAccessConsumerClass extends Base {
+    private _quickAccessController?: QuickAccessController;
+
+    /** クイックアクセスフィルター管理コントローラー */
+    public get quickAccessController(): QuickAccessController | undefined {
+      return this._quickAccessController;
+    }
+
+    @consume({ context: quickAccessContext, subscribe: true })
+    @property({ attribute: false })
+    public set quickAccessController(
+      controller: QuickAccessController | undefined,
+    ) {
+      this._quickAccessController = this.subscriber.bind(
+        "quickAccess",
+        this._quickAccessController,
+        controller,
+      );
+    }
+  }
+  return QuickAccessConsumerClass;
 }
