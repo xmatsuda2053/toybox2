@@ -114,6 +114,23 @@
   @include pane-tab-group;
 }
 
+.task-pane__tab--scratch {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--wa-border-width-s, 1px);
+    height: 1.1em;
+    background-color: var(--wa-color-surface-border);
+    pointer-events: none;
+    @include theme-transition;
+  }
+}
+
 .task-pane__tab-due-icon {
   margin-left: var(--wa-space-3xs, 4px);
   font-size: 11px;
