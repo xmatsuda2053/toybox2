@@ -2,6 +2,16 @@
 
 本ファイルは HubOffice のリリース履歴を記録します。
 
+## [v1.0.2] - 2026-12-05
+
+### 改善・リファクタリング
+
+- **Chrome 拡張共通基盤への集約とモジュール分割・テスト拡充** ([#642](https://github.com/xmatsuda2053/toybox2/issues/642), [#644](https://github.com/xmatsuda2053/toybox2/issues/644), [#646](https://github.com/xmatsuda2053/toybox2/issues/646), [#648](https://github.com/xmatsuda2053/toybox2/issues/648))
+  - Chrome 拡張 3 アプリ共通のバックグラウンド・ストレージ・設定 UI（`<extension-settings-view>`）を共有パッケージへ統合しました。
+  - 変換ツール・QR 生成ツールのモジュール分割、SCSS Mixin の共通化、および単体テストの拡充を実施し、配布パッケージを再同期しました。
+- **共有日付ピッカーコンポーネント（`datepicker-input`）の改善を取り込み** ([#630](https://github.com/xmatsuda2053/toybox2/issues/630))
+  - 共通コンポーネントのテーマ同期および内部リファクタリングを取り込み、ビルド成果物を最新化しました。
+
 ## [v1.0.1] - 2026-11-30
 
 ### ビルド・保守改善

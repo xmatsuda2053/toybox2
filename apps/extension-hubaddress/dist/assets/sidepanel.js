@@ -5175,7 +5175,7 @@ import{i as e,n as t,t as n}from"./pending-search-storage.js";var r=Object.creat
                 ${this.renderAppInfoSection()}
               `}
       </div>
-    `}};mu([I({type:String,attribute:`theme-mode`})],gu.prototype,`themeMode`,void 0),mu([I({type:String,attribute:`app-name`})],gu.prototype,`appName`,void 0),mu([I({type:String,attribute:`app-version`})],gu.prototype,`appVersion`,void 0),mu([I({type:String,attribute:`shortcut-key`})],gu.prototype,`shortcutKey`,void 0),mu([I({type:String,attribute:`shortcut-mode`})],gu.prototype,`shortcutMode`,void 0),gu=mu([F(`extension-settings-view`)],gu);var _u=`1.2.0`;function vu(e){return k`
+    `}};mu([I({type:String,attribute:`theme-mode`})],gu.prototype,`themeMode`,void 0),mu([I({type:String,attribute:`app-name`})],gu.prototype,`appName`,void 0),mu([I({type:String,attribute:`app-version`})],gu.prototype,`appVersion`,void 0),mu([I({type:String,attribute:`shortcut-key`})],gu.prototype,`shortcutKey`,void 0),mu([I({type:String,attribute:`shortcut-mode`})],gu.prototype,`shortcutMode`,void 0),gu=mu([F(`extension-settings-view`)],gu);var _u=`1.3.0`;function vu(e){return k`
     <div class="settings-view__btn-grid">
       <wa-button
         size="s"
