@@ -66,6 +66,13 @@ import { TaskPane } from "./task-pane.js";
  *    - 5-13. task-pane.scss において .task-pane__tab-panel[active] の padding-top が 0 であり、::part(base) に padding-top が指定されていることで、スクロール時のヘッダー上部余白とコンテンツ漏れが防止されていること
  *    - 5-14. テンプレートおよびSCSSから旧クラス名（pane-task*）が完全に排除されていること
  *    - 5-15. task-pane.scss において .task-pane__btn-copy-tag が定義され、flex-center および theme-transition が適用されていること
+ *
+ * 8. 集中モード時のタスク名表示
+ *    - 8-1. layoutUIController.state.isZenMode が true のとき、.task-pane__title--zen が付与され、タスク名（.task-pane__title-name）と ID（.task-pane__title-id: "#101"）が表示され、"TASK #101" は表示されないこと
+ *    - 8-2. isZenMode が true のとき、Summary 以外のタブ（Issues / Notes / Property）を表示していてもヘッダーにタスク名と ID が表示されること
+ *    - 8-3. isZenMode が false または layoutUIController 未設定のとき、従来どおり "TASK #101" が表示され、task-pane__title--zen および専用ツールチップはレンダリングされないこと
+ *    - 8-4. isZenMode が true のとき、タイトル要素（#task-pane-title-zen）に紐づく trigger="hover" の wa-tooltip にタスク名全文が表示されること
+ *    - 8-5. task-pane.scss において .task-pane__title--zen（text-transform: none, min-width: 0, max-width）、.task-pane__title-name（text-overflow: ellipsis）、.task-pane__title-id（flex-shrink: 0）が定義されていること
  */
 describe("TaskPane Component", () => {
   let element: TaskPane;
@@ -249,7 +256,9 @@ describe("TaskPane Component", () => {
         /<wa-dropdown-item[^>]*id="task-pane-status-done"[^>]*value=["']?9["']?[^>]*\bdisabled\b/,
       );
       // wa-dropdown-item が wa-tooltip でラップされていないこと（直下に存在すること）
-      expect(htmlStr).not.toMatch(/<wa-tooltip[^>]*>(?:(?!<\/wa-tooltip>)[\s\S])*?<wa-dropdown-item/);
+      expect(htmlStr).not.toMatch(
+        /<wa-tooltip[^>]*>(?:(?!<\/wa-tooltip>)[\s\S])*?<wa-dropdown-item/,
+      );
       // ツールチップが for="task-pane-status-done"、trigger="hover"、placement="left" でレンダリングされていること
       expect(htmlStr).toMatch(
         /<wa-tooltip[^>]*for="task-pane-status-done"[^>]*placement="left"[^>]*trigger="hover"/,
@@ -264,7 +273,9 @@ describe("TaskPane Component", () => {
       expect(htmlStr).not.toMatch(
         /<wa-dropdown-item[^>]*value=["']?9["']?[^>]*\bdisabled\b/,
       );
-      expect(htmlStr).not.toMatch(/<wa-tooltip[^>]*for="task-pane-status-done"/);
+      expect(htmlStr).not.toMatch(
+        /<wa-tooltip[^>]*for="task-pane-status-done"/,
+      );
       expect(htmlStr).not.toContain(
         "未完了のIssueが存在するため完了にできません",
       );
@@ -645,11 +656,15 @@ describe("TaskPane Component", () => {
 
     it("5-11. task-pane.scss において .task-pane__tab-group の ::part(tab-group) および ::part(body) に height: 100% と flex: 1 が定義され、タブパネルのスクロールと領域伸長が保護されていること", () => {
       const compiledCss = sass.compile(scssPath).css;
-      expect(compiledCss).toMatch(/::part\(tab-group\)\s*\{[^}]*height:\s*100%;/);
+      expect(compiledCss).toMatch(
+        /::part\(tab-group\)\s*\{[^}]*height:\s*100%;/,
+      );
       expect(compiledCss).toMatch(/::part\(tab-group\)\s*\{[^}]*flex:\s*1;/);
       expect(compiledCss).toMatch(/::part\(body\)\s*\{[^}]*height:\s*100%;/);
       expect(compiledCss).toMatch(/::part\(body\)\s*\{[^}]*flex:\s*1;/);
-      expect(compiledCss).toMatch(/::part\(body\)\s*\{[^}]*overflow:\s*hidden;/);
+      expect(compiledCss).toMatch(
+        /::part\(body\)\s*\{[^}]*overflow:\s*hidden;/,
+      );
     });
 
     it("5-12. task-pane.scss において .task-pane__tab-panel[active] の ::part(base) に flex: 1 および min-height: 100% が定義され、スロットされた子要素への高さ伝播が保証されていること", () => {
@@ -684,8 +699,12 @@ describe("TaskPane Component", () => {
     it("5-15. task-pane.scss において .task-pane__btn-copy-tag が定義され、テーマ切替トランジションが適用されていること", () => {
       const content = fs.readFileSync(scssPath, "utf-8");
       expect(content).toMatch(/\.task-pane__btn-copy-tag\s*\{/);
-      expect(content).toMatch(/\.task-pane__btn-copy-tag[\s\S]*?@include flex-center;/);
-      expect(content).toMatch(/\.task-pane__btn-copy-tag[\s\S]*?@include theme-transition;/);
+      expect(content).toMatch(
+        /\.task-pane__btn-copy-tag[\s\S]*?@include flex-center;/,
+      );
+      expect(content).toMatch(
+        /\.task-pane__btn-copy-tag[\s\S]*?@include theme-transition;/,
+      );
     });
   });
 
@@ -740,8 +759,9 @@ describe("TaskPane Component", () => {
         closeListTaskDetail: vi.fn(),
         subscribe: vi.fn().mockReturnValue(vi.fn()),
       };
-      (element as unknown as { layoutUIController: unknown }).layoutUIController =
-        mockLayoutUI;
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = mockLayoutUI;
 
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain('id="task-pane-btn-back-to-list"');
@@ -761,8 +781,9 @@ describe("TaskPane Component", () => {
         closeListTaskDetail: vi.fn(),
         subscribe: vi.fn().mockReturnValue(vi.fn()),
       };
-      (element as unknown as { layoutUIController: unknown }).layoutUIController =
-        mockLayoutUI;
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = mockLayoutUI;
 
       const htmlStandard = flattenTemplate(element.render());
       expect(htmlStandard).not.toContain('id="task-pane-btn-back-to-list"');
@@ -770,19 +791,25 @@ describe("TaskPane Component", () => {
 
     it("7-3. handleBackToList 実行時に layoutUIController.closeListTaskDetail が呼び出されること", () => {
       const closeListTaskDetailMock = vi.fn();
-      (element as unknown as { layoutUIController: unknown }).layoutUIController = {
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = {
         state: { viewMode: "list" },
         closeListTaskDetail: closeListTaskDetailMock,
         subscribe: vi.fn().mockReturnValue(vi.fn()),
       };
 
-      (element as unknown as { handleBackToList: () => void }).handleBackToList();
+      (
+        element as unknown as { handleBackToList: () => void }
+      ).handleBackToList();
       expect(closeListTaskDetailMock).toHaveBeenCalledTimes(1);
     });
 
     it("7-4. viewMode が 'list' の状態でタスク削除を確定した際、deleteTask 後に closeListTaskDetail が呼び出されること", async () => {
       const closeListTaskDetailMock = vi.fn();
-      (element as unknown as { layoutUIController: unknown }).layoutUIController = {
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = {
         state: { viewMode: "list" },
         closeListTaskDetail: closeListTaskDetailMock,
         subscribe: vi.fn().mockReturnValue(vi.fn()),
@@ -791,6 +818,102 @@ describe("TaskPane Component", () => {
       await element.handleConfirmDelete();
       expect(mockTaskController.deleteTask).toHaveBeenCalledTimes(1);
       expect(closeListTaskDetailMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("8. 集中モード時のタスク名表示", () => {
+    const scssPath = path.resolve(__dirname, "./task-pane.scss");
+
+    it("8-1. layoutUIController.state.isZenMode が true のとき、.task-pane__title--zen が付与され、タスク名と ID（#101）が表示され、TASK #101 は表示されないこと", () => {
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = {
+        state: { viewMode: "standard", isZenMode: true },
+        subscribe: vi.fn().mockReturnValue(vi.fn()),
+      };
+
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain("task-pane__title--zen");
+      expect(htmlStr).toContain("task-pane__title-name");
+      expect(htmlStr).toContain("新機能の基本設計を策定する");
+      expect(htmlStr).toContain("task-pane__title-id");
+      expect(htmlStr).toContain("#101");
+      expect(htmlStr).not.toContain("TASK #101");
+    });
+
+    it("8-2. isZenMode が true のとき、Summary 以外のタブ（Issues / Notes / Property）を表示していてもヘッダーにタスク名と ID が表示されること", () => {
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = {
+        state: { viewMode: "standard", isZenMode: true },
+        subscribe: vi.fn().mockReturnValue(vi.fn()),
+      };
+
+      for (const tab of ["issues", "notes", "property"] as const) {
+        element.activeTab = tab;
+        const htmlStr = flattenTemplate(element.render());
+        expect(htmlStr).toContain("task-pane__title--zen");
+        expect(htmlStr).toContain("新機能の基本設計を策定する");
+        expect(htmlStr).toContain("#101");
+      }
+    });
+
+    it("8-3. isZenMode が false または layoutUIController 未設定のとき、従来どおり TASK #101 が表示され、task-pane__title--zen および専用ツールチップはレンダリングされないこと", () => {
+      const htmlWithoutCtrl = flattenTemplate(element.render());
+      expect(htmlWithoutCtrl).toContain("TASK #101");
+      expect(htmlWithoutCtrl).not.toContain("task-pane__title--zen");
+      expect(htmlWithoutCtrl).not.toContain('id="task-pane-title-zen"');
+
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = {
+        state: { viewMode: "standard", isZenMode: false },
+        subscribe: vi.fn().mockReturnValue(vi.fn()),
+      };
+
+      const htmlNormal = flattenTemplate(element.render());
+      expect(htmlNormal).toContain("TASK #101");
+      expect(htmlNormal).not.toContain("task-pane__title--zen");
+      expect(htmlNormal).not.toContain('id="task-pane-title-zen"');
+    });
+
+    it("8-4. isZenMode が true のとき、タイトル要素（#task-pane-title-zen）に紐づく trigger='hover' の wa-tooltip にタスク名全文が表示されること", () => {
+      const longTaskName =
+        "非常に長いタスク名を設定した場合でもヘッダーレイアウトが崩れずに省略表示されることの確認";
+      mockTaskController.state = { ...baseTask, name: longTaskName };
+      (
+        element as unknown as { layoutUIController: unknown }
+      ).layoutUIController = {
+        state: { viewMode: "standard", isZenMode: true },
+        subscribe: vi.fn().mockReturnValue(vi.fn()),
+      };
+
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain('id="task-pane-title-zen"');
+      expect(htmlStr).toMatch(
+        new RegExp(
+          `<wa-tooltip[^>]*for="task-pane-title-zen"[^>]*trigger="hover"[^>]*>[\\s\\S]*?${longTaskName}[\\s\\S]*?</wa-tooltip>`,
+        ),
+      );
+    });
+
+    it("8-5. task-pane.scss において .task-pane__title--zen、.task-pane__title-name、.task-pane__title-id の崩れ防止スタイルが定義されていること", () => {
+      const compiledCss = sass.compile(scssPath).css;
+      expect(compiledCss).toMatch(
+        /\.task-pane__title--zen\s*\{[^}]*min-width:\s*0;/,
+      );
+      expect(compiledCss).toMatch(
+        /\.task-pane__title--zen\s*\{[^}]*max-width:/,
+      );
+      expect(compiledCss).toMatch(
+        /\.task-pane__title--zen\s*\{[^}]*text-transform:\s*none;/,
+      );
+      expect(compiledCss).toMatch(
+        /\.task-pane__title-name\s*\{[^}]*text-overflow:\s*ellipsis;/,
+      );
+      expect(compiledCss).toMatch(
+        /\.task-pane__title-id\s*\{[^}]*flex-shrink:\s*0;/,
+      );
     });
   });
 });
