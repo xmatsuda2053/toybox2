@@ -10,7 +10,7 @@ import {
   renderOrganizationCard,
   renderStaffCard,
 } from "./components/directory-cards";
-import { renderSettingsView } from "./components/settings-view";
+import { renderSettingsBodyTemplate } from "./hubaddress-app.templates";
 import {
   createOrganizationFormState,
   createStaffFormState,
@@ -24,34 +24,21 @@ import {
   getStaffKey,
 } from "./utils/directory-filter.utils";
 import { parseEmailsInput } from "./utils/directory-validation.utils";
-import { triggerFileDownload } from "./utils/download.utils";
 import type { ImportKind } from "./utils/import-preview.utils";
 import type {
-  ActiveTab,
   OrganizationRecord,
   OrganizationSortMode,
   StaffRecord,
   StaffSortMode,
 } from "./models/directory.model";
-
-interface SortOption<T extends string> {
-  readonly value: T;
-  readonly label: string;
-}
+import {
+  ORGANIZATION_SORT_OPTIONS,
+  STAFF_SORT_OPTIONS,
+  renderDirectoryColumnTemplate,
+  renderTabButtonsTemplate,
+} from "./hubaddress-app.templates";
 
 const WIDE_LAYOUT_MEDIA_QUERY = "(min-width: 680px)";
-
-const STAFF_SORT_OPTIONS: readonly SortOption<StaffSortMode>[] = [
-  { value: "department", label: "所属部署・氏名" },
-  { value: "name", label: "氏名" },
-  { value: "staffId", label: "職員番号" },
-] as const;
-
-const ORGANIZATION_SORT_OPTIONS: readonly SortOption<OrganizationSortMode>[] = [
-  { value: "registered", label: "登録順" },
-  { value: "department", label: "組織名" },
-  { value: "location", label: "場所" },
-] as const;
 
 /**
  * HubAddress Side Panel アプリケーションルートコンポーネント
@@ -172,108 +159,23 @@ export class HubAddressApp extends LitElement {
     return this.cachedStaffRenderer;
   }
 
-  private renderTabActions(): TemplateResult {
-    const { activeTab, hasActiveSearchFilter } = this.controller;
-    const isSettings = activeTab === "settings";
-
-    return html`
-      <div class="hubaddress-shell__tab-actions">
-        <wa-button
-          id="clear-all-filters-btn"
-          size="s"
-          variant="neutral"
-          appearance="outlined"
-          ?disabled=${activeTab === "settings" || !hasActiveSearchFilter}
-          aria-label="職員・組織のフィルタをクリア"
-          @click=${() => this.controller.clearAllSearchQueries()}
-        >
-          <wa-icon name="xmark-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="clear-all-filters-btn" trigger="hover"
-          >職員・組織のフィルタをクリア</wa-tooltip
-        >
-        <wa-button
-          id="hubaddress-settings-btn"
-          size="s"
-          variant=${isSettings ? "brand" : "neutral"}
-          appearance=${isSettings ? "filled" : "outlined"}
-          aria-label="設定"
-          aria-pressed=${String(activeTab === "settings")}
-          @click=${() => this.controller.toggleSettingsTab()}
-        >
-          <wa-icon name="gear-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="hubaddress-settings-btn" trigger="hover"
-          >設定</wa-tooltip
-        >
-      </div>
-    `;
-  }
-
   private renderTabButtons(): TemplateResult {
-    const { activeTab, filteredStaff, filteredOrganizations } = this.controller;
-    const tabVariant = (tab: ActiveTab) =>
-      activeTab === tab ? "brand" : "neutral";
-    const tabAppearance = (tab: ActiveTab) =>
-      activeTab === tab ? "filled" : "outlined";
+    const {
+      activeTab,
+      hasActiveSearchFilter,
+      filteredStaff,
+      filteredOrganizations,
+    } = this.controller;
 
-    return html`
-      <nav class="hubaddress-shell__tabs" aria-label="表示切り替え">
-        <wa-button
-          class="hubaddress-shell__tab-btn hubaddress-shell__tab-btn--directory"
-          size="s"
-          variant=${tabVariant("staff")}
-          appearance=${tabAppearance("staff")}
-          @click=${() => this.controller.setActiveTab("staff")}
-        >
-          <wa-icon slot="start" name="user-solid-full"></wa-icon>
-          職員 (${filteredStaff.length})
-        </wa-button>
-        <wa-button
-          class="hubaddress-shell__tab-btn hubaddress-shell__tab-btn--directory"
-          size="s"
-          variant=${tabVariant("organizations")}
-          appearance=${tabAppearance("organizations")}
-          @click=${() => this.controller.setActiveTab("organizations")}
-        >
-          <wa-icon slot="start" name="building-solid-full"></wa-icon>
-          組織 (${filteredOrganizations.length})
-        </wa-button>
-        ${this.renderTabActions()}
-      </nav>
-    `;
-  }
-
-  private renderSearchInput(
-    placeholder: string,
-    value: string,
-    onInput: (nextValue: string) => void,
-    onClear: () => void,
-  ): TemplateResult {
-    return html`
-      <wa-input
-        size="m"
-        placeholder=${placeholder}
-        .value=${value}
-        with-clear
-        @input=${(e: Event) => {
-          const target = e.target as HTMLInputElement;
-          onInput(target.value);
-        }}
-        @wa-clear=${onClear}
-      >
-        <wa-icon slot="start" name="magnifying-glass-solid-full"></wa-icon>
-      </wa-input>
-    `;
-  }
-
-  private renderLoadingState(): TemplateResult {
-    return html`
-      <div class="hubaddress-shell__loading" role="status">
-        <wa-spinner></wa-spinner>
-        <span>読み込み中...</span>
-      </div>
-    `;
+    return renderTabButtonsTemplate({
+      activeTab,
+      hasActiveSearchFilter,
+      staffCount: filteredStaff.length,
+      organizationCount: filteredOrganizations.length,
+      onSelectTab: (tab) => this.controller.setActiveTab(tab),
+      onClearAllFilters: () => this.controller.clearAllSearchQueries(),
+      onToggleSettings: () => this.controller.toggleSettingsTab(),
+    });
   }
 
   private openDeleteStaff(staff: StaffRecord): void {
@@ -298,20 +200,6 @@ export class HubAddressApp extends LitElement {
     };
   }
 
-  private getStaffSortLabel(mode: StaffSortMode): string {
-    return (
-      STAFF_SORT_OPTIONS.find((option) => option.value === mode)?.label ??
-      "所属部署・氏名"
-    );
-  }
-
-  private getOrganizationSortLabel(mode: OrganizationSortMode): string {
-    return (
-      ORGANIZATION_SORT_OPTIONS.find((option) => option.value === mode)
-        ?.label ?? "登録順"
-    );
-  }
-
   private handleStaffSortSelect(
     event: CustomEvent<{ item?: { value?: string } }>,
   ): void {
@@ -334,242 +222,78 @@ export class HubAddressApp extends LitElement {
     }
   }
 
-  private renderSortDropdownItems<T extends string>(
-    options: readonly SortOption<T>[],
-    currentMode: T,
-  ): TemplateResult[] {
-    return options.map(
-      (option) => html`
-        <wa-dropdown-item
-          type="checkbox"
-          value=${option.value}
-          ?checked=${currentMode === option.value}
-        >
-          ${option.label}
-        </wa-dropdown-item>
-      `,
-    );
-  }
-
-  private renderStaffSortDropdown(): TemplateResult {
-    const currentMode = this.controller.staffSortMode;
-    const currentLabel = this.getStaffSortLabel(currentMode);
-
-    return html`
-      <wa-dropdown
-        placement="bottom-end"
-        @wa-select=${(e: CustomEvent<{ item?: { value?: string } }>) =>
-          this.handleStaffSortSelect(e)}
-      >
-        <wa-button
-          id="sort-staff-btn"
-          slot="trigger"
-          size="xs"
-          variant="neutral"
-          appearance="outlined"
-          aria-label="職員一覧の並び順を切り替え"
-        >
-          <wa-icon name="arrow-down-wide-short-solid-full"></wa-icon>
-        </wa-button>
-        ${this.renderSortDropdownItems(STAFF_SORT_OPTIONS, currentMode)}
-      </wa-dropdown>
-      <wa-tooltip for="sort-staff-btn" trigger="hover"
-        >並び順: ${currentLabel}</wa-tooltip
-      >
-    `;
-  }
-
-  private renderOrganizationSortDropdown(): TemplateResult {
-    const currentMode = this.controller.organizationSortMode;
-    const currentLabel = this.getOrganizationSortLabel(currentMode);
-
-    return html`
-      <wa-dropdown
-        placement="bottom-end"
-        @wa-select=${(e: CustomEvent<{ item?: { value?: string } }>) =>
-          this.handleOrganizationSortSelect(e)}
-      >
-        <wa-button
-          id="sort-organization-btn"
-          slot="trigger"
-          size="xs"
-          variant="neutral"
-          appearance="outlined"
-          aria-label="組織一覧の並び順を切り替え"
-        >
-          <wa-icon name="arrow-down-wide-short-solid-full"></wa-icon>
-        </wa-button>
-        ${this.renderSortDropdownItems(ORGANIZATION_SORT_OPTIONS, currentMode)}
-      </wa-dropdown>
-      <wa-tooltip for="sort-organization-btn" trigger="hover"
-        >並び順: ${currentLabel}</wa-tooltip
-      >
-    `;
-  }
-
   private renderStaffColumn(): TemplateResult {
     const items = this.controller.filteredStaff;
     const isActive = this.controller.activeTab === "staff";
-    const shouldRenderList = this.isWideLayout || isActive;
 
-    return html`
-      <section class="hubaddress-shell__column" data-active=${String(isActive)}>
-        <div class="hubaddress-shell__column-toolbar">
-          <div class="hubaddress-shell__column-bar">
-            <h2 class="hubaddress-shell__column-heading">
-              職員一覧 (${items.length})
-            </h2>
-            <div class="hubaddress-shell__column-actions">
-              <wa-button
-                id="copy-all-staff-btn"
-                size="xs"
-                variant="neutral"
-                appearance="outlined"
-                ?disabled=${items.length === 0}
-                aria-label="表示中の職員をTSV形式でコピー"
-                @click=${() => void this.controller.copyFilteredStaff()}
-              >
-                <wa-icon name="copy-solid-full"></wa-icon>
-              </wa-button>
-              <wa-tooltip for="copy-all-staff-btn" trigger="hover"
-                >表示中の職員をコピー (${items.length}件)</wa-tooltip
-              >
-              ${this.renderStaffSortDropdown()} ${this.renderAddStaffButton()}
-            </div>
-          </div>
-          ${this.renderSearchInput(
-            "職員番号・氏名・所属・役職を検索...",
-            this.controller.staffSearchQuery,
-            (val) => this.controller.scheduleStaffSearchQuery(val),
-            () => this.controller.setStaffSearchQuery(""),
-          )}
-        </div>
-        ${shouldRenderList ? this.renderStaffList(items) : nothing}
-      </section>
-    `;
-  }
-
-  private renderAddStaffButton(): TemplateResult {
-    return html`
-      <wa-button
-        id="add-staff-btn"
-        size="xs"
-        variant="brand"
-        appearance="outlined"
-        aria-label="職員を追加"
-        @click=${() => {
-          this.staffForm = createStaffFormState();
-        }}
-      >
-        <wa-icon name="plus-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="add-staff-btn" trigger="hover">職員を追加</wa-tooltip>
-    `;
-  }
-
-  private renderStaffList(items: StaffRecord[]): TemplateResult {
-    if (this.controller.isLoading) {
-      return this.renderLoadingState();
-    }
-    if (items.length === 0) {
-      return html`<p class="hubaddress-shell__empty">
-        該当する職員データがありません。
-      </p>`;
-    }
-
-    return html`
-      <lit-virtualizer
-        scroller
-        class="directory-card-list"
-        .items=${items}
-        .keyFunction=${this.staffKeyFunction}
-        .renderItem=${this.getStaffItemRenderer()}
-      ></lit-virtualizer>
-    `;
+    return renderDirectoryColumnTemplate<StaffRecord, StaffSortMode>({
+      isActive,
+      shouldRenderList: this.isWideLayout || isActive,
+      isLoading: this.controller.isLoading,
+      items,
+      headingTitle: `職員一覧 (${items.length})`,
+      emptyMessage: "該当する職員データがありません。",
+      copyAllBtnId: "copy-all-staff-btn",
+      copyAllAriaLabel: "表示中の職員をTSV形式でコピー",
+      copyAllTooltip: `表示中の職員をコピー (${items.length}件)`,
+      sortBtnId: "sort-staff-btn",
+      sortAriaLabel: "職員一覧の並び順を切り替え",
+      sortOptions: STAFF_SORT_OPTIONS,
+      sortMode: this.controller.staffSortMode,
+      sortFallbackLabel: "所属部署・氏名",
+      addBtnId: "add-staff-btn",
+      addLabel: "職員を追加",
+      searchPlaceholder: "職員番号・氏名・所属・役職を検索...",
+      searchValue: this.controller.staffSearchQuery,
+      keyFunction: this.staffKeyFunction,
+      renderItem: this.getStaffItemRenderer(),
+      onCopyAll: () => void this.controller.copyFilteredStaff(),
+      onSortSelect: (e) => this.handleStaffSortSelect(e),
+      onAdd: () => {
+        this.staffForm = createStaffFormState();
+      },
+      onSearchInput: (val) => this.controller.scheduleStaffSearchQuery(val),
+      onSearchClear: () => this.controller.setStaffSearchQuery(""),
+    });
   }
 
   private renderOrganizationColumn(): TemplateResult {
     const items = this.controller.filteredOrganizations;
     const isActive = this.controller.activeTab === "organizations";
-    const shouldRenderList = this.isWideLayout || isActive;
 
-    return html`
-      <section class="hubaddress-shell__column" data-active=${String(isActive)}>
-        <div class="hubaddress-shell__column-toolbar">
-          <div class="hubaddress-shell__column-bar">
-            <h2 class="hubaddress-shell__column-heading">
-              組織一覧 (${items.length})
-            </h2>
-            <div class="hubaddress-shell__column-actions">
-              <wa-button
-                id="copy-all-organizations-btn"
-                size="xs"
-                variant="neutral"
-                appearance="outlined"
-                ?disabled=${items.length === 0}
-                aria-label="表示中の組織をTSV形式でコピー"
-                @click=${() => void this.controller.copyFilteredOrganizations()}
-              >
-                <wa-icon name="copy-solid-full"></wa-icon>
-              </wa-button>
-              <wa-tooltip for="copy-all-organizations-btn" trigger="hover"
-                >表示中の組織をコピー (${items.length}件)</wa-tooltip
-              >
-              ${this.renderOrganizationSortDropdown()}
-              ${this.renderAddOrganizationButton()}
-            </div>
-          </div>
-          ${this.renderSearchInput(
-            "所属・内線・外線・場所・備考を検索...",
-            this.controller.organizationSearchQuery,
-            (val) => this.controller.scheduleOrganizationSearchQuery(val),
-            () => this.controller.setOrganizationSearchQuery(""),
-          )}
-        </div>
-        ${shouldRenderList ? this.renderOrganizationList(items) : nothing}
-      </section>
-    `;
-  }
-
-  private renderAddOrganizationButton(): TemplateResult {
-    return html`
-      <wa-button
-        id="add-organization-btn"
-        size="xs"
-        variant="brand"
-        appearance="outlined"
-        aria-label="組織を追加"
-        @click=${() => {
-          this.orgForm = createOrganizationFormState();
-        }}
-      >
-        <wa-icon name="plus-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="add-organization-btn" trigger="hover"
-        >組織を追加</wa-tooltip
-      >
-    `;
-  }
-
-  private renderOrganizationList(items: OrganizationRecord[]): TemplateResult {
-    if (this.controller.isLoading) {
-      return this.renderLoadingState();
-    }
-    if (items.length === 0) {
-      return html`<p class="hubaddress-shell__empty">
-        該当する組織データがありません。
-      </p>`;
-    }
-
-    return html`
-      <lit-virtualizer
-        scroller
-        class="directory-card-list"
-        .items=${items}
-        .keyFunction=${this.organizationKeyFunction}
-        .renderItem=${this.renderOrganizationItem}
-      ></lit-virtualizer>
-    `;
+    return renderDirectoryColumnTemplate<
+      OrganizationRecord,
+      OrganizationSortMode
+    >({
+      isActive,
+      shouldRenderList: this.isWideLayout || isActive,
+      isLoading: this.controller.isLoading,
+      items,
+      headingTitle: `組織一覧 (${items.length})`,
+      emptyMessage: "該当する組織データがありません。",
+      copyAllBtnId: "copy-all-organizations-btn",
+      copyAllAriaLabel: "表示中の組織をTSV形式でコピー",
+      copyAllTooltip: `表示中の組織をコピー (${items.length}件)`,
+      sortBtnId: "sort-organization-btn",
+      sortAriaLabel: "組織一覧の並び順を切り替え",
+      sortOptions: ORGANIZATION_SORT_OPTIONS,
+      sortMode: this.controller.organizationSortMode,
+      sortFallbackLabel: "登録順",
+      addBtnId: "add-organization-btn",
+      addLabel: "組織を追加",
+      searchPlaceholder: "所属・内線・外線・場所・備考を検索...",
+      searchValue: this.controller.organizationSearchQuery,
+      keyFunction: this.organizationKeyFunction,
+      renderItem: this.renderOrganizationItem,
+      onCopyAll: () => void this.controller.copyFilteredOrganizations(),
+      onSortSelect: (e) => this.handleOrganizationSortSelect(e),
+      onAdd: () => {
+        this.orgForm = createOrganizationFormState();
+      },
+      onSearchInput: (val) =>
+        this.controller.scheduleOrganizationSearchQuery(val),
+      onSearchClear: () => this.controller.setOrganizationSearchQuery(""),
+    });
   }
 
   private openFilePicker(kind: ImportKind): void {
@@ -674,40 +398,19 @@ export class HubAddressApp extends LitElement {
 
   private renderBody(): TemplateResult {
     if (this.controller.activeTab === "settings") {
-      return html`
-        <main class="hubaddress-shell__body hubaddress-shell__body--scrollable">
-          ${renderSettingsView({
-            staffCount: this.controller.staff.length,
-            organizationCount: this.controller.organizations.length,
-            themeMode: this.controller.themeMode,
-            onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
-            onRequestImport: (kind) => this.openFilePicker(kind),
-            onExportStaffCsv: () => {
-              const out = this.controller.exportStaffCsvBytes();
-              triggerFileDownload(
-                out.filename,
-                out.bytes,
-                "text/csv;charset=utf-8",
-              );
-            },
-            onExportOrgCsv: () => {
-              const out = this.controller.exportOrganizationCsvBytes();
-              triggerFileDownload(
-                out.filename,
-                out.bytes,
-                "text/csv;charset=utf-8",
-              );
-            },
-            onExportJson: () => {
-              const out = this.controller.exportDirectoryJsonText();
-              triggerFileDownload(out.filename, out.text, "application/json");
-            },
-            onRequestClearAll: () => {
-              this.isClearAllConfirmOpen = true;
-            },
-          })}
-        </main>
-      `;
+      return renderSettingsBodyTemplate({
+        staffCount: this.controller.staff.length,
+        organizationCount: this.controller.organizations.length,
+        themeMode: this.controller.themeMode,
+        onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
+        onRequestImport: (kind) => this.openFilePicker(kind),
+        onExportStaffCsv: () => this.controller.exportStaffCsvBytes(),
+        onExportOrgCsv: () => this.controller.exportOrganizationCsvBytes(),
+        onExportJson: () => this.controller.exportDirectoryJsonText(),
+        onRequestClearAll: () => {
+          this.isClearAllConfirmOpen = true;
+        },
+      });
     }
 
     return html`

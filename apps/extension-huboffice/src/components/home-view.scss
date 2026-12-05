@@ -1,7 +1,7 @@
+@use "../styles/mixins.scss" as *;
+
 .home-view {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-m);
+  @include tool-container;
 }
 
 .home-view__filter {
@@ -9,23 +9,16 @@
 }
 
 .home-view__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include tool-stack;
 }
 
 .home-view__section-heading {
-  margin: 0;
-  font-size: var(--wa-font-size-xs);
-  font-weight: var(--wa-font-weight-semibold);
-  color: var(--wa-color-text-quiet);
+  @include tool-section-heading;
   letter-spacing: 0.04em;
 }
 
 .home-view__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include tool-stack;
 }
 
 .home-view__card {

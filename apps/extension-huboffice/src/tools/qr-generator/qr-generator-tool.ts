@@ -22,6 +22,10 @@ import {
   validateQrInput,
   type QrSizePreset,
 } from "./qr-generator.utils";
+import {
+  dispatchHubOfficeEvent,
+  syncExternalToolRequest,
+} from "../shared/tool-host.utils";
 import styles from "./qr-generator-tool.scss?inline";
 
 const PREVIEW_QR_SIZE = 192;
@@ -43,14 +47,12 @@ export class QrGeneratorTool extends LitElement {
 
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    if (!changedProperties.has("externalRequest") || !this.externalRequest) {
-      return;
-    }
-    if (this.externalRequest.requestId === this.lastHandledRequestId) {
-      return;
-    }
-    this.lastHandledRequestId = this.externalRequest.requestId;
-    this.applyExternalInput(this.externalRequest.inputText);
+    this.lastHandledRequestId = syncExternalToolRequest(
+      changedProperties,
+      this.externalRequest,
+      this.lastHandledRequestId,
+      (text) => this.applyExternalInput(text),
+    );
   }
 
   /**
@@ -61,13 +63,7 @@ export class QrGeneratorTool extends LitElement {
   }
 
   private emitToast(message: string): void {
-    this.dispatchEvent(
-      new CustomEvent<{ message: string }>("huboffice-toast", {
-        detail: { message },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    dispatchHubOfficeEvent(this, "huboffice-toast", { message });
   }
 
   private getSourceCanvas(): HTMLCanvasElement | null {

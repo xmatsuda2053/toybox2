@@ -1,3 +1,5 @@
+@use "../styles/mixins.scss" as mixins;
+
 .directory-card-list {
   display: block;
   flex: 1;
@@ -46,18 +48,7 @@
 }
 
 .directory-card__action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: var(--wa-border-radius-s);
-  background: transparent;
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-s);
-  cursor: pointer;
+  @include mixins.card-icon-btn(28px, var(--wa-font-size-s));
 }
 
 .directory-card__action-btn:hover {
@@ -113,14 +104,9 @@
 }
 
 .directory-card__name-copy-btn {
-  padding: 0;
-  border: none;
-  background: transparent;
+  @include mixins.inline-text-link;
   color: inherit;
-  font: inherit;
   line-height: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .directory-card__name-copy-btn:hover {
@@ -140,14 +126,9 @@
 .directory-card__sub,
 .directory-card__place,
 .directory-card__notes {
+  @include mixins.inline-text-link;
   align-self: flex-start;
   max-width: 100%;
-  padding: 0;
-  border: none;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .directory-card__furigana:hover,
@@ -173,11 +154,7 @@
 }
 
 .directory-card__sub {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include mixins.text-ellipsis-single;
   font-size: var(--wa-font-size-s);
   line-height: 1.4;
   color: var(--wa-color-text-quiet);
@@ -202,21 +179,16 @@
 }
 
 .directory-card__dept-btn {
+  @include mixins.inline-text-link;
   display: inline-flex;
   align-items: center;
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
   gap: var(--wa-space-2xs);
-  padding: 0;
-  border: none;
-  background: transparent;
   color: var(--wa-color-text-normal);
-  font: inherit;
   font-size: var(--wa-font-size-s);
   line-height: 1.4;
-  text-align: left;
-  cursor: pointer;
 }
 
 .directory-card__dept-btn:hover .directory-card__dept-label {
@@ -228,27 +200,13 @@
 }
 
 .directory-card__dept-label {
-  display: block;
+  @include mixins.text-ellipsis-single;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .directory-card__dept-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  @include mixins.card-icon-btn(22px, var(--wa-font-size-xs));
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: var(--wa-border-radius-s);
-  background: transparent;
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-xs);
-  cursor: pointer;
 }
 
 .directory-card__dept-copy-btn:hover {
@@ -257,18 +215,9 @@
 }
 
 .directory-card__toggle-btn {
-  display: inline-flex;
-  align-items: center;
+  @include mixins.card-chip(var(--wa-color-text-quiet));
   flex-shrink: 0;
   gap: var(--wa-space-3xs);
-  padding: var(--wa-space-2xs) var(--wa-space-xs);
-  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
-  border-radius: var(--wa-border-radius-s);
-  background-color: var(--wa-color-surface-raised);
-  color: var(--wa-color-text-quiet);
-  font: inherit;
-  font-size: var(--wa-font-size-s);
-  cursor: pointer;
 }
 
 .directory-card__toggle-btn:hover {
@@ -283,18 +232,8 @@
 }
 
 .directory-card__copy-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wa-space-2xs);
-  padding: var(--wa-space-2xs) var(--wa-space-xs);
-  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
-  border-radius: var(--wa-border-radius-s);
-  background-color: var(--wa-color-surface-raised);
-  color: var(--wa-color-text-normal);
-  font: inherit;
-  font-size: var(--wa-font-size-s);
+  @include mixins.card-chip(var(--wa-color-text-normal));
   line-height: 1.4;
-  cursor: pointer;
   max-width: 100%;
 }
 
@@ -314,12 +253,7 @@
 }
 
 .directory-card__place {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wa-space-2xs);
-  font-size: var(--wa-font-size-s);
-  line-height: 1.4;
-  color: var(--wa-color-text-quiet);
+  @include mixins.card-meta-button(center);
 }
 
 .directory-card__place-icon {
@@ -329,13 +263,8 @@
 }
 
 .directory-card__notes {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--wa-space-2xs);
+  @include mixins.card-meta-button(flex-start);
   margin: 0;
-  font-size: var(--wa-font-size-s);
-  line-height: 1.4;
-  color: var(--wa-color-text-quiet);
 }
 
 .directory-card__notes-icon {

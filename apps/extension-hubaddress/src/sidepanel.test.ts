@@ -52,8 +52,28 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   ];
   const templateFiles = [
     resolve(srcRoot, "hubaddress-app.ts"),
+    resolve(srcRoot, "hubaddress-app.templates.ts"),
     resolve(srcRoot, "components/directory-cards.ts"),
+    resolve(srcRoot, "components/staff-card.template.ts"),
+    resolve(srcRoot, "components/directory-card-shared.ts"),
   ];
+  const readShellSources = (): string =>
+    [
+      readFileSync(resolve(srcRoot, "hubaddress-app.ts"), "utf-8"),
+      readFileSync(resolve(srcRoot, "hubaddress-app.templates.ts"), "utf-8"),
+    ].join("\n");
+  const readCardSources = (): string =>
+    [
+      readFileSync(resolve(srcRoot, "components/directory-cards.ts"), "utf-8"),
+      readFileSync(
+        resolve(srcRoot, "components/staff-card.template.ts"),
+        "utf-8",
+      ),
+      readFileSync(
+        resolve(srcRoot, "components/directory-card-shared.ts"),
+        "utf-8",
+      ),
+    ].join("\n");
 
   it("SCSS ファイルにカラー直値・!important・@extend が含まれないこと", () => {
     for (const filePath of scssFiles) {
@@ -89,10 +109,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("検索入力に with-clear が設定され、すべての所属ドロップダウンがなく、タブにアイコンが設定されていること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
     expect(appSource).toContain("with-clear");
     expect(appSource).not.toContain("clearable");
     expect(appSource).not.toContain("すべての所属");
@@ -217,10 +234,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     expect(bootstrapImportIdx).toBeGreaterThan(-1);
     expect(appImportIdx).toBeGreaterThan(bootstrapImportIdx);
 
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
     expect(appSource).not.toContain("hubaddress-shell__header");
     expect(appSource).not.toContain("hubaddress-shell__brand");
     expect(appSource).not.toContain("hubaddress-shell__title");
@@ -236,31 +250,28 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("職員・組織の追加ボタンがプラスアイコンのみで、ホバーツールチップにより説明が表示されること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const rendered = flattenTemplate(new HubAddressApp().render());
 
-    const staffBtnMatch = appSource.match(
-      /<wa-button[^>]*id="add-staff-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
+    const staffBtnMatch = rendered.match(
+      /<wa-button[^>]*id=["']?add-staff-btn["']?[^>]*>([\s\S]*?)<\/wa-button>/,
     );
     expect(staffBtnMatch).not.toBeNull();
-    expect(staffBtnMatch?.[0]).toContain('aria-label="職員を追加"');
+    expect(staffBtnMatch?.[0]).toMatch(/aria-label=["']?職員を追加["']?/);
     expect(staffBtnMatch?.[1]).toContain('name="plus-solid-full"');
     expect(staffBtnMatch?.[1]).not.toContain("職員を追加");
-    expect(appSource).toMatch(
-      /<wa-tooltip\s+for="add-staff-btn"\s+trigger="hover"\s*>\s*職員を追加\s*<\/wa-tooltip\s*>/,
+    expect(rendered).toMatch(
+      /<wa-tooltip[^>]*for=["']?add-staff-btn["']?[^>]*trigger="hover"[^>]*>\s*職員を追加\s*<\/wa-tooltip\s*>/,
     );
 
-    const orgBtnMatch = appSource.match(
-      /<wa-button[^>]*id="add-organization-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
+    const orgBtnMatch = rendered.match(
+      /<wa-button[^>]*id=["']?add-organization-btn["']?[^>]*>([\s\S]*?)<\/wa-button>/,
     );
     expect(orgBtnMatch).not.toBeNull();
-    expect(orgBtnMatch?.[0]).toContain('aria-label="組織を追加"');
+    expect(orgBtnMatch?.[0]).toMatch(/aria-label=["']?組織を追加["']?/);
     expect(orgBtnMatch?.[1]).toContain('name="plus-solid-full"');
     expect(orgBtnMatch?.[1]).not.toContain("組織を追加");
-    expect(appSource).toMatch(
-      /<wa-tooltip\s+for="add-organization-btn"\s+trigger="hover"\s*>\s*組織を追加\s*<\/wa-tooltip\s*>/,
+    expect(rendered).toMatch(
+      /<wa-tooltip[^>]*for=["']?add-organization-btn["']?[^>]*trigger="hover"[^>]*>\s*組織を追加\s*<\/wa-tooltip\s*>/,
     );
   });
 
@@ -462,28 +473,29 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
       /\.directory-card__dept-btn\s*\{[^}]*color:\s*var\(--wa-color-text-normal\)/s,
     );
 
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
+    const rendered = flattenTemplate(new HubAddressApp().render());
+    const staffAddMatch = rendered.match(
+      /<wa-button[^>]*id=["']?add-staff-btn["']?[^>]*>/,
     );
-    const staffAddMatch = appSource.match(
-      /<wa-button[^>]*id="add-staff-btn"[^>]*>/,
+    const orgAddMatch = rendered.match(
+      /<wa-button[^>]*id=["']?add-organization-btn["']?[^>]*>/,
     );
-    const orgAddMatch = appSource.match(
-      /<wa-button[^>]*id="add-organization-btn"[^>]*>/,
-    );
-    expect(staffAddMatch?.[0]).toContain('variant="brand"');
-    expect(orgAddMatch?.[0]).toContain('variant="brand"');
+    expect(staffAddMatch?.[0]).toMatch(/variant=["']?brand["']?/);
+    expect(orgAddMatch?.[0]).toMatch(/variant=["']?brand["']?/);
   });
 
   it("設定ボタンクリックで toggleSettingsTab が呼ばれ、再クリックで元の画面へ戻れること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
     expect(appSource).toContain("this.controller.toggleSettingsTab()");
-    expect(appSource).toContain(
-      'aria-pressed=${String(activeTab === "settings")}',
+    expect(appSource).toContain("aria-pressed=${String(params.isSettings)}");
+
+    const app = new HubAddressApp();
+    expect(flattenTemplate(app.render())).toMatch(
+      /aria-pressed=["']?false["']?/,
+    );
+    app.controller.toggleSettingsTab();
+    expect(flattenTemplate(app.render())).toMatch(
+      /aria-pressed=["']?true["']?/,
     );
   });
 
@@ -528,23 +540,21 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("職員一覧の追加ボタン左隣に size='xs' のソートドロップダウンが配置され、組織一覧の追加ボタンも size='xs' であること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
+    const rendered = flattenTemplate(new HubAddressApp().render());
     const shellScss = readFileSync(
       resolve(srcRoot, "hubaddress-app.scss"),
       "utf-8",
     );
 
-    const staffAddMatch = appSource.match(
-      /<wa-button[^>]*id="add-staff-btn"[^>]*>/,
+    const staffAddMatch = rendered.match(
+      /<wa-button[^>]*id=["']?add-staff-btn["']?[^>]*>/,
     );
-    const orgAddMatch = appSource.match(
-      /<wa-button[^>]*id="add-organization-btn"[^>]*>/,
+    const orgAddMatch = rendered.match(
+      /<wa-button[^>]*id=["']?add-organization-btn["']?[^>]*>/,
     );
-    const sortBtnMatch = appSource.match(
-      /<wa-button[^>]*id="sort-staff-btn"[^>]*>/,
+    const sortBtnMatch = rendered.match(
+      /<wa-button[^>]*id=["']?sort-staff-btn["']?[^>]*>/,
     );
 
     expect(staffAddMatch?.[0]).toContain('size="xs"');
@@ -557,33 +567,30 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     expect(sortBtnMatch?.[0]).toContain('slot="trigger"');
     expect(sortBtnMatch?.[0]).not.toContain("with-caret");
 
-    const sortIndex = appSource.indexOf('id="sort-staff-btn"');
-    const addIndex = appSource.indexOf('id="add-staff-btn"');
+    const sortIndex = rendered.search(/id=["']?sort-staff-btn["']?/);
+    const addIndex = rendered.search(/id=["']?add-staff-btn["']?/);
     expect(sortIndex).toBeGreaterThan(-1);
     expect(addIndex).toBeGreaterThan(sortIndex);
 
-    expect(appSource).toContain('name="arrow-down-wide-short-solid-full"');
-    expect(appSource).toMatch(
-      /<wa-tooltip[^>]*for="sort-staff-btn"[^>]*trigger="hover"/,
+    expect(rendered).toContain('name="arrow-down-wide-short-solid-full"');
+    expect(rendered).toMatch(
+      /<wa-tooltip[^>]*for=["']?sort-staff-btn["']?[^>]*trigger="hover"/,
     );
-    expect(appSource).toContain("<wa-dropdown");
-    expect(appSource).toContain("wa-dropdown-item");
+    expect(rendered).toContain("<wa-dropdown");
+    expect(rendered).toContain("wa-dropdown-item");
     expect(appSource).toContain("value=${option.value}");
     expect(appSource).toContain('value: "department"');
     expect(appSource).toContain('value: "name"');
     expect(appSource).toContain('value: "staffId"');
-    expect(appSource).toContain("所属部署・氏名");
-    expect(appSource).toContain("職員番号");
-    expect(appSource).toContain('type="checkbox"');
-    expect(appSource).toContain("hubaddress-shell__column-actions");
+    expect(rendered).toContain("所属部署・氏名");
+    expect(rendered).toContain("職員番号");
+    expect(rendered).toContain('type="checkbox"');
+    expect(rendered).toContain("hubaddress-shell__column-actions");
     expect(shellScss).toContain(".hubaddress-shell__column-actions");
   });
 
   it("職員・組織一覧に lit-virtualizer (scroller) が導入され、ツールバー固定＋独立スクロール構造であること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
     const shellCss = sass.compile(resolve(srcRoot, "hubaddress-app.scss")).css;
     const cardScss = readFileSync(
       resolve(srcRoot, "components/directory-cards.scss"),
@@ -592,7 +599,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
 
     expect(appSource).toContain('"@lit-labs/virtualizer"');
     const virtualizerMatches = appSource.match(/<lit-virtualizer\b/g) ?? [];
-    expect(virtualizerMatches.length).toBeGreaterThanOrEqual(2);
+    expect(virtualizerMatches.length).toBeGreaterThanOrEqual(1);
     expect(appSource).toContain("scroller");
     expect(appSource).toContain(".items=");
     expect(appSource).toContain(".renderItem=");
@@ -608,10 +615,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("狭幅表示時は非アクティブなカラムのリスト描画をスキップし、読み込み中は wa-spinner を表示すること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
 
     expect(appSource).toContain("(min-width: 680px)");
     expect(appSource).toContain("isWideLayout");
@@ -622,10 +626,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("カード内には wa-tooltip を生成せずネイティブ title 属性で軽量化されていること", () => {
-    const cardSource = readFileSync(
-      resolve(srcRoot, "components/directory-cards.ts"),
-      "utf-8",
-    );
+    const cardSource = readCardSources();
     expect(cardSource).not.toContain("<wa-tooltip");
     expect(cardSource).toContain("title=");
 
@@ -660,10 +661,9 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("職員カードの役職（.directory-card__sub）が幅不足時に1行で省略表示されるスタイルを持つこと", () => {
-    const cardScss = readFileSync(
+    const cardScss = sass.compile(
       resolve(srcRoot, "components/directory-cards.scss"),
-      "utf-8",
-    );
+    ).css;
     expect(cardScss).toMatch(
       /\.directory-card__sub\s*\{[^}]*overflow:\s*hidden/s,
     );
@@ -747,10 +747,9 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("職員カードの組織名とメール展開ボタンが同一行に収まり、幅不足時は1行省略表示されリサイズへ追従するスタイルを持つこと", () => {
-    const cardScss = readFileSync(
+    const cardScss = sass.compile(
       resolve(srcRoot, "components/directory-cards.scss"),
-      "utf-8",
-    );
+    ).css;
     expect(cardScss).toMatch(
       /\.directory-card__meta-row\s*\{[^}]*flex-wrap:\s*nowrap/s,
     );
@@ -795,33 +794,26 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("組織一覧の追加ボタン左隣に size='xs' のソートドロップダウン（登録順・組織名・場所）とホバーツールチップが配置されていること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
+    const rendered = flattenTemplate(new HubAddressApp().render());
 
-    expect(appSource).toContain('id="sort-organization-btn"');
-    expect(appSource).toContain("renderOrganizationSortDropdown");
+    expect(rendered).toMatch(/id=["']?sort-organization-btn["']?/);
+    expect(appSource).toContain("renderOrganizationColumn");
     expect(appSource).toContain("ORGANIZATION_SORT_OPTIONS");
     expect(appSource).toContain('value: "registered"');
-    expect(appSource).toContain("登録順");
-    expect(appSource).toContain("組織名");
+    expect(rendered).toContain("登録順");
+    expect(rendered).toContain("組織名");
     expect(appSource).toContain('value: "location"');
-    expect(appSource).toContain("場所");
+    expect(rendered).toContain("場所");
     expect(appSource).toContain("setOrganizationSortMode");
-    expect(appSource).toContain("組織一覧の並び順を切り替え");
+    expect(rendered).toContain("組織一覧の並び順を切り替え");
 
-    const orgColumnIdx = appSource.indexOf("private renderOrganizationColumn");
-    const orgSortIdx = appSource.indexOf(
-      "renderOrganizationSortDropdown()",
-      orgColumnIdx,
-    );
-    const orgAddIdx = appSource.indexOf(
-      'id="add-organization-btn"',
-      orgColumnIdx,
-    );
-    expect(orgSortIdx).toBeGreaterThan(orgColumnIdx);
-    expect(orgAddIdx).toBeGreaterThan(orgSortIdx);
+    const orgSlice = rendered.slice(rendered.indexOf("組織一覧 ("));
+    const orgSortMatch = /id=["']?sort-organization-btn["']?/.exec(orgSlice);
+    const orgAddMatch = /id=["']?add-organization-btn["']?/.exec(orgSlice);
+    expect(orgSortMatch).not.toBeNull();
+    expect(orgAddMatch).not.toBeNull();
+    expect(orgAddMatch!.index).toBeGreaterThan(orgSortMatch!.index);
   });
 
   it("職員・組織カードの編集・削除操作がハンバーガーメニューへ統合され選択時に各コールバックが呼ばれること", () => {
@@ -962,96 +954,81 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
   });
 
   it("職員一覧・組織一覧ヘッダーのソートボタン左隣に表示中全件コピーボタン（size='xs'・ホバーツールチップ・0件時disabled）が配置されていること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
+    const rendered = flattenTemplate(new HubAddressApp().render());
 
-    const staffCopyMatch = appSource.match(
-      /<wa-button[^>]*id="copy-all-staff-btn"[^>]*>/,
+    const staffCopyMatch = rendered.match(
+      /<wa-button[^>]*id=["']?copy-all-staff-btn["']?[^>]*>/,
     );
-    const orgCopyMatch = appSource.match(
-      /<wa-button[^>]*id="copy-all-organizations-btn"[^>]*>/,
+    const orgCopyMatch = rendered.match(
+      /<wa-button[^>]*id=["']?copy-all-organizations-btn["']?[^>]*>/,
     );
     expect(staffCopyMatch).not.toBeNull();
     expect(staffCopyMatch?.[0]).toContain('size="xs"');
-    expect(staffCopyMatch?.[0]).toContain("?disabled=${items.length === 0}");
+    expect(appSource).toContain("?disabled=${params.items.length === 0}");
     expect(orgCopyMatch).not.toBeNull();
     expect(orgCopyMatch?.[0]).toContain('size="xs"');
-    expect(orgCopyMatch?.[0]).toContain("?disabled=${items.length === 0}");
 
-    expect(appSource).toMatch(
-      /<wa-tooltip[^>]*for="copy-all-staff-btn"[^>]*trigger="hover"/,
+    expect(rendered).toMatch(
+      /<wa-tooltip[^>]*for=["']?copy-all-staff-btn["']?[^>]*trigger="hover"/,
     );
-    expect(appSource).toMatch(
-      /<wa-tooltip[^>]*for="copy-all-organizations-btn"[^>]*trigger="hover"/,
+    expect(rendered).toMatch(
+      /<wa-tooltip[^>]*for=["']?copy-all-organizations-btn["']?[^>]*trigger="hover"/,
     );
     expect(appSource).toContain("copyFilteredStaff()");
     expect(appSource).toContain("copyFilteredOrganizations()");
 
-    const staffColIdx = appSource.indexOf("private renderStaffColumn");
-    const staffCopyIdx = appSource.indexOf(
-      'id="copy-all-staff-btn"',
-      staffColIdx,
-    );
-    const staffSortIdx = appSource.indexOf(
-      "renderStaffSortDropdown()",
-      staffColIdx,
-    );
-    expect(staffCopyIdx).toBeGreaterThan(staffColIdx);
-    expect(staffSortIdx).toBeGreaterThan(staffCopyIdx);
+    const staffSlice = rendered.slice(rendered.indexOf("職員一覧 ("));
+    const staffCopyMatch2 = /id=["']?copy-all-staff-btn["']?/.exec(staffSlice);
+    const staffSortMatch2 = /id=["']?sort-staff-btn["']?/.exec(staffSlice);
+    expect(staffCopyMatch2).not.toBeNull();
+    expect(staffSortMatch2).not.toBeNull();
+    expect(staffSortMatch2!.index).toBeGreaterThan(staffCopyMatch2!.index);
 
-    const orgColIdx = appSource.indexOf("private renderOrganizationColumn");
-    const orgCopyIdx = appSource.indexOf(
-      'id="copy-all-organizations-btn"',
-      orgColIdx,
+    const orgSlice = rendered.slice(rendered.indexOf("組織一覧 ("));
+    const orgCopyMatch2 = /id=["']?copy-all-organizations-btn["']?/.exec(
+      orgSlice,
     );
-    const orgSortIdx = appSource.indexOf(
-      "renderOrganizationSortDropdown()",
-      orgColIdx,
-    );
-    expect(orgCopyIdx).toBeGreaterThan(orgColIdx);
-    expect(orgSortIdx).toBeGreaterThan(orgCopyIdx);
+    const orgSortMatch2 = /id=["']?sort-organization-btn["']?/.exec(orgSlice);
+    expect(orgCopyMatch2).not.toBeNull();
+    expect(orgSortMatch2).not.toBeNull();
+    expect(orgSortMatch2!.index).toBeGreaterThan(orgCopyMatch2!.index);
   });
 
   it("上部タブバーの設定ボタンがアイコンのみで、左隣にフィルタ一括クリアボタンが右寄せ配置されていること", () => {
-    const appSource = readFileSync(
-      resolve(srcRoot, "hubaddress-app.ts"),
-      "utf-8",
-    );
+    const appSource = readShellSources();
+    const rendered = flattenTemplate(new HubAddressApp().render());
     const shellCss = sass.compile(resolve(srcRoot, "hubaddress-app.scss")).css;
 
-    const settingsBtnMatch = appSource.match(
+    const settingsBtnMatch = rendered.match(
       /<wa-button[^>]*id="hubaddress-settings-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
     );
     expect(settingsBtnMatch).not.toBeNull();
     expect(settingsBtnMatch?.[0]).toContain('aria-label="設定"');
     expect(settingsBtnMatch?.[1]).toContain('name="gear-solid-full"');
     expect(settingsBtnMatch?.[1]).not.toContain("設定");
-    expect(appSource).toMatch(
+    expect(rendered).toMatch(
       /<wa-tooltip[^>]*for="hubaddress-settings-btn"[^>]*trigger="hover"/,
     );
 
-    const clearBtnMatch = appSource.match(
+    const clearBtnMatch = rendered.match(
       /<wa-button[^>]*id="clear-all-filters-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
     );
     expect(clearBtnMatch).not.toBeNull();
     expect(clearBtnMatch?.[0]).toContain(
       'aria-label="職員・組織のフィルタをクリア"',
     );
-    expect(clearBtnMatch?.[0]).toContain(
-      '?disabled=${activeTab === "settings" || !hasActiveSearchFilter}',
+    expect(appSource).toContain(
+      "?disabled=${params.isSettings || !params.hasActiveSearchFilter}",
     );
-    expect(clearBtnMatch?.[0]).toContain(
-      "this.controller.clearAllSearchQueries()",
-    );
+    expect(appSource).toContain("this.controller.clearAllSearchQueries()");
     expect(clearBtnMatch?.[1]).toContain('name="xmark-solid-full"');
-    expect(appSource).toMatch(
+    expect(rendered).toMatch(
       /<wa-tooltip[^>]*for="clear-all-filters-btn"[^>]*trigger="hover"/,
     );
 
-    const clearIdx = appSource.indexOf('id="clear-all-filters-btn"');
-    const settingsIdx = appSource.indexOf('id="hubaddress-settings-btn"');
+    const clearIdx = rendered.indexOf('id="clear-all-filters-btn"');
+    const settingsIdx = rendered.indexOf('id="hubaddress-settings-btn"');
     expect(clearIdx).toBeGreaterThan(-1);
     expect(settingsIdx).toBeGreaterThan(clearIdx);
 

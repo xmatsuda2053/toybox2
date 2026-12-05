@@ -25,19 +25,14 @@ export interface StorageChangeRecord {
   readonly newValue?: unknown;
 }
 
+export type StorageChangeListener = (
+  changes: Record<string, StorageChangeRecord>,
+  areaName: string,
+) => void;
+
 export interface StorageOnChangedLike {
-  addListener: (
-    cb: (
-      changes: Record<string, StorageChangeRecord>,
-      areaName: string,
-    ) => void,
-  ) => void;
-  removeListener: (
-    cb: (
-      changes: Record<string, StorageChangeRecord>,
-      areaName: string,
-    ) => void,
-  ) => void;
+  addListener: (cb: StorageChangeListener) => void;
+  removeListener: (cb: StorageChangeListener) => void;
 }
 
 export interface ReminderStorageOptions {
@@ -145,6 +140,24 @@ export async function addReminder(
   return record;
 }
 
+async function updateSingleReminder(
+  id: string,
+  updater: (item: ReminderRecord, now: number) => ReminderRecord,
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord | null> {
+  let updated: ReminderRecord | null = null;
+  await mutateReminders(
+    (current, now) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        updated = updater(item, now);
+        return updated;
+      }),
+    options,
+  );
+  return updated;
+}
+
 /**
  * 既存リマインダーの内容・日時を更新し、予定状態へ戻す
  */
@@ -153,25 +166,19 @@ export async function updateReminder(
   changes: { readonly description: string; readonly scheduledAt: number },
   options?: ReminderStorageOptions,
 ): Promise<ReminderRecord | null> {
-  let updated: ReminderRecord | null = null;
-  await mutateReminders(
-    (current, now) =>
-      current.map((item) => {
-        if (item.id !== id) return item;
-        updated = {
-          ...item,
-          description: changes.description,
-          scheduledAt: changes.scheduledAt,
-          notifiedAt: null,
-          deletedAt: null,
-          updatedAt: now,
-          status: "scheduled",
-        };
-        return updated;
-      }),
+  return updateSingleReminder(
+    id,
+    (item, now) => ({
+      ...item,
+      description: changes.description,
+      scheduledAt: changes.scheduledAt,
+      notifiedAt: null,
+      deletedAt: null,
+      updatedAt: now,
+      status: "scheduled",
+    }),
     options,
   );
-  return updated;
 }
 
 /**
@@ -210,25 +217,18 @@ export async function snoozeReminder(
   options?: ReminderStorageOptions,
 ): Promise<ReminderRecord | null> {
   const safeMinutes = Math.max(1, Math.trunc(snoozeMinutes));
-  let snoozed: ReminderRecord | null = null;
-
-  await mutateReminders(
-    (current, now) =>
-      current.map((item) => {
-        if (item.id !== id) return item;
-        snoozed = {
-          ...item,
-          scheduledAt: now + safeMinutes * 60_000,
-          snoozedCount: item.snoozedCount + 1,
-          deletedAt: null,
-          updatedAt: now,
-          status: "scheduled",
-        };
-        return snoozed;
-      }),
+  return updateSingleReminder(
+    id,
+    (item, now) => ({
+      ...item,
+      scheduledAt: now + safeMinutes * 60_000,
+      snoozedCount: item.snoozedCount + 1,
+      deletedAt: null,
+      updatedAt: now,
+      status: "scheduled",
+    }),
     options,
   );
-  return snoozed;
 }
 
 /**
@@ -238,22 +238,16 @@ export async function softDeleteReminder(
   id: string,
   options?: ReminderStorageOptions,
 ): Promise<ReminderRecord | null> {
-  let deleted: ReminderRecord | null = null;
-  await mutateReminders(
-    (current, now) =>
-      current.map((item) => {
-        if (item.id !== id) return item;
-        deleted = {
-          ...item,
-          deletedAt: now,
-          updatedAt: now,
-          status: "deleted",
-        };
-        return deleted;
-      }),
+  return updateSingleReminder(
+    id,
+    (item, now) => ({
+      ...item,
+      deletedAt: now,
+      updatedAt: now,
+      status: "deleted",
+    }),
     options,
   );
-  return deleted;
 }
 
 /**
@@ -263,22 +257,16 @@ export async function restoreReminder(
   id: string,
   options?: ReminderStorageOptions,
 ): Promise<ReminderRecord | null> {
-  let restored: ReminderRecord | null = null;
-  await mutateReminders(
-    (current, now) =>
-      current.map((item) => {
-        if (item.id !== id) return item;
-        restored = {
-          ...item,
-          deletedAt: null,
-          updatedAt: now,
-          status: item.notifiedAt !== null ? "notified" : "scheduled",
-        };
-        return restored;
-      }),
+  return updateSingleReminder(
+    id,
+    (item, now) => ({
+      ...item,
+      deletedAt: null,
+      updatedAt: now,
+      status: item.notifiedAt !== null ? "notified" : "scheduled",
+    }),
     options,
   );
-  return restored;
 }
 
 /**

@@ -18,6 +18,10 @@ import {
   type CopyFormatItem,
   type WarekiConversionValue,
 } from "./wareki-converter.utils";
+import {
+  dispatchHubOfficeEvent,
+  syncExternalToolRequest,
+} from "../shared/tool-host.utils";
 import styles from "./wareki-converter-tool.scss?inline";
 
 /**
@@ -39,14 +43,12 @@ export class WarekiConverterTool extends LitElement {
 
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    if (!changedProperties.has("externalRequest") || !this.externalRequest) {
-      return;
-    }
-    if (this.externalRequest.requestId === this.lastHandledRequestId) {
-      return;
-    }
-    this.lastHandledRequestId = this.externalRequest.requestId;
-    this.applyExternalInput(this.externalRequest.inputText);
+    this.lastHandledRequestId = syncExternalToolRequest(
+      changedProperties,
+      this.externalRequest,
+      this.lastHandledRequestId,
+      (text) => this.applyExternalInput(text),
+    );
   }
 
   /**
@@ -69,16 +71,7 @@ export class WarekiConverterTool extends LitElement {
   }
 
   private emitCopy(label: string, value: string): void {
-    this.dispatchEvent(
-      new CustomEvent<{ label: string; value: string }>(
-        "huboffice-copy-request",
-        {
-          detail: { label, value },
-          bubbles: true,
-          composed: true,
-        },
-      ),
-    );
+    dispatchHubOfficeEvent(this, "huboffice-copy-request", { label, value });
   }
 
   private handleSeirekiChange(

@@ -3,20 +3,12 @@
 $reminder-header-height: 54px;
 
 :host {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--wa-color-surface-lowered);
-  color: var(--wa-color-text-normal);
-  font-family: "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
+  @include mixins.shell-host;
 }
 
 .reminder-shell {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
+  @include mixins.full-column-shell;
 
   &__bar {
     @include mixins.shell-bar($reminder-header-height, 0 var(--wa-space-s));
@@ -28,10 +20,7 @@ $reminder-header-height: 54px;
   }
 
   &__bar-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--wa-space-xs);
-    flex-shrink: 0;
+    @include mixins.shell-actions(var(--wa-space-xs));
   }
 
   &__body {
@@ -160,10 +149,7 @@ $reminder-header-height: 54px;
   }
 
   &__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--wa-space-2xs);
-    flex-shrink: 0;
+    @include mixins.shell-actions(var(--wa-space-2xs));
   }
 
   &__preview {
@@ -209,9 +195,6 @@ $reminder-header-height: 54px;
   }
 
   &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--wa-space-s);
+    @include mixins.shell-actions(var(--wa-space-s), flex-end);
   }
 }

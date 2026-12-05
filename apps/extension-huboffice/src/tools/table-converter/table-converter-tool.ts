@@ -20,6 +20,10 @@ import {
   type TableAlignment,
   type TableData,
 } from "./table-converter.utils";
+import {
+  dispatchHubOfficeEvent,
+  syncExternalToolRequest,
+} from "../shared/tool-host.utils";
 import styles from "./table-converter-tool.scss?inline";
 
 /**
@@ -42,14 +46,12 @@ export class TableConverterTool extends LitElement {
 
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    if (!changedProperties.has("externalRequest") || !this.externalRequest) {
-      return;
-    }
-    if (this.externalRequest.requestId === this.lastHandledRequestId) {
-      return;
-    }
-    this.lastHandledRequestId = this.externalRequest.requestId;
-    this.applyExternalInput(this.externalRequest.inputText);
+    this.lastHandledRequestId = syncExternalToolRequest(
+      changedProperties,
+      this.externalRequest,
+      this.lastHandledRequestId,
+      (text) => this.applyExternalInput(text),
+    );
   }
 
   /**
@@ -61,13 +63,7 @@ export class TableConverterTool extends LitElement {
   }
 
   private emitToast(message: string): void {
-    this.dispatchEvent(
-      new CustomEvent<{ message: string }>("huboffice-toast", {
-        detail: { message },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    dispatchHubOfficeEvent(this, "huboffice-toast", { message });
   }
 
   private resetAll(): void {
