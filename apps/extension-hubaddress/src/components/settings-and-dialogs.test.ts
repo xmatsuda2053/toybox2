@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 import { flattenTemplate } from "@shared/utils";
 import { renderSettingsView } from "./settings-view";
+import { ExtensionSettingsView } from "@shared/components/extension-settings";
 import {
   createOrganizationFormState,
   createStaffFormState,
@@ -88,13 +89,19 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
         onRequestClearAll: () => {},
       }),
     );
-    expect(rendered).toContain("<wa-button-group");
-    expect(rendered).toContain("sun-solid-full");
-    expect(rendered).toContain("moon-solid-full");
-    expect(rendered).toContain("display-solid-full");
-    expect(rendered).toMatch(/for="?theme-btn-light"?\s+trigger="hover"/);
-    expect(rendered).toMatch(/for="?theme-btn-dark"?\s+trigger="hover"/);
-    expect(rendered).toMatch(/for="?theme-btn-system"?\s+trigger="hover"/);
+    expect(rendered).toContain("<extension-settings-view");
+    expect(rendered).toContain("theme-mode=system");
+
+    const settingsEl = new ExtensionSettingsView();
+    settingsEl.themeMode = "system";
+    const innerHtml = flattenTemplate(settingsEl.render());
+    expect(innerHtml).toContain("<wa-button-group");
+    expect(innerHtml).toContain("sun-solid-full");
+    expect(innerHtml).toContain("moon-solid-full");
+    expect(innerHtml).toContain("display-solid-full");
+    expect(innerHtml).toMatch(/for="?theme-btn-light"?\s+trigger="hover"/);
+    expect(innerHtml).toMatch(/for="?theme-btn-dark"?\s+trigger="hover"/);
+    expect(innerHtml).toMatch(/for="?theme-btn-system"?\s+trigger="hover"/);
   });
 
   it("renderSettingsView と renderEditorDialogs が定義されていること", () => {
@@ -147,17 +154,18 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
 
   it("設定画面のショートカット説明で英文や設定 URL が途中改行されないよう定義されていること", () => {
     const settingsScss = readFileSync(
-      resolve(__dirname, "settings-view.scss"),
+      resolve(
+        __dirname,
+        "../../../../packages/components/src/extension-settings/extension-settings-view.scss",
+      ),
       "utf-8",
     );
     expect(settingsScss).toMatch(
-      /\.settings-view__shortcut-code\s*\{[^}]*white-space:\s*nowrap/s,
+      /&__shortcut-code\s*\{[^}]*white-space:\s*nowrap/s,
     );
+    expect(settingsScss).toMatch(/&__nowrap\s*\{[^}]*white-space:\s*nowrap/s);
     expect(settingsScss).toMatch(
-      /\.settings-view__nowrap\s*\{[^}]*white-space:\s*nowrap/s,
-    );
-    expect(settingsScss).toMatch(
-      /\.settings-view__shortcut-url\s*\{[^}]*white-space:\s*nowrap/s,
+      /&__shortcut-url\s*\{[^}]*white-space:\s*nowrap/s,
     );
 
     const rendered = flattenTemplate(
@@ -173,12 +181,22 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
         onRequestClearAll: () => {},
       }),
     );
-    expect(rendered).toContain('class="settings-view__nowrap">HubAddress<');
-    expect(rendered).toMatch(
-      /class="settings-view__shortcut-url"\s*>chrome:\/\/extensions\/shortcuts\s*<\/code\s*>/,
+    expect(rendered).toContain('app-name="HubAddress"');
+    expect(rendered).toContain('shortcut-key="Alt+Shift+H"');
+
+    const settingsEl = new ExtensionSettingsView();
+    settingsEl.appName = "HubAddress";
+    settingsEl.shortcutKey = "Alt+Shift+H";
+    settingsEl.shortcutMode = "full";
+    const innerHtml = flattenTemplate(settingsEl.render());
+    expect(innerHtml).toContain(
+      'class="extension-settings__nowrap">HubAddress<',
     );
-    expect(rendered).toMatch(
-      /class="settings-view__shortcut-url"\s*>edge:\/\/extensions\/shortcuts\s*<\/code\s*>/,
+    expect(innerHtml).toMatch(
+      /class="extension-settings__shortcut-url"\s*>chrome:\/\/extensions\/shortcuts\s*<\/code\s*>/,
+    );
+    expect(innerHtml).toMatch(
+      /class="extension-settings__shortcut-url"\s*>edge:\/\/extensions\/shortcuts\s*<\/code\s*>/,
     );
   });
 
@@ -260,9 +278,16 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
         onRequestClearAll: () => {},
       }),
     );
-    expect(rendered).toContain("アプリ情報");
-    expect(rendered).toContain("HubAddress");
-    expect(rendered).toContain("v1.2.3");
+    expect(rendered).toContain('app-name="HubAddress"');
+    expect(rendered).toContain("app-version=1.2.3");
+
+    const settingsEl = new ExtensionSettingsView();
+    settingsEl.appName = "HubAddress";
+    settingsEl.appVersion = "1.2.3";
+    const innerHtml = flattenTemplate(settingsEl.render());
+    expect(innerHtml).toContain("アプリ情報");
+    expect(innerHtml).toContain("HubAddress");
+    expect(innerHtml).toContain("v1.2.3");
   });
 
   it("package.json と public/manifest.json の version が一致していること", () => {

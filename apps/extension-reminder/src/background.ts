@@ -1,7 +1,12 @@
 import {
   createSidePanelBackground,
+  openSidePanelForTab,
+  setupContextMenus as setupExtensionContextMenus,
   type CommandHandlerDeps,
   type CommandTabLike,
+  type ContextMenuClickInfoLike,
+  type ContextMenusApiLike,
+  type ContextMenusCreateProperties,
   type SidePanelBehaviorApi,
   type SidePanelOpenApi,
   type SidePanelPortLike,
@@ -49,27 +54,6 @@ const NOTIFICATION_ICON_URL = "icons/icon-128.png";
 const POPUP_WINDOW_WIDTH = 400;
 const POPUP_WINDOW_HEIGHT = 480;
 
-export interface ContextMenusCreateProperties {
-  readonly id: string;
-  readonly title: string;
-  readonly contexts: readonly string[];
-}
-
-export interface ContextMenusApiLike {
-  removeAll: (callback?: () => void) => void | Promise<void>;
-  create: (properties: ContextMenusCreateProperties) => void;
-  onClicked?: {
-    addListener: (
-      cb: (info: ContextMenuClickInfoLike, tab?: BrowserTabLike) => void,
-    ) => void;
-  };
-}
-
-export interface ContextMenuClickInfoLike {
-  readonly menuItemId: string | number;
-  readonly selectionText?: string;
-}
-
 export interface BrowserTabLike {
   readonly id?: number;
   readonly windowId?: number;
@@ -78,6 +62,9 @@ export interface BrowserTabLike {
 export type {
   CommandHandlerDeps,
   CommandTabLike,
+  ContextMenuClickInfoLike,
+  ContextMenusApiLike,
+  ContextMenusCreateProperties,
   SidePanelBehaviorApi,
   SidePanelOpenApi,
   SidePanelPortLike,
@@ -173,6 +160,14 @@ interface ChromeBackgroundGlobalLike {
   };
 }
 
+const CONTEXT_MENU_ITEMS: readonly ContextMenusCreateProperties[] = [
+  {
+    id: CONTEXT_MENU_ADD_SELECTION_ID,
+    title: CONTEXT_MENU_ADD_SELECTION_TITLE,
+    contexts: ["selection"],
+  },
+];
+
 function getChromeApi(): ChromeBackgroundGlobalLike | undefined {
   return (globalThis as { chrome?: ChromeBackgroundGlobalLike }).chrome;
 }
@@ -186,27 +181,18 @@ function openSidePanel(
   if (!sidePanel?.open) {
     return Promise.resolve();
   }
-
-  if (typeof tab?.windowId === "number") {
-    return sidePanel.open({ windowId: tab.windowId });
-  }
-  if (typeof tab?.id === "number") {
-    return sidePanel.open({ tabId: tab.id });
-  }
-
-  const getWindow =
+  const openApi: SidePanelOpenApi = {
+    open: sidePanel.open.bind(sidePanel),
+    close: sidePanel.close?.bind(sidePanel),
+  };
+  const getLastFocusedWindow =
     deps?.getLastFocusedWindow ??
     (() =>
       chromeApi?.windows?.getLastFocused
         ? chromeApi.windows.getLastFocused()
         : Promise.resolve<{ id?: number }>({}));
 
-  return getWindow().then((win) => {
-    if (typeof win.id === "number") {
-      return sidePanel.open?.({ windowId: win.id }) ?? Promise.resolve();
-    }
-    return Promise.resolve();
-  });
+  return openSidePanelForTab(openApi, tab, { getLastFocusedWindow });
 }
 
 /**
@@ -216,27 +202,7 @@ export function setupContextMenus(
   contextMenusApi: ContextMenusApiLike | undefined = getChromeApi()
     ?.contextMenus,
 ): Promise<void> {
-  if (!contextMenusApi) {
-    return Promise.resolve();
-  }
-
-  return new Promise<void>((resolve) => {
-    const createMenus = () => {
-      contextMenusApi.create({
-        id: CONTEXT_MENU_ADD_SELECTION_ID,
-        title: CONTEXT_MENU_ADD_SELECTION_TITLE,
-        contexts: ["selection"],
-      });
-      resolve();
-    };
-
-    const result = contextMenusApi.removeAll(createMenus);
-    if (result && typeof (result as Promise<void>).then === "function") {
-      void (result as Promise<void>).catch(() => {
-        createMenus();
-      });
-    }
-  });
+  return setupExtensionContextMenus(CONTEXT_MENU_ITEMS, contextMenusApi);
 }
 
 /**

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
+import * as sass from "sass-embedded";
 import { flattenTemplate } from "@shared/utils";
 import type { TemplateResult } from "lit";
 import { HubAddressApp } from "./hubaddress-app";
@@ -583,10 +584,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
       resolve(srcRoot, "hubaddress-app.ts"),
       "utf-8",
     );
-    const shellScss = readFileSync(
-      resolve(srcRoot, "hubaddress-app.scss"),
-      "utf-8",
-    );
+    const shellCss = sass.compile(resolve(srcRoot, "hubaddress-app.scss")).css;
     const cardScss = readFileSync(
       resolve(srcRoot, "components/directory-cards.scss"),
       "utf-8",
@@ -600,10 +598,10 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     expect(appSource).toContain(".renderItem=");
     expect(appSource).toContain(".keyFunction=");
 
-    expect(shellScss).toMatch(
+    expect(shellCss).toMatch(
       /\.hubaddress-shell__body\s*\{[^}]*overflow:\s*hidden/s,
     );
-    expect(shellScss).toMatch(
+    expect(shellCss).toMatch(
       /\.hubaddress-shell__column-toolbar\s*\{[^}]*flex-shrink:\s*0/s,
     );
     expect(cardScss).toContain(".directory-card-list__item");
@@ -1021,10 +1019,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
       resolve(srcRoot, "hubaddress-app.ts"),
       "utf-8",
     );
-    const shellScss = readFileSync(
-      resolve(srcRoot, "hubaddress-app.scss"),
-      "utf-8",
-    );
+    const shellCss = sass.compile(resolve(srcRoot, "hubaddress-app.scss")).css;
 
     const settingsBtnMatch = appSource.match(
       /<wa-button[^>]*id="hubaddress-settings-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
@@ -1060,10 +1055,10 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     expect(clearIdx).toBeGreaterThan(-1);
     expect(settingsIdx).toBeGreaterThan(clearIdx);
 
-    expect(shellScss).toMatch(
+    expect(shellCss).toMatch(
       /\.hubaddress-shell__tab-actions\s*\{[^}]*margin-left:\s*auto/s,
     );
-    expect(shellScss).toMatch(
+    expect(shellCss).toMatch(
       /\.hubaddress-shell__tab-actions\s*\{[^}]*flex-shrink:\s*0/s,
     );
   });

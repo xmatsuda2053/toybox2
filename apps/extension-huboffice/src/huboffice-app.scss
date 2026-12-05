@@ -1,20 +1,12 @@
+@use "../../../packages/components/src/styles/extension-shell.mixins.scss" as
+  ext;
+
 :host {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  background-color: var(--wa-color-surface-default);
-  color: var(--wa-color-text-normal);
+  @include ext.extension-shell-host;
 }
 
 .huboffice-shell__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wa-space-xs);
-  padding: var(--wa-space-xs) var(--wa-space-s);
-  border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
-  flex-shrink: 0;
+  @include ext.extension-shell-bar;
 }
 
 .huboffice-shell__title-group {
@@ -40,21 +32,13 @@
 }
 
 .huboffice-shell__bar-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-  flex-shrink: 0;
+  @include ext.extension-shell-actions;
 }
 
 .huboffice-shell__body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  @include ext.extension-shell-body(auto);
   overflow-x: hidden;
   scrollbar-width: thin;
-  padding: var(--wa-space-s);
 }
 
 .huboffice-shell__empty {
@@ -66,16 +50,5 @@
 }
 
 .huboffice-shell__toast {
-  position: fixed;
-  left: var(--wa-space-s);
-  right: var(--wa-space-s);
-  bottom: var(--wa-space-s);
-  z-index: 100;
-  padding: var(--wa-space-xs) var(--wa-space-s);
-  border-radius: var(--wa-border-radius-m);
-  border: var(--wa-border-width-s) solid var(--wa-color-brand-border-normal);
-  background-color: var(--wa-color-surface-raised);
-  color: var(--wa-color-text-normal);
-  font-size: var(--wa-font-size-s);
-  box-shadow: var(--wa-shadow-m);
+  @include ext.extension-shell-toast;
 }

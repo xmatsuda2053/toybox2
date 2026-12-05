@@ -1,13 +1,1 @@
-/**
- * ブラウザ上で指定データをファイルとしてダウンロード保存する
- */
-export function triggerBlobDownload(filename: string, blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
+export { triggerBlobDownload } from "@shared/utils";

@@ -1,7 +1,12 @@
 import {
   createSidePanelBackground,
+  openSidePanelForTab,
+  setupContextMenus as setupExtensionContextMenus,
   type CommandHandlerDeps,
   type CommandTabLike,
+  type ContextMenuClickInfoLike,
+  type ContextMenusApiLike,
+  type ContextMenusCreateProperties,
   type SidePanelBehaviorApi,
   type SidePanelOpenApi,
   type SidePanelPortLike,
@@ -20,31 +25,13 @@ export const CONTEXT_MENU_SEARCH_TITLE = "HubAddress で「%s」を検索";
 export type {
   CommandHandlerDeps,
   CommandTabLike,
+  ContextMenuClickInfoLike,
+  ContextMenusApiLike,
+  ContextMenusCreateProperties,
   SidePanelBehaviorApi,
   SidePanelOpenApi,
   SidePanelPortLike,
 };
-
-export interface ContextMenusCreateProperties {
-  readonly id: string;
-  readonly title: string;
-  readonly contexts: readonly string[];
-}
-
-export interface ContextMenusApiLike {
-  removeAll: (callback?: () => void) => void | Promise<void>;
-  create: (properties: ContextMenusCreateProperties) => void;
-  onClicked?: {
-    addListener: (
-      cb: (info: ContextMenuClickInfoLike, tab?: CommandTabLike) => void,
-    ) => void;
-  };
-}
-
-export interface ContextMenuClickInfoLike {
-  readonly menuItemId: string | number;
-  readonly selectionText?: string;
-}
 
 export interface ContextMenuHandlerDeps {
   readonly sidePanel?: SidePanelOpenApi;
@@ -59,24 +46,16 @@ interface ChromeContextMenuGlobalLike {
   };
 }
 
+const CONTEXT_MENU_ITEMS: readonly ContextMenusCreateProperties[] = [
+  {
+    id: CONTEXT_MENU_SEARCH_ID,
+    title: CONTEXT_MENU_SEARCH_TITLE,
+    contexts: ["selection"],
+  },
+];
+
 function getChromeContextMenuApi(): ChromeContextMenuGlobalLike | undefined {
   return (globalThis as { chrome?: ChromeContextMenuGlobalLike }).chrome;
-}
-
-function openSidePanelForTab(
-  sidePanel: SidePanelOpenApi | undefined,
-  tab?: CommandTabLike,
-): Promise<void> {
-  if (!sidePanel?.open || !tab) {
-    return Promise.resolve();
-  }
-  if (typeof tab.windowId === "number") {
-    return sidePanel.open({ windowId: tab.windowId });
-  }
-  if (typeof tab.id === "number") {
-    return sidePanel.open({ tabId: tab.id });
-  }
-  return Promise.resolve();
 }
 
 /**
@@ -86,27 +65,7 @@ export function setupContextMenus(
   contextMenusApi: ContextMenusApiLike | undefined = getChromeContextMenuApi()
     ?.contextMenus,
 ): Promise<void> {
-  if (!contextMenusApi) {
-    return Promise.resolve();
-  }
-
-  return new Promise<void>((resolve) => {
-    const createMenu = () => {
-      contextMenusApi.create({
-        id: CONTEXT_MENU_SEARCH_ID,
-        title: CONTEXT_MENU_SEARCH_TITLE,
-        contexts: ["selection"],
-      });
-      resolve();
-    };
-
-    const result = contextMenusApi.removeAll(createMenu);
-    if (result && typeof (result as Promise<void>).then === "function") {
-      void (result as Promise<void>).catch(() => {
-        createMenu();
-      });
-    }
-  });
+  return setupExtensionContextMenus(CONTEXT_MENU_ITEMS, contextMenusApi);
 }
 
 /**

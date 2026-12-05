@@ -1,3 +1,11 @@
+import {
+  createPendingSessionStorage,
+  type PendingStorageSubscriptionDeps,
+  type SessionStorageAreaLike,
+  type StorageChangeRecord,
+  type StorageOnChangedLike,
+} from "@shared/utils";
+
 export const PENDING_SEARCH_STORAGE_KEY = "hubaddress:pendingSearch";
 
 export interface PendingSearchRequest {
@@ -5,61 +13,23 @@ export interface PendingSearchRequest {
   readonly requestedAt: number;
 }
 
-export interface SessionStorageAreaLike {
-  get: (key: string) => Promise<Record<string, unknown>>;
-  set: (items: Record<string, unknown>) => Promise<void>;
-  remove: (key: string) => Promise<void>;
-}
+export type {
+  SessionStorageAreaLike,
+  StorageChangeRecord,
+  StorageOnChangedLike,
+};
 
-export interface StorageChangeRecord {
-  readonly oldValue?: unknown;
-  readonly newValue?: unknown;
-}
+export type PendingSearchSubscriptionDeps = PendingStorageSubscriptionDeps;
 
-export interface StorageOnChangedLike {
-  addListener: (
-    cb: (
-      changes: Record<string, StorageChangeRecord>,
-      areaName: string,
-    ) => void,
-  ) => void;
-  removeListener: (
-    cb: (
-      changes: Record<string, StorageChangeRecord>,
-      areaName: string,
-    ) => void,
-  ) => void;
-}
-
-export interface PendingSearchSubscriptionDeps {
-  readonly onChanged?: StorageOnChangedLike;
-  readonly areaName?: string;
-}
-
-interface ChromeStorageGlobalLike {
-  storage?: {
-    session?: SessionStorageAreaLike;
-    local?: SessionStorageAreaLike;
-    onChanged?: StorageOnChangedLike;
-  };
-}
-
-function getChromeStorage(): ChromeStorageGlobalLike["storage"] | undefined {
-  return (globalThis as { chrome?: ChromeStorageGlobalLike }).chrome?.storage;
-}
-
-function resolveDefaultSessionStorage(): {
-  storage?: SessionStorageAreaLike;
-  areaName: string;
-} {
-  const storage = getChromeStorage();
-  if (storage?.session) {
-    return { storage: storage.session, areaName: "session" };
-  }
-  if (storage?.local) {
-    return { storage: storage.local, areaName: "local" };
-  }
-  return { storage: undefined, areaName: "session" };
+/**
+ * 右クリックで選択されたテキストの前後空白・改行をトリムし、
+ * 途中の改行や連続空白を単一スペースへ整理する
+ */
+export function normalizeSelectionSearchQuery(raw: string): string {
+  return raw
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[\s\u3000]+/g, " ")
+    .trim();
 }
 
 function parsePendingSearchRequest(
@@ -81,62 +51,35 @@ function parsePendingSearchRequest(
   return { query: normalized, requestedAt };
 }
 
-/**
- * 右クリックで選択されたテキストの前後空白・改行をトリムし、
- * 途中の改行や連続空白を単一スペースへ整理する
- */
-export function normalizeSelectionSearchQuery(raw: string): string {
-  return raw
-    .replace(/[\r\n]+/g, " ")
-    .replace(/[\s\u3000]+/g, " ")
-    .trim();
-}
+const pendingSearchStorage = createPendingSessionStorage<PendingSearchRequest>({
+  storageKey: PENDING_SEARCH_STORAGE_KEY,
+  parse: parsePendingSearchRequest,
+});
 
 /**
  * 右クリック検索リクエストを一時ストレージへ保存する
  */
 export async function savePendingSearch(
   rawQuery: string,
-  storageArea:
-    SessionStorageAreaLike | undefined = resolveDefaultSessionStorage().storage,
+  storageArea?: SessionStorageAreaLike,
 ): Promise<boolean> {
   const query = normalizeSelectionSearchQuery(rawQuery);
-  if (!query || !storageArea) {
+  if (!query) {
     return false;
   }
-
-  const payload: PendingSearchRequest = {
-    query,
-    requestedAt: Date.now(),
-  };
-  await storageArea.set({ [PENDING_SEARCH_STORAGE_KEY]: payload });
-  return true;
+  return pendingSearchStorage.save(
+    { query, requestedAt: Date.now() },
+    storageArea,
+  );
 }
 
 /**
  * 保留中の右クリック検索リクエストを取得し、同時にストレージから削除する
  */
-export async function consumePendingSearch(
-  storageArea:
-    SessionStorageAreaLike | undefined = resolveDefaultSessionStorage().storage,
+export function consumePendingSearch(
+  storageArea?: SessionStorageAreaLike,
 ): Promise<PendingSearchRequest | null> {
-  if (!storageArea) {
-    return null;
-  }
-
-  try {
-    const result = await storageArea.get(PENDING_SEARCH_STORAGE_KEY);
-    const parsed = parsePendingSearchRequest(
-      result[PENDING_SEARCH_STORAGE_KEY],
-    );
-    if (!parsed) {
-      return null;
-    }
-    await storageArea.remove(PENDING_SEARCH_STORAGE_KEY);
-    return parsed;
-  } catch {
-    return null;
-  }
+  return pendingSearchStorage.consume(storageArea);
 }
 
 /**
@@ -146,31 +89,5 @@ export function subscribePendingSearch(
   onRequest: (request: PendingSearchRequest) => void,
   deps?: PendingSearchSubscriptionDeps,
 ): () => void {
-  const onChanged = deps?.onChanged ?? getChromeStorage()?.onChanged;
-  if (!onChanged) {
-    return () => {};
-  }
-
-  const targetArea = deps?.areaName ?? resolveDefaultSessionStorage().areaName;
-  const listener = (
-    changes: Record<string, StorageChangeRecord>,
-    areaName: string,
-  ): void => {
-    if (areaName !== targetArea) {
-      return;
-    }
-    const change = changes[PENDING_SEARCH_STORAGE_KEY];
-    if (!change) {
-      return;
-    }
-    const parsed = parsePendingSearchRequest(change.newValue);
-    if (parsed) {
-      onRequest(parsed);
-    }
-  };
-
-  onChanged.addListener(listener);
-  return () => {
-    onChanged.removeListener(listener);
-  };
+  return pendingSearchStorage.subscribe(onRequest, deps);
 }
