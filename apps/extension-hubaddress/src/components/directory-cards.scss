@@ -136,6 +136,28 @@
   min-width: 0;
 }
 
+.directory-card__furigana,
+.directory-card__sub,
+.directory-card__place,
+.directory-card__notes {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.directory-card__furigana:hover,
+.directory-card__sub:hover,
+.directory-card__place:hover,
+.directory-card__notes:hover {
+  color: var(--wa-color-brand-on-quiet);
+  text-decoration: underline;
+}
+
 .directory-card__furigana {
   font-size: var(--wa-font-size-xs);
   line-height: 1.2;
@@ -170,6 +192,15 @@
   min-width: 0;
 }
 
+.directory-card__dept-group {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--wa-space-2xs);
+}
+
 .directory-card__dept-btn {
   display: inline-flex;
   align-items: center;
@@ -202,6 +233,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.directory-card__dept-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--wa-border-radius-s);
+  background: transparent;
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-xs);
+  cursor: pointer;
+}
+
+.directory-card__dept-copy-btn:hover {
+  background-color: var(--wa-color-neutral-fill-quiet);
+  color: var(--wa-color-brand-on-quiet);
 }
 
 .directory-card__toggle-btn {
@@ -262,7 +314,7 @@
 }
 
 .directory-card__place {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--wa-space-2xs);
   font-size: var(--wa-font-size-s);
@@ -270,9 +322,30 @@
   color: var(--wa-color-text-quiet);
 }
 
+.directory-card__place-icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+
 .directory-card__notes {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--wa-space-2xs);
   margin: 0;
   font-size: var(--wa-font-size-s);
   line-height: 1.4;
   color: var(--wa-color-text-quiet);
+}
+
+.directory-card__notes-icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin-top: 0.2em;
+}
+
+.directory-card__notes-text {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
