@@ -27,8 +27,14 @@ export const SHORTCUT_CATEGORIES: readonly ShortcutCategory[] = [
   {
     title: "ビュー・ペイン切替",
     items: [
-      { keys: ["Ctrl", "Alt", "Z"], description: "集中モード（Zen Mode）の切替" },
-      { keys: ["Ctrl", "Alt", "S"], description: "全画面スクラッチパッドの切替" },
+      {
+        keys: ["Ctrl", "Alt", "Z"],
+        description: "集中モード（Zen Mode）の切替",
+      },
+      {
+        keys: ["Ctrl", "Alt", "S"],
+        description: "全画面スクラッチパッドの切替",
+      },
     ],
   },
   {
@@ -36,8 +42,24 @@ export const SHORTCUT_CATEGORIES: readonly ShortcutCategory[] = [
     items: [
       { keys: ["Ctrl", "B"], description: "太字（Bold）" },
       { keys: ["Ctrl", "I"], description: "斜体（Italic）" },
-      { keys: ["Ctrl", "Shift", "X"], description: "取り消し線（Strikethrough）" },
+      {
+        keys: ["Ctrl", "Shift", "X"],
+        description: "取り消し線（Strikethrough）",
+      },
       { keys: ["Ctrl", "Shift", "T"], description: "表（Table）の挿入" },
+    ],
+  },
+  {
+    title: "検索構文",
+    items: [
+      {
+        keys: ["#タグ名"],
+        description: "指定タグを持つタスクを検索（部分一致）",
+      },
+      {
+        keys: ["-#タグ名"],
+        description: "指定タグを持たないタスクを検索（除外）",
+      },
     ],
   },
 ] as const;

@@ -32,6 +32,10 @@
  *    - 部署・氏名・連絡先が揃っている場合、「 / 」区切りで整形されること
  *    - 一部項目が空文字または空白のみの場合、空項目を除いて整形されること
  *    - すべて空の場合は空文字を返すこと
+ * 5. parseSearchTerms / splitSearchTerms / hasOnlyNegatedTerms
+ *    - 通常キーワードと #タグ名、-#タグ名 を区別してパースすること
+ *    - 単独の # / -# や重複トークンを正規化・除外し、# なしマイナス（-api）は通常キーワード扱いとすること
+ *    - splitSearchTerms で肯定条件と否定タグ条件を分離でき、hasOnlyNegatedTerms で否定条件のみか判定できること
  */
 
 import { describe, it, expect } from "vitest";
@@ -40,6 +44,8 @@ import {
   formatSourceLabel,
   tokenizeSearchQuery,
   parseSearchTerms,
+  splitSearchTerms,
+  hasOnlyNegatedTerms,
   formatContactText,
 } from "./global-search.utils.js";
 
@@ -83,7 +89,8 @@ describe("global-search.utils", () => {
     });
 
     it("改行や連続空白を1つの半角スペースに正規化してスニペットを生成すること", () => {
-      const text = "一行目のテキスト\n\n二行目に 検索対象    があり\n三行目へと続く";
+      const text =
+        "一行目のテキスト\n\n二行目に 検索対象    があり\n三行目へと続く";
       const result = extractSnippet(text, "検索対象", 30);
       expect(result).not.toContain("\n");
       expect(result).not.toContain("    ");
@@ -178,9 +185,9 @@ describe("global-search.utils", () => {
     });
 
     it("一部項目が空文字または空白のみの場合、空項目を除いて整形されること", () => {
-      expect(
-        formatContactText({ div: "  ", name: "佐藤花子", tel: "" }),
-      ).toBe("佐藤花子");
+      expect(formatContactText({ div: "  ", name: "佐藤花子", tel: "" })).toBe(
+        "佐藤花子",
+      );
       expect(
         formatContactText({ div: "営業部", name: "", tel: "090-1234-5678" }),
       ).toBe("営業部 / 090-1234-5678");
@@ -191,23 +198,50 @@ describe("global-search.utils", () => {
     });
   });
 
-  describe("5. parseSearchTerms", () => {
-    it("通常キーワードと #タグ名 を区別してパースすること", () => {
-      const terms = parseSearchTerms("API #緊急　設計 #BackEnd");
+  describe("5. parseSearchTerms / splitSearchTerms / hasOnlyNegatedTerms", () => {
+    it("通常キーワードと #タグ名、-#タグ名 を区別してパースすること", () => {
+      const terms = parseSearchTerms("API #緊急　設計 #BackEnd -#保留 -#Old");
       expect(terms).toEqual([
-        { raw: "api", isTagOnly: false, value: "api" },
-        { raw: "#緊急", isTagOnly: true, value: "緊急" },
-        { raw: "設計", isTagOnly: false, value: "設計" },
-        { raw: "#backend", isTagOnly: true, value: "backend" },
+        { raw: "api", isTagOnly: false, isNegated: false, value: "api" },
+        { raw: "#緊急", isTagOnly: true, isNegated: false, value: "緊急" },
+        { raw: "設計", isTagOnly: false, isNegated: false, value: "設計" },
+        {
+          raw: "#backend",
+          isTagOnly: true,
+          isNegated: false,
+          value: "backend",
+        },
+        { raw: "-#保留", isTagOnly: true, isNegated: true, value: "保留" },
+        { raw: "-#old", isTagOnly: true, isNegated: true, value: "old" },
       ]);
     });
 
-    it("単独の # や重複トークンを正規化・除外すること", () => {
-      const terms = parseSearchTerms("# ## #api #API api");
+    it("単独の # や -#、重複トークンを正規化・除外し、# なしの -api は通常キーワード扱いとすること", () => {
+      const terms = parseSearchTerms(
+        "# ## -# -## #api #API -#done -#DONE -##Done api -api",
+      );
       expect(terms).toEqual([
-        { raw: "#api", isTagOnly: true, value: "api" },
-        { raw: "api", isTagOnly: false, value: "api" },
+        { raw: "#api", isTagOnly: true, isNegated: false, value: "api" },
+        { raw: "-#done", isTagOnly: true, isNegated: true, value: "done" },
+        { raw: "api", isTagOnly: false, isNegated: false, value: "api" },
+        { raw: "-api", isTagOnly: false, isNegated: false, value: "-api" },
       ]);
+    });
+
+    it("splitSearchTerms で肯定条件と否定タグ条件を分離し、hasOnlyNegatedTerms で否定のみ判定できること", () => {
+      const onlyNegated = parseSearchTerms("-#緊急 -#保留");
+      expect(splitSearchTerms(onlyNegated)).toEqual({
+        positiveTerms: [],
+        negatedTagTerms: [
+          { raw: "-#緊急", isTagOnly: true, isNegated: true, value: "緊急" },
+          { raw: "-#保留", isTagOnly: true, isNegated: true, value: "保留" },
+        ],
+      });
+      expect(hasOnlyNegatedTerms(onlyNegated)).toBe(true);
+
+      const mixed = parseSearchTerms("API -#緊急");
+      expect(hasOnlyNegatedTerms(mixed)).toBe(false);
+      expect(hasOnlyNegatedTerms([])).toBe(false);
     });
   });
 });

@@ -19,6 +19,10 @@ import {
  *    - 1-6. 大文字小文字を区別せず部分一致すること
  *    - 1-7. キーワードが空または空白のみの場合、全件抽出されること
  *    - 1-8. タスクの contacts（部署・氏名・連絡先）にキーワードが含まれる場合、大文字小文字を区別せず該当タスクが抽出されること
+ *    - 1-9. タグ名にキーワードが含まれる場合、該当タスクが抽出されること
+ *    - 1-10. '#タグ名' 形式で検索した場合、タグのみを対象として部分一致検索を行うこと
+ *    - 1-11. '#タグ名' と通常キーワードを組み合わせたAND検索ができること
+ *    - 1-12. '-#タグ名' 形式で指定したタグを持たないタスクを抽出できること（単独・AND・大文字小文字無視・部分一致）
  *
  * 2. QuickAccess フィルタリング機能
  *    - 2-1. isBookmarkSelected が true の場合、bookmark が true のタスクのみ抽出されること
@@ -305,9 +309,7 @@ describe("TaskListQuery Tests", () => {
         name: "タスクB",
         statusCode: 0,
         dueDate: futureDate,
-        contacts: [
-          { div: "総務部", name: "佐藤次郎", tel: "03-9999-0000" },
-        ],
+        contacts: [{ div: "総務部", name: "佐藤次郎", tel: "03-9999-0000" }],
         description: "特記事項なし",
         fiscalYear: 2026,
         labelId: 1,
@@ -452,6 +454,96 @@ describe("TaskListQuery Tests", () => {
         searchKeyword: "#api 認証",
       });
       expect(results.map((t) => t.id)).toEqual([idMatch]);
+    });
+
+    it("1-12. '-#タグ名' 形式で指定したタグを持たないタスクを抽出できること（単独・AND・大文字小文字無視・部分一致）", async () => {
+      const tagUrgentId = await db.tags.add({
+        name: "緊急対応",
+        description: "",
+        variant: "danger",
+      });
+      const tagApiId = await db.tags.add({
+        name: "API連携",
+        description: "",
+        variant: "brand",
+      });
+
+      const idNoTag = await db.tasks.add({
+        name: "基盤タスクA",
+        statusCode: 0,
+        dueDate: futureDate,
+        contacts: [],
+        description: "通常作業",
+        fiscalYear: 2026,
+        labelId: 1,
+        bookmark: false,
+        selected: false,
+        tagIds: [],
+      });
+      const idApiOnly = await db.tasks.add({
+        name: "基盤タスクB",
+        statusCode: 0,
+        dueDate: futureDate,
+        contacts: [],
+        description: "API確認",
+        fiscalYear: 2026,
+        labelId: 1,
+        bookmark: false,
+        selected: false,
+        tagIds: [tagApiId],
+      });
+      const idUrgentAndApi = await db.tasks.add({
+        name: "基盤タスクC",
+        statusCode: 0,
+        dueDate: futureDate,
+        contacts: [],
+        description: "緊急作業",
+        fiscalYear: 2026,
+        labelId: 1,
+        bookmark: false,
+        selected: false,
+        tagIds: [tagUrgentId, tagApiId],
+      });
+      await db.notes.add({
+        taskId: idApiOnly,
+        value: "進捗メモを残す",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+      await db.notes.add({
+        taskId: idUrgentAndApi,
+        value: "進捗メモを残す",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      // -#タグ名 の単独指定（タグ未付与タスクも含む）
+      const soloExcluded = await query.getFilteredTasks({
+        fiscalYear: 2026,
+        searchKeyword: "-#緊急",
+      });
+      expect(soloExcluded.map((t) => t.id)).toEqual([idNoTag, idApiOnly]);
+
+      // 通常キーワード（サブアイテム一致含む）＋ -#タグ名
+      const combinedNoteExcluded = await query.getFilteredTasks({
+        fiscalYear: 2026,
+        searchKeyword: "進捗メモ -#緊急",
+      });
+      expect(combinedNoteExcluded.map((t) => t.id)).toEqual([idApiOnly]);
+
+      // #タグ名 ＋ -#タグ名（大文字小文字無視・部分一致）
+      const tagCombined = await query.getFilteredTasks({
+        fiscalYear: 2026,
+        searchKeyword: "#api -#緊急",
+      });
+      expect(tagCombined.map((t) => t.id)).toEqual([idApiOnly]);
+
+      // 複数の -#タグ名 指定
+      const multiExcluded = await query.getFilteredTasks({
+        fiscalYear: 2026,
+        searchKeyword: "-#緊急 -#api",
+      });
+      expect(multiExcluded.map((t) => t.id)).toEqual([idNoTag]);
     });
   });
 
@@ -647,7 +739,11 @@ describe("TaskListQuery Tests", () => {
 
       const results = await query.getFilteredTasks({
         fiscalYear: 2026,
-        quickAccess: { isDoneSelected: false, isProgressSelected: true, isPendingSelected: true },
+        quickAccess: {
+          isDoneSelected: false,
+          isProgressSelected: true,
+          isPendingSelected: true,
+        },
       });
 
       expect(results.length).toBe(1);
@@ -680,7 +776,11 @@ describe("TaskListQuery Tests", () => {
 
       const results = await query.getFilteredTasks({
         fiscalYear: 2026,
-        quickAccess: { isDoneSelected: true, isProgressSelected: false, isPendingSelected: true },
+        quickAccess: {
+          isDoneSelected: true,
+          isProgressSelected: false,
+          isPendingSelected: true,
+        },
       });
 
       expect(results.length).toBe(1);
@@ -713,7 +813,11 @@ describe("TaskListQuery Tests", () => {
 
       const results = await query.getFilteredTasks({
         fiscalYear: 2026,
-        quickAccess: { isDoneSelected: true, isProgressSelected: true, isPendingSelected: false },
+        quickAccess: {
+          isDoneSelected: true,
+          isProgressSelected: true,
+          isPendingSelected: false,
+        },
       });
 
       expect(results.length).toBe(1);
@@ -1658,4 +1762,3 @@ describe("TaskListQuery Tests", () => {
     });
   });
 });
-

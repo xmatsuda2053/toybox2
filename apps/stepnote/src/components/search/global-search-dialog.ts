@@ -1,4 +1,10 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult, type PropertyValues } from "lit";
+import {
+  LitElement,
+  html,
+  unsafeCSS,
+  type HTMLTemplateResult,
+  type PropertyValues,
+} from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { consume } from "@lit/context";
 import "@shared/components";
@@ -23,9 +29,12 @@ import {
   TASK_STATUS_MAP,
   TASK_STATUS_ICON_MAP,
 } from "@/constants/task-status.constants.js";
+import {
+  hasOnlyNegatedTerms,
+  parseSearchTerms,
+} from "@/utils/global-search.utils.js";
 import { WithDialogBase } from "@/utils/dialog-element.mixin.js";
 import styles from "./global-search-dialog.scss?inline";
-
 
 /**
  * 全体検索モーダルダイアログコンポーネント (GlobalSearchDialog)
@@ -71,6 +80,11 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
   @state()
   public selectedIndex = -1;
 
+  @state()
+  public needsNegatedOnlyConfirmation = false;
+
+  private isNegatedOnlyConfirmed = false;
+
   /**
    * モーダルを閉じる処理
    */
@@ -81,8 +95,11 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
 
   override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
-    if (changedProperties.has("open") && this.open && this.searchKeyword.trim() !== "") {
-      void this.executeSearch(this.searchKeyword);
+    if (changedProperties.has("open") && this.open) {
+      this.isNegatedOnlyConfirmed = false;
+      if (this.searchKeyword.trim() !== "") {
+        void this.executeSearch(this.searchKeyword);
+      }
     }
   }
 
@@ -94,9 +111,20 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
     if (trimmed === "") {
       this.results = [];
       this.selectedIndex = -1;
+      this.needsNegatedOnlyConfirmation = false;
+      this.isNegatedOnlyConfirmed = false;
       return;
     }
 
+    const terms = parseSearchTerms(trimmed);
+    if (hasOnlyNegatedTerms(terms) && !this.isNegatedOnlyConfirmed) {
+      this.needsNegatedOnlyConfirmation = true;
+      this.results = [];
+      this.selectedIndex = -1;
+      return;
+    }
+
+    this.needsNegatedOnlyConfirmation = false;
     this.isSearching = true;
     try {
       this.results = await this.query.search(trimmed);
@@ -107,6 +135,14 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
   };
 
   /**
+   * 除外条件のみの検索実行をユーザー承認して実行する
+   */
+  public handleConfirmNegatedOnlySearch = async (): Promise<void> => {
+    this.isNegatedOnlyConfirmed = true;
+    await this.executeSearch(this.searchKeyword);
+  };
+
+  /**
    * 検索入力ハンドラー
    */
   public handleSearchInput = async (
@@ -114,6 +150,7 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
   ): Promise<void> => {
     const rawKeyword = event.detail?.keyword ?? event.detail?.value ?? "";
     this.searchKeyword = rawKeyword;
+    this.isNegatedOnlyConfirmed = false;
     await this.executeSearch(rawKeyword);
   };
 
@@ -127,7 +164,10 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
     if (task.id === undefined) return;
 
     // 1. 年度同期
-    if (this.taskListController && this.taskListController.fiscalYear !== task.fiscalYear) {
+    if (
+      this.taskListController &&
+      this.taskListController.fiscalYear !== task.fiscalYear
+    ) {
       await this.taskListController.setFiscalYear(task.fiscalYear);
     }
 
@@ -191,10 +231,34 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
         <search-input
           class="global-search-dialog__search-input"
           size="m"
-          placeholder="全タスク・課題・ノート・ログを検索... (Escで閉じる)"
+          placeholder="全タスク・課題・ノート・ログを検索 (#タグ名 / -#タグ名 除外)... (Escで閉じる)"
           .value=${this.searchKeyword}
           @search-input=${this.handleSearchInput}
         ></search-input>
+      </div>
+    `;
+  }
+
+  /**
+   * 検索結果アイテムのバッジ領域を描画する
+   */
+  private renderResultBadges(item: GlobalSearchResultItem): HTMLTemplateResult {
+    return html`
+      <div class="global-search-dialog__item-badges">
+        ${
+          item.labelName
+            ? html`<wa-badge
+                class="global-search-dialog__badge global-search-dialog__badge--label"
+                variant="brand"
+                >${item.labelName}</wa-badge
+              >`
+            : ""
+        }
+        <wa-badge
+          class="global-search-dialog__badge global-search-dialog__badge--year"
+          variant="neutral"
+          >${item.task.fiscalYear}年度</wa-badge
+        >
       </div>
     `;
   }
@@ -231,27 +295,17 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
               name=${statusIcon}
               label=${statusLabel}
             ></wa-icon>
-            <span class="global-search-dialog__item-title">${item.task.name}</span>
+            <span class="global-search-dialog__item-title"
+              >${item.task.name}</span
+            >
           </div>
-          <div class="global-search-dialog__item-badges">
-            ${item.labelName
-              ? html`<wa-badge
-                  class="global-search-dialog__badge global-search-dialog__badge--label"
-                  variant="brand"
-                >${item.labelName}</wa-badge>`
-              : ""}
-            <wa-badge
-              class="global-search-dialog__badge global-search-dialog__badge--year"
-              variant="neutral"
-            >${item.task.fiscalYear}年度</wa-badge>
-          </div>
+          ${this.renderResultBadges(item)}
         </div>
 
         ${this.renderSnippets(item)}
       </div>
     `;
   }
-
 
   /**
    * マッチしたスニペット一覧を描画する
@@ -264,8 +318,12 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
         ${item.snippets.map(
           (snippet) => html`
             <div class="global-search-dialog__snippet">
-              <span class="global-search-dialog__snippet-label">${snippet.sourceLabel}</span>
-              <span class="global-search-dialog__snippet-text">${snippet.snippet}</span>
+              <span class="global-search-dialog__snippet-label"
+                >${snippet.sourceLabel}</span
+              >
+              <span class="global-search-dialog__snippet-text"
+                >${snippet.snippet}</span
+              >
             </div>
           `,
         )}
@@ -274,15 +332,57 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
   }
 
   /**
+   * 除外条件のみ指定時の確認ビューを描画する
+   */
+  private renderNegatedOnlyConfirmation(): HTMLTemplateResult {
+    return html`
+      <div class="global-search-dialog__confirm">
+        <wa-callout
+          class="global-search-dialog__confirm-callout"
+          variant="warning"
+        >
+          <wa-icon
+            slot="icon"
+            library="my-icons"
+            name="triangle-exclamation-solid-full"
+          ></wa-icon>
+          <div class="global-search-dialog__confirm-message">
+            タグの除外条件（-#タグ名）のみが指定されているため、検索結果の件数が多くなりすぎる可能性があります。このまま検索を実行しますか？
+          </div>
+        </wa-callout>
+        <div class="global-search-dialog__confirm-actions">
+          <wa-button
+            class="global-search-dialog__confirm-btn"
+            variant="warning"
+            size="s"
+            @click=${this.handleConfirmNegatedOnlySearch}
+          >
+            このまま検索を実行
+          </wa-button>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
    * 結果コンテンツ（結果一覧またはガイダンス）を描画する
    */
   private renderContent(): HTMLTemplateResult {
-    if (this.searchKeyword === "") {
+    if (this.searchKeyword.trim() === "") {
       return html`
         <div class="global-search-dialog__guidance">
-          キーワードを入力して、全年度のタスク・課題・ノート・ログを横断検索します
+          <div>
+            キーワードを入力して、全年度のタスク・課題・ノート・ログを横断検索します
+          </div>
+          <div class="global-search-dialog__guidance-hint">
+            （#タグ名 でタグ検索、-#タグ名 でタグ除外）
+          </div>
         </div>
       `;
+    }
+
+    if (this.needsNegatedOnlyConfirmation) {
+      return this.renderNegatedOnlyConfirmation();
     }
 
     if (this.results.length === 0) {
@@ -307,9 +407,18 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
     return html`
       <div slot="footer" class="global-search-dialog__footer-guide">
         <div class="global-search-dialog__key-hints">
-          <span><span class="global-search-dialog__key-badge">↑</span> <span class="global-search-dialog__key-badge">↓</span> 移動</span>
-          <span><span class="global-search-dialog__key-badge">Enter</span> 選択</span>
-          <span><span class="global-search-dialog__key-badge">Esc</span> 閉じる</span>
+          <span
+            ><span class="global-search-dialog__key-badge">↑</span>
+            <span class="global-search-dialog__key-badge">↓</span> 移動</span
+          >
+          <span
+            ><span class="global-search-dialog__key-badge">Enter</span>
+            選択</span
+          >
+          <span
+            ><span class="global-search-dialog__key-badge">Esc</span>
+            閉じる</span
+          >
         </div>
         <div>${this.results.length} 件見つかりました</div>
       </div>
@@ -325,8 +434,7 @@ export class GlobalSearchDialog extends WithDialogBase(LitElement) {
         @keydown=${this.handleKeyDown}
       >
         <div class="global-search-dialog">
-          ${this.renderSearchInput()}
-          ${this.renderContent()}
+          ${this.renderSearchInput()} ${this.renderContent()}
         </div>
         ${this.renderFooterGuide()}
       </wa-dialog>

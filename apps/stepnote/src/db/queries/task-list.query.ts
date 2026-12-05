@@ -5,6 +5,7 @@ import type { QuickAccessRecord } from "../models/navigation.model";
 import type { QuickAccessTaskCounts } from "@/types/view/navigation-view.type";
 import {
   parseSearchTerms,
+  splitSearchTerms,
   type ParsedSearchTerm,
 } from "@/utils/global-search.utils";
 import {
@@ -69,13 +70,78 @@ export class TaskListQuery {
       return matchedIds;
     }
 
-    const termHitsByTask = new Map<number, Set<string>>();
-    await this.collectTaskTermHits(terms, termHitsByTask);
-    await this.collectSubItemTermHits(terms, termHitsByTask);
+    const { positiveTerms, negatedTagTerms } = splitSearchTerms(terms);
+    const [tasks, tags] = await Promise.all([
+      this.db.tasks.toArray(),
+      this.db.tags.toArray(),
+    ]);
+    const tagMap = this.buildTagNameMap(tags);
 
-    for (const [taskId, matchedKeys] of termHitsByTask.entries()) {
-      if (matchedKeys.size === terms.length) {
-        matchedIds.add(taskId);
+    if (positiveTerms.length === 0) {
+      return this.collectNonExcludedTaskIds(tasks, tagMap, negatedTagTerms);
+    }
+
+    const termHitsByTask = new Map<number, Set<string>>();
+    this.collectTaskTermHits(positiveTerms, tasks, tagMap, termHitsByTask);
+    await this.collectSubItemTermHits(positiveTerms, termHitsByTask);
+
+    for (const task of tasks) {
+      if (task.id === undefined) continue;
+      const matchedKeys = termHitsByTask.get(task.id);
+      if (!matchedKeys || matchedKeys.size !== positiveTerms.length) continue;
+      if (this.hasAnyExcludedTag(task, tagMap, negatedTagTerms)) continue;
+      matchedIds.add(task.id);
+    }
+    return matchedIds;
+  }
+
+  /** タグID -> タグ名のマップを構築する */
+  private buildTagNameMap(
+    tags: readonly { id?: number; name: string }[],
+  ): Map<number, string> {
+    const tagMap = new Map<number, string>();
+    for (const tag of tags) {
+      if (tag.id !== undefined) {
+        tagMap.set(tag.id, tag.name);
+      }
+    }
+    return tagMap;
+  }
+
+  /** タスクに紐づくタグ名配列を解決する */
+  private resolveTaskTagNames(
+    task: TaskRecord,
+    tagMap: Map<number, string>,
+  ): string[] {
+    return (task.tagIds ?? [])
+      .map((id) => tagMap.get(id))
+      .filter((name): name is string => Boolean(name));
+  }
+
+  /** タスクが除外タグ条件のいずれかに一致するか判定する */
+  private hasAnyExcludedTag(
+    task: TaskRecord,
+    tagMap: Map<number, string>,
+    negatedTagTerms: readonly ParsedSearchTerm[],
+  ): boolean {
+    if (negatedTagTerms.length === 0) return false;
+    const tagNames = this.resolveTaskTagNames(task, tagMap);
+    return negatedTagTerms.some((term) =>
+      matchesTagNames(tagNames, term.value),
+    );
+  }
+
+  /** 除外タグを持たない全タスクIDの Set を返す（否定条件のみ指定時） */
+  private collectNonExcludedTaskIds(
+    tasks: readonly TaskRecord[],
+    tagMap: Map<number, string>,
+    negatedTagTerms: readonly ParsedSearchTerm[],
+  ): Set<number> {
+    const matchedIds = new Set<number>();
+    for (const task of tasks) {
+      if (task.id === undefined) continue;
+      if (!this.hasAnyExcludedTag(task, tagMap, negatedTagTerms)) {
+        matchedIds.add(task.id);
       }
     }
     return matchedIds;
@@ -95,27 +161,16 @@ export class TaskListQuery {
     hitSet.add(termKey);
   }
 
-  /** タグIDマップを構築し、タスク本体およびタグ名からトークン一致を収集する */
-  private async collectTaskTermHits(
+  /** タスク本体およびタグ名から肯定トークン一致を収集する */
+  private collectTaskTermHits(
     terms: readonly ParsedSearchTerm[],
+    tasks: readonly TaskRecord[],
+    tagMap: Map<number, string>,
     termHitsByTask: Map<number, Set<string>>,
-  ): Promise<void> {
-    const [tasks, tags] = await Promise.all([
-      this.db.tasks.toArray(),
-      this.db.tags.toArray(),
-    ]);
-    const tagMap = new Map<number, string>();
-    for (const tag of tags) {
-      if (tag.id !== undefined) {
-        tagMap.set(tag.id, tag.name);
-      }
-    }
-
+  ): void {
     for (const task of tasks) {
       if (task.id === undefined) continue;
-      const tagNames = (task.tagIds ?? [])
-        .map((id) => tagMap.get(id))
-        .filter((name): name is string => Boolean(name));
+      const tagNames = this.resolveTaskTagNames(task, tagMap);
 
       for (const term of terms) {
         const isHit = term.isTagOnly
@@ -205,7 +260,11 @@ export class TaskListQuery {
 
     if (options.quickAccess) {
       const issueStatusMap = await this.getTaskIssueDueStatusMap(tasks);
-      tasks = applyQuickAccessFilter(tasks, options.quickAccess, issueStatusMap);
+      tasks = applyQuickAccessFilter(
+        tasks,
+        options.quickAccess,
+        issueStatusMap,
+      );
     }
 
     return sortTasks(tasks, options.sortMode);
@@ -223,9 +282,7 @@ export class TaskListQuery {
     tasks: readonly TaskRecord[],
   ): Promise<Map<number, TaskDueStatus | null>> {
     const taskIds = new Set(
-      tasks
-        .map((t) => t.id)
-        .filter((id): id is number => id !== undefined),
+      tasks.map((t) => t.id).filter((id): id is number => id !== undefined),
     );
     if (taskIds.size === 0) {
       return new Map();
@@ -349,7 +406,10 @@ function updateTaskIssueDueInfo(
 
   if (info.status === "overdue") {
     current.dueIconInfo = info;
-  } else if (info.status === "asap" && current.dueIconInfo?.status !== "overdue") {
+  } else if (
+    info.status === "asap" &&
+    current.dueIconInfo?.status !== "overdue"
+  ) {
     current.dueIconInfo = info;
   } else if (info.status === "upcoming" && !current.dueIconInfo) {
     current.dueIconInfo = info;
@@ -451,4 +511,3 @@ export function calculateQuickAccessTaskCounts(
     ...dueCounts,
   };
 }
-
