@@ -13,6 +13,11 @@ import {
   parseTimeValue,
   parseYearInput,
   shiftYearRange,
+  getClockHourItems,
+  getClockMinuteItems,
+  getClockHandGeometry,
+  resolveClockValueFromPoint,
+  parseClockSegmentInput,
 } from "./datepicker-input.utils";
 
 /**
@@ -41,6 +46,13 @@ import {
  *    - 5-2. formatDateTimeValue が日付文字列と時・分から "yyyy-MM-dd HH:mm" を生成し、範囲外の数値をクランプすること
  *    - 5-3. formatDisplayDateTime が enableTime: false で "yyyy-MM-dd (EEE)"、enableTime: true で "yyyy-MM-dd (EEE) HH:mm" を返すこと
  *    - 5-4. parseTimeValue / formatTimeValue が "HH:mm"（および秒付き）を正しくパース・正規化し、範囲外時刻には null を返すこと
+ *
+ * 6. アナログ文字盤時計ユーティリティ（Clock Dial / Pointer / Digital Input）
+ *    - 6-1. getClockHourItems が外周（00, 1..11）と内周（12..23）の24時間配置を返すこと
+ *    - 6-2. getClockMinuteItems が5分刻み（00, 05, ..., 55）の12項目を外周配置で返すこと
+ *    - 6-3. getClockHandGeometry が時モード（外周/内周長さ・角度）および分モード（6度刻み・5分以外のフラグ）を正しく算出すること
+ *    - 6-4. resolveClockValueFromPoint が中心からの角度・距離に応じて時（外周0..11 / 内周12..23）および1分単位の分（0..59）を判定すること
+ *    - 6-5. parseClockSegmentInput が全角・半角数字を検証し、範囲外・非数値に対して null を返すこと
  */
 
 describe("datepicker-input.utils", () => {
@@ -230,6 +242,145 @@ describe("datepicker-input.utils", () => {
       expect(parseTimeValue("12:60")).toBeNull();
       expect(formatTimeValue(9, 5)).toBe("09:05");
       expect(formatTimeValue(25, -3)).toBe("23:00");
+    });
+  });
+
+  describe("6. アナログ文字盤時計ユーティリティ", () => {
+    it("6-1. getClockHourItems が外周（00, 1..11）と内周（12..23）の24時間配置を返すこと", () => {
+      const items = getClockHourItems();
+      expect(items).toHaveLength(24);
+
+      const zero = items.find((i) => i.value === 0);
+      const three = items.find((i) => i.value === 3);
+      const twelve = items.find((i) => i.value === 12);
+      const fifteen = items.find((i) => i.value === 15);
+      const twentyThree = items.find((i) => i.value === 23);
+
+      expect(zero).toMatchObject({
+        value: 0,
+        label: "00",
+        angleDeg: 0,
+        isInner: false,
+      });
+      expect(zero!.xPercent).toBeCloseTo(50, 4);
+      expect(zero!.yPercent).toBeLessThan(20);
+
+      expect(three).toMatchObject({
+        value: 3,
+        label: "3",
+        angleDeg: 90,
+        isInner: false,
+      });
+      expect(three!.xPercent).toBeGreaterThan(80);
+      expect(three!.yPercent).toBeCloseTo(50, 4);
+
+      expect(twelve).toMatchObject({
+        value: 12,
+        label: "12",
+        angleDeg: 0,
+        isInner: true,
+      });
+      expect(twelve!.yPercent).toBeGreaterThan(zero!.yPercent);
+
+      expect(fifteen).toMatchObject({
+        value: 15,
+        label: "15",
+        angleDeg: 90,
+        isInner: true,
+      });
+      expect(fifteen!.xPercent).toBeLessThan(three!.xPercent);
+
+      expect(twentyThree).toMatchObject({
+        value: 23,
+        label: "23",
+        angleDeg: 330,
+        isInner: true,
+      });
+    });
+
+    it("6-2. getClockMinuteItems が5分刻み（00, 05, ..., 55）の12項目を外周配置で返すこと", () => {
+      const items = getClockMinuteItems();
+      expect(items).toHaveLength(12);
+      expect(items.map((i) => i.label)).toEqual([
+        "00",
+        "05",
+        "10",
+        "15",
+        "20",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+      ]);
+      expect(items.every((i) => !i.isInner)).toBe(true);
+      expect(items[3]).toMatchObject({ value: 15, angleDeg: 90 });
+      expect(items[6]).toMatchObject({ value: 30, angleDeg: 180 });
+    });
+
+    it("6-3. getClockHandGeometry が時モードおよび分モードの針角度・先端座標・5分刻み外フラグを正しく算出すること", () => {
+      const outerHour = getClockHandGeometry("hour", 3, 15);
+      expect(outerHour.angleDeg).toBe(90);
+      expect(outerHour.isInner).toBe(false);
+      expect(outerHour.isNonFiveMinute).toBe(false);
+      expect(outerHour.tipXPercent).toBeGreaterThan(80);
+      expect(outerHour.tipYPercent).toBeCloseTo(50, 4);
+
+      const innerHour = getClockHandGeometry("hour", 15, 0);
+      expect(innerHour.angleDeg).toBe(90);
+      expect(innerHour.isInner).toBe(true);
+      expect(innerHour.lengthPercent).toBeLessThan(outerHour.lengthPercent);
+
+      const fiveMin = getClockHandGeometry("minute", 9, 30);
+      expect(fiveMin.angleDeg).toBe(180);
+      expect(fiveMin.isNonFiveMinute).toBe(false);
+      expect(fiveMin.tipXPercent).toBeCloseTo(50, 4);
+
+      const nonFiveMin = getClockHandGeometry("minute", 9, 37);
+      expect(nonFiveMin.angleDeg).toBe(222);
+      expect(nonFiveMin.isNonFiveMinute).toBe(true);
+    });
+
+    it("6-4. resolveClockValueFromPoint が角度と距離に応じて時（外周0..11 / 内周12..23）および1分単位の分（0..59）を判定すること", () => {
+      const size = 200;
+      // 上方向・外周 -> 0時
+      expect(resolveClockValueFromPoint("hour", 100, 15, size)).toBe(0);
+      // 上方向・内周 -> 12時
+      expect(resolveClockValueFromPoint("hour", 100, 50, size)).toBe(12);
+      // 右方向・外周 -> 3時
+      expect(resolveClockValueFromPoint("hour", 185, 100, size)).toBe(3);
+      // 右方向・内周 -> 15時
+      expect(resolveClockValueFromPoint("hour", 150, 100, size)).toBe(15);
+      // 下方向・内周 -> 18時
+      expect(resolveClockValueFromPoint("hour", 100, 150, size)).toBe(18);
+      // 左方向・外周 -> 9時
+      expect(resolveClockValueFromPoint("hour", 15, 100, size)).toBe(9);
+
+      // 分モード: 0分（上）、15分（右）、30分（下）、1分（6度右）
+      expect(resolveClockValueFromPoint("minute", 100, 15, size)).toBe(0);
+      expect(resolveClockValueFromPoint("minute", 185, 100, size)).toBe(15);
+      expect(resolveClockValueFromPoint("minute", 100, 185, size)).toBe(30);
+      const oneMinRad = (6 * Math.PI) / 180;
+      expect(
+        resolveClockValueFromPoint(
+          "minute",
+          100 + 80 * Math.sin(oneMinRad),
+          100 - 80 * Math.cos(oneMinRad),
+          size,
+        ),
+      ).toBe(1);
+    });
+
+    it("6-5. parseClockSegmentInput が全角・半角数字を検証し、範囲外・非数値に対して null を返すこと", () => {
+      expect(parseClockSegmentInput("09", 23)).toBe(9);
+      expect(parseClockSegmentInput("２３", 23)).toBe(23);
+      expect(parseClockSegmentInput("59", 59)).toBe(59);
+      expect(parseClockSegmentInput("24", 23)).toBeNull();
+      expect(parseClockSegmentInput("60", 59)).toBeNull();
+      expect(parseClockSegmentInput("", 23)).toBeNull();
+      expect(parseClockSegmentInput("ab", 23)).toBeNull();
     });
   });
 });
