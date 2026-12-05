@@ -40,15 +40,6 @@
 
 .journal-pane__toggle-icon {
   display: inline-block;
-  transition: transform 0.2s ease;
-
-  &.is-open {
-    transform: rotate(0deg);
-  }
-
-  &.is-closed {
-    transform: rotate(90deg);
-  }
 }
 
 .journal-pane--collapsed {

@@ -23,7 +23,7 @@ const INITIAL_LAYOUT_STATE: LayoutState = {
   isQuickAccessOpen: true,
   isNavigationAreaOpen: true,
   isNavigationListAreaOpen: true,
-  isJournalAreaOpen: true,
+  isJournalAreaOpen: false,
   isZenMode: false,
   isScratchMode: false,
   isSettingsMode: false,
@@ -91,7 +91,7 @@ export class LayoutUIController extends BaseReactiveController<void> {
   }
 
   /**
-   * ナビゲーションリストまたはジャーナルの開閉変更を適用し、必要に応じて集中モードを解除する。
+   * ナビゲーションリストまたはジャーナルの開閉変更を適用し、ナビゲーションリスト展開時は集中モードを解除する。
    *
    * @private
    * @param {{ isNavigationListAreaOpen?: boolean; isJournalAreaOpen?: boolean }} updates
@@ -114,9 +114,7 @@ export class LayoutUIController extends BaseReactiveController<void> {
 
     const nextNav =
       updates.isNavigationListAreaOpen ?? this._state.isNavigationListAreaOpen;
-    const nextJournal =
-      updates.isJournalAreaOpen ?? this._state.isJournalAreaOpen;
-    const shouldExitZen = this._state.isZenMode && (nextNav || nextJournal);
+    const shouldExitZen = this._state.isZenMode && nextNav;
 
     this._state = {
       ...this._state,
@@ -142,7 +140,7 @@ export class LayoutUIController extends BaseReactiveController<void> {
       ...this._state,
       ...updates,
       isNavigationListAreaOpen: !isAnyFullScreen,
-      isJournalAreaOpen: !isAnyFullScreen,
+      isJournalAreaOpen: false,
       isZenMode: false,
       isListDetailOpen: false,
     };
@@ -305,7 +303,6 @@ export class LayoutUIController extends BaseReactiveController<void> {
         ...this._state,
         isZenMode: false,
         isNavigationListAreaOpen: true,
-        isJournalAreaOpen: true,
       };
     }
     this.notify();
@@ -422,10 +419,7 @@ export class LayoutUIController extends BaseReactiveController<void> {
    * @memberof LayoutUIController
    */
   public setJournalAreaOpen = (isOpen: boolean): void => {
-    if (
-      this._state.isJournalAreaOpen === isOpen &&
-      (!this._state.isZenMode || !isOpen)
-    ) {
+    if (this._state.isJournalAreaOpen === isOpen) {
       return;
     }
     this.updatePaneOpenState({ isJournalAreaOpen: isOpen });

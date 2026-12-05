@@ -28,21 +28,21 @@ const createMockHost = () => {
  * 仕様 8:subscribe で登録されたリスナー関数が状態変更時に呼び出され、解除関数で購読解除できること。
  * 仕様 9:集中モード（Zen Mode）の初期状態が false であること。
  * 仕様 10:toggleZenMode の実行により集中モードが有効化され（isZenMode: true）、左右ペインが一括で閉じられること。
- * 仕様 11:集中モード有効時に再度 toggleZenMode を実行すると集中モードが解除され（isZenMode: false）、常に左右両ペイン（サイドパネルおよびJournal）が展開されること。
+ * 仕様 11:集中モード有効時に再度 toggleZenMode を実行すると集中モードが解除され（isZenMode: false）、サイドパネル（isNavigationListAreaOpen）のみが展開され、Journal（isJournalAreaOpen）は開閉操作されないこと。
  * 仕様 12:setZenMode で明示的に集中モードを設定でき、同じ状態の場合は不要な通知が行われないこと。
- * 仕様 13:集中モード有効時に個別トグル操作が行われた場合、集中モードが自動的に解除（isZenMode: false）されること。
- * 仕様 13-3:集中モード中にサイドパネルを開いた後、再度集中モードをON/OFFした際、Journalが外れず左右両ペインが揃って展開されること。
+ * 仕様 13:集中モード有効時にサイドパネルを開く操作が行われた場合は集中モードが自動的に解除され（isZenMode: false）、Journalエリアを開く操作では集中モードが維持されること。
+ * 仕様 13-3:集中モード中にサイドパネルを開いた後、再度集中モードをON/OFFした際、サイドパネルのみが展開されJournalは開かないこと。
  * 仕様 14:スクラッチモード（Scratch Mode）の初期状態が false であること。
  * 仕様 15:toggleScratchMode の実行によりスクラッチモードが有効化され（isScratchMode: true）、左右ペインが一括で閉じられ（isNavigationListAreaOpen: false, isJournalAreaOpen: false）、集中モードも解除されること。
- * 仕様 16:スクラッチモード有効時に再度 toggleScratchMode を実行するとスクラッチモードが解除され（isScratchMode: false）、常に左右両ペイン（サイドパネルおよびJournal）が展開された標準状態へ復帰すること。
+ * 仕様 16:スクラッチモード有効時に再度 toggleScratchMode を実行するとスクラッチモードが解除され（isScratchMode: false）、サイドパネルのみが展開され、Journalは閉状態（false）となること。
  * 仕様 17:setScratchMode で明示的にスクラッチモードを設定でき、同じ状態の場合は不要な通知が行われないこと。
  * 仕様 18:スクラッチモード有効時、toggleNavigationListArea, toggleJournalArea, toggleZenMode を呼び出しても状態が変更されずガードされ、toggleSettingsMode の実行時はスクラッチモードが解除されて設定モードへ直接切り替わること。
  * 仕様 19:設定モード（Settings Mode）の初期状態が false であること。
  * 仕様 20:toggleSettingsMode の実行により設定モードが有効化され（isSettingsMode: true）、左右ペインが一括で閉じられ（isNavigationListAreaOpen: false, isJournalAreaOpen: false）、集中モードおよびスクラッチモードも解除されること。
- * 仕様 21:設定モード有効時に再度 toggleSettingsMode を実行すると設定モードが解除され（isSettingsMode: false）、常に左右両ペイン（サイドパネルおよびJournal）が展開された標準状態へ復帰すること。
+ * 仕様 21:設定モード有効時に再度 toggleSettingsMode を実行すると設定モードが解除され（isSettingsMode: false）、サイドパネルのみが展開され、Journalは閉状態（false）となること。
  * 仕様 22:setSettingsMode で明示的に設定モードを設定でき、同じ状態の場合は不要な通知が行われないこと。
  * 仕様 23:設定モード有効時、toggleNavigationListArea, toggleJournalArea, toggleZenMode を呼び出しても状態が変更されずガードされ、toggleScratchMode の実行時は設定モードが解除されてスクラッチモードへ直接切り替わること。
- * 仕様 24:resetToHome の実行により、スクラッチモード・設定モード・集中モードがすべて解除され、すべてのペイン開閉状態（Quick Access含む）が初期状態（開いた状態）へ一括リセットされること。
+ * 仕様 24:resetToHome の実行により、スクラッチモード・設定モード・集中モードがすべて解除され、すべてのペイン開閉状態（Journalは閉状態）が初期状態へ一括リセットされること。
  * 仕様 25:すでにすべての状態が初期値である場合に resetToHome を実行しても不要な再描画通知が行われないこと。
  * 仕様 26:setViewMode により表示モード（standard / list）を切り替えられ、ストレージへ永続化されること。
  * 仕様 27:永続化ストレージの保存値（list）から初期状態の viewMode が復元され、不正値の場合は standard にフォールバックすること。
@@ -60,7 +60,7 @@ describe("layout-ui.controller", () => {
         isQuickAccessOpen: true,
         isNavigationAreaOpen: true,
         isNavigationListAreaOpen: true,
-        isJournalAreaOpen: true,
+        isJournalAreaOpen: false,
         isZenMode: false,
         isScratchMode: false,
         isSettingsMode: false,
@@ -120,14 +120,24 @@ describe("layout-ui.controller", () => {
       const { host, requestUpdateMock } = createMockHost();
       const controller = new LayoutUIController(host);
 
-      // 初期値 true -> false に反転
-      (controller as unknown as { toggleJournalArea: () => void }).toggleJournalArea();
-      expect((controller.state as unknown as { isJournalAreaOpen: boolean }).isJournalAreaOpen).toBe(false);
+      // 初期値 false -> true に反転
+      (
+        controller as unknown as { toggleJournalArea: () => void }
+      ).toggleJournalArea();
+      expect(
+        (controller.state as unknown as { isJournalAreaOpen: boolean })
+          .isJournalAreaOpen,
+      ).toBe(true);
       expect(requestUpdateMock).toHaveBeenCalledTimes(1);
 
-      // false -> true に反転
-      (controller as unknown as { toggleJournalArea: () => void }).toggleJournalArea();
-      expect((controller.state as unknown as { isJournalAreaOpen: boolean }).isJournalAreaOpen).toBe(true);
+      // true -> false に反転
+      (
+        controller as unknown as { toggleJournalArea: () => void }
+      ).toggleJournalArea();
+      expect(
+        (controller.state as unknown as { isJournalAreaOpen: boolean })
+          .isJournalAreaOpen,
+      ).toBe(false);
       expect(requestUpdateMock).toHaveBeenCalledTimes(2);
     });
   });
@@ -146,8 +156,15 @@ describe("layout-ui.controller", () => {
       controller.setNavigationListAreaOpen(false);
       expect(controller.state.isNavigationListAreaOpen).toBe(false);
 
-      (controller as unknown as { setJournalAreaOpen: (isOpen: boolean) => void }).setJournalAreaOpen(false);
-      expect((controller.state as unknown as { isJournalAreaOpen: boolean }).isJournalAreaOpen).toBe(false);
+      (
+        controller as unknown as {
+          setJournalAreaOpen: (isOpen: boolean) => void;
+        }
+      ).setJournalAreaOpen(true);
+      expect(
+        (controller.state as unknown as { isJournalAreaOpen: boolean })
+          .isJournalAreaOpen,
+      ).toBe(true);
 
       expect(requestUpdateMock).toHaveBeenCalledTimes(4);
     });
@@ -165,7 +182,11 @@ describe("layout-ui.controller", () => {
       controller.setNavigationListAreaOpen(true);
       expect(requestUpdateMock).toHaveBeenCalledTimes(0);
 
-      (controller as unknown as { setJournalAreaOpen: (isOpen: boolean) => void }).setJournalAreaOpen(true);
+      (
+        controller as unknown as {
+          setJournalAreaOpen: (isOpen: boolean) => void;
+        }
+      ).setJournalAreaOpen(false);
       expect(requestUpdateMock).toHaveBeenCalledTimes(0);
     });
   });
@@ -201,7 +222,10 @@ describe("layout-ui.controller", () => {
       const { host, requestUpdateMock } = createMockHost();
       const controller = new LayoutUIController(host);
 
-      // 通常状態（両方開）から集中モードへ切り替え
+      // 事前に Journal も開いておき、集中モード ON で両方閉じることを確認
+      controller.setJournalAreaOpen(true);
+      requestUpdateMock.mockClear();
+
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
 
       const state = controller.state as unknown as {
@@ -215,25 +239,42 @@ describe("layout-ui.controller", () => {
       expect(requestUpdateMock).toHaveBeenCalledTimes(1);
     });
 
-    it("仕様 11: 集中モード解除（OFF）時に、直前の開閉状態にかかわらず常に左右両ペイン（サイドパネルおよびJournal）が展開されること", () => {
+    it("仕様 11: 集中モード解除（OFF）時にサイドパネルのみ展開され、Journalの開閉状態は変更されないこと", () => {
       const { host } = createMockHost();
       const controller = new LayoutUIController(host);
 
-      // 事前にジャーナルを閉じた状態にしておく
-      controller.setJournalAreaOpen(false);
+      // デフォルト（Journal 閉）から集中モード ON -> OFF
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
       expect(controller.state.isJournalAreaOpen).toBe(false);
 
       // 集中モード ON（両ペイン閉）
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(true);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
       expect(controller.state.isNavigationListAreaOpen).toBe(false);
       expect(controller.state.isJournalAreaOpen).toBe(false);
 
-      // 集中モード OFF（両ペインが確実に開状態に展開されること）
+      // 集中モード OFF（サイドパネルのみ開き、Journal は閉じたままであること）
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(false);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(false);
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
+      expect(controller.state.isJournalAreaOpen).toBe(false);
+
+      // もし集中モード中に Journal が開いていた状態で解除しても開いた状態が維持されること
+      (
+        controller as unknown as {
+          _state: { isZenMode: boolean; isJournalAreaOpen: boolean };
+        }
+      )._state = {
+        ...controller.state,
+        isZenMode: true,
+        isJournalAreaOpen: true,
+      };
+      controller.setZenMode(false);
+      expect(controller.state.isZenMode).toBe(false);
       expect(controller.state.isJournalAreaOpen).toBe(true);
     });
 
@@ -242,16 +283,24 @@ describe("layout-ui.controller", () => {
       const controller = new LayoutUIController(host);
 
       // 既に false なので再描画されないこと
-      (controller as unknown as { setZenMode: (enabled: boolean) => void }).setZenMode(false);
+      (
+        controller as unknown as { setZenMode: (enabled: boolean) => void }
+      ).setZenMode(false);
       expect(requestUpdateMock).toHaveBeenCalledTimes(0);
 
       // true に設定
-      (controller as unknown as { setZenMode: (enabled: boolean) => void }).setZenMode(true);
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(true);
+      (
+        controller as unknown as { setZenMode: (enabled: boolean) => void }
+      ).setZenMode(true);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
       expect(requestUpdateMock).toHaveBeenCalledTimes(1);
 
       // すでに true なので再描画されないこと
-      (controller as unknown as { setZenMode: (enabled: boolean) => void }).setZenMode(true);
+      (
+        controller as unknown as { setZenMode: (enabled: boolean) => void }
+      ).setZenMode(true);
       expect(requestUpdateMock).toHaveBeenCalledTimes(1);
     });
 
@@ -260,34 +309,55 @@ describe("layout-ui.controller", () => {
       const controller = new LayoutUIController(host);
 
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(true);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
 
       // サイドパネルを開くトグル
       controller.toggleNavigationListArea();
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(false);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(false);
     });
 
-    it("仕様 13-2: 集中モード有効時にJournalエリアを開く操作が行われた場合、集中モードが自動的に解除されること", () => {
+    it("仕様 13-2: 集中モード有効時にJournalエリアを開く操作が行われても集中モードは維持され、その後の集中モード解除後もJournalが開いたまま維持されること", () => {
       const { host } = createMockHost();
       const controller = new LayoutUIController(host);
 
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(true);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
+      expect(controller.state.isNavigationListAreaOpen).toBe(false);
+      expect(controller.state.isJournalAreaOpen).toBe(false);
 
-      // Journalを開く
+      // 集中モード中に Journal を開いても集中モードは解除されず、サイドパネルも閉じたままとなること
       controller.setJournalAreaOpen(true);
       expect(controller.state.isJournalAreaOpen).toBe(true);
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(false);
+      expect(controller.state.isNavigationListAreaOpen).toBe(false);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
+
+      // その後集中モードを解除するとサイドパネルが開き、Journal も開いたまま維持されること
+      controller.setZenMode(false);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(false);
+      expect(controller.state.isNavigationListAreaOpen).toBe(true);
+      expect(controller.state.isJournalAreaOpen).toBe(true);
     });
 
-    it("仕様 13-3: 集中モード中にサイドパネルを開いた後、再度集中モードをON/OFFした際、Journalが外れず左右両ペインが揃って展開されること", () => {
+    it("仕様 13-3: 集中モード中にサイドパネルを開いた後、再度集中モードをON/OFFした際、サイドパネルのみ展開されJournalは開かないこと", () => {
       const { host } = createMockHost();
       const controller = new LayoutUIController(host);
 
       // 1. 集中モード ON
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(true);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
       expect(controller.state.isNavigationListAreaOpen).toBe(false);
       expect(controller.state.isJournalAreaOpen).toBe(false);
 
@@ -295,20 +365,26 @@ describe("layout-ui.controller", () => {
       controller.toggleNavigationListArea();
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
       expect(controller.state.isJournalAreaOpen).toBe(false);
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(false);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(false);
 
       // 3. 再度集中モード ON
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(true);
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(true);
       expect(controller.state.isNavigationListAreaOpen).toBe(false);
       expect(controller.state.isJournalAreaOpen).toBe(false);
 
       // 4. 集中モード OFF（解除）
       (controller as unknown as { toggleZenMode: () => void }).toggleZenMode();
-      expect((controller.state as unknown as { isZenMode: boolean }).isZenMode).toBe(false);
-      // Journalが閉じたまま取り残されず、サイドパネル・Journalの双方が開くこと
+      expect(
+        (controller.state as unknown as { isZenMode: boolean }).isZenMode,
+      ).toBe(false);
+      // サイドパネルのみ展開され、Journal は閉じたままであること
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
-      expect(controller.state.isJournalAreaOpen).toBe(true);
+      expect(controller.state.isJournalAreaOpen).toBe(false);
     });
   });
 
@@ -317,7 +393,8 @@ describe("layout-ui.controller", () => {
       const { host } = createMockHost();
       const controller = new LayoutUIController(host);
       expect(
-        (controller.state as unknown as { isScratchMode: boolean }).isScratchMode,
+        (controller.state as unknown as { isScratchMode: boolean })
+          .isScratchMode,
       ).toBe(false);
     });
 
@@ -329,10 +406,13 @@ describe("layout-ui.controller", () => {
       controller.setZenMode(true);
       expect(controller.state.isZenMode).toBe(true);
 
-      (controller as unknown as { toggleScratchMode: () => void }).toggleScratchMode();
+      (
+        controller as unknown as { toggleScratchMode: () => void }
+      ).toggleScratchMode();
 
       expect(
-        (controller.state as unknown as { isScratchMode: boolean }).isScratchMode,
+        (controller.state as unknown as { isScratchMode: boolean })
+          .isScratchMode,
       ).toBe(true);
       expect(controller.state.isNavigationListAreaOpen).toBe(false);
       expect(controller.state.isJournalAreaOpen).toBe(false);
@@ -340,26 +420,35 @@ describe("layout-ui.controller", () => {
       expect(requestUpdateMock).toHaveBeenCalled();
     });
 
-    it("仕様 16: スクラッチモード有効時に再度 toggleScratchMode を実行するとスクラッチモードが解除され、常に左右両ペインが展開された標準状態へ復帰すること", () => {
+    it("仕様 16: スクラッチモード有効時に再度 toggleScratchMode を実行するとスクラッチモードが解除され、サイドパネルのみ展開・Journalは閉状態へ復帰すること", () => {
       const { host } = createMockHost();
       const controller = new LayoutUIController(host);
 
+      // 事前に Journal を開いておいても解除時は閉状態になること
+      controller.setJournalAreaOpen(true);
+
       // 1. スクラッチモード有効化
-      (controller as unknown as { toggleScratchMode: () => void }).toggleScratchMode();
+      (
+        controller as unknown as { toggleScratchMode: () => void }
+      ).toggleScratchMode();
       expect(
-        (controller.state as unknown as { isScratchMode: boolean }).isScratchMode,
+        (controller.state as unknown as { isScratchMode: boolean })
+          .isScratchMode,
       ).toBe(true);
       expect(controller.state.isNavigationListAreaOpen).toBe(false);
       expect(controller.state.isJournalAreaOpen).toBe(false);
 
       // 2. スクラッチモード解除
-      (controller as unknown as { toggleScratchMode: () => void }).toggleScratchMode();
+      (
+        controller as unknown as { toggleScratchMode: () => void }
+      ).toggleScratchMode();
       expect(
-        (controller.state as unknown as { isScratchMode: boolean }).isScratchMode,
+        (controller.state as unknown as { isScratchMode: boolean })
+          .isScratchMode,
       ).toBe(false);
-      // 常に左右両ペインが展開された標準状態に戻ること
+      // サイドパネルのみ展開され、Journal は閉状態であること
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
-      expect(controller.state.isJournalAreaOpen).toBe(true);
+      expect(controller.state.isJournalAreaOpen).toBe(false);
       expect(controller.state.isZenMode).toBe(false);
     });
 
@@ -367,20 +456,28 @@ describe("layout-ui.controller", () => {
       const { host, requestUpdateMock } = createMockHost();
       const controller = new LayoutUIController(host);
 
-      (controller as unknown as { setScratchMode: (enabled: boolean) => void }).setScratchMode(true);
+      (
+        controller as unknown as { setScratchMode: (enabled: boolean) => void }
+      ).setScratchMode(true);
       expect(
-        (controller.state as unknown as { isScratchMode: boolean }).isScratchMode,
+        (controller.state as unknown as { isScratchMode: boolean })
+          .isScratchMode,
       ).toBe(true);
       const callCount = requestUpdateMock.mock.calls.length;
 
       // 同じ状態 (true) を再度セットしても通知されないこと
-      (controller as unknown as { setScratchMode: (enabled: boolean) => void }).setScratchMode(true);
+      (
+        controller as unknown as { setScratchMode: (enabled: boolean) => void }
+      ).setScratchMode(true);
       expect(requestUpdateMock).toHaveBeenCalledTimes(callCount);
 
       // false に戻す
-      (controller as unknown as { setScratchMode: (enabled: boolean) => void }).setScratchMode(false);
+      (
+        controller as unknown as { setScratchMode: (enabled: boolean) => void }
+      ).setScratchMode(false);
       expect(
-        (controller.state as unknown as { isScratchMode: boolean }).isScratchMode,
+        (controller.state as unknown as { isScratchMode: boolean })
+          .isScratchMode,
       ).toBe(false);
       expect(requestUpdateMock).toHaveBeenCalledTimes(callCount + 1);
     });
@@ -446,9 +543,11 @@ describe("layout-ui.controller", () => {
       expect(requestUpdateMock).toHaveBeenCalled();
     });
 
-    it("仕様 21: 設定モード有効時に再度 toggleSettingsMode を実行すると設定モードが解除され、常に左右両ペインが展開された標準状態へ復帰すること", () => {
+    it("仕様 21: 設定モード有効時に再度 toggleSettingsMode を実行すると設定モードが解除され、サイドパネルのみ展開・Journalは閉状態へ復帰すること", () => {
       const { host } = createMockHost();
       const controller = new LayoutUIController(host);
+
+      controller.setJournalAreaOpen(true);
 
       (
         controller as unknown as { toggleSettingsMode: () => void }
@@ -468,7 +567,7 @@ describe("layout-ui.controller", () => {
           .isSettingsMode,
       ).toBe(false);
       expect(controller.state.isNavigationListAreaOpen).toBe(true);
-      expect(controller.state.isJournalAreaOpen).toBe(true);
+      expect(controller.state.isJournalAreaOpen).toBe(false);
       expect(controller.state.isZenMode).toBe(false);
       expect(controller.state.isScratchMode).toBe(false);
     });
@@ -537,15 +636,13 @@ describe("layout-ui.controller", () => {
       controller.setScratchMode(true);
       requestUpdateMock.mockClear();
 
-      (
-        controller as unknown as { resetToHome: () => void }
-      ).resetToHome();
+      (controller as unknown as { resetToHome: () => void }).resetToHome();
 
       expect(controller.state).toEqual({
         isQuickAccessOpen: true,
         isNavigationAreaOpen: true,
         isNavigationListAreaOpen: true,
-        isJournalAreaOpen: true,
+        isJournalAreaOpen: false,
         isZenMode: false,
         isScratchMode: false,
         isSettingsMode: false,
@@ -558,15 +655,13 @@ describe("layout-ui.controller", () => {
       controller.setSettingsMode(true);
       requestUpdateMock.mockClear();
 
-      (
-        controller as unknown as { resetToHome: () => void }
-      ).resetToHome();
+      (controller as unknown as { resetToHome: () => void }).resetToHome();
 
       expect(controller.state).toEqual({
         isQuickAccessOpen: true,
         isNavigationAreaOpen: true,
         isNavigationListAreaOpen: true,
-        isJournalAreaOpen: true,
+        isJournalAreaOpen: false,
         isZenMode: false,
         isScratchMode: false,
         isSettingsMode: false,
@@ -575,19 +670,18 @@ describe("layout-ui.controller", () => {
       });
       expect(requestUpdateMock).toHaveBeenCalledTimes(1);
 
-      // 3. 集中モードからのリセット
+      // 3. 集中モードからのリセット（および Journal を開いた状態からのリセット）
+      controller.setJournalAreaOpen(true);
       controller.setZenMode(true);
       requestUpdateMock.mockClear();
 
-      (
-        controller as unknown as { resetToHome: () => void }
-      ).resetToHome();
+      (controller as unknown as { resetToHome: () => void }).resetToHome();
 
       expect(controller.state).toEqual({
         isQuickAccessOpen: true,
         isNavigationAreaOpen: true,
         isNavigationListAreaOpen: true,
-        isJournalAreaOpen: true,
+        isJournalAreaOpen: false,
         isZenMode: false,
         isScratchMode: false,
         isSettingsMode: false,
@@ -601,9 +695,7 @@ describe("layout-ui.controller", () => {
       const { host, requestUpdateMock } = createMockHost();
       const controller = new LayoutUIController(host);
 
-      (
-        controller as unknown as { resetToHome: () => void }
-      ).resetToHome();
+      (controller as unknown as { resetToHome: () => void }).resetToHome();
 
       expect(requestUpdateMock).toHaveBeenCalledTimes(0);
     });
@@ -623,22 +715,29 @@ describe("layout-ui.controller", () => {
     it("仕様 26: setViewMode により表示モード（standard / list）を切り替えられ、ストレージへ永続化されること", () => {
       const { host, requestUpdateMock } = createMockHost();
       const storage = createMockStorage();
-      const controller = new (LayoutUIController as unknown as {
-        new (
-          h: ReactiveControllerHost,
-          opts?: { storage?: ReturnType<typeof createMockStorage> },
-        ): LayoutUIController & {
-          setViewMode: (mode: "standard" | "list") => void;
-        };
-      })(host, { storage });
+      const controller = new (
+        LayoutUIController as unknown as {
+          new (
+            h: ReactiveControllerHost,
+            opts?: { storage?: ReturnType<typeof createMockStorage> },
+          ): LayoutUIController & {
+            setViewMode: (mode: "standard" | "list") => void;
+          };
+        }
+      )(host, { storage });
 
       controller.setViewMode("list");
       expect((controller.state as { viewMode: string }).viewMode).toBe("list");
-      expect(storage.setItem).toHaveBeenCalledWith("stepnote_view_mode", "list");
+      expect(storage.setItem).toHaveBeenCalledWith(
+        "stepnote_view_mode",
+        "list",
+      );
       expect(requestUpdateMock).toHaveBeenCalledTimes(1);
 
       controller.setViewMode("standard");
-      expect((controller.state as { viewMode: string }).viewMode).toBe("standard");
+      expect((controller.state as { viewMode: string }).viewMode).toBe(
+        "standard",
+      );
       expect(storage.setItem).toHaveBeenCalledWith(
         "stepnote_view_mode",
         "standard",
@@ -649,21 +748,29 @@ describe("layout-ui.controller", () => {
     it("仕様 27: 永続化ストレージの保存値（list）から初期状態の viewMode が復元され、不正値の場合は standard にフォールバックすること", () => {
       const { host } = createMockHost();
       const listStorage = createMockStorage({ stepnote_view_mode: "list" });
-      const listController = new (LayoutUIController as unknown as {
-        new (
-          h: ReactiveControllerHost,
-          opts?: { storage?: ReturnType<typeof createMockStorage> },
-        ): LayoutUIController;
-      })(host, { storage: listStorage });
-      expect((listController.state as { viewMode: string }).viewMode).toBe("list");
+      const listController = new (
+        LayoutUIController as unknown as {
+          new (
+            h: ReactiveControllerHost,
+            opts?: { storage?: ReturnType<typeof createMockStorage> },
+          ): LayoutUIController;
+        }
+      )(host, { storage: listStorage });
+      expect((listController.state as { viewMode: string }).viewMode).toBe(
+        "list",
+      );
 
-      const invalidStorage = createMockStorage({ stepnote_view_mode: "unknown" });
-      const fallbackController = new (LayoutUIController as unknown as {
-        new (
-          h: ReactiveControllerHost,
-          opts?: { storage?: ReturnType<typeof createMockStorage> },
-        ): LayoutUIController;
-      })(host, { storage: invalidStorage });
+      const invalidStorage = createMockStorage({
+        stepnote_view_mode: "unknown",
+      });
+      const fallbackController = new (
+        LayoutUIController as unknown as {
+          new (
+            h: ReactiveControllerHost,
+            opts?: { storage?: ReturnType<typeof createMockStorage> },
+          ): LayoutUIController;
+        }
+      )(host, { storage: invalidStorage });
       expect((fallbackController.state as { viewMode: string }).viewMode).toBe(
         "standard",
       );
@@ -672,32 +779,40 @@ describe("layout-ui.controller", () => {
     it("仕様 28: スクラッチモード・設定モード有効時は setViewMode がガードされ、モード変更されないこと", () => {
       const { host } = createMockHost();
       const storage = createMockStorage();
-      const controller = new (LayoutUIController as unknown as {
-        new (
-          h: ReactiveControllerHost,
-          opts?: { storage?: ReturnType<typeof createMockStorage> },
-        ): LayoutUIController & {
-          setViewMode: (mode: "standard" | "list") => void;
-        };
-      })(host, { storage });
+      const controller = new (
+        LayoutUIController as unknown as {
+          new (
+            h: ReactiveControllerHost,
+            opts?: { storage?: ReturnType<typeof createMockStorage> },
+          ): LayoutUIController & {
+            setViewMode: (mode: "standard" | "list") => void;
+          };
+        }
+      )(host, { storage });
 
       controller.setScratchMode(true);
       controller.setViewMode("list");
-      expect((controller.state as { viewMode: string }).viewMode).toBe("standard");
+      expect((controller.state as { viewMode: string }).viewMode).toBe(
+        "standard",
+      );
 
       controller.setSettingsMode(true);
       controller.setViewMode("list");
-      expect((controller.state as { viewMode: string }).viewMode).toBe("standard");
+      expect((controller.state as { viewMode: string }).viewMode).toBe(
+        "standard",
+      );
       expect(storage.setItem).not.toHaveBeenCalled();
     });
 
     it("仕様 29: 一覧モード（viewMode === 'list'）のとき、toggleZenMode / setZenMode / toggleNavigationListArea がガードされること", () => {
       const { host, requestUpdateMock } = createMockHost();
-      const controller = new (LayoutUIController as unknown as {
-        new (h: ReactiveControllerHost): LayoutUIController & {
-          setViewMode: (mode: "standard" | "list") => void;
-        };
-      })(host);
+      const controller = new (
+        LayoutUIController as unknown as {
+          new (h: ReactiveControllerHost): LayoutUIController & {
+            setViewMode: (mode: "standard" | "list") => void;
+          };
+        }
+      )(host);
 
       controller.setViewMode("list");
       requestUpdateMock.mockClear();
@@ -713,13 +828,15 @@ describe("layout-ui.controller", () => {
 
     it("仕様 30: openListTaskDetail / closeListTaskDetail により一覧モード内のタスク詳細表示状態が切り替わり、標準モード時は openListTaskDetail がガードされること", () => {
       const { host, requestUpdateMock } = createMockHost();
-      const controller = new (LayoutUIController as unknown as {
-        new (h: ReactiveControllerHost): LayoutUIController & {
-          setViewMode: (mode: "standard" | "list") => void;
-          openListTaskDetail: () => void;
-          closeListTaskDetail: () => void;
-        };
-      })(host);
+      const controller = new (
+        LayoutUIController as unknown as {
+          new (h: ReactiveControllerHost): LayoutUIController & {
+            setViewMode: (mode: "standard" | "list") => void;
+            openListTaskDetail: () => void;
+            closeListTaskDetail: () => void;
+          };
+        }
+      )(host);
 
       // 標準モード時は openListTaskDetail がガードされる
       controller.openListTaskDetail();
@@ -742,12 +859,14 @@ describe("layout-ui.controller", () => {
 
     it("仕様 31: resetToHome 実行時、現在の viewMode は維持したまま Scratch / Settings / Zen / 詳細表示状態およびペイン開閉状態がリセットされること", () => {
       const { host } = createMockHost();
-      const controller = new (LayoutUIController as unknown as {
-        new (h: ReactiveControllerHost): LayoutUIController & {
-          setViewMode: (mode: "standard" | "list") => void;
-          openListTaskDetail: () => void;
-        };
-      })(host);
+      const controller = new (
+        LayoutUIController as unknown as {
+          new (h: ReactiveControllerHost): LayoutUIController & {
+            setViewMode: (mode: "standard" | "list") => void;
+            openListTaskDetail: () => void;
+          };
+        }
+      )(host);
 
       controller.setViewMode("list");
       controller.openListTaskDetail();
