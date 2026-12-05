@@ -97,7 +97,7 @@ import{a as e,c as t,i as n,l as r,n as i,o as a,r as o,s,t as c}from"./theme-st
     <div class="reminder-list">
       ${e.items.map(t=>H(t,e))}
     </div>
-  `}var G=`0.1.0`;function K(e){return t`
+  `}var G=`0.2.0`;function K(e){return t`
     <div class="settings-view__field">
       <label class="settings-view__label" for=${e.id}>
         ${e.label}
