@@ -41,6 +41,7 @@ import {
  * - 仕様27: 職員・組織カードの編集・削除操作がハンバーガーメニュー（wa-dropdown / bars-solid-full）へ統合され、wa-select で onEdit / onDelete が発火し、両カードのメニューボタンがヘッダー右上に統一配置されること
  * - 仕様28: 各カード右上のハンバーガーメニュー左隣に1件コピー（ラベル付き／見出し付きTSV選択）ボタン、各一覧ヘッダーのソートボタン左隣に表示中全件TSVコピーボタンが配置されていること
  * - 仕様29: 上部タブバーの設定ボタンがラベルなしのアイコンのみ（ホバーツールチップ付き）になり、左隣に職員・組織フィルタ一括クリアボタンが右寄せアクション群として配置されていること
+ * - 仕様30: 職員カード（フリガナ・役職・所属）および組織カード（役職タグ・場所・備考）がクリップボードコピー可能であり、所属クリックによる組織検索機能も維持されていること
  */
 describe("Side Panel Shell & SCSS Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -417,7 +418,11 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
         },
       ),
     );
-    expect(staffHtml).not.toContain("copy-solid-full");
+    const emailContactsMatch = staffHtml.match(
+      /<div class="directory-card__contacts">([\s\S]*?)<\/div>/,
+    );
+    expect(emailContactsMatch).not.toBeNull();
+    expect(emailContactsMatch?.[1]).not.toContain("copy-solid-full");
     expect(staffHtml).not.toContain("メール:");
     expect(staffHtml).toContain("tanaka@example.com");
     expect(staffHtml).toContain("メールをコピー");
@@ -1061,5 +1066,153 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     expect(shellScss).toMatch(
       /\.hubaddress-shell__tab-actions\s*\{[^}]*flex-shrink:\s*0/s,
     );
+  });
+
+  it("職員カードのフリガナ・役職・所属コピーボタンのクリックで onCopy が呼ばれ、所属本体の組織検索機能も維持されていること", () => {
+    function collectClickHandlers(
+      value: unknown,
+      handlers: (() => void)[],
+    ): void {
+      if (typeof value === "function") {
+        handlers.push(value as () => void);
+        return;
+      }
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          collectClickHandlers(item, handlers);
+        }
+        return;
+      }
+      if (value && typeof value === "object" && "values" in value) {
+        for (const inner of (value as TemplateResult).values) {
+          collectClickHandlers(inner, handlers);
+        }
+      }
+    }
+
+    const onStaffCopy = vi.fn();
+    const onJumpToDepartment = vi.fn();
+    const staff = {
+      id: 1,
+      staffId: "0010001",
+      name: "田中 太郎",
+      furigana: "たなか たろう",
+      department: "総務部 総務課",
+      title: "課長",
+      emails: ["tanaka@example.com"],
+    };
+
+    const staffTpl = renderStaffCard(staff, 0, {
+      isEmailsExpanded: true,
+      onToggleEmails: () => {},
+      onJumpToDepartment,
+      onCopy: onStaffCopy,
+    });
+    const staffHtml = flattenTemplate(staffTpl);
+
+    expect(staffHtml).not.toContain("<wa-tooltip");
+    expect(staffHtml).toMatch(/aria-label="?フリガナ たなか たろう をコピー"?/);
+    expect(staffHtml).toMatch(/aria-label="?役職 課長 をコピー"?/);
+    expect(staffHtml).toMatch(/aria-label="?所属 総務部 総務課 をコピー"?/);
+    expect(staffHtml).toMatch(/title="?所属をコピー"?/);
+    expect(staffHtml).toContain('class="directory-card__dept-group"');
+
+    const handlers: (() => void)[] = [];
+    collectClickHandlers(staffTpl, handlers);
+    for (const fn of handlers) {
+      fn();
+    }
+
+    expect(onJumpToDepartment).toHaveBeenCalledWith("総務部 総務課");
+    expect(onStaffCopy).toHaveBeenCalledWith("職員番号", "10001");
+    expect(onStaffCopy).toHaveBeenCalledWith("フリガナ", "たなか たろう");
+    expect(onStaffCopy).toHaveBeenCalledWith("氏名", "田中 太郎");
+    expect(onStaffCopy).toHaveBeenCalledWith("役職", "課長");
+    expect(onStaffCopy).toHaveBeenCalledWith("所属", "総務部 総務課");
+    expect(onStaffCopy).toHaveBeenCalledWith("メール", "tanaka@example.com");
+  });
+
+  it("組織カードの役職タグ・場所・備考のクリックで onCopy が呼ばれること", () => {
+    function collectClickHandlers(
+      value: unknown,
+      handlers: (() => void)[],
+    ): void {
+      if (typeof value === "function") {
+        handlers.push(value as () => void);
+        return;
+      }
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          collectClickHandlers(item, handlers);
+        }
+        return;
+      }
+      if (value && typeof value === "object" && "values" in value) {
+        for (const inner of (value as TemplateResult).values) {
+          collectClickHandlers(inner, handlers);
+        }
+      }
+    }
+
+    const onOrgCopy = vi.fn();
+    const org = {
+      id: 1,
+      department: "総務部 総務課",
+      location: "本庁舎",
+      extra: "3階 3F-A",
+      title: "課長席",
+      extensionNumber: "2101",
+      phoneNumber: "03-1234-2101",
+      faxNumber: "03-1234-2109",
+      notes: "代表窓口",
+    };
+
+    const orgTpl = renderOrganizationCard(org, 0, {
+      onCopy: onOrgCopy,
+    });
+    const orgHtml = flattenTemplate(orgTpl);
+
+    expect(orgHtml).not.toContain("<wa-tooltip");
+    expect(orgHtml).toMatch(/aria-label="?役職 課長席 をコピー"?/);
+    expect(orgHtml).toMatch(/title="?役職をコピー"?/);
+    expect(orgHtml).toMatch(/aria-label="?場所 本庁舎 \/ 3階 3F-A をコピー"?/);
+    expect(orgHtml).toMatch(/title="?場所をコピー"?/);
+    expect(orgHtml).toMatch(/aria-label="?備考 代表窓口 をコピー"?/);
+    expect(orgHtml).toMatch(/title="?備考をコピー"?/);
+    expect(orgHtml).toContain('name="note-sticky-solid-full"');
+    expect(orgHtml).toContain('class="directory-card__notes-icon"');
+    expect(orgHtml).toContain(
+      '<span class="directory-card__notes-text">代表窓口</span>',
+    );
+
+    const handlers: (() => void)[] = [];
+    collectClickHandlers(orgTpl, handlers);
+    for (const fn of handlers) {
+      fn();
+    }
+
+    expect(onOrgCopy).toHaveBeenCalledWith("組織名", "総務部 総務課");
+    expect(onOrgCopy).toHaveBeenCalledWith("役職", "課長席");
+    expect(onOrgCopy).toHaveBeenCalledWith("内線", "2101");
+    expect(onOrgCopy).toHaveBeenCalledWith("外線", "03-1234-2101");
+    expect(onOrgCopy).toHaveBeenCalledWith("FAX", "03-1234-2109");
+    expect(onOrgCopy).toHaveBeenCalledWith("場所", "本庁舎 / 3階 3F-A");
+    expect(onOrgCopy).toHaveBeenCalledWith("備考", "代表窓口");
+
+    const onPartialPlaceCopy = vi.fn();
+    const partialOrgTpl = renderOrganizationCard(
+      {
+        ...org,
+        extra: "   ",
+      },
+      1,
+      { onCopy: onPartialPlaceCopy },
+    );
+    const partialHandlers: (() => void)[] = [];
+    collectClickHandlers(partialOrgTpl, partialHandlers);
+    for (const fn of partialHandlers) {
+      fn();
+    }
+    expect(onPartialPlaceCopy).toHaveBeenCalledWith("場所", "本庁舎");
   });
 });

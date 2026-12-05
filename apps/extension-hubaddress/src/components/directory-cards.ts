@@ -208,38 +208,54 @@ function renderEmailToggleButton(
   `;
 }
 
+function renderStaffDepartment(
+  staff: StaffRecord,
+  callbacks: StaffCardCallbacks,
+): TemplateResult {
+  const trimmedDepartment = staff.department.trim();
+  if (!trimmedDepartment) {
+    return html`<span></span>`;
+  }
+
+  return html`
+    <div class="directory-card__dept-group">
+      <button
+        type="button"
+        class="directory-card__dept-btn"
+        title=${`${trimmedDepartment}（組織を検索）`}
+        @click=${() => callbacks.onJumpToDepartment(staff.department)}
+      >
+        <wa-icon
+          class="directory-card__dept-icon"
+          name="building-solid-full"
+        ></wa-icon>
+        <span class="directory-card__dept-label">${trimmedDepartment}</span>
+      </button>
+      <button
+        type="button"
+        class="directory-card__dept-copy-btn"
+        title="所属をコピー"
+        aria-label=${`所属 ${trimmedDepartment} をコピー`}
+        @click=${() => callbacks.onCopy("所属", trimmedDepartment)}
+      >
+        <wa-icon name="copy-solid-full"></wa-icon>
+      </button>
+    </div>
+  `;
+}
+
 function renderStaffMetaRow(
   staff: StaffRecord,
   callbacks: StaffCardCallbacks,
 ): TemplateResult | typeof nothing {
-  const trimmedDepartment = staff.department.trim();
-  const hasDepartment = trimmedDepartment.length > 0;
+  const hasDepartment = staff.department.trim().length > 0;
   if (!hasDepartment && staff.emails.length === 0) {
     return nothing;
   }
 
   return html`
     <div class="directory-card__meta-row">
-      ${
-        hasDepartment
-          ? html`
-              <button
-                type="button"
-                class="directory-card__dept-btn"
-                title=${`${trimmedDepartment}（組織を検索）`}
-                @click=${() => callbacks.onJumpToDepartment(staff.department)}
-              >
-                <wa-icon
-                  class="directory-card__dept-icon"
-                  name="building-solid-full"
-                ></wa-icon>
-                <span class="directory-card__dept-label"
-                  >${trimmedDepartment}</span
-                >
-              </button>
-            `
-          : html`<span></span>`
-      }
+      ${renderStaffDepartment(staff, callbacks)}
       ${renderEmailToggleButton(staff, callbacks)}
     </div>
   `;
@@ -321,6 +337,31 @@ function renderStaffNameHeading(
   `;
 }
 
+function renderTextCopyButton(
+  className: string,
+  label: string,
+  value: string,
+  onCopy: (label: string, value: string) => void,
+  title = `${label}をコピー`,
+): TemplateResult | typeof nothing {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return nothing;
+  }
+
+  return html`
+    <button
+      type="button"
+      class="${className}"
+      title=${title}
+      aria-label=${`${label} ${trimmed} をコピー`}
+      @click=${() => onCopy(label, trimmed)}
+    >
+      ${trimmed}
+    </button>
+  `;
+}
+
 function renderStaffName(
   staff: StaffRecord,
   onCopy: (label: string, value: string) => void,
@@ -331,23 +372,22 @@ function renderStaffName(
 
   return html`
     <div class="directory-card__name-stack">
-      ${
-        trimmedFurigana
-          ? html`<span class="directory-card__furigana"
-              >${trimmedFurigana}</span
-            >`
-          : nothing
-      }
+      ${renderTextCopyButton(
+        "directory-card__furigana",
+        "フリガナ",
+        trimmedFurigana,
+        onCopy,
+      )}
       <div class="directory-card__name-row">
         ${renderStaffNameHeading(trimmedName, onCopy)}
       </div>
-      ${
-        trimmedTitle
-          ? html`<span class="directory-card__sub" title=${trimmedTitle}
-              >${trimmedTitle}</span
-            >`
-          : nothing
-      }
+      ${renderTextCopyButton(
+        "directory-card__sub",
+        "役職",
+        trimmedTitle,
+        onCopy,
+        `${trimmedTitle}（役職をコピー）`,
+      )}
     </div>
   `;
 }
@@ -413,6 +453,28 @@ function renderOrganizationName(
   `;
 }
 
+function renderOrganizationTitleTag(
+  title: string,
+  onCopy: (label: string, value: string) => void,
+): TemplateResult | typeof nothing {
+  const trimmedTitle = title.trim();
+  if (!trimmedTitle) {
+    return nothing;
+  }
+
+  return html`
+    <button
+      type="button"
+      class="directory-card__inline-copy-btn"
+      title="役職をコピー"
+      aria-label=${`役職 ${trimmedTitle} をコピー`}
+      @click=${() => onCopy("役職", trimmedTitle)}
+    >
+      <wa-tag size="s">${trimmedTitle}</wa-tag>
+    </button>
+  `;
+}
+
 function renderOrganizationHeader(
   org: OrganizationRecord,
   callbacks: OrganizationCardCallbacks,
@@ -429,10 +491,64 @@ function renderOrganizationHeader(
     <div class="directory-card__header">
       <div class="directory-card__title-group">
         ${renderOrganizationName(org.department, callbacks.onCopy)}
-        ${org.title ? html`<wa-tag size="s">${org.title}</wa-tag>` : nothing}
+        ${renderOrganizationTitleTag(org.title, callbacks.onCopy)}
       </div>
       ${renderCardActions(onEdit, onDelete, onCopyRecord)}
     </div>
+  `;
+}
+
+function renderOrganizationPlace(
+  org: OrganizationRecord,
+  onCopy: (label: string, value: string) => void,
+): TemplateResult | typeof nothing {
+  const placeInfo = [org.location.trim(), org.extra.trim()]
+    .filter(Boolean)
+    .join(" / ");
+  if (!placeInfo) {
+    return nothing;
+  }
+
+  return html`
+    <button
+      type="button"
+      class="directory-card__place"
+      title="場所をコピー"
+      aria-label=${`場所 ${placeInfo} をコピー`}
+      @click=${() => onCopy("場所", placeInfo)}
+    >
+      <wa-icon
+        class="directory-card__place-icon"
+        name="location-dot-solid-full"
+      ></wa-icon>
+      <span>${placeInfo}</span>
+    </button>
+  `;
+}
+
+function renderOrganizationNotes(
+  notes: string,
+  onCopy: (label: string, value: string) => void,
+): TemplateResult | typeof nothing {
+  const trimmedNotes = notes.trim();
+  if (!trimmedNotes) {
+    return nothing;
+  }
+
+  return html`
+    <button
+      type="button"
+      class="directory-card__notes"
+      title="備考をコピー"
+      aria-label=${`備考 ${trimmedNotes} をコピー`}
+      @click=${() => onCopy("備考", trimmedNotes)}
+    >
+      <wa-icon
+        class="directory-card__notes-icon"
+        name="note-sticky-solid-full"
+      ></wa-icon>
+      <span class="directory-card__notes-text">${trimmedNotes}</span>
+    </button>
   `;
 }
 
@@ -445,27 +561,13 @@ export function renderOrganizationCard(
   callbacks: OrganizationCardCallbacks,
 ): TemplateResult {
   const orgKey = getOrganizationKey(org);
-  const placeInfo = [org.location, org.extra].filter(Boolean).join(" / ");
 
   return html`
     <article class="directory-card" data-org-key=${orgKey}>
       ${renderOrganizationHeader(org, callbacks)}
       ${renderOrganizationContacts(org, callbacks.onCopy)}
-      ${
-        placeInfo
-          ? html`
-              <div class="directory-card__place">
-                <wa-icon name="location-dot-solid-full"></wa-icon>
-                <span>${placeInfo}</span>
-              </div>
-            `
-          : nothing
-      }
-      ${
-        org.notes
-          ? html`<p class="directory-card__notes">${org.notes}</p>`
-          : nothing
-      }
+      ${renderOrganizationPlace(org, callbacks.onCopy)}
+      ${renderOrganizationNotes(org.notes, callbacks.onCopy)}
     </article>
   `;
 }
