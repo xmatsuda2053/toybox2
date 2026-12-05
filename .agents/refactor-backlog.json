@@ -6699,8 +6699,21 @@
     "test_file": "apps/stepnote/src/components/panes/task-pane.test.ts",
     "risk_level": "Low",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 171,
+      "completed_at": "2026-12-05T19:11:32+09:00",
+      "issue_number": 642,
+      "pr_number": 643,
+      "commit_hash": "b4cf3fc",
+      "regressions_detected": 0,
+      "tests_passed": 2968,
+      "metrics_after": {
+        "task_pane_lines": 557,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-229",
@@ -6719,8 +6732,21 @@
     "test_file": "packages/utils/src/extension/sidepanel-background.utils.test.ts",
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 172,
+      "completed_at": "2026-12-05T19:30:52+09:00",
+      "issue_number": 644,
+      "pr_number": 645,
+      "commit_hash": "f5d8814",
+      "regressions_detected": 0,
+      "tests_passed": 2985,
+      "metrics_after": {
+        "monorepo_ts_clones_20t": 280,
+        "monorepo_ts_clones_50t": 21,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-230",
@@ -6739,8 +6765,21 @@
     "test_file": null,
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 173,
+      "completed_at": "2026-12-05T19:30:52+09:00",
+      "issue_number": 644,
+      "pr_number": 645,
+      "commit_hash": "f5d8814",
+      "regressions_detected": 0,
+      "tests_passed": 2985,
+      "metrics_after": {
+        "monorepo_ts_clones_50t": 21,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-231",
@@ -6758,8 +6797,21 @@
     "test_file": "packages/components/src/datepicker-input/datepicker-input.test.ts",
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 174,
+      "completed_at": "2026-12-05T19:49:41+09:00",
+      "issue_number": 646,
+      "pr_number": 647,
+      "commit_hash": "0f026fc",
+      "regressions_detected": 0,
+      "tests_passed": 2988,
+      "metrics_after": {
+        "datepicker_input_lines": 1218,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-232",
@@ -6777,8 +6829,21 @@
     "test_file": "packages/components/src/markdown/editor-preview/markdown-editor-preview.test.ts",
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 175,
+      "completed_at": "2026-12-05T19:49:41+09:00",
+      "issue_number": 646,
+      "pr_number": 647,
+      "commit_hash": "0f026fc",
+      "regressions_detected": 0,
+      "tests_passed": 2988,
+      "metrics_after": {
+        "markdown_editor_preview_lines": 972,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-233",
@@ -6796,8 +6861,21 @@
     "test_file": null,
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 176,
+      "completed_at": "2026-12-05T20:16:08+09:00",
+      "issue_number": 648,
+      "pr_number": 649,
+      "commit_hash": "96445bb",
+      "regressions_detected": 0,
+      "tests_passed": 3013,
+      "metrics_after": {
+        "hubaddress_app_lines": 492,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-234",
@@ -6816,8 +6894,22 @@
     "test_file": null,
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 177,
+      "completed_at": "2026-12-05T20:16:08+09:00",
+      "issue_number": 648,
+      "pr_number": 649,
+      "commit_hash": "96445bb",
+      "regressions_detected": 0,
+      "tests_passed": 3013,
+      "metrics_after": {
+        "wareki_converter_utils_lines": 351,
+        "table_converter_utils_lines": 211,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-235",
@@ -6836,8 +6928,21 @@
     "test_file": null,
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 178,
+      "completed_at": "2026-12-05T20:16:08+09:00",
+      "issue_number": 648,
+      "pr_number": 649,
+      "commit_hash": "96445bb",
+      "regressions_detected": 0,
+      "tests_passed": 3013,
+      "metrics_after": {
+        "background_ts_lines": 204,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-236",
@@ -6856,8 +6961,22 @@
     "test_file": "apps/stepnote/src/components/panes/settings-tags-view.test.ts",
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 179,
+      "completed_at": "2026-12-05T20:33:37+09:00",
+      "issue_number": 650,
+      "pr_number": 651,
+      "commit_hash": "2e990a2",
+      "regressions_detected": 0,
+      "tests_passed": 3021,
+      "metrics_after": {
+        "settings_tags_view_lines": 395,
+        "settings_tag_sets_view_lines": 365,
+        "settings_templates_view_lines": 426,
+        "eslint_non_test_warnings": 0
+      }
+    }
   },
   {
     "id": "REF-237",
@@ -6876,8 +6995,21 @@
     "test_file": "apps/stepnote/src/components/issues/issues-view.test.ts",
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 180,
+      "completed_at": "2026-12-05T20:33:37+09:00",
+      "issue_number": 650,
+      "pr_number": 651,
+      "commit_hash": "2e990a2",
+      "regressions_detected": 0,
+      "tests_passed": 3021,
+      "metrics_after": {
+        "monorepo_ts_clones_20t": 280,
+        "eslint_non_test_warnings": 0,
+        "monorepo_tests_passed_phase7": 3031
+      }
+    }
   },
   {
     "id": "REF-238",
@@ -6894,7 +7026,22 @@
     "test_file": null,
     "risk_level": "Medium",
     "feasibility": "High",
-    "status": "pending",
-    "execution": null
+    "status": "completed",
+    "execution": {
+      "completed_order": 181,
+      "completed_at": "2026-12-05T20:47:45+09:00",
+      "issue_number": 652,
+      "pr_number": 653,
+      "commit_hash": "75ddf59",
+      "regressions_detected": 0,
+      "tests_passed": 3031,
+      "metrics_after": {
+        "task_table_pane_templates_lines": 22,
+        "task_tag_bar_lines": 383,
+        "navigation_quick_access_lines": 153,
+        "eslint_non_test_warnings": 0,
+        "stepnote_build_size_kb": 2423.26
+      }
+    }
   }
 ]
