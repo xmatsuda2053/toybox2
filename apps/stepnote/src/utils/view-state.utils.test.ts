@@ -7,7 +7,10 @@ import {
   extractSearchQuery,
   selectNotesViewItem,
 } from "./view-state.utils.js";
-import type { MarkdownDisplayMode, SearchInputEventDetail } from "@shared/components";
+import type {
+  MarkdownDisplayMode,
+  SearchInputEventDetail,
+} from "@shared/components";
 
 /**
  * テスト仕様一覧:
@@ -278,6 +281,23 @@ describe("view-state.utils", () => {
 
       expect(mockRoot.querySelector).toHaveBeenCalledWith("notes-view");
       expect(handleSelectNote).toHaveBeenCalledWith(42);
+    });
+
+    it("セレクタ引数指定時はそのセレクタで notes-view を検索し、handleSelectNote を呼び出すこと", async () => {
+      const handleSelectNote = vi.fn();
+      const mockRoot = {
+        querySelector: vi.fn().mockReturnValue({
+          isConnected: false,
+          handleSelectNote,
+        }),
+      };
+
+      await selectNotesViewItem(mockRoot, 77, ".task-pane__scratch-view");
+
+      expect(mockRoot.querySelector).toHaveBeenCalledWith(
+        ".task-pane__scratch-view",
+      );
+      expect(handleSelectNote).toHaveBeenCalledWith(77);
     });
 
     it("notes-view が存在しない場合や renderRoot が null の場合はエラーなく完了すること", async () => {

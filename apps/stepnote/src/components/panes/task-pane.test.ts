@@ -33,18 +33,19 @@ import { TaskPane } from "./task-pane.js";
  *    - 2-14. ステータス変更ドロップダウン内の wa-dropdown-item に不要な @click ハンドラーが存在せず、親の wa-select イベントで一元処理されること
  *
  * 3. タブ領域（wa-tab-group）の描画
- *    - 3-1. wa-tab-group 内に Summary, Issues, Notes, Property の順で4つのタブが存在すること
+ *    - 3-1. wa-tab-group 内に Summary, Issues, Notes, Property, Scratch の順で5つのタブが存在し、Scratch タブに区切り線用クラス（task-pane__tab--scratch）が付与されていること
  *    - 3-2. summary パネル内に task-summary コンポーネントがレンダリングされること
  *    - 3-3. issues パネル内に issues-view コンポーネントがレンダリングされ、theme が伝播されること
- *    - 3-4. notes パネル内に notes-view コンポーネントがレンダリングされ、theme が伝播されること
+ *    - 3-4. notes パネル内に notes-view（.task-pane__notes-view）コンポーネントがレンダリングされ、theme が伝播されること
  *    - 3-5. property パネル内に task-property コンポーネントがレンダリングされること
- *    - 3-6. wa-tab-group に active 属性がバインドされ、現在の activeTab（初期値 'summary'）と連動していること
- *    - 3-7. handleTabShow 呼び出しにより activeTab プロパティが更新されること
- *    - 3-8. handleTabShow 呼び出し時に、子コンポーネント（issues-view, notes-view 等）の resetModesToPreview が呼び出されること
- *    - 3-9. 無効なタブ名（子孫コンポーネントのタブID等）で handleTabShow が呼び出された場合、activeTab が更新されず、子コンポーネントの resetModesToPreview も呼び出されないこと
- *    - 3-10. issuesController.state 内に期限ステータスを持つ未完了Issueが存在する場合、Issuesタブ内に期限アイコン（.task-pane__tab-due-icon）および修飾子クラスが表示されること
- *    - 3-11. 親タスクが切り替わった場合（willUpdate で taskId 変更時）、activeTab が 'summary' に初期化されること
- *    - 3-12. 同一タスクの再描画（taskId 変更なし）の場合、現在の activeTab が維持されること
+ *    - 3-6. scratch パネル内に notes-view（.task-pane__scratch-view）コンポーネントがレンダリングされ、theme, showTabId=false, jumpTagType='scratch', scratchController がバインドされること
+ *    - 3-7. wa-tab-group に active 属性がバインドされ、現在の activeTab（初期値 'summary'）と連動していること
+ *    - 3-8. handleTabShow 呼び出しにより activeTab プロパティが更新されること（'scratch' を含む）
+ *    - 3-9. handleTabShow 呼び出し時に、切り替え先の子コンポーネント（issues-view, .task-pane__notes-view, .task-pane__scratch-view）の resetModesToPreview が独立して呼び出されること
+ *    - 3-10. 無効なタブ名（子孫コンポーネントのタブID等）で handleTabShow が呼び出された場合、activeTab が更新されず、子コンポーネントの resetModesToPreview も呼び出されないこと
+ *    - 3-11. issuesController.state 内に期限ステータスを持つ未完了Issueが存在する場合、Issuesタブ内に期限アイコン（.task-pane__tab-due-icon）および修飾子クラスが表示されること
+ *    - 3-12. 親タスクが切り替わった場合（willUpdate で taskId 変更時）、activeTab が 'summary' に初期化されること
+ *    - 3-13. 同一タスクの再描画（taskId 変更なし）の場合、現在の activeTab が維持されること
  *
  * 4. コントローラー購読（Context連携）
  *    - 4-1. taskController 設定時に controller.subscribe が呼び出されること
@@ -66,6 +67,12 @@ import { TaskPane } from "./task-pane.js";
  *    - 5-13. task-pane.scss において .task-pane__tab-panel[active] の padding-top が 0 であり、::part(base) に padding-top が指定されていることで、スクロール時のヘッダー上部余白とコンテンツ漏れが防止されていること
  *    - 5-14. テンプレートおよびSCSSから旧クラス名（pane-task*）が完全に排除されていること
  *    - 5-15. task-pane.scss において .task-pane__btn-copy-tag が定義され、flex-center および theme-transition が適用されていること
+ *    - 5-16. task-pane.scss において Property と Scratch タブの区切り線（.task-pane__tab--scratch::before）が定義され、CSSトークン（--wa-color-surface-border）とテーマ切替トランジションが適用されていること
+ *
+ * 6. タブ切り替えおよびIDナビゲーション（navigateToIssue / navigateToNote / navigateToScratch）
+ *    - 6-1. navigateToIssue(issueId) 実行時に activeTab が issues に切り替わり、issues-view の該当Issueが展開されること
+ *    - 6-2. navigateToNote(noteId) 実行時に activeTab が notes に切り替わり、.task-pane__notes-view の該当Noteが選択されること
+ *    - 6-3. navigateToScratch(scratchId) 実行時に activeTab が scratch に切り替わり、wa-tab-group.show('scratch') および .task-pane__scratch-view の該当Scratchが選択されること
  *
  * 8. 集中モード時のタスク名表示
  *    - 8-1. layoutUIController.state.isZenMode が true のとき、.task-pane__title--zen が付与され、タスク名（.task-pane__title-name）と ID（.task-pane__title-id: "#101"）が表示され、"TASK #101" は表示されないこと
@@ -323,21 +330,26 @@ describe("TaskPane Component", () => {
   });
 
   describe("3. タブ領域（wa-tab-group）の描画", () => {
-    it("3-1. wa-tab-group 内に Summary, Issues, Notes, Property の順で4つのタブが存在すること", () => {
+    it("3-1. wa-tab-group 内に Summary, Issues, Notes, Property, Scratch の順で5つのタブが存在し、Scratch タブに区切り線用クラスが付与されていること", () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain("wa-tab-group");
       const summaryIdx = htmlStr.indexOf('panel="summary"');
       const issuesIdx = htmlStr.indexOf('panel="issues"');
       const notesIdx = htmlStr.indexOf('panel="notes"');
       const propertyIdx = htmlStr.indexOf('panel="property"');
+      const scratchIdx = htmlStr.indexOf('panel="scratch"');
       expect(summaryIdx).toBeGreaterThan(-1);
       expect(issuesIdx).toBeGreaterThan(summaryIdx);
       expect(notesIdx).toBeGreaterThan(issuesIdx);
       expect(propertyIdx).toBeGreaterThan(notesIdx);
+      expect(scratchIdx).toBeGreaterThan(propertyIdx);
       expect(htmlStr).toContain(">Summary</wa-tab>");
       expect(htmlStr).toContain(">Issues");
       expect(htmlStr).toContain(">Notes</wa-tab>");
       expect(htmlStr).toContain(">Property</wa-tab>");
+      expect(htmlStr).toMatch(
+        /<wa-tab[^>]*class="[^"]*\btask-pane__tab--scratch\b[^"]*"[^>]*panel="scratch"[^>]*>\s*Scratch\s*<\/wa-tab\s*>/,
+      );
     });
 
     it("3-2. summary パネル内に task-summary コンポーネントがレンダリングされること", () => {
@@ -354,12 +366,13 @@ describe("TaskPane Component", () => {
       expect(htmlStr).toMatch(/<issues-view[^>]*\.theme=["']?dark["']?/);
     });
 
-    it("3-4. notes パネル内に notes-view コンポーネントがレンダリングされ、theme が伝播されること", () => {
+    it("3-4. notes パネル内に notes-view（.task-pane__notes-view）コンポーネントがレンダリングされ、theme が伝播されること", () => {
       element.theme = "dark";
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain('<wa-tab-panel name="notes"');
-      expect(htmlStr).toContain("<notes-view");
-      expect(htmlStr).toMatch(/<notes-view[^>]*\.theme=["']?dark["']?/);
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="notes"[\s\S]*?<notes-view[^>]*class="[^"]*\btask-pane__notes-view\b[^"]*"[^>]*\.theme=["']?dark["']?/,
+      );
     });
 
     it("3-5. property パネル内に task-property コンポーネントがレンダリングされること", () => {
@@ -368,7 +381,35 @@ describe("TaskPane Component", () => {
       expect(htmlStr).toContain("task-property");
     });
 
-    it("3-6. wa-tab-group に active 属性がバインドされ、現在の activeTab（初期値 'summary'）と連動していること", () => {
+    it("3-6. scratch パネル内に notes-view（.task-pane__scratch-view）コンポーネントがレンダリングされ、theme, showTabId=false, jumpTagType='scratch', scratchController がバインドされること", () => {
+      element.theme = "dark";
+      const mockScratchController = { state: [], subscribe: vi.fn() };
+      (element as unknown as { scratchController: unknown }).scratchController =
+        mockScratchController;
+
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain('<wa-tab-panel name="scratch"');
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="scratch"[\s\S]*?<notes-view[^>]*class="[^"]*\btask-pane__scratch-view\b[^"]*"/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="scratch"[\s\S]*?<notes-view[^>]*\.theme=["']?dark["']?/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="scratch"[\s\S]*?<notes-view[^>]*data-theme=["']?dark["']?/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="scratch"[\s\S]*?<notes-view[^>]*\.showTabId=["']?false["']?/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="scratch"[\s\S]*?<notes-view[^>]*\.jumpTagType=["']?scratch["']?/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tab-panel name="scratch"[\s\S]*?<notes-view[^>]*\.controller=/,
+      );
+    });
+
+    it("3-7. wa-tab-group に active 属性がバインドされ、現在の activeTab（初期値 'summary'）と連動していること", () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toMatch(/<wa-tab-group[^>]*\bactive=["']?summary["']?/);
 
@@ -377,7 +418,7 @@ describe("TaskPane Component", () => {
       expect(notesHtml).toMatch(/<wa-tab-group[^>]*\bactive=["']?notes["']?/);
     });
 
-    it("3-7. handleTabShow 呼び出しにより activeTab プロパティが更新されること", () => {
+    it("3-8. handleTabShow 呼び出しにより activeTab プロパティが更新されること", () => {
       element.handleTabShow(
         new CustomEvent("wa-tab-show", { detail: { name: "notes" } }),
       );
@@ -387,18 +428,26 @@ describe("TaskPane Component", () => {
         new CustomEvent("wa-tab-show", { detail: { name: "property" } }),
       );
       expect(element.activeTab).toBe("property");
+
+      element.handleTabShow(
+        new CustomEvent("wa-tab-show", { detail: { name: "scratch" } }),
+      );
+      expect(element.activeTab).toBe("scratch");
     });
 
-    it("3-8. handleTabShow 呼び出し時に、子コンポーネント（issues-view, notes-view 等）の resetModesToPreview が呼び出されること", () => {
+    it("3-9. handleTabShow 呼び出し時に、切り替え先の子コンポーネント（issues-view, .task-pane__notes-view, .task-pane__scratch-view）の resetModesToPreview が独立して呼び出されること", () => {
       const resetIssuesSpy = vi.fn();
       const resetNotesSpy = vi.fn();
+      const resetScratchSpy = vi.fn();
       const mockIssuesView = { resetModesToPreview: resetIssuesSpy };
       const mockNotesView = { resetModesToPreview: resetNotesSpy };
+      const mockScratchView = { resetModesToPreview: resetScratchSpy };
       Object.defineProperty(element, "renderRoot", {
         value: {
           querySelector: vi.fn((sel: string) => {
             if (sel === "issues-view") return mockIssuesView;
-            if (sel === "notes-view") return mockNotesView;
+            if (sel === ".task-pane__notes-view") return mockNotesView;
+            if (sel === ".task-pane__scratch-view") return mockScratchView;
             return null;
           }),
         },
@@ -414,18 +463,28 @@ describe("TaskPane Component", () => {
         new CustomEvent("wa-tab-show", { detail: { name: "notes" } }),
       );
       expect(resetNotesSpy).toHaveBeenCalledTimes(1);
+      expect(resetScratchSpy).not.toHaveBeenCalled();
+
+      element.handleTabShow(
+        new CustomEvent("wa-tab-show", { detail: { name: "scratch" } }),
+      );
+      expect(resetScratchSpy).toHaveBeenCalledTimes(1);
+      expect(resetNotesSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("3-9. 無効なタブ名（子孫コンポーネントのタブID等）で handleTabShow が呼び出された場合、activeTab が更新されず、子コンポーネントの resetModesToPreview も呼び出されないこと", () => {
+    it("3-10. 無効なタブ名（子孫コンポーネントのタブID等）で handleTabShow が呼び出された場合、activeTab が更新されず、子コンポーネントの resetModesToPreview も呼び出されないこと", () => {
       const resetIssuesSpy = vi.fn();
       const resetNotesSpy = vi.fn();
+      const resetScratchSpy = vi.fn();
       const mockIssuesView = { resetModesToPreview: resetIssuesSpy };
       const mockNotesView = { resetModesToPreview: resetNotesSpy };
+      const mockScratchView = { resetModesToPreview: resetScratchSpy };
       Object.defineProperty(element, "renderRoot", {
         value: {
           querySelector: vi.fn((sel: string) => {
             if (sel === "issues-view") return mockIssuesView;
-            if (sel === "notes-view") return mockNotesView;
+            if (sel === ".task-pane__notes-view") return mockNotesView;
+            if (sel === ".task-pane__scratch-view") return mockScratchView;
             return null;
           }),
         },
@@ -443,6 +502,7 @@ describe("TaskPane Component", () => {
       expect(element.activeTab).toBe("summary");
       expect(resetIssuesSpy).not.toHaveBeenCalled();
       expect(resetNotesSpy).not.toHaveBeenCalled();
+      expect(resetScratchSpy).not.toHaveBeenCalled();
     });
 
     it("3-10. issuesController.state 内に期限ステータスを持つ未完了Issueが存在する場合、Issuesタブ内に期限アイコンおよび修飾子クラスが表示されること", () => {
@@ -706,9 +766,22 @@ describe("TaskPane Component", () => {
         /\.task-pane__btn-copy-tag[\s\S]*?@include theme-transition;/,
       );
     });
+
+    it("5-16. task-pane.scss において Property と Scratch タブの区切り線（.task-pane__tab--scratch::before）が定義され、CSSトークン（--wa-color-surface-border）とテーマ切替トランジションが適用されていること", () => {
+      const content = fs.readFileSync(scssPath, "utf-8");
+      expect(content).toMatch(/\.task-pane__tab--scratch\s*\{/);
+      expect(content).toMatch(/&::before\s*\{/);
+      const compiledCss = sass.compile(scssPath).css;
+      expect(compiledCss).toMatch(
+        /\.task-pane__tab--scratch::before\s*\{[^}]*background-color:\s*var\(--wa-color-surface-border\);/,
+      );
+      expect(compiledCss).toMatch(
+        /\.task-pane__tab--scratch::before\s*\{[^}]*transition:/,
+      );
+    });
   });
 
-  describe("6. タブ切り替えおよびIDナビゲーション（navigateToIssue / navigateToNote）", () => {
+  describe("6. タブ切り替えおよびIDナビゲーション（navigateToIssue / navigateToNote / navigateToScratch）", () => {
     it("6-1. navigateToIssue(issueId) 実行時に activeTab が issues に切り替わり、issues-view の該当Issueが展開されること", async () => {
       element.activeTab = "summary";
       const mockIssuesView = {
@@ -730,9 +803,13 @@ describe("TaskPane Component", () => {
       expect(mockIssuesView.expandIssue).toHaveBeenCalledWith(42);
     });
 
-    it("6-2. navigateToNote(noteId) 実行時に activeTab が notes に切り替わり、notes-view の該当Noteが選択されること", async () => {
+    it("6-2. navigateToNote(noteId) 実行時に activeTab が notes に切り替わり、.task-pane__notes-view の該当Noteが選択されること", async () => {
       element.activeTab = "summary";
       const mockNotesView = {
+        handleSelectNote: vi.fn(),
+        resetModesToPreview: vi.fn(),
+      };
+      const mockScratchView = {
         handleSelectNote: vi.fn(),
         resetModesToPreview: vi.fn(),
       };
@@ -740,7 +817,8 @@ describe("TaskPane Component", () => {
         configurable: true,
         value: {
           querySelector: vi.fn().mockImplementation((sel: string) => {
-            if (sel === "notes-view") return mockNotesView;
+            if (sel === ".task-pane__notes-view") return mockNotesView;
+            if (sel === ".task-pane__scratch-view") return mockScratchView;
             return null;
           }),
         },
@@ -749,6 +827,40 @@ describe("TaskPane Component", () => {
       await element.navigateToNote(99);
       expect(element.activeTab).toBe("notes");
       expect(mockNotesView.handleSelectNote).toHaveBeenCalledWith(99);
+      expect(mockScratchView.handleSelectNote).not.toHaveBeenCalled();
+    });
+
+    it("6-3. navigateToScratch(scratchId) 実行時に activeTab が scratch に切り替わり、wa-tab-group.show('scratch') および .task-pane__scratch-view の該当Scratchが選択されること", async () => {
+      element.activeTab = "summary";
+      const showSpy = vi.fn();
+      const mockNotesView = {
+        handleSelectNote: vi.fn(),
+      };
+      const mockScratchView = {
+        handleSelectNote: vi.fn(),
+      };
+      Object.defineProperty(element, "renderRoot", {
+        configurable: true,
+        value: {
+          querySelector: vi.fn().mockImplementation((sel: string) => {
+            if (sel === "wa-tab-group") return { show: showSpy };
+            if (sel === ".task-pane__notes-view") return mockNotesView;
+            if (sel === ".task-pane__scratch-view") return mockScratchView;
+            return null;
+          }),
+        },
+      });
+
+      await (
+        element as unknown as {
+          navigateToScratch: (id: number) => Promise<void>;
+        }
+      ).navigateToScratch(77);
+
+      expect(element.activeTab).toBe("scratch");
+      expect(showSpy).toHaveBeenCalledWith("scratch");
+      expect(mockScratchView.handleSelectNote).toHaveBeenCalledWith(77);
+      expect(mockNotesView.handleSelectNote).not.toHaveBeenCalled();
     });
   });
 
@@ -841,7 +953,7 @@ describe("TaskPane Component", () => {
       expect(htmlStr).not.toContain("TASK #101");
     });
 
-    it("8-2. isZenMode が true のとき、Summary 以外のタブ（Issues / Notes / Property）を表示していてもヘッダーにタスク名と ID が表示されること", () => {
+    it("8-2. isZenMode が true のとき、Summary 以外のタブ（Issues / Notes / Property / Scratch）を表示していてもヘッダーにタスク名と ID が表示されること", () => {
       (
         element as unknown as { layoutUIController: unknown }
       ).layoutUIController = {
@@ -849,7 +961,7 @@ describe("TaskPane Component", () => {
         subscribe: vi.fn().mockReturnValue(vi.fn()),
       };
 
-      for (const tab of ["issues", "notes", "property"] as const) {
+      for (const tab of ["issues", "notes", "property", "scratch"] as const) {
         element.activeTab = tab;
         const htmlStr = flattenTemplate(element.render());
         expect(htmlStr).toContain("task-pane__title--zen");

@@ -1,4 +1,7 @@
-import type { MarkdownDisplayMode, SearchInputEventDetail } from "@shared/components";
+import type {
+  MarkdownDisplayMode,
+  SearchInputEventDetail,
+} from "@shared/components";
 
 /**
  * キー単位でタイマーを管理し、デバウンス実行およびクリーンアップを行うマネージャー
@@ -234,8 +237,9 @@ export function extractSearchQuery(
 export async function selectNotesViewItem(
   renderRoot: Pick<ParentNode, "querySelector"> | null | undefined,
   noteId: number,
+  selector: string = "notes-view",
 ): Promise<void> {
-  const notesView = renderRoot?.querySelector("notes-view") as
+  const notesView = renderRoot?.querySelector(selector) as
     | (HTMLElement & {
         handleSelectNote?: (id: number) => void;
         updateComplete?: Promise<unknown>;

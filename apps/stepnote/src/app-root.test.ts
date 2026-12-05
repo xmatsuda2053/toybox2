@@ -138,7 +138,7 @@ import { AppRoot } from "./app-root.js";
  *    - [x] 15-5. type='scratch' の id-jump イベントをスクラッチモード中に受信した際、スクラッチモードを維持したまま scratch-pane.navigateToScratch が呼び出されること
  *    - [x] 15-6. type='scratch' の id-jump イベントを設定モード中（またはタスク未選択時）に受信した際、スクラッチモードへ切り替わり scratch-pane.navigateToScratch が呼び出されること
  *    - [x] 15-7. 存在しない Scratch ID で type='scratch' の id-jump イベントを受信した際、スクラッチモードへ切り替わらず navigateToScratch も呼び出されないこと
- *    - [x] 15-8. 通常画面（タスク選択中）で type='scratch' の id-jump イベントを受信した際、全画面スクラッチモードへ切り替えず Journal ペインを展開して journal-pane.navigateToScratch が呼び出されること
+ *    - [x] 15-8. 通常画面（タスク選択中）で type='scratch' の id-jump イベントを受信した際、全画面スクラッチモードへ切り替えず Journal ペインも開かずに task-pane.navigateToScratch が呼び出されること
  */
 
 /**
@@ -1267,7 +1267,7 @@ describe("AppRoot Controller 状態連携仕様", () => {
       expect(mockScratchPane.navigateToScratch).not.toHaveBeenCalled();
     });
 
-    it("15-8. 通常画面（タスク選択中）で type='scratch' の id-jump イベントを受信した際、全画面スクラッチモードへ切り替えず Journal ペインを展開して journal-pane の navigateToScratch が呼び出されること", async () => {
+    it("15-8. 通常画面（タスク選択中）で type='scratch' の id-jump イベントを受信した際、全画面スクラッチモードへ切り替えず Journal ペインも開かずに task-pane の navigateToScratch が呼び出されること", async () => {
       appRoot.layoutUIController.resetToHome();
       appRoot.layoutUIController.setJournalAreaOpen(false);
       const taskStateSpy = vi
@@ -1284,7 +1284,7 @@ describe("AppRoot Controller 状態連携仕様", () => {
           bookmark: false,
           selected: true,
         });
-      const mockJournalPane = {
+      const mockTaskPane = {
         navigateToScratch: vi.fn().mockResolvedValue(undefined),
       };
       const mockScratchPane = {
@@ -1294,7 +1294,7 @@ describe("AppRoot Controller 状態連携仕様", () => {
         configurable: true,
         value: {
           querySelector: vi.fn().mockImplementation((sel: string) => {
-            if (sel === "journal-pane") return mockJournalPane;
+            if (sel === "task-pane") return mockTaskPane;
             if (sel === "scratch-pane") return mockScratchPane;
             return null;
           }),
@@ -1318,8 +1318,8 @@ describe("AppRoot Controller 状態連携仕様", () => {
         await new Promise((r) => setTimeout(r, 0));
 
         expect(appRoot.layoutUIController.state.isScratchMode).toBe(false);
-        expect(appRoot.layoutUIController.state.isJournalAreaOpen).toBe(true);
-        expect(mockJournalPane.navigateToScratch).toHaveBeenCalledWith(70);
+        expect(appRoot.layoutUIController.state.isJournalAreaOpen).toBe(false);
+        expect(mockTaskPane.navigateToScratch).toHaveBeenCalledWith(70);
         expect(mockScratchPane.navigateToScratch).not.toHaveBeenCalled();
       } finally {
         taskStateSpy.mockRestore();

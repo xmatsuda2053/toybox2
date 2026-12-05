@@ -27,6 +27,7 @@ export interface IdJumpCoordinatorDeps {
     isSettingsMode: boolean;
     isJournalAreaOpen: boolean;
     viewMode?: AppViewMode;
+    isListDetailOpen?: boolean;
   };
   setScratchMode: (isOpen: boolean) => void;
   setSettingsMode: (isOpen: boolean) => void;
@@ -68,17 +69,14 @@ export async function selectAndShowTask(
   return true;
 }
 
-async function navigateToJournalScratch(
+async function navigateToTaskScratch(
   deps: IdJumpCoordinatorDeps,
   scratchId: number,
 ): Promise<void> {
-  if (!deps.getLayoutState().isJournalAreaOpen) {
-    deps.setJournalAreaOpen(true);
-  }
   await deps.waitForUpdate();
 
-  const journalPane = deps.queryPane<ScratchPaneHandle>("journal-pane");
-  await journalPane?.navigateToScratch?.(scratchId);
+  const taskPane = deps.queryPane<ScratchPaneHandle>("task-pane");
+  await taskPane?.navigateToScratch?.(scratchId);
 }
 
 async function navigateToScratchPane(
@@ -101,12 +99,17 @@ async function handleScratchJump(
   const scratch = await deps.getScratchById(scratchId);
   if (!scratch) return;
 
-  const { isScratchMode, isSettingsMode } = deps.getLayoutState();
-  const canUseJournalPane =
-    !isScratchMode && !isSettingsMode && deps.hasSelectedTask();
+  const { isScratchMode, isSettingsMode, viewMode, isListDetailOpen } =
+    deps.getLayoutState();
+  const isTaskPaneVisible = viewMode !== "list" || Boolean(isListDetailOpen);
+  const canUseTaskPane =
+    !isScratchMode &&
+    !isSettingsMode &&
+    deps.hasSelectedTask() &&
+    isTaskPaneVisible;
 
-  if (canUseJournalPane) {
-    await navigateToJournalScratch(deps, scratchId);
+  if (canUseTaskPane) {
+    await navigateToTaskScratch(deps, scratchId);
     return;
   }
 

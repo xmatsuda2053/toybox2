@@ -18,6 +18,7 @@ import {
   WithLayoutUIController,
   WithTaskController,
   WithIssuesController,
+  WithScratchController,
 } from "@/utils/controller-consumers.mixin.js";
 import { getIssuesDueStatus } from "@/utils/task-due.utils.js";
 import { selectNotesViewItem } from "@/utils/view-state.utils.js";
@@ -32,16 +33,33 @@ import styles from "./task-pane.scss?inline";
  * タスクエリア（第4ペイン）コンテナコンポーネント (TaskPane)
  *
  * 画面第4ペインを担当し、タスクの基本ヘッダー（ID、ステータス、IDコピー）および
- * 4つのタブ（Summary, Issues, Notes, Property）のコンテナを提供する。
+ * 5つのタブ（Summary, Issues, Notes, Property, Scratch）のコンテナを提供する。
  *
  * @export
  * @class TaskPane
- * @extends {WithIssuesController(WithTaskController(SubscriberElement))}
+ * @extends {WithScratchController(WithLayoutUIController(WithIssuesController(WithTaskController(SubscriberElement))))}
  */
 @customElement("task-pane")
-export class TaskPane extends WithLayoutUIController(
-  WithIssuesController(WithTaskController(SubscriberElement)),
+export class TaskPane extends WithScratchController(
+  WithLayoutUIController(
+    WithIssuesController(WithTaskController(SubscriberElement)),
+  ),
 ) {
+  private static readonly VALID_TABS = new Set([
+    "summary",
+    "issues",
+    "notes",
+    "property",
+    "scratch",
+  ]);
+
+  private static readonly TAB_PREVIEW_RESET_SELECTORS: Readonly<
+    Record<string, string>
+  > = {
+    issues: "issues-view",
+    notes: ".task-pane__notes-view",
+    scratch: ".task-pane__scratch-view",
+  };
   public static styles = unsafeCSS(styles);
 
   /**
@@ -162,24 +180,35 @@ export class TaskPane extends WithLayoutUIController(
    */
   public handleTabShow = (e: CustomEvent<{ name: string }>): void => {
     const tabName = e.detail?.name;
-    if (
-      tabName !== "summary" &&
-      tabName !== "issues" &&
-      tabName !== "notes" &&
-      tabName !== "property"
-    ) {
+    if (!tabName || !TaskPane.VALID_TABS.has(tabName)) {
       return;
     }
 
     this.activeTab = tabName;
-    if (tabName === "issues" || tabName === "notes") {
-      const targetSelector =
-        tabName === "issues" ? "issues-view" : "notes-view";
-      const targetView = this.renderRoot?.querySelector(targetSelector) as
-        (HTMLElement & { resetModesToPreview?: () => void }) | null;
-      targetView?.resetModesToPreview?.();
+    const targetSelector = TaskPane.TAB_PREVIEW_RESET_SELECTORS[tabName];
+    if (!targetSelector) {
+      return;
     }
+
+    const targetView = this.renderRoot?.querySelector(targetSelector) as
+      (HTMLElement & { resetModesToPreview?: () => void }) | null;
+    targetView?.resetModesToPreview?.();
   };
+
+  private async navigateToNotesTabItem(
+    tabName: "notes" | "scratch",
+    selector: string,
+    itemId: number,
+  ): Promise<void> {
+    this.activeTab = tabName;
+    const tabGroup = this.renderRoot?.querySelector("wa-tab-group") as
+      (HTMLElement & { show?: (name: string) => void }) | null;
+    tabGroup?.show?.(tabName);
+    if (this.isConnected) {
+      await this.updateComplete;
+    }
+    await selectNotesViewItem(this.renderRoot, itemId, selector);
+  }
 
   /**
    * 指定した Issue へ切り替えて展開表示する
@@ -208,14 +237,22 @@ export class TaskPane extends WithLayoutUIController(
    * 指定した Note へ切り替えて選択表示する
    */
   public navigateToNote = async (noteId: number): Promise<void> => {
-    this.activeTab = "notes";
-    const tabGroup = this.renderRoot?.querySelector("wa-tab-group") as
-      (HTMLElement & { show?: (name: string) => void }) | null;
-    tabGroup?.show?.("notes");
-    if (this.isConnected) {
-      await this.updateComplete;
-    }
-    await selectNotesViewItem(this.renderRoot, noteId);
+    await this.navigateToNotesTabItem(
+      "notes",
+      ".task-pane__notes-view",
+      noteId,
+    );
+  };
+
+  /**
+   * 指定した Scratch ノートへ切り替えて選択表示する
+   */
+  public navigateToScratch = async (scratchId: number): Promise<void> => {
+    await this.navigateToNotesTabItem(
+      "scratch",
+      ".task-pane__scratch-view",
+      scratchId,
+    );
   };
 
   /**
@@ -485,6 +522,52 @@ export class TaskPane extends WithLayoutUIController(
   }
 
   /**
+   * Scratch パネルの描画
+   */
+  private renderScratchPanel(): HTMLTemplateResult {
+    return html`
+      <wa-tab-panel name="scratch" class="task-pane__tab-panel">
+        <notes-view
+          class="task-pane__scratch-view"
+          .theme=${this.theme}
+          data-theme=${this.theme}
+          .showTabId=${false}
+          .jumpTagType=${"scratch"}
+          .controller=${this.scratchController}
+        ></notes-view>
+      </wa-tab-panel>
+    `;
+  }
+
+  /**
+   * タブ領域内のパネル群の描画
+   */
+  private renderTabPanels(): HTMLTemplateResult {
+    return html`
+      <wa-tab-panel name="summary" class="task-pane__tab-panel">
+        <task-summary .theme=${this.theme}></task-summary>
+      </wa-tab-panel>
+
+      <wa-tab-panel name="issues" class="task-pane__tab-panel">
+        <issues-view .theme=${this.theme}></issues-view>
+      </wa-tab-panel>
+
+      <wa-tab-panel name="notes" class="task-pane__tab-panel">
+        <notes-view
+          class="task-pane__notes-view"
+          .theme=${this.theme}
+        ></notes-view>
+      </wa-tab-panel>
+
+      <wa-tab-panel name="property" class="task-pane__tab-panel">
+        <task-property .theme=${this.theme}></task-property>
+      </wa-tab-panel>
+
+      ${this.renderScratchPanel()}
+    `;
+  }
+
+  /**
    * タブ領域の描画
    */
   private renderTabGroup(): HTMLTemplateResult {
@@ -512,22 +595,11 @@ export class TaskPane extends WithLayoutUIController(
         >
         <wa-tab slot="nav" panel="notes">Notes</wa-tab>
         <wa-tab slot="nav" panel="property">Property</wa-tab>
+        <wa-tab class="task-pane__tab--scratch" slot="nav" panel="scratch"
+          >Scratch</wa-tab
+        >
 
-        <wa-tab-panel name="summary" class="task-pane__tab-panel">
-          <task-summary .theme=${this.theme}></task-summary>
-        </wa-tab-panel>
-
-        <wa-tab-panel name="issues" class="task-pane__tab-panel">
-          <issues-view .theme=${this.theme}></issues-view>
-        </wa-tab-panel>
-
-        <wa-tab-panel name="notes" class="task-pane__tab-panel">
-          <notes-view .theme=${this.theme}></notes-view>
-        </wa-tab-panel>
-
-        <wa-tab-panel name="property" class="task-pane__tab-panel">
-          <task-property .theme=${this.theme}></task-property>
-        </wa-tab-panel>
+        ${this.renderTabPanels()}
       </wa-tab-group>
     `;
   }

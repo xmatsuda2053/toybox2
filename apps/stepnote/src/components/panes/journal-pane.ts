@@ -11,26 +11,22 @@ import {
   SubscriberElement,
   WithTaskController,
   WithLayoutUIController,
-  WithScratchController,
 } from "@/utils/controller-consumers.mixin.js";
-import { selectNotesViewItem } from "@/utils/view-state.utils.js";
 import "@/components/logs/logs-view.js";
-import "@/components/notes/notes-view.js";
 import styles from "./journal-pane.scss?inline";
 
 /**
  * ジャーナルエリア（第5ペイン）コンテナコンポーネント (JournalPane)
  *
- * 画面第5ペインを担当し、作業記録（Logs）およびアプリ共通メモ（Scratch）の
- * タブコンテナを提供する。
+ * 画面第5ペインを担当し、作業記録（Logs）のタブコンテナを提供する。
  *
  * @export
  * @class JournalPane
- * @extends {WithScratchController(WithLayoutUIController(WithTaskController(SubscriberElement)))}
+ * @extends {WithLayoutUIController(WithTaskController(SubscriberElement))}
  */
 @customElement("journal-pane")
-export class JournalPane extends WithScratchController(
-  WithLayoutUIController(WithTaskController(SubscriberElement)),
+export class JournalPane extends WithLayoutUIController(
+  WithTaskController(SubscriberElement),
 ) {
   public static styles = unsafeCSS(styles);
 
@@ -82,14 +78,12 @@ export class JournalPane extends WithScratchController(
    */
   public handleTabShow = (e: CustomEvent<{ name: string }>): void => {
     const tabName = e.detail?.name;
-    if (tabName !== "logs" && tabName !== "scratch") {
+    if (tabName !== "logs") {
       return;
     }
     this.activeTab = tabName;
-    const targetTag = tabName === "logs" ? "logs-view" : "notes-view";
-    const targetEl = this.renderRoot?.querySelector(targetTag) as
-      | (HTMLElement & { resetModesToPreview?: () => void })
-      | null;
+    const targetEl = this.renderRoot?.querySelector("logs-view") as
+      (HTMLElement & { resetModesToPreview?: () => void }) | null;
     targetEl?.resetModesToPreview?.();
   };
 
@@ -98,21 +92,6 @@ export class JournalPane extends WithScratchController(
    */
   public handleToggleJournalArea = (): void => {
     this.layoutUIController?.toggleJournalArea();
-  };
-
-  /**
-   * 指定した Scratch ノートへ切り替えて選択表示する
-   */
-  public navigateToScratch = async (scratchId: number): Promise<void> => {
-    this.activeTab = "scratch";
-    if (this.isConnected) {
-      await this.updateComplete;
-    }
-    const tabGroup = this.renderRoot?.querySelector("wa-tab-group") as
-      | (HTMLElement & { show?: (name: string) => void })
-      | null;
-    tabGroup?.show?.("scratch");
-    await selectNotesViewItem(this.renderRoot, scratchId);
   };
 
   /**
@@ -135,9 +114,11 @@ export class JournalPane extends WithScratchController(
 
     return html`
       <div class="journal-pane__header">
-        ${isOpen
-          ? html`<span class="journal-pane__title">JOURNAL</span>`
-          : nothing}
+        ${
+          isOpen
+            ? html`<span class="journal-pane__title">JOURNAL</span>`
+            : nothing
+        }
         <div class="journal-pane__actions">
           <wa-tooltip for="journal-pane-toggle-btn" placement="left">
             ${toggleTooltip}
@@ -168,27 +149,7 @@ export class JournalPane extends WithScratchController(
   private renderLogsPanel(): HTMLTemplateResult {
     return html`
       <wa-tab-panel name="logs" class="journal-pane__tab-panel">
-        <logs-view
-          .theme=${this.theme}
-          data-theme=${this.theme}
-        ></logs-view>
-      </wa-tab-panel>
-    `;
-  }
-
-  /**
-   * Scratch パネルの描画
-   */
-  private renderScratchPanel(): HTMLTemplateResult {
-    return html`
-      <wa-tab-panel name="scratch" class="journal-pane__tab-panel">
-        <notes-view
-          .theme=${this.theme}
-          data-theme=${this.theme}
-          .showTabId=${false}
-          .jumpTagType=${"scratch"}
-          .controller=${this.scratchController}
-        ></notes-view>
+        <logs-view .theme=${this.theme} data-theme=${this.theme}></logs-view>
       </wa-tab-panel>
     `;
   }
@@ -204,10 +165,8 @@ export class JournalPane extends WithScratchController(
         @wa-tab-show=${this.handleTabShow}
       >
         <wa-tab slot="nav" panel="logs">Logs</wa-tab>
-        <wa-tab slot="nav" panel="scratch">Scratch</wa-tab>
 
         ${this.renderLogsPanel()}
-        ${this.renderScratchPanel()}
       </wa-tab-group>
     `;
   }
@@ -228,8 +187,7 @@ export class JournalPane extends WithScratchController(
 
     return html`
       <div class="${rootClass}">
-        ${this.renderHeader()}
-        ${isOpen ? this.renderTabGroup() : nothing}
+        ${this.renderHeader()} ${isOpen ? this.renderTabGroup() : nothing}
       </div>
     `;
   }
