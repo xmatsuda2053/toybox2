@@ -386,6 +386,20 @@ export class TaskPane extends WithLayoutUIController(
   }
 
   /**
+   * 完了不可時の案内ツールチップ描画
+   */
+  private renderCompleteBlockedTooltip(): HTMLTemplateResult | null {
+    if (this.canComplete) {
+      return null;
+    }
+    return html`
+      <wa-tooltip for="task-pane-status-done" placement="left" trigger="hover">
+        未完了のIssueが存在するため完了にできません
+      </wa-tooltip>
+    `;
+  }
+
+  /**
    * ステータス切り替えUI（GitHub Issue風ドロップダウン）の描画
    */
   private renderStatusDropdown(): HTMLTemplateResult {
@@ -425,19 +439,7 @@ export class TaskPane extends WithLayoutUIController(
           )}
           ${this.renderDropdownDeleteAction()}
         </wa-dropdown>
-        ${
-          !this.canComplete
-            ? html`
-                <wa-tooltip
-                  for="task-pane-status-done"
-                  placement="left"
-                  trigger="hover"
-                >
-                  未完了のIssueが存在するため完了にできません
-                </wa-tooltip>
-              `
-            : null
-        }
+        ${this.renderCompleteBlockedTooltip()}
       </div>
     `;
   }

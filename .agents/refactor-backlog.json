@@ -6682,5 +6682,219 @@
         "new_ts_clones_in_scope": 0
       }
     }
+  },
+  {
+    "id": "REF-228",
+    "target_file": "apps/stepnote/src/components/panes/task-pane.ts",
+    "target_symbol": "renderStatusDropdown (Line 391)",
+    "category": "Complexity",
+    "metrics": {
+      "function_lines": 52,
+      "lines": 563
+    },
+    "issue_summary": "Method renderStatusDropdown has too many lines (52 > 50 allowed)",
+    "approach": "ツールチップ描画等のサブパーツをプライベートヘルパーメソッドへ切り出し、50行以内に分割して ESLint 警告を解消",
+    "scope": "internal",
+    "test_status": "covered",
+    "test_file": "apps/stepnote/src/components/panes/task-pane.test.ts",
+    "risk_level": "Low",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-229",
+    "target_file": "packages/utils/src/extension",
+    "target_symbol": "ContextMenu / Download / ThemeStorage / SidePanelConnection",
+    "category": "Duplication",
+    "metrics": {
+      "clones": 42,
+      "duplicated_lines": 480,
+      "duplicated_tokens": 1850
+    },
+    "issue_summary": "extension-hubaddress / extension-huboffice / extension-reminder 間で ContextMenu 登録、download.utils、theme-storage ラッパー、pending-storage 等が横断重複している",
+    "approach": "packages/utils/src/extension/ へ共通ロジック（ContextMenu登録/クリック補助、ファイルダウンロード、ストレージ・テーマヘルパー）を集約し、3拡張アプリから利用する",
+    "scope": "public",
+    "test_status": "covered",
+    "test_file": "packages/utils/src/extension/sidepanel-background.utils.test.ts",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-230",
+    "target_file": "packages/components/src",
+    "target_symbol": "ExtensionSettingsView (新規独立コンポーネント)",
+    "category": "Duplication",
+    "metrics": {
+      "clones": 12,
+      "duplicated_lines": 180,
+      "duplicated_tokens": 650
+    },
+    "issue_summary": "extension-hubaddress / extension-huboffice / extension-reminder の settings-view.ts 間でテーマ切替UI・ショートカット案内・バージョン表示が重複している",
+    "approach": "packages/components へ再利用可能な独立 Web Component として共通設定UIを切り出し、各拡張アプリ固有セクションは slot で差し込む設計へ統一",
+    "scope": "public",
+    "test_status": "missing",
+    "test_file": null,
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-231",
+    "target_file": "packages/components/src/datepicker-input/datepicker-input.ts",
+    "target_symbol": "DatePickerInput (1838 lines)",
+    "category": "Complexity",
+    "metrics": {
+      "lines": 1838,
+      "clones": 4
+    },
+    "issue_summary": "datepicker-input.ts が 1,838行に達し、カレンダーグリッド・年/和暦セレクタ・アナログ時計/デジタル時刻ピッカーが単一ファイルに混在している",
+    "approach": "カレンダー描画・年/和暦選択・時刻ピッカー（時計SVG・デジタル入力）をサブテンプレート／ヘルパーモジュールへ分離",
+    "scope": "public",
+    "test_status": "covered",
+    "test_file": "packages/components/src/datepicker-input/datepicker-input.test.ts",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-232",
+    "target_file": "packages/components/src/markdown/editor-preview/markdown-editor-preview.ts",
+    "target_symbol": "MarkdownEditorPreview (1471 lines) / MarkdownEditor / MarkdownPreview",
+    "category": "Complexity",
+    "metrics": {
+      "lines": 1471,
+      "clones": 21
+    },
+    "issue_summary": "markdown-editor-preview.ts が 1,471行に肥大化し、markdown-editor.ts / markdown-preview.ts 間でテーマ連動・設定同期ロジックが重複している",
+    "approach": "ツールバー定義・ヘルプデータ・イベント/テーマ同期ヘルパーを分離し、エディタ・プレビュー間の共通処理を集約",
+    "scope": "public",
+    "test_status": "covered",
+    "test_file": "packages/components/src/markdown/editor-preview/markdown-editor-preview.test.ts",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-233",
+    "target_file": "apps/extension-hubaddress/src/hubaddress-app.ts",
+    "target_symbol": "HubAddressApp (790 lines) / DirectoryController (752 lines) / DirectoryCards / EditorDialogs",
+    "category": "Complexity",
+    "metrics": {
+      "lines": 790,
+      "clones": 25
+    },
+    "issue_summary": "hubaddress-app.ts (790行)・directory.controller.ts (752行)・directory-cards.ts (574行) が肥大化しており、UIコンポーネント群のユニットテストが未整備",
+    "approach": "UIコンポーネントのテストガードを先行作成し、コントローラーの検索/インポート/CRUD 責務分離およびテンプレート分割を実施",
+    "scope": "internal",
+    "test_status": "missing",
+    "test_file": null,
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-234",
+    "target_file": "apps/extension-huboffice/src/tools",
+    "target_symbol": "wareki-converter.utils.ts (816 lines) / table-converter.utils.ts (549 lines) / *-tool.ts",
+    "category": "Duplication",
+    "metrics": {
+      "lines": 816,
+      "clones": 25,
+      "duplicated_tokens": 920
+    },
+    "issue_summary": "各ツールコンポーネント（qr/table/wareki）の共通ボイラープレート重複および変換ユーティリティの肥大化、UIテスト未作成（8ファイル）",
+    "approach": "ツールUIテストの先行追加、共通ツールレイアウト/イベントヘルパーの抽出、変換ユーティリティの責務分割",
+    "scope": "internal",
+    "test_status": "missing",
+    "test_file": null,
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-235",
+    "target_file": "apps/extension-reminder/src/background.ts",
+    "target_symbol": "background.ts (586 lines) / reminder-storage.ts (477 lines) / ReminderViews",
+    "category": "Complexity",
+    "metrics": {
+      "lines": 586,
+      "clones": 8,
+      "duplicated_tokens": 253
+    },
+    "issue_summary": "background.ts に通知発行・ポップアップ管理・アラーム処理が集中し、UI・Controller（7ファイル）のテストが未整備",
+    "approach": "未テストUI/Controllerのテスト先行作成、通知・ポップアップ制御の専用モジュール分離、ストレージ処理の重複整理",
+    "scope": "internal",
+    "test_status": "missing",
+    "test_file": null,
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-236",
+    "target_file": "apps/stepnote/src/components/panes/settings-tags-view.ts",
+    "target_symbol": "SettingsTagsView / SettingsTagSetsView / TagsRepository / TagSetsRepository / SettingsTemplatesView",
+    "category": "Duplication",
+    "metrics": {
+      "clones": 13,
+      "duplicated_lines": 115,
+      "duplicated_tokens": 388
+    },
+    "issue_summary": "settings-tags-view と settings-tag-sets-view 間（9クローン）および tags.repository と tag-sets.repository 間（4クローン）に重複構造が存在し、settings-templates-view.ts も 761行に肥大化",
+    "approach": "マスタ・ディテール設定ビューおよび名前付きリソースリポジトリの共通パターンを抽出し、templates-view をサブコンポーネント/テンプレートへ分離",
+    "scope": "internal",
+    "test_status": "covered",
+    "test_file": "apps/stepnote/src/components/panes/settings-tags-view.test.ts",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-237",
+    "target_file": "apps/stepnote/src/components/issues/issues-view.ts",
+    "target_symbol": "IssuesView / LogsView / NotesView / LogsController / NotesController / TaskPane",
+    "category": "Duplication",
+    "metrics": {
+      "clones": 25,
+      "duplicated_lines": 210,
+      "duplicated_tokens": 680
+    },
+    "issue_summary": "issues-view / logs-view / notes-view 間および logs/notes/scratch/task-template 各コントローラー間に類似のCRUD・購読・描画ロジックが重複している",
+    "approach": "サブアイテムビュー・コントローラーの共通ヘルパー/基底パターン整理、task-pane.ts と view-state.utils.ts の重複統合",
+    "scope": "internal",
+    "test_status": "covered",
+    "test_file": "apps/stepnote/src/components/issues/issues-view.test.ts",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "REF-238",
+    "target_file": "apps/stepnote/src/components/panes/task-table-pane.templates.ts",
+    "target_symbol": "task-table-pane.templates.ts (1058 lines) / task-tag-bar.ts (664 lines) / navigation-quick-access.ts (610 lines)",
+    "category": "Complexity",
+    "metrics": {
+      "lines": 1058
+    },
+    "issue_summary": "task-table-pane.templates.ts が 1,058行に達し直接の単体テストがなく、task-tag-bar.ts や navigation-quick-access.ts でもコンテキスト購読・描画処理が肥大化している",
+    "approach": "task-table-pane.templates.ts をフィルタ・ヘッダ・セル/ポップオーバー・一括操作バー等に分割して専用テストを追加し、肥大ビューのテンプレート/購読配線を整理",
+    "scope": "internal",
+    "test_status": "missing",
+    "test_file": null,
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
   }
 ]

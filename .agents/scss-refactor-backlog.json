@@ -729,5 +729,118 @@
         "build_size_kb": 2294.53
       }
     }
+  },
+  {
+    "id": "SCSS-024",
+    "target_file": "apps/extension-reminder/src/reminder-app.scss, packages/components/src/datepicker-input/datepicker-input.scss",
+    "target_selector": "&::part(base), &[aria-pressed=\"true\"], &--with-fab, :host-context(...)",
+    "category": "AntiPattern",
+    "metrics": {
+      "deep_nesting_warnings": 3,
+      "lightningcss_warnings": 2
+    },
+    "issue_summary": "reminder-app.scss に 3階層ネスト警告が 3件、datepicker-input.scss の :host-context 指定に lightningcss ビルド警告が発生している",
+    "approach": "reminder-app.scss のネストを簡易 BEM へ平坦化し、datepicker-input.scss の :host-context 記法をビルド警告の出ないセレクタ形式へ見直す",
+    "scope": "shared",
+    "risk_level": "Low",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "SCSS-025",
+    "target_file": "apps/extension-hubaddress/src/components/settings-view.scss, apps/extension-huboffice/src/components/settings-view.scss, apps/extension-reminder/src/components/settings-view.scss, apps/extension-hubaddress/src/hubaddress-app.scss, apps/extension-huboffice/src/huboffice-app.scss",
+    "target_selector": ".settings-view__*, .app-shell__*",
+    "category": "PatternDuplication",
+    "metrics": {
+      "clones": 22,
+      "duplicated_lines": 150,
+      "duplicated_tokens": 1050,
+      "files_involved": 5
+    },
+    "issue_summary": "Chrome 拡張 3 アプリ間で settings-view.scss およびアプリシェル SCSS に横断重複が存在する",
+    "approach": "Phase 2 で新設する packages/components の独立設定 UI コンポーネントへ設定スタイルを集約し、拡張シェル共通スタイルを整理",
+    "scope": "shared",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "SCSS-026",
+    "target_file": "packages/components/src/markdown/editor/markdown-editor.scss",
+    "target_selector": ".markdown-editor__container .cm-*",
+    "category": "AntiPattern",
+    "metrics": {
+      "anti_pattern_errors": 9
+    },
+    "issue_summary": "CodeMirror 6 の動的挿入スタイル（.cm-editor, .cm-content, .cm-selectionBackground, .cm-gutters 等）上書きのために !important が 9件使用されている",
+    "approach": "CodeMirror 6 の動的生成スタイル・テーマ優先度を上書きするための技術的制約として例外許容を確定し、計画書・台帳へ明記する（コード改変なし）",
+    "scope": "public",
+    "risk_level": "Low",
+    "feasibility": "Low",
+    "status": "skipped",
+    "execution": {
+      "skipped_at": "2026-12-05T17:36:00+09:00",
+      "reason": "CodeMirror 6 の動的スタイル上書きという技術的制約のため例外許容（2026-12-05 ユーザー承認・ドキュメント明記対象）"
+    }
+  },
+  {
+    "id": "SCSS-027",
+    "target_file": "packages/components/src/datepicker-input/datepicker-input.scss, packages/components/src/markdown/preview/markdown-preview.scss, packages/components/src/markdown/editor-preview/markdown-editor-preview.scss, packages/components/src/preview.scss",
+    "target_selector": "deep nesting / raw tag selectors / internal duplicates",
+    "category": "PatternDuplication",
+    "metrics": {
+      "clones": 35,
+      "duplicated_lines": 255,
+      "duplicated_tokens": 1270,
+      "anti_pattern_warnings": 14,
+      "files_involved": 4
+    },
+    "issue_summary": "packages/components 内の SCSS に重複 35クローンと警告 14件（markdown-preview.scss のネスト/タグ直指定 12件、preview.scss 2件）が存在する",
+    "approach": "datepicker-input.scss / markdown-preview.scss / markdown-editor-preview.scss 内の重複ルールを Mixin・共通変数へ集約し、ネスト警告を平坦化",
+    "scope": "public",
+    "risk_level": "Medium",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "SCSS-028",
+    "target_file": "apps/extension-hubaddress/src/components/directory-cards.scss, apps/extension-huboffice/src/tools/**/*.scss, apps/extension-reminder/src/*.scss",
+    "target_selector": "extension internal duplicated patterns",
+    "category": "Duplication",
+    "metrics": {
+      "clones": 25,
+      "duplicated_lines": 180,
+      "duplicated_tokens": 950,
+      "files_involved": 6
+    },
+    "issue_summary": "directory-cards.scss（8クローン）、extension-huboffice ツール SCSS 間（8クローン）、extension-reminder 内部（8クローン）にアプリ内重複が存在する",
+    "approach": "各拡張アプリ内の styles/mixins.scss 等へフォーム・カード・レイアウトの共通 Mixin を集約",
+    "scope": "internal",
+    "risk_level": "Low",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
+  },
+  {
+    "id": "SCSS-029",
+    "target_file": "apps/stepnote/src/components/**/*.scss",
+    "target_selector": "issues-view / logs-view / notes-view / settings-common / navigation-labels / task-table-pane",
+    "category": "Duplication",
+    "metrics": {
+      "clones": 70,
+      "duplicated_lines": 496,
+      "duplicated_tokens": 2282,
+      "files_involved": 12
+    },
+    "issue_summary": "apps/stepnote 内のビュー・設定・ペイン SCSS 間に 70クローンの残存重複が存在する",
+    "approach": "Phase 5 の TS 共通化に合わせて issues/logs/notes ビューおよび settings-common/navigation-labels 等の残存重複を Mixin 化",
+    "scope": "internal",
+    "risk_level": "Low",
+    "feasibility": "High",
+    "status": "pending",
+    "execution": null
   }
 ]
