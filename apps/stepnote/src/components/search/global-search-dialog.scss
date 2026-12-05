@@ -53,7 +53,10 @@ wa-dialog {
 
   &:hover,
   &--selected {
-    background-color: var(--wa-color-surface-hover, var(--wa-color-neutral-subtle));
+    background-color: var(
+      --wa-color-surface-hover,
+      var(--wa-color-neutral-subtle)
+    );
     border-color: var(--wa-color-brand-border, var(--wa-color-brand-default));
   }
 }
@@ -153,6 +156,28 @@ wa-dialog {
   text-align: center;
   color: var(--wa-color-text-subtle);
   font-size: var(--wa-font-size-s, 13px);
+  line-height: 1.6;
+}
+
+.global-search-dialog__guidance-hint {
+  margin-top: var(--wa-space-2xs, 4px);
+}
+
+.global-search-dialog__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s, 12px);
+  padding: var(--wa-space-xs, 8px) 0;
+}
+
+.global-search-dialog__confirm-message {
+  font-size: var(--wa-font-size-s, 13px);
+  line-height: 1.5;
+}
+
+.global-search-dialog__confirm-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .global-search-dialog__footer-guide {

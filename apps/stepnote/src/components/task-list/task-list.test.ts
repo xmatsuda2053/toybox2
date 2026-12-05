@@ -21,6 +21,7 @@ import { TaskList } from "./task-list.js";
  * 3. 検索部（Search）における共通コンポーネント連携
  *    - [ ] 3-1. 検索部に共通部品 search-input がレンダリングされること
  *    - [ ] 3-2. search-input にサイズ属性（s）が指定されていること
+ *    - [ ] 3-3. search-input のプレースホルダーに '#タグ' と '-#タグ' の記法案内が含まれること
  *
  * 4. リスト部（List）における repeat 描画と通常スクロールコンテナ
  *    - [ ] 4-1. リスト部内に lit-virtualizer が使用されず、.task-list__items 内に repeat（task.id キー指定）でタスク要素がレンダリングされること
@@ -171,6 +172,12 @@ describe("TaskList Component (Task List ドメイン独立化)", () => {
     it("3-2. search-input にサイズ属性（s）が指定されていること", () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toMatch(/size=["']s["']/);
+    });
+
+    it("3-3. search-input のプレースホルダーに '#タグ' と '-#タグ' の記法案内が含まれること", () => {
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain("#タグ");
+      expect(htmlStr).toContain("-#タグ");
     });
   });
 

@@ -17,6 +17,7 @@ import { renderTaskTableRow } from "./task-table-pane.templates.js";
  *    - 1-2. 年度・キーワード・状態複数選択ドロップダウン（アイコン付き、「すべて」なし）・期限フィルタ（状態右隣・アイコン付き）・ラベル・タグ・リセットボタンがレンダリングされること
  *    - 1-3. 各フィルタ変更ハンドラーが taskTableController の対応メソッドを呼び出すこと
  *    - 1-4. 状態フィルタの選択件数に応じてトリガー表示（未選択/単一アイコン付き/複数連結/全選択時は「状態: すべて」）が切り替わること
+ *    - 1-5. キーワード検索欄（search-input）のプレースホルダーに '#タグ名' と '-#タグ名' の記法案内が含まれること
  *
  * 2. 選択件数フィードバックバー
  *    - 2-1. selectedCount === 0 のとき選択件数バーが表示されないこと
@@ -303,6 +304,10 @@ describe("TaskTablePane Component", () => {
       const labelIdx = htmlStr.indexOf("task-table-pane__filter-label");
       expect(dueIdx).toBeGreaterThan(statusIdx);
       expect(labelIdx).toBeGreaterThan(dueIdx);
+
+      // 1-5. キーワード検索プレースホルダーのタグ記法案内
+      expect(htmlStr).toContain("#タグ名");
+      expect(htmlStr).toContain("-#タグ名");
     });
 
     it("1-3. 各フィルタ変更ハンドラーが taskTableController の対応メソッドを呼び出すこと", async () => {

@@ -426,7 +426,7 @@ export class TaskList extends WithTagsController(
         <search-input
           class="task-list__search-input"
           size="s"
-          placeholder="Search..."
+          placeholder="検索 (#タグ / -#タグ 除外)..."
           .value=${this.searchKeyword}
           @search-input=${this.handleSearchInput}
         ></search-input>

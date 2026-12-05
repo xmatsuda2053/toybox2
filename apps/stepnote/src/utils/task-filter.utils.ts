@@ -85,7 +85,9 @@ export function applyQuickAccessFilter(
 
     if (taskIssueDueStatusMap) {
       const issueStatus =
-        task.id !== undefined ? (taskIssueDueStatusMap.get(task.id) ?? null) : null;
+        task.id !== undefined
+          ? (taskIssueDueStatusMap.get(task.id) ?? null)
+          : null;
       const compositeStatus = getCompositeTaskDueStatus(task, issueStatus);
       return matchesCompositeDueStatusFilter(compositeStatus, qa);
     }
@@ -357,6 +359,9 @@ function matchesSingleTaskTerm(
   term: ParsedSearchTerm,
   tagNames: readonly string[],
 ): boolean {
+  if (term.isNegated) {
+    return !matchesTagNames(tagNames, term.value);
+  }
   if (matchesTagNames(tagNames, term.value)) {
     return true;
   }
@@ -398,5 +403,3 @@ export function matchesTaskKeyword(
 
   return terms.every((term) => matchesSingleTaskTerm(task, term, tagNames));
 }
-
-

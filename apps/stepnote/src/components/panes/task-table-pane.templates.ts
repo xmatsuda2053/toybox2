@@ -353,7 +353,7 @@ export function renderTaskTableFilters(
       <search-input
         class="task-table-pane__filter-keyword"
         .value=${params.filter.keyword}
-        placeholder="キーワード検索 (#タグ名 可)..."
+        placeholder="キーワード検索 (#タグ名 / -#タグ名 除外)..."
         @search-input=${params.onKeywordInput}
       ></search-input>
       ${renderYearStatusDueFilters(params)} ${renderLabelAndTagFilters(params)}

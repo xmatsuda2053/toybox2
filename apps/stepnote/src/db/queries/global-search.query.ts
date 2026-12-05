@@ -7,9 +7,11 @@ import {
   formatContactText,
   formatSourceLabel,
   parseSearchTerms,
+  splitSearchTerms,
   type ParsedSearchTerm,
   type SearchSnippetSourceType,
 } from "@/utils/global-search.utils.js";
+import { matchesTagNames } from "@/utils/task-filter.utils.js";
 import { isSystemLog } from "@/utils/system-log.utils.js";
 
 /**
@@ -87,9 +89,14 @@ export class GlobalSearchQuery {
     }
 
     const matchMap = new Map<number, TaskMatchCollector>();
-    const generalValues = terms.filter((t) => !t.isTagOnly).map((t) => t.value);
+    const { positiveTerms, negatedTagTerms } = splitSearchTerms(terms);
+    const generalValues = positiveTerms
+      .filter((t) => !t.isTagOnly)
+      .map((t) => t.value);
 
-    this.collectTaskTagMatches(terms, tasks, tagsMap, matchMap);
+    if (positiveTerms.length > 0) {
+      this.collectTaskTagMatches(positiveTerms, tasks, tagsMap, matchMap);
+    }
     if (generalValues.length > 0) {
       this.collectTaskMatches(generalValues, tasks, matchMap);
       this.collectIssueMatches(generalValues, issues, matchMap);
@@ -97,7 +104,14 @@ export class GlobalSearchQuery {
       this.collectLogMatches(generalValues, logs, matchMap);
     }
 
-    return this.buildResultItems(tasks, terms.length, matchMap, labelsMap, tagsMap);
+    return this.buildResultItems(
+      tasks,
+      positiveTerms.length,
+      negatedTagTerms,
+      matchMap,
+      labelsMap,
+      tagsMap,
+    );
   }
 
   /**
@@ -154,8 +168,20 @@ export class GlobalSearchQuery {
     for (const task of tasks) {
       if (task.id === undefined) continue;
       for (const term of terms) {
-        this.checkAndAppendTaskField(task.id, task.name, "task_name", term, matchMap);
-        this.checkAndAppendTaskField(task.id, task.description, "task_description", term, matchMap);
+        this.checkAndAppendTaskField(
+          task.id,
+          task.name,
+          "task_name",
+          term,
+          matchMap,
+        );
+        this.checkAndAppendTaskField(
+          task.id,
+          task.description,
+          "task_description",
+          term,
+          matchMap,
+        );
         this.checkAndAppendFiscalYear(task.id, task.fiscalYear, term, matchMap);
         this.checkAndAppendContacts(task.id, task.contacts, term, matchMap);
       }
@@ -357,11 +383,26 @@ export class GlobalSearchQuery {
   }
 
   /**
+   * タスクの解決済みタグ一覧に除外タグ条件が含まれるか判定する
+   */
+  private hasExcludedTag(
+    resolvedTags: readonly TagRecord[],
+    negatedTagTerms: readonly ParsedSearchTerm[],
+  ): boolean {
+    if (negatedTagTerms.length === 0) return false;
+    const tagNames = resolvedTags.map((t) => t.name);
+    return negatedTagTerms.some((term) =>
+      matchesTagNames(tagNames, term.value),
+    );
+  }
+
+  /**
    * 一致したタスクとスニペット、ラベル名を統合してソート済み結果配列を生成する
    */
   private buildResultItems(
     tasks: readonly TaskRecord[],
-    termsCount: number,
+    positiveTermsCount: number,
+    negatedTagTerms: readonly ParsedSearchTerm[],
     matchMap: Map<number, TaskMatchCollector>,
     labelsMap: Map<number, string>,
     tagsMap: Map<number, TagRecord>,
@@ -371,12 +412,19 @@ export class GlobalSearchQuery {
     for (const task of tasks) {
       if (task.id === undefined) continue;
       const collector = matchMap.get(task.id);
-      if (!collector || collector.matchedTerms.size !== termsCount) continue;
-      if (collector.snippets.length === 0) continue;
+      if (
+        positiveTermsCount > 0 &&
+        (!collector ||
+          collector.matchedTerms.size !== positiveTermsCount ||
+          collector.snippets.length === 0)
+      ) {
+        continue;
+      }
 
       const resolvedTags = (task.tagIds ?? [])
         .map((id) => tagsMap.get(id))
         .filter((t): t is TagRecord => Boolean(t));
+      if (this.hasExcludedTag(resolvedTags, negatedTagTerms)) continue;
 
       results.push({
         task,
@@ -385,7 +433,7 @@ export class GlobalSearchQuery {
             ? labelsMap.get(task.labelId)
             : undefined,
         tags: resolvedTags,
-        snippets: collector.snippets,
+        snippets: collector?.snippets ?? [],
       });
     }
 

@@ -17,11 +17,13 @@ export type SearchSnippetSourceType =
  * パース済み検索トークン情報
  */
 export interface ParsedSearchTerm {
-  /** 重複排除用の一意識別キー（例: "#api" または "api"） */
+  /** 重複排除用の一意識別キー（例: "#api", "-#api", "api"） */
   raw: string;
-  /** タグ専用検索かどうか（先頭 '#' 付き指定） */
+  /** タグ専用検索かどうか（先頭 '#' または '-#' 付き指定） */
   isTagOnly: boolean;
-  /** 比較用小文字キーワード（'#' 除去済み） */
+  /** 除外（マイナス）条件かどうか（先頭 '-#' 付き指定） */
+  isNegated: boolean;
+  /** 比較用小文字キーワード（'#' / '-#' 除去済み） */
   value: string;
 }
 
@@ -46,13 +48,19 @@ export function extractSnippet(
   const trimmedKeyword = keyword.trim();
   const lowerText = normalized.toLowerCase();
   const lowerKeyword = trimmedKeyword.toLowerCase();
-  const matchIndex = trimmedKeyword === "" ? -1 : lowerText.indexOf(lowerKeyword);
+  const matchIndex =
+    trimmedKeyword === "" ? -1 : lowerText.indexOf(lowerKeyword);
 
   if (matchIndex === -1) {
     return `${normalized.slice(0, maxLength)}…`;
   }
 
-  return buildSnippetWithEllipsis(normalized, matchIndex, trimmedKeyword.length, maxLength);
+  return buildSnippetWithEllipsis(
+    normalized,
+    matchIndex,
+    trimmedKeyword.length,
+    maxLength,
+  );
 }
 
 /**
@@ -124,8 +132,8 @@ export function tokenizeSearchQuery(query: string): string[] {
 }
 
 /**
- * 検索クエリを解析し、通常キーワードと '#タグ名' タグ専用キーワードへ分解する純粋関数。
- * 単独の '#' や重複トークンは除外・正規化する。
+ * 検索クエリを解析し、通常キーワード・'#タグ名'・'-#タグ名' キーワードへ分解する純粋関数。
+ * 単独の '#' や '-#'、重複トークンは除外・正規化する。
  */
 export function parseSearchTerms(query: string): ParsedSearchTerm[] {
   const tokens = tokenizeSearchQuery(query);
@@ -133,18 +141,61 @@ export function parseSearchTerms(query: string): ParsedSearchTerm[] {
   const parsed: ParsedSearchTerm[] = [];
 
   for (const token of tokens) {
-    const isTagOnly = token.startsWith("#");
-    const value = isTagOnly ? token.replace(/^#+/, "") : token;
-    if (!value) continue;
+    const term = parseSingleToken(token);
+    if (!term || seen.has(term.raw)) continue;
 
-    const raw = isTagOnly ? `#${value}` : value;
-    if (seen.has(raw)) continue;
-
-    seen.add(raw);
-    parsed.push({ raw, isTagOnly, value });
+    seen.add(term.raw);
+    parsed.push(term);
   }
 
   return parsed;
+}
+
+/**
+ * 単一トークンを ParsedSearchTerm へ変換する（空タグ指定時は null）
+ */
+function parseSingleToken(token: string): ParsedSearchTerm | null {
+  if (token.startsWith("-#")) {
+    const value = token.slice(1).replace(/^#+/, "");
+    return value
+      ? { raw: `-#${value}`, isTagOnly: true, isNegated: true, value }
+      : null;
+  }
+  if (token.startsWith("#")) {
+    const value = token.replace(/^#+/, "");
+    return value
+      ? { raw: `#${value}`, isTagOnly: true, isNegated: false, value }
+      : null;
+  }
+  return { raw: token, isTagOnly: false, isNegated: false, value: token };
+}
+
+/**
+ * パース済み検索トークン配列を「肯定条件」と「否定タグ条件」へ分離する純粋関数。
+ */
+export function splitSearchTerms(terms: readonly ParsedSearchTerm[]): {
+  positiveTerms: ParsedSearchTerm[];
+  negatedTagTerms: ParsedSearchTerm[];
+} {
+  const positiveTerms: ParsedSearchTerm[] = [];
+  const negatedTagTerms: ParsedSearchTerm[] = [];
+  for (const term of terms) {
+    if (term.isNegated) {
+      negatedTagTerms.push(term);
+    } else {
+      positiveTerms.push(term);
+    }
+  }
+  return { positiveTerms, negatedTagTerms };
+}
+
+/**
+ * 検索トークンが1件以上存在し、かつすべて否定条件（肯定条件なし）であるか判定する純粋関数。
+ */
+export function hasOnlyNegatedTerms(
+  terms: readonly ParsedSearchTerm[],
+): boolean {
+  return terms.length > 0 && terms.every((term) => term.isNegated);
 }
 
 /**

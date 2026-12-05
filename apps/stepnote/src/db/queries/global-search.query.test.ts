@@ -30,6 +30,12 @@
  *    - 5-1. 西暦4桁（例: 2024）で検索した場合、該当年度のタスクが抽出され、sourceType: "task_fiscal_year" のスニペットが付与されること
  *    - 5-2. 「〜年度」（例: 2024年度）で検索した場合も、該当年度のタスクが正しく抽出されること
  *    - 5-3. 年度と他のキーワードを組み合わせたAND検索（例: 2024 要件定義）で、該当年度かつキーワードを満たすタスクのみが抽出されること
+ * 6. タグによる検索および '#タグ名' / '-#タグ名' タグ条件検索
+ *    - 6-1. 通常キーワードでタグ名に合致した場合、該当タスクが抽出され sourceType: 'task_tags' のスニペットが付与されること
+ *    - 6-2. '#タグ名' 形式で検索した場合、タグ名のみを対象として検索され、タスク名や説明文のみの該当は除外されること
+ *    - 6-3. '#タグ名' と通常キーワードを組み合わせたAND検索が正しく機能すること
+ *    - 6-4. '-#タグ名' を通常キーワードや '#タグ名' と組み合わせた場合、該当タグを持たないタスクのみ抽出されること
+ *    - 6-5. '-#タグ名' のみで検索した場合、該当タグを持たない全タスク（タグ未付与含む）がスニペット空で抽出されること
  */
 
 import "fake-indexeddb/auto";
@@ -53,8 +59,18 @@ describe("GlobalSearchQuery Tests", () => {
 
     // テスト用ラベル
     await db.labels.bulkAdd([
-      { id: 1, name: "フロントエンド", description: "UI開発", isSelected: false },
-      { id: 2, name: "バックエンド", description: "API開発", isSelected: false },
+      {
+        id: 1,
+        name: "フロントエンド",
+        description: "UI開発",
+        isSelected: false,
+      },
+      {
+        id: 2,
+        name: "バックエンド",
+        description: "API開発",
+        isSelected: false,
+      },
     ]);
 
     // 複数年度・複数ステータスのタスク
@@ -146,7 +162,6 @@ describe("GlobalSearchQuery Tests", () => {
     ]);
   });
 
-
   describe("1. 全会計年度・全ステータス横断検索", () => {
     it("1-1. 過去年度・当年度・完了タスクを含むすべてのタスクからキーワードに合致するものが抽出されること", async () => {
       // 2024年度・完了タスク(ID: 1)の description に "Omnisearch" が含まれる
@@ -200,7 +215,9 @@ describe("GlobalSearchQuery Tests", () => {
         (s) => s.sourceType === "issue",
       );
       expect(issueSnippet).toBeDefined();
-      expect(issueSnippet?.sourceLabel).toContain("ダイアログのアニメーション調整");
+      expect(issueSnippet?.sourceLabel).toContain(
+        "ダイアログのアニメーション調整",
+      );
       expect(issueSnippet?.snippet).toContain("Ctrl+K");
     });
 
@@ -233,8 +250,12 @@ describe("GlobalSearchQuery Tests", () => {
       expect(results[0].task.id).toBe(2);
       // description と note の両方でマッチ
       expect(results[0].snippets.length).toBeGreaterThanOrEqual(2);
-      expect(results[0].snippets.some((s) => s.sourceType === "task_description")).toBe(true);
-      expect(results[0].snippets.some((s) => s.sourceType === "note")).toBe(true);
+      expect(
+        results[0].snippets.some((s) => s.sourceType === "task_description"),
+      ).toBe(true);
+      expect(results[0].snippets.some((s) => s.sourceType === "note")).toBe(
+        true,
+      );
     });
 
     it("2-7. log の value がシステムログ（### sys: で始まる文字列）の場合は全体検索の対象外となること", async () => {
@@ -338,8 +359,12 @@ describe("GlobalSearchQuery Tests", () => {
       const results = await query.search("決済 小林");
       expect(results).toHaveLength(1);
       expect(results[0].task.id).toBe(5);
-      expect(results[0].snippets.some((s) => s.sourceType === "task_description")).toBe(true);
-      expect(results[0].snippets.some((s) => s.sourceType === "task_contacts")).toBe(true);
+      expect(
+        results[0].snippets.some((s) => s.sourceType === "task_description"),
+      ).toBe(true);
+      expect(
+        results[0].snippets.some((s) => s.sourceType === "task_contacts"),
+      ).toBe(true);
     });
   });
 
@@ -418,6 +443,41 @@ describe("GlobalSearchQuery Tests", () => {
       const results = await query.search("#フロント Omnisearch");
       expect(results).toHaveLength(1);
       expect(results[0].task.id).toBe(1);
+    });
+
+    it("6-4. '-#タグ名' を通常キーワードや '#タグ名' と組み合わせた場合、該当タグを持たないタスクのみ抽出されること", async () => {
+      const tagExcludeId = await db.tags.add({
+        name: "除外対象",
+        description: "",
+        variant: "danger",
+      });
+      const tagKeepId = await db.tags.add({
+        name: "API設計",
+        description: "",
+        variant: "brand",
+      });
+      await db.tasks.update(1, { tagIds: [tagExcludeId, tagKeepId] });
+      await db.tasks.update(2, { tagIds: [tagKeepId] });
+      // タスク3はタグなし
+
+      const resultsWithKeyword = await query.search("Dexie -#除外");
+      expect(resultsWithKeyword.map((r) => r.task.id)).toEqual([2]);
+
+      const resultsWithTag = await query.search("#api -#除外");
+      expect(resultsWithTag.map((r) => r.task.id)).toEqual([2]);
+    });
+
+    it("6-5. '-#タグ名' のみで検索した場合、該当タグを持たない全タスク（タグ未付与含む）がスニペット空で抽出されること", async () => {
+      const tagExcludeId = await db.tags.add({
+        name: "ArchiveTag",
+        description: "",
+        variant: "neutral",
+      });
+      await db.tasks.update(1, { tagIds: [tagExcludeId] });
+
+      const results = await query.search("-#archive");
+      expect(results.map((r) => r.task.id)).toEqual([3, 2]);
+      expect(results.every((r) => r.snippets.length === 0)).toBe(true);
     });
   });
 });

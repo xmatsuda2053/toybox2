@@ -488,9 +488,21 @@ describe("task-filter.utils", () => {
     it("期限日およびタイトルが同一の場合、IssueのID昇順で正しくソートされること", () => {
       const sameDueDate = new Date("2026-10-15T00:00:00.000Z");
       const issues = [
-        createDummyIssue({ id: 5, dueDate: sameDueDate, title: "同一タイトル" }),
-        createDummyIssue({ id: 2, dueDate: sameDueDate, title: "同一タイトル" }),
-        createDummyIssue({ id: 8, dueDate: sameDueDate, title: "同一タイトル" }),
+        createDummyIssue({
+          id: 5,
+          dueDate: sameDueDate,
+          title: "同一タイトル",
+        }),
+        createDummyIssue({
+          id: 2,
+          dueDate: sameDueDate,
+          title: "同一タイトル",
+        }),
+        createDummyIssue({
+          id: 8,
+          dueDate: sameDueDate,
+          title: "同一タイトル",
+        }),
       ];
       const sorted = sortIssuesByDueDateAndTitle(issues);
       expect(sorted.map((i) => i.id)).toEqual([2, 5, 8]);
@@ -606,27 +618,41 @@ describe("task-filter.utils", () => {
     });
 
     it("先頭の Markdown 見出し記号（# 等）は除外されること", () => {
-      expect(extractIssueTitle("# メインタイトル\n本文")).toBe("メインタイトル");
-      expect(extractIssueTitle("###   スペース付き見出し\n本文")).toBe("スペース付き見出し");
+      expect(extractIssueTitle("# メインタイトル\n本文")).toBe(
+        "メインタイトル",
+      );
+      expect(extractIssueTitle("###   スペース付き見出し\n本文")).toBe(
+        "スペース付き見出し",
+      );
     });
 
     it("空文字または無効値の場合は (無題のIssue) を返すこと", () => {
       expect(extractIssueTitle("")).toBe("(無題のIssue)");
       expect(extractIssueTitle("   ")).toBe("(無題のIssue)");
       expect(extractIssueTitle("### ")).toBe("(無題のIssue)");
-      expect(extractIssueTitle(undefined as unknown as string)).toBe("(無題のIssue)");
+      expect(extractIssueTitle(undefined as unknown as string)).toBe(
+        "(無題のIssue)",
+      );
     });
   });
 
   describe("parseBulkIssuesInput", () => {
     it("改行区切りのテキストから1行ずつのタイトル配列を抽出すること", () => {
       const text = "タスク1\nタスク2\nタスク3";
-      expect(parseBulkIssuesInput(text)).toEqual(["タスク1", "タスク2", "タスク3"]);
+      expect(parseBulkIssuesInput(text)).toEqual([
+        "タスク1",
+        "タスク2",
+        "タスク3",
+      ]);
     });
 
     it("空行や空白文字のみの行を除外すること", () => {
       const text = "タスク1\n\n  \nタスク2\n\nタスク3\n";
-      expect(parseBulkIssuesInput(text)).toEqual(["タスク1", "タスク2", "タスク3"]);
+      expect(parseBulkIssuesInput(text)).toEqual([
+        "タスク1",
+        "タスク2",
+        "タスク3",
+      ]);
     });
 
     it("前後の余白（空白）がトリムされること", () => {
@@ -728,7 +754,9 @@ describe("task-filter.utils", () => {
     });
 
     it("いずれにも一致しない場合、または contacts が空・未設定の場合は false を返すこと", () => {
-      expect(matchesTaskKeyword(taskWithContacts, "存在しないキーワード")).toBe(false);
+      expect(matchesTaskKeyword(taskWithContacts, "存在しないキーワード")).toBe(
+        false,
+      );
 
       const emptyContactsTask = createDummyTask({ contacts: [] });
       expect(matchesTaskKeyword(emptyContactsTask, "田中")).toBe(false);
@@ -744,15 +772,53 @@ describe("task-filter.utils", () => {
         name: "API設計タスク",
         description: "詳細説明",
       });
-      expect(matchesTaskKeyword(task, "緊急", ["緊急対応", "バックエンド"])).toBe(true);
-      expect(matchesTaskKeyword(task, "#緊急", ["緊急対応", "バックエンド"])).toBe(true);
+      expect(
+        matchesTaskKeyword(task, "緊急", ["緊急対応", "バックエンド"]),
+      ).toBe(true);
+      expect(
+        matchesTaskKeyword(task, "#緊急", ["緊急対応", "バックエンド"]),
+      ).toBe(true);
       // タスク名に API が含まれていても、#api はタグのみを対象とするため一致しない
-      expect(matchesTaskKeyword(task, "#api", ["緊急対応", "バックエンド"])).toBe(false);
+      expect(
+        matchesTaskKeyword(task, "#api", ["緊急対応", "バックエンド"]),
+      ).toBe(false);
       // 複数トークンの AND 条件
       expect(matchesTaskKeyword(task, "#緊急 設計", ["緊急対応"])).toBe(true);
       expect(matchesTaskKeyword(task, "#緊急 UI", ["緊急対応"])).toBe(false);
     });
+
+    it("-#タグ名 で指定したタグを持たないタスクのみ一致すること（大文字小文字無視・部分一致・単独/複合）", () => {
+      const task = createDummyTask({
+        name: "API設計タスク",
+        description: "詳細説明",
+      });
+
+      // 一致しないタグを除外指定 → 一致する（大文字小文字無視・部分一致含む）
+      expect(
+        matchesTaskKeyword(task, "-#保留", ["緊急対応", "バックエンド"]),
+      ).toBe(true);
+      expect(
+        matchesTaskKeyword(task, "-#緊急", ["緊急対応", "バックエンド"]),
+      ).toBe(false);
+      expect(matchesTaskKeyword(task, "-#api", ["API連携"])).toBe(false);
+      // タグを持たないタスクは -#タグ名 に対して true
+      expect(matchesTaskKeyword(task, "-#緊急", [])).toBe(true);
+      // 通常キーワード / #タグ名 と -#タグ名 の組み合わせ
+      expect(matchesTaskKeyword(task, "設計 -#保留", ["緊急対応"])).toBe(true);
+      expect(matchesTaskKeyword(task, "設計 -#緊急", ["緊急対応"])).toBe(false);
+      expect(
+        matchesTaskKeyword(task, "#緊急 -#保留", ["緊急対応", "API"]),
+      ).toBe(true);
+      expect(matchesTaskKeyword(task, "#緊急 -#api", ["緊急対応", "API"])).toBe(
+        false,
+      );
+      // 複数マイナス条件
+      expect(matchesTaskKeyword(task, "-#保留 -#完了", ["緊急対応"])).toBe(
+        true,
+      );
+      expect(matchesTaskKeyword(task, "-#保留 -#緊急", ["緊急対応"])).toBe(
+        false,
+      );
+    });
   });
 });
-
-
