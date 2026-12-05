@@ -216,11 +216,11 @@ export function parseTimeValue(raw: string): ParsedTimeValue | null {
 /**
  * 時・分から HH:mm 形式の時刻文字列を生成する
  */
-export function formatTimeValue(hour: number, minute: number): string {
+export const formatTimeValue = (hour: number, minute: number): string => {
   const h = clampInt(hour, 0, 23);
   const m = clampInt(minute, 0, 59);
   return `${padTwoDigits(h)}:${padTwoDigits(m)}`;
-}
+};
 
 /**
  * 日時文字列（yyyy-MM-dd または yyyy-MM-dd HH:mm）をパース・検証する
@@ -298,4 +298,233 @@ export function formatDisplayDateTime(
   if (!enableTime) return dateText;
 
   return `${dateText} ${padTwoDigits(parsed.hour)}:${padTwoDigits(parsed.minute)}`;
+}
+
+/**
+ * アナログ時計の選択対象モード（時 / 分）
+ */
+export type ClockSelectMode = "hour" | "minute";
+
+/**
+ * 文字盤上に配置する単一数字アイテム
+ */
+export interface ClockDialNumber {
+  readonly value: number;
+  readonly label: string;
+  readonly angleDeg: number;
+  readonly isInner: boolean;
+  readonly xPercent: number;
+  readonly yPercent: number;
+}
+
+/**
+ * SVG時計針の幾何情報（パーセント座標）
+ */
+export interface ClockHandGeometry {
+  readonly angleDeg: number;
+  readonly lengthPercent: number;
+  readonly tipXPercent: number;
+  readonly tipYPercent: number;
+  readonly isInner: boolean;
+  readonly isNonFiveMinute: boolean;
+}
+
+const CLOCK_OUTER_RADIUS_PERCENT = 39;
+const CLOCK_INNER_RADIUS_PERCENT = 24;
+const CLOCK_RING_SPLIT_RATIO = 0.63;
+
+function polarToDialPercent(
+  angleDeg: number,
+  radiusPercent: number,
+): { xPercent: number; yPercent: number } {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    xPercent: 50 + radiusPercent * Math.sin(rad),
+    yPercent: 50 - radiusPercent * Math.cos(rad),
+  };
+}
+
+/**
+ * 24時間文字盤の数字アイテム一覧（外周: 00, 1..11 / 内周: 12..23）を生成する
+ */
+export function getClockHourItems(): ClockDialNumber[] {
+  const items: ClockDialNumber[] = [];
+
+  for (let hour = 0; hour < 24; hour++) {
+    const isInner = hour >= 12;
+    const angleDeg = (hour % 12) * 30;
+    const radius = isInner
+      ? CLOCK_INNER_RADIUS_PERCENT
+      : CLOCK_OUTER_RADIUS_PERCENT;
+    const { xPercent, yPercent } = polarToDialPercent(angleDeg, radius);
+
+    items.push({
+      value: hour,
+      label: hour === 0 ? "00" : String(hour),
+      angleDeg,
+      isInner,
+      xPercent,
+      yPercent,
+    });
+  }
+
+  return items;
+}
+
+/**
+ * 分文字盤の5分刻み数字アイテム一覧（00, 05, ..., 55）を生成する
+ */
+export function getClockMinuteItems(): ClockDialNumber[] {
+  const items: ClockDialNumber[] = [];
+
+  for (let minute = 0; minute < 60; minute += 5) {
+    const angleDeg = minute * 6;
+    const { xPercent, yPercent } = polarToDialPercent(
+      angleDeg,
+      CLOCK_OUTER_RADIUS_PERCENT,
+    );
+
+    items.push({
+      value: minute,
+      label: padTwoDigits(minute),
+      angleDeg,
+      isInner: false,
+      xPercent,
+      yPercent,
+    });
+  }
+
+  return items;
+}
+
+/**
+ * 選択中の時・分に応じたSVG針の幾何座標を算出する
+ */
+export function getClockHandGeometry(
+  mode: ClockSelectMode,
+  hour: number,
+  minute: number,
+): ClockHandGeometry {
+  if (mode === "hour") {
+    const h = clampInt(hour, 0, 23);
+    const isInner = h >= 12;
+    const angleDeg = (h % 12) * 30;
+    const lengthPercent = isInner
+      ? CLOCK_INNER_RADIUS_PERCENT
+      : CLOCK_OUTER_RADIUS_PERCENT;
+    const { xPercent, yPercent } = polarToDialPercent(angleDeg, lengthPercent);
+
+    return {
+      angleDeg,
+      lengthPercent,
+      tipXPercent: xPercent,
+      tipYPercent: yPercent,
+      isInner,
+      isNonFiveMinute: false,
+    };
+  }
+
+  const m = clampInt(minute, 0, 59);
+  const angleDeg = m * 6;
+  const { xPercent, yPercent } = polarToDialPercent(
+    angleDeg,
+    CLOCK_OUTER_RADIUS_PERCENT,
+  );
+
+  return {
+    angleDeg,
+    lengthPercent: CLOCK_OUTER_RADIUS_PERCENT,
+    tipXPercent: xPercent,
+    tipYPercent: yPercent,
+    isInner: false,
+    isNonFiveMinute: m % 5 !== 0,
+  };
+}
+
+/**
+ * 文字盤上の座標（offsetX, offsetY）から対応する時（0〜23）または分（0〜59）を算出する
+ */
+export function resolveClockValueFromPoint(
+  mode: ClockSelectMode,
+  offsetX: number,
+  offsetY: number,
+  dialSize: number,
+): number {
+  if (dialSize <= 0) return 0;
+
+  const half = dialSize / 2;
+  const dx = offsetX - half;
+  const dy = offsetY - half;
+  const rawDeg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+  const deg = rawDeg < 0 ? rawDeg + 360 : rawDeg;
+
+  if (mode === "minute") {
+    return Math.round(deg / 6) % 60;
+  }
+
+  const sector = Math.round(deg / 30) % 12;
+  const distRatio = Math.hypot(dx, dy) / half;
+  return distRatio < CLOCK_RING_SPLIT_RATIO ? 12 + sector : sector;
+}
+
+/**
+ * デジタル時刻入力文字列（全角数字許容）を0〜maxの範囲で検証・パースする
+ */
+export function parseClockSegmentInput(
+  raw: string,
+  max: number,
+): number | null {
+  const normalized = raw
+    .trim()
+    .replace(/[０-９]/g, (ch) =>
+      String.fromCharCode(ch.charCodeAt(0) - 0xfee0),
+    );
+
+  if (!/^\d{1,2}$/.test(normalized)) {
+    return null;
+  }
+
+  const parsed = Number.parseInt(normalized, 10);
+  if (parsed < 0 || parsed > max) {
+    return null;
+  }
+
+  return parsed;
+}
+
+/**
+ * デジタル時刻セグメント入力の更新結果
+ */
+export interface DigitalSegmentResult {
+  readonly value: number | null;
+  readonly buffer: string | null;
+  readonly shouldAdvance: boolean;
+}
+
+/**
+ * デジタル時刻入力（1〜2桁・全角許容）を解釈し、確定値・バッファ・自動遷移フラグを返す
+ */
+export function resolveDigitalSegmentInput(
+  raw: string,
+  max: number,
+  autoAdvanceFirstDigitThreshold: number,
+): DigitalSegmentResult {
+  const digits = raw
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/\D/g, "")
+    .slice(0, 2);
+
+  if (!digits) {
+    return { value: null, buffer: "", shouldAdvance: false };
+  }
+
+  const parsed = clampInt(Number.parseInt(digits, 10), 0, max);
+  const isTwoDigits = digits.length >= 2;
+  const shouldAdvance = isTwoDigits || parsed >= autoAdvanceFirstDigitThreshold;
+
+  return {
+    value: parsed,
+    buffer: shouldAdvance ? null : digits,
+    shouldAdvance,
+  };
 }

@@ -22,6 +22,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-1. キャンセル・登録ボタンがアイコンのみで描画され、wa-tooltip に trigger="hover" が指定されていること
  *    - 4-2. 冗長なアプリタイトルバーを持たず、同一行に slot="start" アイコンと slot="end" 件数バッジ付き wa-button-group と設定ボタンが描画されること
  *    - 4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること
+ *    - 4-4. 編集ダイアログ内の datepicker-input に enable-time, required, default-now が付与されていること
  */
 
 describe("Reminder UI Views", () => {
@@ -217,5 +218,15 @@ describe("Reminder UI Views", () => {
     app.controller.setActiveTab("scheduled");
     app.controller.toggleSettings();
     expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+  });
+
+  it("4-4. 編集ダイアログ内の datepicker-input に enable-time, required, default-now が付与されていること", async () => {
+    const { ReminderApp } = await import("../reminder-app");
+    const app = new ReminderApp();
+    const htmlStr = flattenTemplate(app.render());
+
+    expect(htmlStr).toMatch(/<datepicker-input[^>]*enable-time/);
+    expect(htmlStr).toMatch(/<datepicker-input[^>]*required/);
+    expect(htmlStr).toMatch(/<datepicker-input[^>]*default-now/);
   });
 });

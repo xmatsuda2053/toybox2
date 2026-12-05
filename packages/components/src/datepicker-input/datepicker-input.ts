@@ -1,4 +1,11 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
+import {
+  LitElement,
+  html,
+  svg,
+  unsafeCSS,
+  type HTMLTemplateResult,
+  type SVGTemplateResult,
+} from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 
 // Third-party UI (WebAwesome)
@@ -8,9 +15,7 @@ import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/tooltip/tooltip.js";
 import "@awesome.me/webawesome/dist/components/divider/divider.js";
 import "@awesome.me/webawesome/dist/components/button/button.js";
-import "@awesome.me/webawesome/dist/components/time-input/time-input.js";
 import type WaPopover from "@awesome.me/webawesome/dist/components/popover/popover.js";
-import type WaTimeInput from "@awesome.me/webawesome/dist/components/time-input/time-input.js";
 
 // Shared Utilities
 import { dispatchCustomEvent, format, getJapaneseEraYear } from "@shared/utils";
@@ -36,16 +41,21 @@ import {
   clampYearRangeStart,
   formatDateTimeValue,
   formatDisplayDateTime,
-  formatTimeValue,
+  getClockHandGeometry,
+  getClockHourItems,
+  getClockMinuteItems,
   getMonthCells,
   getYearCells,
   getYearEraLabel,
   getYearRangeStart,
   parseDateTimeValue,
-  parseTimeValue,
   parseYearInput,
+  resolveClockValueFromPoint,
+  resolveDigitalSegmentInput,
   shiftYearRange,
   type CalendarViewMode,
+  type ClockDialNumber,
+  type ClockSelectMode,
   type MonthCellData,
   type YearCellData,
 } from "./datepicker-input.utils";
@@ -158,6 +168,12 @@ export class DatePickerInput extends LitElement {
   public enableTime: boolean = false;
 
   /**
+   * 日時未選択状態から時刻選択を起動した際に現在時刻を初期表示するフラグ
+   */
+  @property({ type: Boolean, attribute: "default-now" })
+  public defaultNow: boolean = false;
+
+  /**
    * 入力欄のラベル
    */
   @property({ type: String })
@@ -266,20 +282,64 @@ export class DatePickerInput extends LitElement {
   private _draftMinute: number | null = 0;
 
   /**
+   * アナログ文字盤の選択モード（時 / 分）
+   */
+  @state()
+  private _clockMode: ClockSelectMode = "hour";
+
+  /**
+   * デジタル時入力欄の編集バッファ（null の場合はゼロ埋め確定表示）
+   */
+  @state()
+  private _hourInputBuffer: string | null = null;
+
+  /**
+   * デジタル分入力欄の編集バッファ（null の場合はゼロ埋め確定表示）
+   */
+  @state()
+  private _minuteInputBuffer: string | null = null;
+
+  /**
+   * アナログ文字盤上のポインターホバー位置に対応する値（ホバー外時は null）
+   */
+  @state()
+  private _hoverClockValue: number | null = null;
+
+  /**
+   * アナログ文字盤を左ボタン押下でドラッグ操作中かどうか
+   */
+  @state()
+  private _isDraggingClock: boolean = false;
+
+  /**
    * ポップオーバー要素の参照
    */
   @query("#calendar-popover")
   private _calendarPopover?: WaPopover;
 
   /**
+   * 未選択時の初期仮選択時刻を返す
+   */
+  private getDefaultDraftTime(): { hour: number; minute: number } {
+    if (this.defaultNow) {
+      const now = new Date();
+      return { hour: now.getHours(), minute: now.getMinutes() };
+    }
+    return { hour: 0, minute: 0 };
+  }
+
+  /**
    * 確定値からカレンダー表示年月および仮選択状態を同期する
    */
   private syncStateFromValue(val: string): void {
     const parsed = parseDateTimeValue(val);
+    this._hourInputBuffer = null;
+    this._minuteInputBuffer = null;
     if (!parsed) {
       this._draftDate = "";
-      this._draftHour = 0;
-      this._draftMinute = 0;
+      const init = this.getDefaultDraftTime();
+      this._draftHour = init.hour;
+      this._draftMinute = init.minute;
       return;
     }
 
@@ -296,6 +356,11 @@ export class DatePickerInput extends LitElement {
    */
   private resetViewToDays(): void {
     this._viewMode = "days";
+    this._clockMode = "hour";
+    this._hourInputBuffer = null;
+    this._minuteInputBuffer = null;
+    this._hoverClockValue = null;
+    this._isDraggingClock = false;
     this._yearJumpInput = "";
     this._yearJumpError = "";
   }
@@ -506,6 +571,14 @@ export class DatePickerInput extends LitElement {
 
     if (this.enableTime) {
       this._draftDate = dateStr;
+      this._clockMode = "hour";
+      this._hourInputBuffer = null;
+      this._minuteInputBuffer = null;
+      if (!parseDateTimeValue(this._value)) {
+        const init = this.getDefaultDraftTime();
+        this._draftHour = init.hour;
+        this._draftMinute = init.minute;
+      }
       this._viewMode = "time";
       return;
     }
@@ -525,6 +598,10 @@ export class DatePickerInput extends LitElement {
    */
   public handleBackToDays = (): void => {
     this._viewMode = "days";
+    this._clockMode = "hour";
+    this._hourInputBuffer = null;
+    this._minuteInputBuffer = null;
+    this._hoverClockValue = null;
   };
 
   /**
@@ -552,29 +629,210 @@ export class DatePickerInput extends LitElement {
   };
 
   /**
-   * wa-time-input のクリアイベントハンドラ
+   * 仮選択中の時刻をクリア状態にする
    */
   public handleTimeClear = (): void => {
     if (this.disabled) return;
     this._draftHour = null;
     this._draftMinute = null;
+    this._hourInputBuffer = null;
+    this._minuteInputBuffer = null;
   };
 
   /**
-   * wa-time-input の入力・変更イベントハンドラ
+   * アナログ文字盤の選択モード（時 / 分）を切り替える
    */
-  public handleTimeInputChange = (event: Event): void => {
+  public handleClockModeChange = (mode: ClockSelectMode): void => {
     if (this.disabled) return;
-    const target = event.target as WaTimeInput | null;
-    const raw = target?.value ?? "";
-    if (!raw.trim()) {
-      this.handleTimeClear();
+    this._clockMode = mode;
+    this._hourInputBuffer = null;
+    this._minuteInputBuffer = null;
+    this._hoverClockValue = null;
+  };
+
+  private applyClockDraftValue(nextValue: number): void {
+    if (this._clockMode === "hour") {
+      this.handleTimeHourChange(nextValue);
+      this._hourInputBuffer = null;
       return;
     }
-    const parsed = parseTimeValue(raw);
-    if (!parsed) return;
-    this._draftHour = parsed.hour;
-    this._draftMinute = parsed.minute;
+    this.handleTimeMinuteChange(nextValue);
+    this._minuteInputBuffer = null;
+  }
+
+  /**
+   * 文字盤上の項目選択（キーボード操作・直接選択）ハンドラ
+   */
+  public handleClockSelect = (value: number): void => {
+    if (this.disabled) return;
+    this._hoverClockValue = null;
+    this.applyClockDraftValue(value);
+    if (this._clockMode === "hour") {
+      this._clockMode = "minute";
+    }
+  };
+
+  private resolvePointerClockValue(event: PointerEvent): number | null {
+    const face = event.currentTarget as HTMLElement | null;
+    if (!face) return null;
+    const rect = face.getBoundingClientRect();
+    const dialSize = Math.min(rect.width, rect.height);
+    if (dialSize <= 0) return null;
+
+    return resolveClockValueFromPoint(
+      this._clockMode,
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+      dialSize,
+    );
+  }
+
+  private updateClockFromPointer(event: PointerEvent): void {
+    const nextValue = this.resolvePointerClockValue(event);
+    if (nextValue === null) return;
+    this.applyClockDraftValue(nextValue);
+  }
+
+  /**
+   * 文字盤上の PointerDown ハンドラ
+   */
+  public handleClockPointerDown = (event: PointerEvent): void => {
+    if (this.disabled) return;
+    if (typeof event.button === "number" && event.button !== 0) return;
+
+    event.preventDefault?.();
+    const face = event.currentTarget as HTMLElement | null;
+    face?.setPointerCapture?.(event.pointerId);
+    this._isDraggingClock = true;
+    this._hoverClockValue = null;
+    this.updateClockFromPointer(event);
+  };
+
+  /**
+   * 文字盤上の PointerMove ハンドラ（ドラッグ中は選択更新、非ドラッグ時はホバープレビュー更新）
+   */
+  public handleClockPointerMove = (event: PointerEvent): void => {
+    if (this.disabled) return;
+    if (this._isDraggingClock) {
+      if (typeof event.buttons === "number" && (event.buttons & 1) === 0) {
+        this._isDraggingClock = false;
+        this._hoverClockValue = this.resolvePointerClockValue(event);
+        return;
+      }
+      this._hoverClockValue = null;
+      this.updateClockFromPointer(event);
+      return;
+    }
+    this._hoverClockValue = this.resolvePointerClockValue(event);
+  };
+
+  /**
+   * 文字盤上の PointerLeave ハンドラ
+   */
+  public handleClockPointerLeave = (): void => {
+    this._hoverClockValue = null;
+  };
+
+  /**
+   * 文字盤上の PointerUp ハンドラ（時モード時は自動で分モードへ遷移）
+   */
+  public handleClockPointerUp = (event: PointerEvent): void => {
+    if (!this._isDraggingClock || this.disabled) return;
+    this._isDraggingClock = false;
+    this._hoverClockValue = null;
+    this.updateClockFromPointer(event);
+    if (this._clockMode === "hour") {
+      this._clockMode = "minute";
+    }
+  };
+
+  /**
+   * 文字盤のドラッグキャンセルハンドラ
+   */
+  public handleClockPointerCancel = (): void => {
+    this._isDraggingClock = false;
+    this._hoverClockValue = null;
+  };
+
+  /**
+   * デジタル時入力欄の入力ハンドラ
+   */
+  public handleDigitalHourInput = (raw: string): void => {
+    if (this.disabled) return;
+    const result = resolveDigitalSegmentInput(raw, 23, 3);
+    if (result.value === null) {
+      this._hourInputBuffer = "";
+      this._draftHour = null;
+      return;
+    }
+
+    this._hourInputBuffer = result.buffer;
+    this.handleTimeHourChange(result.value);
+    if (result.shouldAdvance) {
+      this._clockMode = "minute";
+      const minInput = this.shadowRoot?.querySelector(
+        "#input-time-minute",
+      ) as HTMLInputElement | null;
+      minInput?.focus();
+    }
+  };
+
+  /**
+   * デジタル分入力欄の入力ハンドラ
+   */
+  public handleDigitalMinuteInput = (raw: string): void => {
+    if (this.disabled) return;
+    const result = resolveDigitalSegmentInput(raw, 59, 6);
+    if (result.value === null) {
+      this._minuteInputBuffer = "";
+      this._draftMinute = null;
+      return;
+    }
+
+    this._minuteInputBuffer = result.buffer;
+    this.handleTimeMinuteChange(result.value);
+  };
+
+  private handleDigitalSegmentKeyDown(
+    unit: ClockSelectMode,
+    event: KeyboardEvent,
+  ): void {
+    if (this.disabled) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      this.handleTimeConfirm();
+      return;
+    }
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+
+    event.preventDefault();
+    const delta = event.key === "ArrowUp" ? 1 : -1;
+    const modulo = unit === "hour" ? 24 : 60;
+    const base =
+      unit === "hour" ? (this._draftHour ?? 0) : (this._draftMinute ?? 0);
+    const next = (base + delta + modulo) % modulo;
+
+    if (unit === "hour") {
+      this._hourInputBuffer = null;
+      this.handleTimeHourChange(next);
+      return;
+    }
+    this._minuteInputBuffer = null;
+    this.handleTimeMinuteChange(next);
+  }
+
+  /**
+   * デジタル時入力欄のキー操作ハンドラ
+   */
+  public handleDigitalHourKeyDown = (event: KeyboardEvent): void => {
+    this.handleDigitalSegmentKeyDown("hour", event);
+  };
+
+  /**
+   * デジタル分入力欄のキー操作ハンドラ
+   */
+  public handleDigitalMinuteKeyDown = (event: KeyboardEvent): void => {
+    this.handleDigitalSegmentKeyDown("minute", event);
   };
 
   /**
@@ -1194,44 +1452,308 @@ export class DatePickerInput extends LitElement {
   }
 
   /**
-   * 仮選択中の時刻文字列（クリア状態時は空文字）を返す
+   * デジタル表示欄（時 / 分）の表示文字列を返す
    */
-  private getDraftTimeValue(): string {
-    if (this._draftHour === null || this._draftMinute === null) {
-      return "";
+  private getDigitalDisplayText(unit: ClockSelectMode): string {
+    if (unit === "hour") {
+      if (this._hourInputBuffer !== null) return this._hourInputBuffer;
+      return this._draftHour === null
+        ? ""
+        : String(this._draftHour).padStart(2, "0");
     }
-    return formatTimeValue(this._draftHour, this._draftMinute);
+
+    if (this._minuteInputBuffer !== null) return this._minuteInputBuffer;
+    return this._draftMinute === null
+      ? ""
+      : String(this._draftMinute).padStart(2, "0");
   }
 
   /**
-   * 時刻選択画面を描画する
+   * デジタル時刻入力の単一セグメント（時 / 分）を描画する
    */
-  private renderTimeView(): HTMLTemplateResult {
-    const canClear = this.clearable && !this.required;
-    const confirmDisabled =
-      this.disabled || (!canClear && this.getDraftTimeValue() === "");
+  private renderDigitalSegment(unit: ClockSelectMode): HTMLTemplateResult {
+    const isHour = unit === "hour";
+    const isActive = this._clockMode === unit;
+    const isDraggingActive = isActive && this._isDraggingClock;
 
     return html`
-      <div class="datepicker-calendar__time">
-        <wa-time-input
-          id="input-time"
-          class="datepicker-calendar__time-input"
-          aria-label="時刻"
-          size="m"
-          hour-format="24"
-          step="60"
-          ?with-clear=${canClear}
-          with-now
-          .value=${this.getDraftTimeValue()}
-          ?disabled=${this.disabled}
-          @wa-clear=${this.handleTimeClear}
-          @input=${this.handleTimeInputChange}
-          @change=${this.handleTimeInputChange}
-        ></wa-time-input>
+      <input
+        id=${isHour ? "input-time-hour" : "input-time-minute"}
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        aria-label=${isHour ? "時" : "分"}
+        placeholder="--"
+        class="datepicker-calendar__time-digit ${
+          isActive ? "datepicker-calendar__time-digit--active" : ""
+        } ${
+          isDraggingActive ? "datepicker-calendar__time-digit--dragging" : ""
+        }"
+        .value=${this.getDigitalDisplayText(unit)}
+        ?disabled=${this.disabled}
+        @focus=${(e: FocusEvent) => {
+          this.handleClockModeChange(unit);
+          (e.target as HTMLInputElement).select();
+        }}
+        @input=${(e: Event) => {
+          const val = (e.target as HTMLInputElement).value;
+          if (isHour) {
+            this.handleDigitalHourInput(val);
+          } else {
+            this.handleDigitalMinuteInput(val);
+          }
+        }}
+        @blur=${() => {
+          if (isHour) {
+            this._hourInputBuffer = null;
+          } else {
+            this._minuteInputBuffer = null;
+          }
+        }}
+        @keydown=${
+          isHour
+            ? this.handleDigitalHourKeyDown
+            : this.handleDigitalMinuteKeyDown
+        }
+      />
+    `;
+  }
+
+  /**
+   * デジタル時刻表示・直接入力ヘッダーを描画する
+   */
+  private renderDigitalTimeDisplay(): HTMLTemplateResult {
+    return html`
+      <div class="datepicker-calendar__time-display">
+        ${this.renderDigitalSegment("hour")}
+        <span class="datepicker-calendar__time-colon" aria-hidden="true"
+          >:</span
+        >
+        ${this.renderDigitalSegment("minute")}
+      </div>
+    `;
+  }
+
+  /**
+   * アナログ時計の針・中心点・先端円を描画する
+   */
+  private renderClockHandElements(
+    hour: number,
+    minute: number,
+  ): SVGTemplateResult {
+    const hand = getClockHandGeometry(this._clockMode, hour, minute);
+
+    return svg`
+      <line
+        class="datepicker-calendar__clock-hand"
+        x1="50"
+        y1="50"
+        x2=${hand.tipXPercent}
+        y2=${hand.tipYPercent}
+      />
+      <circle class="datepicker-calendar__clock-center" cx="50" cy="50" r="2" />
+      ${
+        this._isDraggingClock
+          ? svg`<circle
+              class="datepicker-calendar__clock-drag-halo"
+              cx=${hand.tipXPercent}
+              cy=${hand.tipYPercent}
+              r="10.5"
+            />`
+          : ""
+      }
+      <circle
+        class="datepicker-calendar__clock-tip"
+        cx=${hand.tipXPercent}
+        cy=${hand.tipYPercent}
+        r="7.5"
+      />
+      ${
+        hand.isNonFiveMinute
+          ? svg`<circle
+              class="datepicker-calendar__clock-tip-dot"
+              cx=${hand.tipXPercent}
+              cy=${hand.tipYPercent}
+              r="1.5"
+            />`
+          : ""
+      }
+    `;
+  }
+
+  /**
+   * アナログ時計のホバープレビュー針・先端円を描画する
+   */
+  private renderClockHoverElements(): SVGTemplateResult | string {
+    if (this._hoverClockValue === null) return "";
+    const selectedValue =
+      this._clockMode === "hour" ? this._draftHour : this._draftMinute;
+    if (this._hoverClockValue === selectedValue) return "";
+
+    const hoverHour = this._clockMode === "hour" ? this._hoverClockValue : 0;
+    const hoverMinute =
+      this._clockMode === "minute" ? this._hoverClockValue : 0;
+    const hoverHand = getClockHandGeometry(
+      this._clockMode,
+      hoverHour,
+      hoverMinute,
+    );
+
+    return svg`
+      <line
+        class="datepicker-calendar__clock-hover-hand"
+        x1="50"
+        y1="50"
+        x2=${hoverHand.tipXPercent}
+        y2=${hoverHand.tipYPercent}
+      />
+      <circle
+        class="datepicker-calendar__clock-hover-tip"
+        cx=${hoverHand.tipXPercent}
+        cy=${hoverHand.tipYPercent}
+        r="7.5"
+      />
+      ${
+        hoverHand.isNonFiveMinute
+          ? svg`<circle
+              class="datepicker-calendar__clock-hover-tip-dot"
+              cx=${hoverHand.tipXPercent}
+              cy=${hoverHand.tipYPercent}
+              r="1.5"
+            />`
+          : ""
+      }
+    `;
+  }
+
+  /**
+   * アナログ時計の文字盤 SVG（中心点・針・先端円・ホバープレビュー）を描画する
+   */
+  private renderClockSvg(): HTMLTemplateResult {
+    const hasDraft = this._draftHour !== null && this._draftMinute !== null;
+
+    return html`
+      <svg
+        class="datepicker-calendar__clock-svg"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+      >
+        ${this.renderClockHoverElements()}
+        ${
+          hasDraft
+            ? this.renderClockHandElements(
+                this._draftHour as number,
+                this._draftMinute as number,
+              )
+            : ""
+        }
+      </svg>
+    `;
+  }
+
+  /**
+   * アナログ時計文字盤上の単一数字ボタンを描画する
+   */
+  private renderClockNumberButton(
+    item: ClockDialNumber,
+    selectedValue: number | null,
+    isHour: boolean,
+  ): HTMLTemplateResult {
+    const isSelected = selectedValue === item.value;
+    const isHovered = !isSelected && this._hoverClockValue === item.value;
+
+    return html`
+      <button
+        type="button"
+        class="datepicker-calendar__clock-number ${
+          item.isInner ? "datepicker-calendar__clock-number--inner" : ""
+        } ${isHovered ? "datepicker-calendar__clock-number--hovered" : ""} ${
+          this._isDraggingClock
+            ? "datepicker-calendar__clock-number--dragging"
+            : ""
+        } ${isSelected ? "datepicker-calendar__clock-number--selected" : ""}"
+        style=${`left: ${item.xPercent}%; top: ${item.yPercent}%;`}
+        data-value=${item.value}
+        aria-label=${`${item.label}${isHour ? "時" : "分"}`}
+        aria-selected=${isSelected ? "true" : "false"}
+        @click=${(e: MouseEvent) => {
+          if (e.detail === 0) {
+            this.handleClockSelect(item.value);
+          }
+        }}
+      >
+        ${item.label}
+      </button>
+    `;
+  }
+
+  /**
+   * アナログ時計文字盤（24時間二重円 / 5分刻み目盛り）を描画する
+   */
+  private renderClockDial(): HTMLTemplateResult {
+    const isHour = this._clockMode === "hour";
+    const items = isHour ? getClockHourItems() : getClockMinuteItems();
+    const selectedValue = isHour ? this._draftHour : this._draftMinute;
+
+    return html`
+      <div class="datepicker-calendar__clock">
+        <div
+          class="datepicker-calendar__clock-face ${
+            this._isDraggingClock
+              ? "datepicker-calendar__clock-face--dragging"
+              : ""
+          }"
+          role="listbox"
+          aria-label=${isHour ? "時を選択" : "分を選択"}
+          @pointerdown=${this.handleClockPointerDown}
+          @pointermove=${this.handleClockPointerMove}
+          @pointerleave=${this.handleClockPointerLeave}
+          @pointerup=${this.handleClockPointerUp}
+          @pointercancel=${this.handleClockPointerCancel}
+        >
+          ${this.renderClockSvg()}
+          ${items.map((item) =>
+            this.renderClockNumberButton(item, selectedValue, isHour),
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * 時刻選択画面の下部アクション（クリア・決定）を描画する
+   */
+  private renderTimeActions(): HTMLTemplateResult {
+    const canClear = this.clearable && !this.required;
+    const isDraftEmpty = this._draftHour === null || this._draftMinute === null;
+    const confirmDisabled = this.disabled || (!canClear && isDraftEmpty);
+
+    return html`
+      <div class="datepicker-calendar__time-actions">
+        ${
+          canClear
+            ? html`
+                <wa-button
+                  id="btn-time-clear"
+                  class="datepicker-calendar__time-clear"
+                  size="s"
+                  variant="danger"
+                  aria-label="クリア"
+                  ?disabled=${this.disabled}
+                  @click=${this.handleClear}
+                >
+                  <wa-icon library="my-icons" name="xmark-solid-full"></wa-icon>
+                </wa-button>
+                <wa-tooltip for="btn-time-clear" trigger="hover"
+                  >クリア</wa-tooltip
+                >
+              `
+            : html`<span></span>`
+        }
         <wa-button
           id="btn-time-confirm"
           class="datepicker-calendar__time-confirm"
-          size="m"
+          size="s"
           variant="brand"
           aria-label="決定"
           ?disabled=${confirmDisabled}
@@ -1240,6 +1762,18 @@ export class DatePickerInput extends LitElement {
           <wa-icon library="my-icons" name="check-solid-full"></wa-icon>
         </wa-button>
         <wa-tooltip for="btn-time-confirm" trigger="hover">決定</wa-tooltip>
+      </div>
+    `;
+  }
+
+  /**
+   * 時刻選択画面を描画する
+   */
+  private renderTimeView(): HTMLTemplateResult {
+    return html`
+      <div class="datepicker-calendar__time">
+        ${this.renderDigitalTimeDisplay()} ${this.renderClockDial()}
+        ${this.renderTimeActions()}
       </div>
     `;
   }

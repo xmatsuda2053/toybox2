@@ -183,6 +183,7 @@ export class ReminderApp extends LitElement {
           <datepicker-input
             label="通知日時"
             enable-time
+            default-now
             required
             placeholder="日時を選択..."
             .value=${editorDateTimeValue}

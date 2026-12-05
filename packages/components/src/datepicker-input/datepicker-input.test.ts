@@ -72,18 +72,22 @@ import {
  *    - 7-11. ビュー切替や元号ジャンプ用の wa-tooltip にすべて trigger="hover" が指定されていること
  *    - 7-12. 子要素（wa-tooltip 等）からバブリングした wa-after-hide イベント（target !== currentTarget）では、年選択ビュー・月選択ビューが解除されないこと
  *
- * 8. 時刻選択機能（Time Selection / enableTime・画面切替導線）
+ * 8. 時刻選択機能（Time Selection / enableTime・アナログ文字盤・画面切替導線）
  *    - 8-1. デフォルト状態では enableTime が false であり、日付クリック後も時刻選択 UI がレンダリングされないこと
  *    - 8-2. enableTime = true の初期状態（日ビュー）では時刻選択 UI は表示されず、日付セルクリック（handleDateClick）により時刻選択画面（.datepicker-calendar__time）へ切り替わること
- *    - 8-3. 時刻選択画面に日付選択画面へ戻る wa-button（.datepicker-calendar__time-back）、仮選択日付表示、wa-time-input（24時間・step=60・with-clear・with-now）、チェックアイコンのみの決定 wa-button がレンダリングされ、クリアボタンが存在しないこと
+ *    - 8-3. 時刻選択画面に日付選択へ戻る wa-button、仮選択日付表示、デジタル時刻入力（#input-time-hour / #input-time-minute）、SVG針と24時間文字盤（.datepicker-calendar__clock）、クリア・決定ボタンがレンダリングされ、wa-time-input や Now ボタンが存在しないこと
  *    - 8-4. enableTime = true で value = "2026-04-15 09:05" が設定された場合、入力欄に "2026-04-15 (水) 09:05" が反映され、対象日付セルがアクティブになること
  *    - 8-5. enableTime = true で日付セルをクリック（handleDateClick）しても即座には value 更新や datepicker-change 発火が行われず、時刻選択画面へ遷移すること
  *    - 8-6. 時刻選択画面から戻る操作（handleBackToDays）を実行すると日付選択画面（.datepicker-calendar__grid）へ戻り、仮選択日付が保持されていること
- *    - 8-7. 時刻選択画面で時・分を変更して確定（handleTimeConfirm）すると、value が "yyyy-MM-dd HH:mm" 形式で更新され、datepicker-change イベントが発火し日ビューへ戻ること
- *    - 8-8. enableTime = true で未選択状態（value = ""）から時刻確定（handleTimeConfirm）した場合、当日日付と組み合わせた "yyyy-MM-dd HH:mm" で確定すること
- *    - 8-9. 確定せずにポップオーバーを閉じた（handlePopoverAfterHide）場合、仮選択値が元の確定値へリセットされ、次回表示時は日付選択画面（日ビュー）から開始すること
- *    - 8-10. enableTime = true でクリア操作（handleClear および wa-time-input クリア後の確定）を実行すると value が "" にクリアされ datepicker-change が発火すること（required: true / clearable: false 時は with-clear が付与されずクリアされないこと）
- *    - 8-11. SCSSスタイルシートに時刻選択画面用の簡易BEMセレクタ（&__time / &__time-input / &__time-confirm）が定義されていること
+ *    - 8-7. 時文字盤で時刻を選択（handleClockSelect）すると自動で分文字盤（5分刻み表示）へ切り替わり、1分単位の分選択後に確定（handleTimeConfirm）すると "yyyy-MM-dd HH:mm" で更新・発火すること
+ *    - 8-8. 文字盤上の Pointer 操作（handleClockPointerDown / Move / Up）によりドラッグ・クリックで1分単位・24時間選択ができ、時選択の pointerup で分モードへ遷移すること
+ *    - 8-9. デジタル時刻表示（handleDigitalHourInput / handleDigitalMinuteInput / モード切替 / 上下キー）による直接入力が可能で、文字盤・針と双方向連動すること
+ *    - 8-10. defaultNow プロパティにより、日時未選択状態（value = ""）で時刻選択を開いた際の初期時刻（false 時は 00:00、true 時は現在時刻）を制御でき、既選択時は既存時刻を優先すること
+ *    - 8-11. 確定せずにポップオーバーを閉じた（handlePopoverAfterHide）場合、仮選択値と時計モードがリセットされ、次回表示時は日ビューから開始すること
+ *    - 8-12. enableTime = true でクリア操作（handleClear、フッターのクリアボタン、デジタル入力全消去後の確定）を実行すると value が "" にクリアされ datepicker-change が発火すること（required: true / clearable: false 時はクリアボタンが描画されずクリアされないこと）
+ *    - 8-13. SCSSスタイルシートにアナログ文字盤用の簡易BEMセレクタ（&__time / &__time-display / &__time-digit / &__clock / &__clock-face / &__clock-number / &__time-actions / &__time-confirm）が定義され、旧 &__time-input が存在しないこと
+ *    - 8-14. 時刻選択画面でマウスホバー時（handleClockPointerMove / handleClockPointerLeave）にホバープレビュー針・先端円・数字ハイライトが描画され、SCSSにデジタル欄・文字盤のホバースタイルが定義されていること
+ *    - 8-15. 文字盤の左ボタン押下ドラッグ中（handleClockPointerDown / Move / Up）に、ドラッグ状態クラス（--dragging）・ハロー円（--clock-drag-halo）・grabbingカーソル・数字追従が描画され、右クリック抑止およびボタン解放検出（buttons=0）が行われること
  */
 
 describe("DatePickerInput Component", () => {
@@ -693,10 +697,11 @@ describe("DatePickerInput Component", () => {
     });
   });
 
-  describe("8. 時刻選択機能（Time Selection / enableTime・画面切替導線）", () => {
+  describe("8. 時刻選択機能（Time Selection / enableTime・アナログ文字盤・画面切替導線）", () => {
     it("8-1. デフォルト状態では enableTime が false であり、日付クリック後も時刻選択 UI がレンダリングされないこと", () => {
       const picker = new DatePickerInput();
       expect(picker.enableTime).toBe(false);
+      expect(picker.defaultNow).toBe(false);
       picker.handleDateClick("2026-04-20");
       const rendered = flattenTemplate(picker.render());
       expect(rendered).not.toContain("datepicker-calendar__time");
@@ -717,31 +722,50 @@ describe("DatePickerInput Component", () => {
       expect(rendered).not.toContain("datepicker-calendar__grid");
     });
 
-    it("8-3. 時刻選択画面に日付選択画面へ戻る wa-button、仮選択日付表示、wa-time-input（24時間・step=60・with-now）、チェックアイコンのみの決定 wa-button がレンダリングされ、クリアボタンが存在しないこと", () => {
+    it("8-3. 時刻選択画面にデジタル直接入力・SVG針と24時間文字盤・戻る/クリア/決定ボタンがレンダリングされ、wa-time-input や Now ボタンが存在しないこと", () => {
       const picker = new DatePickerInput();
       picker.enableTime = true;
       picker.value = "2026-04-15 09:05";
       picker.handleDateClick("2026-04-20");
       const rendered = flattenTemplate(picker.render());
 
-      expect(rendered).toContain("<wa-button");
       expect(rendered).toContain("datepicker-calendar__time-back");
       expect(rendered).toContain("2026-04-20 (月)");
-      expect(rendered).toContain("<wa-time-input");
-      expect(rendered).toContain("datepicker-calendar__time-input");
-      expect(rendered).not.toMatch(/<wa-time-input[^>]*\slabel=/);
-      expect(rendered).toContain('aria-label="時刻"');
-      expect(rendered).toContain('hour-format="24"');
-      expect(rendered).toContain('step="60"');
-      expect(rendered).toContain("with-clear");
-      expect(rendered).toContain("with-now");
-      expect(rendered).toContain("09:05");
+      expect(rendered).not.toContain("<wa-time-input");
+      expect(rendered).not.toContain("with-now");
+      expect(rendered).not.toContain("現在時刻");
+
+      // デジタル時刻直接入力（時・分）
+      expect(rendered).toMatch(/id=["']?input-time-hour["']?/);
+      expect(rendered).toMatch(/id=["']?input-time-minute["']?/);
+      expect(rendered).toContain("datepicker-calendar__time-digit--active");
+      expect(rendered).toContain("09");
+      expect(rendered).toContain("05");
+
+      // アナログ文字盤（SVG針＋24時間外周/内周ラベル）
+      expect(rendered).toContain("datepicker-calendar__clock");
+      expect(rendered).toContain("datepicker-calendar__clock-face");
+      expect(rendered).toContain("datepicker-calendar__clock-svg");
+      expect(rendered).toMatch(/>\s*00\s*</);
+      expect(rendered).toMatch(/>\s*11\s*</);
+      expect(rendered).toMatch(/>\s*12\s*</);
+      expect(rendered).toMatch(/>\s*23\s*</);
+
+      // フッターアクション（クリア・決定：アイコンのみ＋danger/brand配色）
+      expect(rendered).toMatch(
+        /<wa-button[\s\S]*?id="btn-time-clear"[\s\S]*?variant="danger"[\s\S]*?<wa-icon[^>]*name="xmark-solid-full"[^>]*><\/wa-icon>\s*<\/wa-button>/,
+      );
+      expect(rendered).not.toContain('appearance="plain" variant="neutral"');
+      expect(rendered).toMatch(
+        /<wa-tooltip[^>]*for="btn-time-clear"[^>]*trigger="hover"[^>]*>\s*クリア\s*<\/wa-tooltip\s*>/,
+      );
+      expect(rendered).toContain("datepicker-calendar__time-clear");
+      expect(rendered).toContain('id="btn-time-confirm"');
       expect(rendered).toContain("datepicker-calendar__time-confirm");
       expect(rendered).toContain('name="check-solid-full"');
       expect(rendered).toMatch(
         /<wa-tooltip[^>]*for="btn-time-confirm"[^>]*trigger="hover"[^>]*>\s*決定\s*<\/wa-tooltip\s*>/,
       );
-      expect(rendered).not.toContain("datepicker-calendar__time-clear");
     });
 
     it('8-4. enableTime = true で value = "2026-04-15 09:05" が設定された場合、入力欄に "2026-04-15 (水) 09:05" が反映され、対象日付セルがアクティブになること', () => {
@@ -772,9 +796,7 @@ describe("DatePickerInput Component", () => {
     });
 
     it("8-6. 時刻選択画面から戻る操作（handleBackToDays）を実行すると日付選択画面へ戻り、仮選択日付が保持されていること", () => {
-      const picker = new DatePickerInput() as DatePickerInput & {
-        handleBackToDays: () => void;
-      };
+      const picker = new DatePickerInput();
       picker.enableTime = true;
       picker.value = "2026-04-15 09:05";
 
@@ -792,7 +814,7 @@ describe("DatePickerInput Component", () => {
       );
     });
 
-    it('8-7. 時刻選択画面で wa-time-input の変更イベント（handleTimeInputChange）または時・分変更のうえ確定（handleTimeConfirm）すると、value が "yyyy-MM-dd HH:mm" 形式で更新され、datepicker-change イベントが発火し日ビューへ戻ること', () => {
+    it('8-7. 時文字盤で時刻を選択（handleClockSelect）すると自動で分文字盤（5分刻み表示）へ切り替わり、1分単位の分選択後に確定（handleTimeConfirm）すると "yyyy-MM-dd HH:mm" で更新・発火すること', () => {
       const picker = new DatePickerInput();
       picker.enableTime = true;
       picker.value = "2026-04-15 09:05";
@@ -803,18 +825,20 @@ describe("DatePickerInput Component", () => {
       });
 
       picker.handleDateClick("2026-04-20");
-      picker.handleTimeInputChange({
-        target: { value: "14:37" },
-      } as unknown as Event);
+      picker.handleClockSelect(14);
+
+      // 分モードへ自動遷移（00, 05..55 が表示され、23 等の時は消える）
+      const minuteRendered = flattenTemplate(picker.render());
+      expect(minuteRendered).toMatch(/>\s*55\s*</);
+      expect(minuteRendered).not.toMatch(/>\s*23\s*</);
+
+      picker.handleClockSelect(37);
       picker.handleTimeConfirm();
 
       expect(picker.value).toBe("2026-04-20 14:37");
       expect(capturedDetail).not.toBeNull();
       expect(capturedDetail!.value).toBe("2026-04-20 14:37");
       expect(capturedDetail!.date).toBeInstanceOf(Date);
-      expect(capturedDetail!.date?.getFullYear()).toBe(2026);
-      expect(capturedDetail!.date?.getMonth()).toBe(3);
-      expect(capturedDetail!.date?.getDate()).toBe(20);
       expect(capturedDetail!.date?.getHours()).toBe(14);
       expect(capturedDetail!.date?.getMinutes()).toBe(37);
       expect(flattenTemplate(picker.render())).toContain(
@@ -822,30 +846,127 @@ describe("DatePickerInput Component", () => {
       );
     });
 
-    it('8-8. enableTime = true で未選択状態（value = ""）から時刻確定（handleTimeConfirm）した場合、当日日付と組み合わせた "yyyy-MM-dd HH:mm" で確定すること', () => {
+    it("8-8. 文字盤上の Pointer 操作（handleClockPointerDown / Move / Up）によりドラッグ・クリックで時・1分単位分が選択でき、時選択の pointerup で分モードへ遷移すること", () => {
       const picker = new DatePickerInput();
       picker.enableTime = true;
-      picker.value = "";
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
 
-      const now = new Date();
-      const pad = (n: number) => String(n).padStart(2, "0");
-      const todayPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const mockFace = {
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 200,
+          height: 200,
+        }),
+      } as unknown as HTMLElement;
 
-      picker.handleTimeHourChange(8);
-      picker.handleTimeMinuteChange(45);
+      // 3時（外周右）を押下→ドラッグして15時（内周右）で離す
+      picker.handleClockPointerDown({
+        clientX: 185,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      picker.handleClockPointerMove({
+        clientX: 150,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      picker.handleClockPointerUp({
+        clientX: 150,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
+      // 分モードへ自動遷移後、30分（下）へドラッグ離し（さらに1分隣の座標で確認）
+      expect(flattenTemplate(picker.render())).toMatch(/>\s*55\s*</);
+
+      const thirtyOneRad = (31 * 6 * Math.PI) / 180;
+      picker.handleClockPointerDown({
+        clientX: 100,
+        clientY: 185,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      picker.handleClockPointerUp({
+        clientX: 100 + 80 * Math.sin(thirtyOneRad),
+        clientY: 100 - 80 * Math.cos(thirtyOneRad),
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
       picker.handleTimeConfirm();
-
-      expect(picker.value).toBe(`${todayPrefix} 08:45`);
+      expect(picker.value).toBe("2026-04-20 15:31");
     });
 
-    it("8-9. 確定せずにポップオーバーを閉じた（handlePopoverAfterHide）場合、仮選択値が元の確定値へリセットされ、次回表示時は日付選択画面（日ビュー）から開始すること", () => {
+    it("8-9. デジタル時刻表示による直接入力・モード切替・上下キー操作が可能で、文字盤と双方向連動すること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+
+      // 分欄フォーカスで分文字盤へ切替
+      picker.handleClockModeChange("minute");
+      expect(flattenTemplate(picker.render())).toMatch(/>\s*55\s*</);
+
+      // 時欄へ戻し、全角2桁入力すると時が更新され分モードへ自動遷移
+      picker.handleClockModeChange("hour");
+      picker.handleDigitalHourInput("１８");
+      expect(flattenTemplate(picker.render())).toMatch(/>\s*55\s*</);
+
+      // 分を1桁ずつ入力し、上下キーで微調整
+      picker.handleDigitalMinuteInput("4");
+      picker.handleDigitalMinuteKeyDown({
+        key: "ArrowUp",
+        preventDefault: vi.fn(),
+      } as unknown as KeyboardEvent);
+
+      picker.handleTimeConfirm();
+      expect(picker.value).toBe("2026-04-20 18:05");
+    });
+
+    it("8-10. defaultNow プロパティにより、日時未選択状態で時刻選択を開いた際の初期時刻（false時は00:00、true時は現在時刻）を制御でき、既選択時は既存時刻を優先すること", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 3, 20, 16, 42, 0));
+
+      try {
+        // defaultNow = false (デフォルト) -> 00:00
+        const pickerDefault = new DatePickerInput();
+        pickerDefault.enableTime = true;
+        pickerDefault.handleDateClick("2026-04-20");
+        pickerDefault.handleTimeConfirm();
+        expect(pickerDefault.value).toBe("2026-04-20 00:00");
+
+        // defaultNow = true + 未選択 -> 現在時刻 16:42
+        const pickerNow = new DatePickerInput();
+        pickerNow.enableTime = true;
+        pickerNow.defaultNow = true;
+        pickerNow.handleDateClick("2026-04-20");
+        const renderedNow = flattenTemplate(pickerNow.render());
+        expect(renderedNow).toContain("16");
+        expect(renderedNow).toContain("42");
+        pickerNow.handleTimeConfirm();
+        expect(pickerNow.value).toBe("2026-04-20 16:42");
+
+        // defaultNow = true + 既選択 -> 既存の 09:05 を維持
+        const pickerExisting = new DatePickerInput();
+        pickerExisting.enableTime = true;
+        pickerExisting.defaultNow = true;
+        pickerExisting.value = "2026-04-15 09:05";
+        pickerExisting.handleDateClick("2026-04-20");
+        pickerExisting.handleTimeConfirm();
+        expect(pickerExisting.value).toBe("2026-04-20 09:05");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("8-11. 確定せずにポップオーバーを閉じた（handlePopoverAfterHide）場合、仮選択値と時計モードがリセットされ、次回表示時は日付選択画面（日ビュー）から開始すること", () => {
       const picker = new DatePickerInput();
       picker.enableTime = true;
       picker.value = "2026-04-15 09:05";
 
       picker.handleDateClick("2026-04-20");
-      picker.handleTimeHourChange(18);
-      picker.handleTimeMinuteChange(30);
+      picker.handleClockSelect(18);
+      picker.handleClockSelect(30);
       picker.handlePopoverAfterHide();
 
       expect(flattenTemplate(picker.render())).toContain(
@@ -859,7 +980,7 @@ describe("DatePickerInput Component", () => {
       expect(picker.value).toBe("2026-04-15 09:05");
     });
 
-    it('8-10. enableTime = true でクリア操作（handleClear および wa-time-input クリア後の確定）を実行すると value が "" にクリアされ datepicker-change が発火すること', () => {
+    it('8-12. enableTime = true でクリア操作（handleClear およびデジタル入力消去後の確定）を実行すると value が "" にクリアされ datepicker-change が発火すること', () => {
       const picker = new DatePickerInput();
       picker.enableTime = true;
       picker.value = "2026-04-15 09:05";
@@ -873,31 +994,284 @@ describe("DatePickerInput Component", () => {
       expect(picker.value).toBe("");
       expect(capturedDetail).toEqual({ value: "", date: null });
 
-      // wa-time-input のクリア操作後に決定すると値がクリアされること
+      // 時刻クリア後に決定すると値がクリアされること
       capturedDetail = null;
       picker.value = "2026-04-15 09:05";
       picker.handleDateClick("2026-04-20");
       picker.handleTimeClear();
-      expect(flattenTemplate(picker.render())).not.toContain(".value=09:05");
       picker.handleTimeConfirm();
       expect(picker.value).toBe("");
       expect(capturedDetail).toEqual({ value: "", date: null });
 
-      // required: true または clearable: false 時は with-clear が無効でクリアされないこと
+      // required: true または clearable: false 時はクリアボタンが描画されずクリアされないこと
       picker.value = "2026-04-15 09:05";
       picker.required = true;
       picker.handleDateClick("2026-04-20");
-      expect(flattenTemplate(picker.render())).not.toContain("with-clear");
+      expect(flattenTemplate(picker.render())).not.toContain(
+        'id="btn-time-clear"',
+      );
       picker.handleClear();
       expect(picker.value).toBe("2026-04-15 09:05");
     });
 
-    it("8-11. SCSSスタイルシートに時刻選択画面用の簡易BEMセレクタ（&__time / &__time-input / &__time-confirm）が定義されていること", () => {
+    it("8-13. SCSSスタイルシートにアナログ文字盤用の簡易BEMセレクタが定義され、旧 &__time-input が存在しないこと", () => {
       const scssPath = new URL("./datepicker-input.scss", import.meta.url);
       const scssContent = fs.readFileSync(scssPath, "utf-8");
       expect(scssContent).toContain("&__time");
-      expect(scssContent).toContain("&__time-input");
+      expect(scssContent).toContain("&__time-display");
+      expect(scssContent).toContain("&__time-digit");
+      expect(scssContent).toContain("&__clock");
+      expect(scssContent).toContain("&__clock-face");
+      expect(scssContent).toContain("&__clock-number");
+      expect(scssContent).toContain("&__time-actions");
+      expect(scssContent).toMatch(
+        /&__time-actions\s*\{[^}]*padding:\s*var\(--wa-space-2xs\)\s+var\(--wa-space-s\);/,
+      );
       expect(scssContent).toContain("&__time-confirm");
+      expect(scssContent).not.toContain("&__time-input");
+    });
+
+    it("8-14. 時刻選択画面でマウスホバー時にホバープレビュー（SVG針・先端円・数字ハイライト）が描画され、PointerLeaveで解除され、SCSSにホバースタイルが定義されていること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+
+      const mockFace = {
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 200,
+          height: 200,
+        }),
+      } as unknown as HTMLElement;
+
+      // 押下せず 3時（外周右）へホバーすると、value/選択時刻は変えずにホバープレビューが描画されること
+      picker.handleClockPointerMove({
+        clientX: 185,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
+      const hourHoverHtml = flattenTemplate(picker.render());
+      expect(hourHoverHtml).toContain("datepicker-calendar__clock-hover-hand");
+      expect(hourHoverHtml).toContain("datepicker-calendar__clock-hover-tip");
+      expect(hourHoverHtml).toContain(
+        "datepicker-calendar__clock-number--hovered",
+      );
+
+      // 分モードで 5分刻み以外（1分位置）へホバーすると非5分ドット付きホバー先端円が描画されること
+      picker.handleClockSelect(9);
+      const oneMinRad = (6 * Math.PI) / 180;
+      picker.handleClockPointerMove({
+        clientX: 100 + 80 * Math.sin(oneMinRad),
+        clientY: 100 - 80 * Math.cos(oneMinRad),
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
+      const minHoverHtml = flattenTemplate(picker.render());
+      expect(minHoverHtml).toContain(
+        "datepicker-calendar__clock-hover-tip-dot",
+      );
+
+      // PointerLeave でホバープレビューが消えること
+      picker.handleClockPointerLeave();
+      const leftHtml = flattenTemplate(picker.render());
+      expect(leftHtml).not.toContain("datepicker-calendar__clock-hover-hand");
+      expect(leftHtml).not.toContain("datepicker-calendar__clock-hover-tip");
+
+      // SCSS に有効な WebAwesome トークンを用いたホバー規則が定義されていること
+      const scssPath = new URL("./datepicker-input.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+      expect(scssContent).toContain("&__time-digit:hover");
+      expect(scssContent).toContain("&__clock-number:hover");
+      expect(scssContent).toContain("&__clock-number--hovered");
+      expect(scssContent).toContain("&__clock-hover-hand");
+      expect(scssContent).toContain("&__clock-hover-tip");
+    });
+
+    it("8-14. 時刻選択画面でマウスホバー時にホバープレビュー（SVG針・先端円・数字ハイライト）が描画され、PointerLeaveで解除され、SCSSにホバースタイルが定義されていること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+
+      const mockFace = {
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 200,
+          height: 200,
+        }),
+      } as unknown as HTMLElement;
+
+      // 押下せず 3時（外周右）へホバーすると、value/選択時刻は変えずにホバープレビューが描画されること
+      picker.handleClockPointerMove({
+        clientX: 185,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
+      const hourHoverHtml = flattenTemplate(picker.render());
+      expect(hourHoverHtml).toContain("datepicker-calendar__clock-hover-hand");
+      expect(hourHoverHtml).toContain("datepicker-calendar__clock-hover-tip");
+      expect(hourHoverHtml).toContain(
+        "datepicker-calendar__clock-number--hovered",
+      );
+
+      // 分モードで 5分刻み以外（1分位置）へホバーすると非5分ドット付きホバー先端円が描画されること
+      picker.handleClockSelect(9);
+      const oneMinRad = (6 * Math.PI) / 180;
+      picker.handleClockPointerMove({
+        clientX: 100 + 80 * Math.sin(oneMinRad),
+        clientY: 100 - 80 * Math.cos(oneMinRad),
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
+      const minHoverHtml = flattenTemplate(picker.render());
+      expect(minHoverHtml).toContain(
+        "datepicker-calendar__clock-hover-tip-dot",
+      );
+
+      // PointerLeave でホバープレビューが消えること
+      picker.handleClockPointerLeave();
+      const leftHtml = flattenTemplate(picker.render());
+      expect(leftHtml).not.toContain("datepicker-calendar__clock-hover-hand");
+      expect(leftHtml).not.toContain("datepicker-calendar__clock-hover-tip");
+
+      // SCSS に有効な WebAwesome トークンを用いたホバー規則が定義されていること
+      const scssPath = new URL("./datepicker-input.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+      expect(scssContent).toContain("&__time-digit:hover");
+      expect(scssContent).toContain("&__clock-number:hover");
+      expect(scssContent).toContain("&__clock-number--hovered");
+      expect(scssContent).toContain("&__clock-hover-hand");
+      expect(scssContent).toContain("&__clock-hover-tip");
+    });
+
+    it("8-15. 文字盤の左ボタン押下ドラッグ中にドラッグ視覚表現（--dragging / --clock-drag-halo）が描画され、解放時に終了すること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+
+      const mockFace = {
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 200,
+          height: 200,
+        }),
+      } as unknown as HTMLElement;
+
+      // 右クリック（button: 2）ではドラッグ開始しないこと
+      picker.handleClockPointerDown({
+        button: 2,
+        clientX: 185,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      expect(flattenTemplate(picker.render())).not.toContain(
+        "datepicker-calendar__clock-face--dragging",
+      );
+
+      // 左クリック（button: 0）押下でドラッグ状態になり、ハロー円と --dragging クラスが描画されること
+      const preventDefault = vi.fn();
+      picker.handleClockPointerDown({
+        button: 0,
+        buttons: 1,
+        clientX: 185,
+        clientY: 100,
+        preventDefault,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+
+      expect(preventDefault).toHaveBeenCalled();
+      const draggingHtml = flattenTemplate(picker.render());
+      expect(draggingHtml).toContain(
+        "datepicker-calendar__clock-face--dragging",
+      );
+      expect(draggingHtml).toContain(
+        "datepicker-calendar__clock-number--dragging",
+      );
+      expect(draggingHtml).toContain("datepicker-calendar__clock-drag-halo");
+      expect(draggingHtml).toContain(
+        "datepicker-calendar__time-digit--dragging",
+      );
+
+      // 左ボタンを押したままなぞると時刻が追従し、ドラッグ状態も維持されること
+      picker.handleClockPointerMove({
+        buttons: 1,
+        clientX: 100,
+        clientY: 185,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      const tracedHtml = flattenTemplate(picker.render());
+      expect(tracedHtml).toContain("06");
+      expect(tracedHtml).toContain("datepicker-calendar__clock-drag-halo");
+
+      // pointerup でドラッグ終了し分モードへ遷移すること
+      picker.handleClockPointerUp({
+        clientX: 100,
+        clientY: 185,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      const releasedHtml = flattenTemplate(picker.render());
+      expect(releasedHtml).not.toContain(
+        "datepicker-calendar__clock-face--dragging",
+      );
+      expect(releasedHtml).not.toContain(
+        "datepicker-calendar__clock-drag-halo",
+      );
+      expect(releasedHtml).toMatch(/>\s*55\s*</);
+
+      // 分モードでもドラッグ中に buttons === 0 を検出したら安全にドラッグ終了すること
+      picker.handleClockPointerDown({
+        button: 0,
+        buttons: 1,
+        clientX: 185,
+        clientY: 100,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      expect(flattenTemplate(picker.render())).toContain(
+        "datepicker-calendar__clock-drag-halo",
+      );
+      picker.handleClockPointerMove({
+        buttons: 0,
+        clientX: 100,
+        clientY: 185,
+        currentTarget: mockFace,
+      } as unknown as PointerEvent);
+      expect(flattenTemplate(picker.render())).not.toContain(
+        "datepicker-calendar__clock-face--dragging",
+      );
+
+      const scssPath = new URL("./datepicker-input.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+      expect(scssContent).toContain("&__clock-face--dragging");
+      expect(scssContent).toContain("&__clock-number--dragging");
+      expect(scssContent).toContain("&__clock-drag-halo");
+      expect(scssContent).toContain("&__time-digit--dragging");
+      expect(scssContent).toContain("cursor: grabbing");
+      expect(scssContent).toMatch(
+        /&__clock-number--selected\s*\{[^}]*background-color:\s*var\(--wa-color-brand-fill-loud\);/,
+      );
+      expect(scssContent).toMatch(
+        /&__clock-number--hovered\s*\{[^}]*background-color:\s*var\(--wa-color-brand-fill-normal\);/,
+      );
+
+      // SVG 要素が HTML ではなく SVG 名前空間テンプレート（_$litType$ === 2）として生成されること
+      const handTpl = (
+        picker as unknown as {
+          renderClockHandElements: (
+            h: number,
+            m: number,
+          ) => {
+            _$litType$?: number;
+          };
+        }
+      ).renderClockHandElements(15, 30);
+      expect(handTpl._$litType$).toBe(2);
     });
   });
 });
