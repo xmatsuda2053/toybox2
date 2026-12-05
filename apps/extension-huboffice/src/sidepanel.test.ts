@@ -5,6 +5,7 @@ import { flattenTemplate } from "@shared/utils";
 import { HubOfficeApp } from "./huboffice-app";
 import { renderHomeView } from "./components/home-view";
 import { renderSettingsView } from "./components/settings-view";
+import { ExtensionSettingsView } from "@shared/components/extension-settings";
 import { TOOL_REGISTRY } from "./tools/tool-registry";
 
 /**
@@ -154,10 +155,22 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
       }),
     );
 
-    expect(htmlStr).toContain("カラーテーマ");
-    expect(htmlStr).toContain("Alt+Shift+O");
-    expect(htmlStr).toContain("HubOffice");
-    expect(htmlStr).toContain("v0.1.0");
+    expect(htmlStr).toContain("<extension-settings-view");
+    expect(htmlStr).toContain("theme-mode=system");
+    expect(htmlStr).toContain('app-name="HubOffice"');
+    expect(htmlStr).toContain("app-version=0.1.0");
+    expect(htmlStr).toContain('shortcut-key="Alt+Shift+O"');
+
+    const settingsEl = new ExtensionSettingsView();
+    settingsEl.themeMode = "system";
+    settingsEl.appName = "HubOffice";
+    settingsEl.appVersion = "0.1.0";
+    settingsEl.shortcutKey = "Alt+Shift+O";
+    const innerHtml = flattenTemplate(settingsEl.render());
+    expect(innerHtml).toContain("カラーテーマ");
+    expect(innerHtml).toContain("Alt+Shift+O");
+    expect(innerHtml).toContain("HubOffice");
+    expect(innerHtml).toContain("v0.1.0");
   });
 
   it("西暦・和暦変換ツールが datepicker-input を利用し今日ボタンを持たず、変換結果の値が左揃えで整列すること", () => {

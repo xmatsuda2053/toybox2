@@ -1,7 +1,8 @@
-import type {
-  StorageChangeRecord,
-  StorageOnChangedLike,
-} from "./reminder-storage";
+import {
+  createPendingSessionStorage,
+  type PendingStorageSubscriptionDeps,
+  type SessionStorageAreaLike,
+} from "@shared/utils";
 
 export const PENDING_DRAFT_TEXT_STORAGE_KEY = "reminder:pendingDraftText";
 
@@ -10,40 +11,10 @@ export interface PendingDraftText {
   readonly requestedAt: number;
 }
 
-export interface SessionStorageAreaLike {
-  get: (key: string) => Promise<Record<string, unknown>>;
-  set: (items: Record<string, unknown>) => Promise<void>;
-  remove: (key: string) => Promise<void>;
-}
+export type { SessionStorageAreaLike };
 
-interface ChromeStorageGlobalLike {
-  storage?: {
-    session?: SessionStorageAreaLike;
-    local?: SessionStorageAreaLike;
-    onChanged?: StorageOnChangedLike;
-  };
-}
-
-export interface PendingDraftSubscriptionDeps {
-  readonly onChanged?: StorageOnChangedLike;
+export interface PendingDraftSubscriptionDeps extends PendingStorageSubscriptionDeps {
   readonly areaName?: "session" | "local";
-}
-
-function resolveDefaultSessionStorage(): {
-  readonly storage: SessionStorageAreaLike | undefined;
-  readonly areaName: "session" | "local";
-} {
-  const storage = (globalThis as { chrome?: ChromeStorageGlobalLike }).chrome
-    ?.storage;
-  if (storage?.session) {
-    return { storage: storage.session, areaName: "session" };
-  }
-  return { storage: storage?.local, areaName: "local" };
-}
-
-function getChromeStorageOnChanged(): StorageOnChangedLike | undefined {
-  return (globalThis as { chrome?: ChromeStorageGlobalLike }).chrome?.storage
-    ?.onChanged;
 }
 
 /**
@@ -68,51 +39,35 @@ function parsePendingDraftText(value: unknown): PendingDraftText | null {
   };
 }
 
+const pendingDraftStorage = createPendingSessionStorage<PendingDraftText>({
+  storageKey: PENDING_DRAFT_TEXT_STORAGE_KEY,
+  parse: parsePendingDraftText,
+});
+
 /**
  * 右クリックメニューから送られた選択文字列を一時ストレージへ保存する
  */
 export async function savePendingDraftText(
   rawText: string,
-  storageArea:
-    SessionStorageAreaLike | undefined = resolveDefaultSessionStorage().storage,
+  storageArea?: SessionStorageAreaLike,
 ): Promise<boolean> {
   const text = normalizePendingDraftText(rawText);
-  if (!text || !storageArea) {
+  if (!text) {
     return false;
   }
-
-  const payload: PendingDraftText = {
-    text,
-    requestedAt: Date.now(),
-  };
-  await storageArea.set({ [PENDING_DRAFT_TEXT_STORAGE_KEY]: payload });
-  return true;
+  return pendingDraftStorage.save(
+    { text, requestedAt: Date.now() },
+    storageArea,
+  );
 }
 
 /**
  * 一時保存された選択文字列を取得し、同時にストレージから削除する
  */
-export async function consumePendingDraftText(
-  storageArea:
-    SessionStorageAreaLike | undefined = resolveDefaultSessionStorage().storage,
+export function consumePendingDraftText(
+  storageArea?: SessionStorageAreaLike,
 ): Promise<PendingDraftText | null> {
-  if (!storageArea) {
-    return null;
-  }
-
-  try {
-    const result = await storageArea.get(PENDING_DRAFT_TEXT_STORAGE_KEY);
-    const parsed = parsePendingDraftText(
-      result[PENDING_DRAFT_TEXT_STORAGE_KEY],
-    );
-    if (!parsed) {
-      return null;
-    }
-    await storageArea.remove(PENDING_DRAFT_TEXT_STORAGE_KEY);
-    return parsed;
-  } catch {
-    return null;
-  }
+  return pendingDraftStorage.consume(storageArea);
 }
 
 /**
@@ -122,31 +77,5 @@ export function subscribePendingDraftText(
   onDraft: (draft: PendingDraftText) => void,
   deps?: PendingDraftSubscriptionDeps,
 ): () => void {
-  const onChanged = deps?.onChanged ?? getChromeStorageOnChanged();
-  if (!onChanged) {
-    return () => {};
-  }
-
-  const targetArea = deps?.areaName ?? resolveDefaultSessionStorage().areaName;
-  const listener = (
-    changes: Record<string, StorageChangeRecord>,
-    areaName: string,
-  ): void => {
-    if (areaName !== targetArea) {
-      return;
-    }
-    const change = changes[PENDING_DRAFT_TEXT_STORAGE_KEY];
-    if (!change) {
-      return;
-    }
-    const parsed = parsePendingDraftText(change.newValue);
-    if (parsed) {
-      onDraft(parsed);
-    }
-  };
-
-  onChanged.addListener(listener);
-  return () => {
-    onChanged.removeListener(listener);
-  };
+  return pendingDraftStorage.subscribe(onDraft, deps);
 }

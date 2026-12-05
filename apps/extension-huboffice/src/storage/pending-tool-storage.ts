@@ -1,3 +1,11 @@
+import {
+  createPendingSessionStorage,
+  type PendingStorageSubscriptionDeps,
+  type SessionStorageAreaLike,
+  type StorageChangeRecord,
+  type StorageOnChangedLike,
+} from "@shared/utils";
+
 export const PENDING_TOOL_ACTION_STORAGE_KEY = "huboffice:pendingToolAction";
 
 export type PendingToolId =
@@ -14,62 +22,13 @@ export interface ExternalToolInputRequest {
   readonly inputText: string;
 }
 
-export interface SessionStorageAreaLike {
-  get: (key: string) => Promise<Record<string, unknown>>;
-  set: (items: Record<string, unknown>) => Promise<void>;
-  remove: (key: string) => Promise<void>;
-}
+export type {
+  SessionStorageAreaLike,
+  StorageChangeRecord,
+  StorageOnChangedLike,
+};
 
-export interface StorageChangeRecord {
-  readonly oldValue?: unknown;
-  readonly newValue?: unknown;
-}
-
-export interface StorageOnChangedLike {
-  addListener: (
-    cb: (
-      changes: Record<string, StorageChangeRecord>,
-      areaName: string,
-    ) => void,
-  ) => void;
-  removeListener: (
-    cb: (
-      changes: Record<string, StorageChangeRecord>,
-      areaName: string,
-    ) => void,
-  ) => void;
-}
-
-export interface PendingToolSubscriptionDeps {
-  readonly onChanged?: StorageOnChangedLike;
-  readonly areaName?: string;
-}
-
-interface ChromeStorageGlobalLike {
-  storage?: {
-    session?: SessionStorageAreaLike;
-    local?: SessionStorageAreaLike;
-    onChanged?: StorageOnChangedLike;
-  };
-}
-
-function getChromeStorage(): ChromeStorageGlobalLike["storage"] | undefined {
-  return (globalThis as { chrome?: ChromeStorageGlobalLike }).chrome?.storage;
-}
-
-function resolveDefaultSessionStorage(): {
-  storage?: SessionStorageAreaLike;
-  areaName: string;
-} {
-  const storage = getChromeStorage();
-  if (storage?.session) {
-    return { storage: storage.session, areaName: "session" };
-  }
-  if (storage?.local) {
-    return { storage: storage.local, areaName: "local" };
-  }
-  return { storage: undefined, areaName: "session" };
-}
+export type PendingToolSubscriptionDeps = PendingStorageSubscriptionDeps;
 
 function isPendingToolId(value: unknown): value is PendingToolId {
   return (
@@ -135,52 +94,39 @@ function parsePendingToolAction(value: unknown): PendingToolAction | null {
   };
 }
 
+const pendingToolStorage = createPendingSessionStorage<PendingToolAction>({
+  storageKey: PENDING_TOOL_ACTION_STORAGE_KEY,
+  parse: parsePendingToolAction,
+});
+
 /**
  * 右クリックからのツール呼び出しリクエストを一時ストレージへ保存する
  */
 export async function savePendingToolAction(
   action: Omit<PendingToolAction, "requestedAt">,
-  storageArea:
-    SessionStorageAreaLike | undefined = resolveDefaultSessionStorage().storage,
+  storageArea?: SessionStorageAreaLike,
 ): Promise<boolean> {
   const inputText = normalizeToolInput(action.toolId, action.inputText);
-  if (!inputText || !storageArea) {
+  if (!inputText) {
     return false;
   }
-
-  const payload: PendingToolAction = {
-    toolId: action.toolId,
-    inputText,
-    requestedAt: Date.now(),
-  };
-  await storageArea.set({ [PENDING_TOOL_ACTION_STORAGE_KEY]: payload });
-  return true;
+  return pendingToolStorage.save(
+    {
+      toolId: action.toolId,
+      inputText,
+      requestedAt: Date.now(),
+    },
+    storageArea,
+  );
 }
 
 /**
  * 保留中のツール呼び出しリクエストを取得し、同時にストレージから削除する
  */
-export async function consumePendingToolAction(
-  storageArea:
-    SessionStorageAreaLike | undefined = resolveDefaultSessionStorage().storage,
+export function consumePendingToolAction(
+  storageArea?: SessionStorageAreaLike,
 ): Promise<PendingToolAction | null> {
-  if (!storageArea) {
-    return null;
-  }
-
-  try {
-    const result = await storageArea.get(PENDING_TOOL_ACTION_STORAGE_KEY);
-    const parsed = parsePendingToolAction(
-      result[PENDING_TOOL_ACTION_STORAGE_KEY],
-    );
-    if (!parsed) {
-      return null;
-    }
-    await storageArea.remove(PENDING_TOOL_ACTION_STORAGE_KEY);
-    return parsed;
-  } catch {
-    return null;
-  }
+  return pendingToolStorage.consume(storageArea);
 }
 
 /**
@@ -190,31 +136,5 @@ export function subscribePendingToolAction(
   onAction: (action: PendingToolAction) => void,
   deps?: PendingToolSubscriptionDeps,
 ): () => void {
-  const onChanged = deps?.onChanged ?? getChromeStorage()?.onChanged;
-  if (!onChanged) {
-    return () => {};
-  }
-
-  const targetArea = deps?.areaName ?? resolveDefaultSessionStorage().areaName;
-  const listener = (
-    changes: Record<string, StorageChangeRecord>,
-    areaName: string,
-  ): void => {
-    if (areaName !== targetArea) {
-      return;
-    }
-    const change = changes[PENDING_TOOL_ACTION_STORAGE_KEY];
-    if (!change) {
-      return;
-    }
-    const parsed = parsePendingToolAction(change.newValue);
-    if (parsed) {
-      onAction(parsed);
-    }
-  };
-
-  onChanged.addListener(listener);
-  return () => {
-    onChanged.removeListener(listener);
-  };
+  return pendingToolStorage.subscribe(onAction, deps);
 }

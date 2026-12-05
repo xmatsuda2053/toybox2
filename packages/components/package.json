@@ -11,6 +11,11 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./extension-settings": {
+      "types": "./src/extension-settings/extension-settings-view.ts",
+      "import": "./src/extension-settings/extension-settings-view.ts",
+      "default": "./src/extension-settings/extension-settings-view.ts"
     }
   },
   "scripts": {

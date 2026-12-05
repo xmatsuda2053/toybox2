@@ -1,7 +1,12 @@
 import {
   createSidePanelBackground,
+  openSidePanelForTab,
+  setupContextMenus as setupExtensionContextMenus,
   type CommandHandlerDeps,
   type CommandTabLike,
+  type ContextMenuClickInfoLike,
+  type ContextMenusApiLike,
+  type ContextMenusCreateProperties,
   type SidePanelBehaviorApi,
   type SidePanelOpenApi,
   type SidePanelPortLike,
@@ -27,36 +32,16 @@ export const CONTEXT_MENU_TABLE_MD_TO_TSV_ID = "huboffice-table-md-to-tsv";
 export type {
   CommandHandlerDeps,
   CommandTabLike,
+  ContextMenuClickInfoLike,
+  ContextMenusApiLike,
+  ContextMenusCreateProperties,
   SidePanelBehaviorApi,
   SidePanelOpenApi,
   SidePanelPortLike,
 };
 
-export interface ContextMenusCreateProperties {
-  readonly id: string;
-  readonly title: string;
-  readonly contexts: readonly string[];
-}
-
 export interface ContextMenuTabLike extends CommandTabLike {
   readonly url?: string;
-}
-
-export interface ContextMenuClickInfoLike {
-  readonly menuItemId: string | number;
-  readonly selectionText?: string;
-  readonly linkUrl?: string;
-  readonly pageUrl?: string;
-}
-
-export interface ContextMenusApiLike {
-  removeAll: (callback?: () => void) => void | Promise<void>;
-  create: (properties: ContextMenusCreateProperties) => void;
-  onClicked?: {
-    addListener: (
-      cb: (info: ContextMenuClickInfoLike, tab?: ContextMenuTabLike) => void,
-    ) => void;
-  };
 }
 
 export interface ContextMenuHandlerDeps {
@@ -104,22 +89,6 @@ function getChromeContextMenuApi(): ChromeContextMenuGlobalLike | undefined {
   return (globalThis as { chrome?: ChromeContextMenuGlobalLike }).chrome;
 }
 
-function openSidePanelForTab(
-  sidePanel: SidePanelOpenApi | undefined,
-  tab?: ContextMenuTabLike,
-): Promise<void> {
-  if (!sidePanel?.open || !tab) {
-    return Promise.resolve();
-  }
-  if (typeof tab.windowId === "number") {
-    return sidePanel.open({ windowId: tab.windowId });
-  }
-  if (typeof tab.id === "number") {
-    return sidePanel.open({ tabId: tab.id });
-  }
-  return Promise.resolve();
-}
-
 function resolveContextMenuAction(
   info: ContextMenuClickInfoLike,
   tab?: ContextMenuTabLike,
@@ -154,25 +123,7 @@ export function setupContextMenus(
   contextMenusApi: ContextMenusApiLike | undefined = getChromeContextMenuApi()
     ?.contextMenus,
 ): Promise<void> {
-  if (!contextMenusApi) {
-    return Promise.resolve();
-  }
-
-  return new Promise<void>((resolve) => {
-    const createMenus = () => {
-      for (const item of CONTEXT_MENU_ITEMS) {
-        contextMenusApi.create(item);
-      }
-      resolve();
-    };
-
-    const result = contextMenusApi.removeAll(createMenus);
-    if (result && typeof (result as Promise<void>).then === "function") {
-      void (result as Promise<void>).catch(() => {
-        createMenus();
-      });
-    }
-  });
+  return setupExtensionContextMenus(CONTEXT_MENU_ITEMS, contextMenusApi);
 }
 
 /**

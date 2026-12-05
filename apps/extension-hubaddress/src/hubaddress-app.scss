@@ -1,19 +1,12 @@
+@use "../../../packages/components/src/styles/extension-shell.mixins.scss" as
+  ext;
+
 :host {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  background-color: var(--wa-color-surface-default);
-  color: var(--wa-color-text-normal);
+  @include ext.extension-shell-host;
 }
 
 .hubaddress-shell__tabs {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-  padding: var(--wa-space-xs) var(--wa-space-s);
-  border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
-  flex-shrink: 0;
+  @include ext.extension-shell-bar;
 }
 
 .hubaddress-shell__tab-btn {
@@ -21,20 +14,12 @@
 }
 
 .hubaddress-shell__tab-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
+  @include ext.extension-shell-actions;
   margin-left: auto;
-  flex-shrink: 0;
 }
 
 .hubaddress-shell__body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  padding: var(--wa-space-s);
+  @include ext.extension-shell-body(hidden);
 }
 
 .hubaddress-shell__body--scrollable {
@@ -114,18 +99,7 @@
 }
 
 .hubaddress-shell__toast {
-  position: fixed;
-  left: var(--wa-space-s);
-  right: var(--wa-space-s);
-  bottom: var(--wa-space-s);
-  z-index: 100;
-  padding: var(--wa-space-xs) var(--wa-space-s);
-  border-radius: var(--wa-border-radius-m);
-  border: var(--wa-border-width-s) solid var(--wa-color-brand-border-normal);
-  background-color: var(--wa-color-surface-raised);
-  color: var(--wa-color-text-normal);
-  font-size: var(--wa-font-size-s);
-  box-shadow: var(--wa-shadow-m);
+  @include ext.extension-shell-toast;
 }
 
 @media (min-width: 680px) {

@@ -1,0 +1,83 @@
+@use "../styles/extension-shell.mixins.scss" as ext;
+
+:host {
+  display: block;
+}
+
+.extension-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--extension-settings-gap, var(--wa-space-s));
+
+  &__section {
+    @include ext.extension-surface-card;
+  }
+
+  &__theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wa-space-s);
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: var(--wa-font-size-m);
+    font-weight: var(--wa-font-weight-semibold);
+    color: var(--wa-color-text-normal);
+  }
+
+  &__description {
+    margin: 0;
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+    line-height: 1.5;
+  }
+
+  &__shortcut-code {
+    display: inline-block;
+    padding: var(--wa-space-3xs) var(--wa-space-xs);
+    border-radius: var(--wa-border-radius-s);
+    border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+    background-color: var(--wa-color-surface-lowered);
+    font-family: monospace;
+    font-size: var(--wa-font-size-s);
+    white-space: nowrap;
+  }
+
+  &__nowrap {
+    white-space: nowrap;
+  }
+
+  &__shortcut-list {
+    margin: 0;
+    padding-left: var(--wa-space-m);
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+    line-height: 1.6;
+  }
+
+  &__shortcut-url {
+    font-family: monospace;
+    font-size: var(--wa-font-size-xs);
+    white-space: nowrap;
+  }
+
+  &__info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wa-space-s);
+    font-size: var(--wa-font-size-s);
+  }
+
+  &__info-name {
+    color: var(--wa-color-text-normal);
+    font-weight: var(--wa-font-weight-medium);
+  }
+
+  &__version {
+    color: var(--wa-color-text-quiet);
+    font-variant-numeric: tabular-nums;
+  }
+}
