@@ -19,6 +19,7 @@
  *   - markdown-preview.scss 内に !important 宣言が 1 箇所も存在しないこと（important_count === 0）
  * 8. ハードコードカラーの完全排除（セマンティックトークン化）
  *   - markdown-preview.scss 内に直値カラー（#..., rgba(...)）が存在しないこと
+ *   - markdown-preview.scss 内に 3階層以上の深いセレクタネストおよび raw_tag_selector 違反が存在しないこと
  * 9. Table 偶数行背景および境界線のトークン参照
  *   - Table 偶数行背景（--bgColor-muted）および境界線がセマンティックトークンを参照していること
  * 10. コードブロック（pre / code）のトークン参照
@@ -238,6 +239,37 @@ describe("MarkdownPreview (<markdown-preview>)", () => {
       expect(scssContent).toMatch(
         /input\[type="checkbox"\][\s\S]*?accent-color:\s*var\(--stepnote-markdown-checkbox-accent\)/,
       );
+    });
+
+    it("SCSS 内に 3階層以上の深いセレクタネストおよび raw_tag_selector 違反が存在しないこと", () => {
+      let currentNesting = 0;
+      let maxNestingOnSelector = 0;
+      const rawTagMatches: string[] = [];
+      for (const line of scssContent.split("\n")) {
+        const trimmed = line.trim();
+        if (
+          trimmed.startsWith("//") ||
+          trimmed.startsWith("/*") ||
+          trimmed.startsWith("*")
+        ) {
+          continue;
+        }
+        const openBraces = (line.match(/\{/g) || []).length;
+        const closeBraces = (line.match(/\}/g) || []).length;
+        currentNesting += openBraces - closeBraces;
+        if (openBraces > 0 && currentNesting > maxNestingOnSelector) {
+          maxNestingOnSelector = currentNesting;
+        }
+        if (
+          /^(button|div|span|ul|li|input|select|header|footer|nav|main|section|article|p|h[1-6])\s*\{/.test(
+            trimmed,
+          )
+        ) {
+          rawTagMatches.push(trimmed);
+        }
+      }
+      expect(maxNestingOnSelector).toBeLessThanOrEqual(2);
+      expect(rawTagMatches).toEqual([]);
     });
 
     it("blockquote の背景色・左ボーダー・文字色がセマンティックトークンを参照していること", () => {

@@ -1,7 +1,6 @@
 import {
   LitElement,
   html,
-  svg,
   unsafeCSS,
   type HTMLTemplateResult,
   type SVGTemplateResult,
@@ -39,19 +38,11 @@ import {
   syncHostTheme,
 } from "../markdown/utils/theme-sync";
 import {
-  JAPANESE_ERA_PRESETS,
   MAX_PICKER_YEAR,
   MIN_PICKER_YEAR,
-  YEAR_GRID_SIZE,
   clampYearRangeStart,
   formatDateTimeValue,
   formatDisplayDateTime,
-  getClockHandGeometry,
-  getClockHourItems,
-  getClockMinuteItems,
-  getMonthCells,
-  getYearCells,
-  getYearEraLabel,
   getYearRangeStart,
   parseDateTimeValue,
   parseYearInput,
@@ -59,38 +50,29 @@ import {
   resolveDigitalSegmentInput,
   shiftYearRange,
   type CalendarViewMode,
-  type ClockDialNumber,
   type ClockSelectMode,
-  type MonthCellData,
-  type YearCellData,
 } from "./datepicker-input.utils";
+import {
+  buildNavButtonConfigs,
+  getCalendarHeaderTitleMeta,
+  renderCalendarGridTemplate,
+  renderCalendarWeekdaysTemplate,
+  renderHeaderTitleTemplate,
+  renderMonthGridTemplate,
+  renderNavButtonTemplate,
+  renderYearGridTemplate,
+  type CalendarCellData,
+} from "./datepicker-calendar.templates";
+import {
+  getDigitalDisplayText,
+  renderClockDialTemplate,
+  renderClockHandElementsTemplate,
+  renderDigitalSegmentTemplate,
+  renderTimeActionsTemplate,
+  renderTimeHeaderTemplate,
+} from "./datepicker-clock.templates";
 
 export type DatePickerInputSize = ComponentSize;
-
-/**
- * カレンダーヘッダーのナビゲーションボタン設定
- */
-interface NavButtonConfig {
-  id: string;
-  label: string;
-  icon: string;
-  onClick: () => void;
-  extraClass: string;
-}
-
-/**
- * カレンダーグリッドの日付セル情報
- */
-interface CalendarCellData {
-  year: number;
-  month: number;
-  day: number;
-  dateStr: string;
-  isCurrent: boolean;
-  isToday: boolean;
-  isOtherMonth: boolean;
-  isWeekend: boolean;
-}
 
 /**
  * カレンダーセルの単一データを構築する純粋ヘルパー関数
@@ -118,8 +100,6 @@ function createCalendarCell(
     isWeekend: dayOfWeek === 0 || dayOfWeek === 6,
   };
 }
-
-const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"] as const;
 
 /**
  * 共通日付選択コンポーネント (DatePickerInput)
@@ -1010,225 +990,21 @@ export class DatePickerInput extends LitElement {
   }
 
   /**
-   * カレンダーのナビゲーション操作ボタンを描画する
-   */
-  private renderNavButton(
-    id: string,
-    label: string,
-    icon: string,
-    onClick: () => void,
-    extraClass: string = "",
-  ): HTMLTemplateResult {
-    return html`
-      <button
-        type="button"
-        id=${id}
-        class="datepicker-calendar__btn ${extraClass}"
-        aria-label=${label}
-        @click=${onClick}
-      >
-        <wa-tooltip for=${id} trigger="hover">${label}</wa-tooltip>
-        <wa-icon
-          class="datepicker-calendar__btn-icon"
-          library="my-icons"
-          name=${icon}
-        ></wa-icon>
-      </button>
-    `;
-  }
-
-  /**
-   * 現在のビューに応じたヘッダータイトル情報を構築する
-   */
-  private getHeaderTitleMeta(): {
-    text: string;
-    era: string;
-    tooltip: string;
-    caretIcon: string;
-  } {
-    if (this._viewMode === "months") {
-      return {
-        text: `${this._currentYear}年`,
-        era: getYearEraLabel(this._currentYear),
-        tooltip: "年を選択",
-        caretIcon: "angle-down-solid-full",
-      };
-    }
-
-    if (this._viewMode === "years") {
-      const rangeEnd = this._yearRangeStart + YEAR_GRID_SIZE - 1;
-      return {
-        text: `${this._yearRangeStart}年 - ${rangeEnd}年`,
-        era: "",
-        tooltip: "月選択に戻る",
-        caretIcon: "angle-up-solid-full",
-      };
-    }
-
-    const { western, japanese } = this.getYearMonthTitle();
-    return {
-      text: western,
-      era: japanese,
-      tooltip: "月・年を選択",
-      caretIcon: "angle-down-solid-full",
-    };
-  }
-
-  /**
-   * ヘッダーのタイトル表示とツールチップ文言を描画する
-   */
-  private renderHeaderTitle(): HTMLTemplateResult {
-    const { text, era, tooltip, caretIcon } = this.getHeaderTitleMeta();
-
-    return html`
-      <button
-        type="button"
-        id="btn-view-title"
-        class="datepicker-calendar__title"
-        aria-label=${tooltip}
-        @click=${this.handleTitleClick}
-      >
-        <wa-tooltip for="btn-view-title" trigger="hover">${tooltip}</wa-tooltip>
-        <span>${text}</span>
-        ${era ? html`<span class="datepicker-calendar__era">(${era})</span>` : ""}
-        <wa-icon
-          class="datepicker-calendar__title-caret"
-          library="my-icons"
-          name=${caretIcon}
-        ></wa-icon>
-      </button>
-    `;
-  }
-
-  /**
-   * 共通の年移動・当日ナビゲーションボタン定義を返す
-   */
-  private getBaseNavButtons(): {
-    prevYear: NavButtonConfig;
-    today: NavButtonConfig;
-    nextYear: NavButtonConfig;
-  } {
-    return {
-      prevYear: {
-        id: "btn-prev-year",
-        label: "前年",
-        icon: "angles-left-solid-full",
-        onClick: this.handlePrevYear,
-        extraClass: "datepicker-calendar__btn-prev-year",
-      },
-      today: {
-        id: "btn-today",
-        label: "当日",
-        icon: "location-dot-solid-full",
-        onClick: this.handleToday,
-        extraClass: "datepicker-calendar__btn-today",
-      },
-      nextYear: {
-        id: "btn-next-year",
-        label: "翌年",
-        icon: "angles-right-solid-full",
-        onClick: this.handleNextYear,
-        extraClass: "datepicker-calendar__btn-next-year",
-      },
-    };
-  }
-
-  /**
-   * 現在のビューに応じたナビゲーションボタン定義一覧を返す
-   */
-  private getNavButtonConfigs(): NavButtonConfig[] {
-    const { prevYear, today, nextYear } = this.getBaseNavButtons();
-
-    if (this._viewMode === "months") {
-      return [prevYear, today, nextYear];
-    }
-
-    if (this._viewMode === "years") {
-      return [
-        {
-          id: "btn-prev-year-range",
-          label: "前の12年",
-          icon: "angles-left-solid-full",
-          onClick: this.handlePrevYearRange,
-          extraClass: "datepicker-calendar__btn-prev-year-range",
-        },
-        today,
-        {
-          id: "btn-next-year-range",
-          label: "次の12年",
-          icon: "angles-right-solid-full",
-          onClick: this.handleNextYearRange,
-          extraClass: "datepicker-calendar__btn-next-year-range",
-        },
-      ];
-    }
-
-    return [
-      prevYear,
-      {
-        id: "btn-prev-month",
-        label: "前月",
-        icon: "angle-left-solid-full",
-        onClick: this.handlePrevMonth,
-        extraClass: "datepicker-calendar__btn-prev-month",
-      },
-      today,
-      {
-        id: "btn-next-month",
-        label: "翌月",
-        icon: "angle-right-solid-full",
-        onClick: this.handleNextMonth,
-        extraClass: "datepicker-calendar__btn-next-month",
-      },
-      nextYear,
-    ];
-  }
-
-  /**
    * 現在のビューに応じたヘッダー操作ボタン群を描画する
    */
   private renderCalendarActions(): HTMLTemplateResult {
+    const configs = buildNavButtonConfigs(this._viewMode, {
+      onPrevYear: this.handlePrevYear,
+      onNextYear: this.handleNextYear,
+      onPrevMonth: this.handlePrevMonth,
+      onNextMonth: this.handleNextMonth,
+      onPrevYearRange: this.handlePrevYearRange,
+      onNextYearRange: this.handleNextYearRange,
+      onToday: this.handleToday,
+    });
     return html`
       <div class="datepicker-calendar__actions">
-        ${this.getNavButtonConfigs().map((btn) =>
-          this.renderNavButton(
-            btn.id,
-            btn.label,
-            btn.icon,
-            btn.onClick,
-            btn.extraClass,
-          ),
-        )}
-      </div>
-    `;
-  }
-
-  /**
-   * 時刻選択画面のヘッダー部（戻るボタンおよび仮選択日付）を描画する
-   */
-  private renderTimeHeader(): HTMLTemplateResult {
-    const targetDate = this._draftDate || format(new Date(), "yyyy-MM-dd");
-    const dateLabel = formatDisplayDateTime(targetDate, false);
-
-    return html`
-      <div class="datepicker-calendar__header">
-        <wa-button
-          id="btn-time-back"
-          class="datepicker-calendar__time-back"
-          size="s"
-          appearance="plain"
-          variant="neutral"
-          aria-label="日付選択へ戻る"
-          @click=${this.handleBackToDays}
-        >
-          <wa-icon
-            slot="start"
-            library="my-icons"
-            name="angle-left-solid-full"
-          ></wa-icon>
-          日付選択へ
-        </wa-button>
-        <span class="datepicker-calendar__time-date">${dateLabel}</span>
+        ${configs.map((btn) => renderNavButtonTemplate(btn))}
       </div>
     `;
   }
@@ -1238,12 +1014,20 @@ export class DatePickerInput extends LitElement {
    */
   private renderCalendarHeader(): HTMLTemplateResult {
     if (this._viewMode === "time") {
-      return this.renderTimeHeader();
+      return renderTimeHeaderTemplate(this._draftDate, this.handleBackToDays);
     }
+
+    const meta = getCalendarHeaderTitleMeta(
+      this._viewMode,
+      this._currentYear,
+      this._yearRangeStart,
+      this.getYearMonthTitle(),
+    );
 
     return html`
       <div class="datepicker-calendar__header">
-        ${this.renderHeaderTitle()} ${this.renderCalendarActions()}
+        ${renderHeaderTitleTemplate(meta, this.handleTitleClick)}
+        ${this.renderCalendarActions()}
       </div>
     `;
   }
@@ -1252,549 +1036,112 @@ export class DatePickerInput extends LitElement {
    * カレンダーの曜日ヘッダー部を描画する
    */
   private renderCalendarWeekdays(): HTMLTemplateResult {
-    return html`
-      <div class="datepicker-calendar__weekdays">
-        ${WEEKDAY_NAMES.map(
-          (w, i) => html`
-            <div
-              class="datepicker-calendar__weekday ${
-                i === 0 || i === 6
-                  ? "datepicker-calendar__weekday--weekend"
-                  : ""
-              }"
-            >
-              ${w}
-            </div>
-          `,
-        )}
-      </div>
-    `;
+    return renderCalendarWeekdaysTemplate();
   }
 
   /**
    * カレンダーの日付グリッド部（42セル）を描画する
    */
   private renderCalendarGrid(cells: CalendarCellData[]): HTMLTemplateResult {
-    return html`
-      <div class="datepicker-calendar__grid">
-        ${cells.map((c) => {
-          const isClearableCurrent =
-            !this.enableTime && c.isCurrent && !this.required && this.clearable;
-          return html`
-            <button
-              type="button"
-              id=${isClearableCurrent ? "datepicker-cell-current" : undefined}
-              class="datepicker-calendar__cell ${
-                c.isCurrent ? "datepicker-calendar__cell--current" : ""
-              } ${c.isToday ? "datepicker-calendar__cell--today" : ""} ${
-                c.isOtherMonth ? "datepicker-calendar__cell--other-month" : ""
-              } ${c.isWeekend ? "datepicker-calendar__cell--weekend" : ""}"
-              data-date=${c.dateStr}
-              aria-label=${
-                isClearableCurrent
-                  ? `${c.dateStr} (クリックして日付をクリア)`
-                  : c.dateStr
-              }
-              aria-selected=${c.isCurrent ? "true" : "false"}
-              @click=${() => this.handleDateClick(c.dateStr)}
-            >
-              ${
-                isClearableCurrent
-                  ? html`<wa-tooltip
-                      for="datepicker-cell-current"
-                      trigger="hover"
-                      >クリックして日付をクリア</wa-tooltip
-                    >`
-                  : ""
-              }
-              ${c.day}
-            </button>
-          `;
-        })}
-      </div>
-    `;
-  }
-
-  /**
-   * 月選択グリッド（1月〜12月）を描画する
-   */
-  private renderMonthGrid(): HTMLTemplateResult {
-    const today = new Date();
-    const cells: MonthCellData[] = getMonthCells(
-      this._currentYear,
-      this._currentMonth,
-      today.getFullYear(),
-      today.getMonth() + 1,
+    return renderCalendarGridTemplate(
+      cells,
+      {
+        enableTime: this.enableTime,
+        required: this.required,
+        clearable: this.clearable,
+      },
+      (dateStr) => this.handleDateClick(dateStr),
     );
-
-    return html`
-      <div class="datepicker-calendar__months">
-        ${cells.map(
-          (cell) => html`
-            <button
-              type="button"
-              class="datepicker-calendar__month-cell ${
-                cell.isCurrent ? "datepicker-calendar__month-cell--current" : ""
-              } ${cell.isToday ? "datepicker-calendar__month-cell--today" : ""}"
-              data-month=${cell.month}
-              aria-selected=${cell.isCurrent ? "true" : "false"}
-              @click=${() => this.handleMonthSelect(cell.month)}
-            >
-              ${cell.label}
-            </button>
-          `,
-        )}
-      </div>
-    `;
-  }
-
-  /**
-   * 元号クイックジャンプボタン群を描画する
-   */
-  private renderEraQuickJump(): HTMLTemplateResult {
-    const rangeEnd = this._yearRangeStart + YEAR_GRID_SIZE - 1;
-
-    return html`
-      <div class="datepicker-calendar__eras" aria-label="元号クイックジャンプ">
-        ${JAPANESE_ERA_PRESETS.map((era) => {
-          const btnId = `btn-era-${era.id}`;
-          const isActive =
-            era.startYear >= this._yearRangeStart && era.startYear <= rangeEnd;
-          return html`
-            <button
-              type="button"
-              id=${btnId}
-              class="datepicker-calendar__era-btn ${
-                isActive ? "datepicker-calendar__era-btn--active" : ""
-              }"
-              aria-label="${era.label}（${era.startYear}年〜）へ移動"
-              @click=${() => this.handleEraJump(era.startYear)}
-            >
-              <wa-tooltip for=${btnId} trigger="hover"
-                >${era.label}（${era.startYear}年〜）</wa-tooltip
-              >
-              ${era.label}
-            </button>
-          `;
-        })}
-      </div>
-    `;
-  }
-
-  /**
-   * 西暦年の直接入力フォームを描画する
-   */
-  private renderYearJumpForm(): HTMLTemplateResult {
-    return html`
-      <div class="datepicker-calendar__year-jump">
-        <input
-          type="text"
-          inputmode="numeric"
-          maxlength="4"
-          class="datepicker-calendar__year-input"
-          placeholder="西暦年 (例: 1985)"
-          aria-label="西暦年を直接入力"
-          .value=${this._yearJumpInput}
-          @input=${(e: Event) => {
-            const target = e.target as HTMLInputElement;
-            this.handleYearJumpInput(target.value);
-          }}
-          @keydown=${(e: KeyboardEvent) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              this.handleYearJumpSubmit();
-            }
-          }}
-        />
-        <button
-          type="button"
-          class="datepicker-calendar__year-submit"
-          @click=${this.handleYearJumpSubmit}
-        >
-          移動
-        </button>
-      </div>
-      ${
-        this._yearJumpError
-          ? html`<div class="datepicker-calendar__year-error" role="alert">
-              ${this._yearJumpError}
-            </div>`
-          : ""
-      }
-    `;
-  }
-
-  /**
-   * 年選択ビュー（元号クイックジャンプ・西暦直接入力・12年グリッド）を描画する
-   */
-  private renderYearGrid(): HTMLTemplateResult {
-    const todayYear = new Date().getFullYear();
-    const cells: YearCellData[] = getYearCells(
-      this._yearRangeStart,
-      this._currentYear,
-      todayYear,
-    );
-
-    return html`
-      <div class="datepicker-calendar__years-panel">
-        ${this.renderEraQuickJump()} ${this.renderYearJumpForm()}
-        <div class="datepicker-calendar__years">
-          ${cells.map(
-            (cell) => html`
-              <button
-                type="button"
-                class="datepicker-calendar__year-cell ${
-                  cell.isCurrent
-                    ? "datepicker-calendar__year-cell--current"
-                    : ""
-                } ${
-                  cell.isToday ? "datepicker-calendar__year-cell--today" : ""
-                }"
-                data-year=${cell.year}
-                aria-selected=${cell.isCurrent ? "true" : "false"}
-                @click=${() => this.handleYearSelect(cell.year)}
-              >
-                <span class="datepicker-calendar__year-number"
-                  >${cell.year}</span
-                >
-                ${
-                  cell.eraLabel
-                    ? html`<span class="datepicker-calendar__year-era"
-                        >${cell.eraLabel}</span
-                      >`
-                    : ""
-                }
-              </button>
-            `,
-          )}
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * デジタル表示欄（時 / 分）の表示文字列を返す
-   */
-  private getDigitalDisplayText(unit: ClockSelectMode): string {
-    if (unit === "hour") {
-      if (this._hourInputBuffer !== null) return this._hourInputBuffer;
-      return this._draftHour === null
-        ? ""
-        : String(this._draftHour).padStart(2, "0");
-    }
-
-    if (this._minuteInputBuffer !== null) return this._minuteInputBuffer;
-    return this._draftMinute === null
-      ? ""
-      : String(this._draftMinute).padStart(2, "0");
-  }
-
-  /**
-   * デジタル時刻入力の単一セグメント（時 / 分）を描画する
-   */
-  private renderDigitalSegment(unit: ClockSelectMode): HTMLTemplateResult {
-    const isHour = unit === "hour";
-    const isActive = this._clockMode === unit;
-    const isDraggingActive = isActive && this._isDraggingClock;
-
-    return html`
-      <input
-        id=${isHour ? "input-time-hour" : "input-time-minute"}
-        type="text"
-        inputmode="numeric"
-        maxlength="2"
-        aria-label=${isHour ? "時" : "分"}
-        placeholder="--"
-        class="datepicker-calendar__time-digit ${
-          isActive ? "datepicker-calendar__time-digit--active" : ""
-        } ${
-          isDraggingActive ? "datepicker-calendar__time-digit--dragging" : ""
-        }"
-        .value=${this.getDigitalDisplayText(unit)}
-        ?disabled=${this.disabled}
-        @focus=${(e: FocusEvent) => {
-          this.handleClockModeChange(unit);
-          (e.target as HTMLInputElement).select();
-        }}
-        @input=${(e: Event) => {
-          const val = (e.target as HTMLInputElement).value;
-          if (isHour) {
-            this.handleDigitalHourInput(val);
-          } else {
-            this.handleDigitalMinuteInput(val);
-          }
-        }}
-        @blur=${() => {
-          if (isHour) {
-            this._hourInputBuffer = null;
-          } else {
-            this._minuteInputBuffer = null;
-          }
-        }}
-        @keydown=${
-          isHour
-            ? this.handleDigitalHourKeyDown
-            : this.handleDigitalMinuteKeyDown
-        }
-      />
-    `;
   }
 
   /**
    * デジタル時刻表示・直接入力ヘッダーを描画する
    */
   private renderDigitalTimeDisplay(): HTMLTemplateResult {
+    const renderSegment = (unit: ClockSelectMode) =>
+      renderDigitalSegmentTemplate({
+        unit,
+        displayText: getDigitalDisplayText(
+          unit,
+          this._draftHour,
+          this._draftMinute,
+          this._hourInputBuffer,
+          this._minuteInputBuffer,
+        ),
+        isActive: this._clockMode === unit,
+        isDraggingActive: this._clockMode === unit && this._isDraggingClock,
+        disabled: this.disabled,
+        onFocusSelect: (u, input) => {
+          this.handleClockModeChange(u);
+          input.select();
+        },
+        onInput: (val) =>
+          unit === "hour"
+            ? this.handleDigitalHourInput(val)
+            : this.handleDigitalMinuteInput(val),
+        onBlur: () => {
+          if (unit === "hour") this._hourInputBuffer = null;
+          else this._minuteInputBuffer = null;
+        },
+        onKeyDown:
+          unit === "hour"
+            ? this.handleDigitalHourKeyDown
+            : this.handleDigitalMinuteKeyDown,
+      });
+
     return html`
       <div class="datepicker-calendar__time-display">
-        ${this.renderDigitalSegment("hour")}
+        ${renderSegment("hour")}
         <span class="datepicker-calendar__time-colon" aria-hidden="true"
           >:</span
         >
-        ${this.renderDigitalSegment("minute")}
+        ${renderSegment("minute")}
       </div>
     `;
   }
 
   /**
-   * アナログ時計の針・中心点・先端円を描画する
+   * @internal テストおよびサブテンプレートから利用するアナログ時計の針描画デリゲータ
    */
-  private renderClockHandElements(
-    hour: number,
-    minute: number,
-  ): SVGTemplateResult {
-    const hand = getClockHandGeometry(this._clockMode, hour, minute);
-
-    return svg`
-      <line
-        class="datepicker-calendar__clock-hand"
-        x1="50"
-        y1="50"
-        x2=${hand.tipXPercent}
-        y2=${hand.tipYPercent}
-      />
-      <circle class="datepicker-calendar__clock-center" cx="50" cy="50" r="2" />
-      ${
-        this._isDraggingClock
-          ? svg`<circle
-              class="datepicker-calendar__clock-drag-halo"
-              cx=${hand.tipXPercent}
-              cy=${hand.tipYPercent}
-              r="10.5"
-            />`
-          : ""
-      }
-      <circle
-        class="datepicker-calendar__clock-tip"
-        cx=${hand.tipXPercent}
-        cy=${hand.tipYPercent}
-        r="7.5"
-      />
-      ${
-        hand.isNonFiveMinute
-          ? svg`<circle
-              class="datepicker-calendar__clock-tip-dot"
-              cx=${hand.tipXPercent}
-              cy=${hand.tipYPercent}
-              r="1.5"
-            />`
-          : ""
-      }
-    `;
-  }
-
-  /**
-   * アナログ時計のホバープレビュー針・先端円を描画する
-   */
-  private renderClockHoverElements(): SVGTemplateResult | string {
-    if (this._hoverClockValue === null) return "";
-    const selectedValue =
-      this._clockMode === "hour" ? this._draftHour : this._draftMinute;
-    if (this._hoverClockValue === selectedValue) return "";
-
-    const hoverHour = this._clockMode === "hour" ? this._hoverClockValue : 0;
-    const hoverMinute =
-      this._clockMode === "minute" ? this._hoverClockValue : 0;
-    const hoverHand = getClockHandGeometry(
+  renderClockHandElements(hour: number, minute: number): SVGTemplateResult {
+    return renderClockHandElementsTemplate(
       this._clockMode,
-      hoverHour,
-      hoverMinute,
+      hour,
+      minute,
+      this._isDraggingClock,
     );
-
-    return svg`
-      <line
-        class="datepicker-calendar__clock-hover-hand"
-        x1="50"
-        y1="50"
-        x2=${hoverHand.tipXPercent}
-        y2=${hoverHand.tipYPercent}
-      />
-      <circle
-        class="datepicker-calendar__clock-hover-tip"
-        cx=${hoverHand.tipXPercent}
-        cy=${hoverHand.tipYPercent}
-        r="7.5"
-      />
-      ${
-        hoverHand.isNonFiveMinute
-          ? svg`<circle
-              class="datepicker-calendar__clock-hover-tip-dot"
-              cx=${hoverHand.tipXPercent}
-              cy=${hoverHand.tipYPercent}
-              r="1.5"
-            />`
-          : ""
-      }
-    `;
-  }
-
-  /**
-   * アナログ時計の文字盤 SVG（中心点・針・先端円・ホバープレビュー）を描画する
-   */
-  private renderClockSvg(): HTMLTemplateResult {
-    const hasDraft = this._draftHour !== null && this._draftMinute !== null;
-
-    return html`
-      <svg
-        class="datepicker-calendar__clock-svg"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-      >
-        ${this.renderClockHoverElements()}
-        ${
-          hasDraft
-            ? this.renderClockHandElements(
-                this._draftHour as number,
-                this._draftMinute as number,
-              )
-            : ""
-        }
-      </svg>
-    `;
-  }
-
-  /**
-   * アナログ時計文字盤上の単一数字ボタンを描画する
-   */
-  private renderClockNumberButton(
-    item: ClockDialNumber,
-    selectedValue: number | null,
-    isHour: boolean,
-  ): HTMLTemplateResult {
-    const isSelected = selectedValue === item.value;
-    const isHovered = !isSelected && this._hoverClockValue === item.value;
-
-    return html`
-      <button
-        type="button"
-        class="datepicker-calendar__clock-number ${
-          item.isInner ? "datepicker-calendar__clock-number--inner" : ""
-        } ${isHovered ? "datepicker-calendar__clock-number--hovered" : ""} ${
-          this._isDraggingClock
-            ? "datepicker-calendar__clock-number--dragging"
-            : ""
-        } ${isSelected ? "datepicker-calendar__clock-number--selected" : ""}"
-        style=${`left: ${item.xPercent}%; top: ${item.yPercent}%;`}
-        data-value=${item.value}
-        aria-label=${`${item.label}${isHour ? "時" : "分"}`}
-        aria-selected=${isSelected ? "true" : "false"}
-        @click=${(e: MouseEvent) => {
-          if (e.detail === 0) {
-            this.handleClockSelect(item.value);
-          }
-        }}
-      >
-        ${item.label}
-      </button>
-    `;
-  }
-
-  /**
-   * アナログ時計文字盤（24時間二重円 / 5分刻み目盛り）を描画する
-   */
-  private renderClockDial(): HTMLTemplateResult {
-    const isHour = this._clockMode === "hour";
-    const items = isHour ? getClockHourItems() : getClockMinuteItems();
-    const selectedValue = isHour ? this._draftHour : this._draftMinute;
-
-    return html`
-      <div class="datepicker-calendar__clock">
-        <div
-          class="datepicker-calendar__clock-face ${
-            this._isDraggingClock
-              ? "datepicker-calendar__clock-face--dragging"
-              : ""
-          }"
-          role="listbox"
-          aria-label=${isHour ? "時を選択" : "分を選択"}
-          @pointerdown=${this.handleClockPointerDown}
-          @pointermove=${this.handleClockPointerMove}
-          @pointerleave=${this.handleClockPointerLeave}
-          @pointerup=${this.handleClockPointerUp}
-          @pointercancel=${this.handleClockPointerCancel}
-        >
-          ${this.renderClockSvg()}
-          ${items.map((item) =>
-            this.renderClockNumberButton(item, selectedValue, isHour),
-          )}
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * 時刻選択画面の下部アクション（クリア・決定）を描画する
-   */
-  private renderTimeActions(): HTMLTemplateResult {
-    const canClear = this.clearable && !this.required;
-    const isDraftEmpty = this._draftHour === null || this._draftMinute === null;
-    const confirmDisabled = this.disabled || (!canClear && isDraftEmpty);
-
-    return html`
-      <div class="datepicker-calendar__time-actions">
-        ${
-          canClear
-            ? html`
-                <wa-button
-                  id="btn-time-clear"
-                  class="datepicker-calendar__time-clear"
-                  size="s"
-                  variant="danger"
-                  aria-label="クリア"
-                  ?disabled=${this.disabled}
-                  @click=${this.handleClear}
-                >
-                  <wa-icon library="my-icons" name="xmark-solid-full"></wa-icon>
-                </wa-button>
-                <wa-tooltip for="btn-time-clear" trigger="hover"
-                  >クリア</wa-tooltip
-                >
-              `
-            : html`<span></span>`
-        }
-        <wa-button
-          id="btn-time-confirm"
-          class="datepicker-calendar__time-confirm"
-          size="s"
-          variant="brand"
-          aria-label="決定"
-          ?disabled=${confirmDisabled}
-          @click=${this.handleTimeConfirm}
-        >
-          <wa-icon library="my-icons" name="check-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="btn-time-confirm" trigger="hover">決定</wa-tooltip>
-      </div>
-    `;
   }
 
   /**
    * 時刻選択画面を描画する
    */
   private renderTimeView(): HTMLTemplateResult {
+    const canClear = this.clearable && !this.required;
+    const isDraftEmpty = this._draftHour === null || this._draftMinute === null;
+
     return html`
       <div class="datepicker-calendar__time">
-        ${this.renderDigitalTimeDisplay()} ${this.renderClockDial()}
-        ${this.renderTimeActions()}
+        ${this.renderDigitalTimeDisplay()}
+        ${renderClockDialTemplate({
+          clockMode: this._clockMode,
+          draftHour: this._draftHour,
+          draftMinute: this._draftMinute,
+          hoverClockValue: this._hoverClockValue,
+          isDraggingClock: this._isDraggingClock,
+          onPointerDown: this.handleClockPointerDown,
+          onPointerMove: this.handleClockPointerMove,
+          onPointerLeave: this.handleClockPointerLeave,
+          onPointerUp: this.handleClockPointerUp,
+          onPointerCancel: this.handleClockPointerCancel,
+          onClockSelect: (val) => this.handleClockSelect(val),
+        })}
+        ${renderTimeActionsTemplate({
+          canClear,
+          confirmDisabled: this.disabled || (!canClear && isDraftEmpty),
+          disabled: this.disabled,
+          onClear: this.handleClear,
+          onConfirm: this.handleTimeConfirm,
+        })}
       </div>
     `;
   }
@@ -1804,11 +1151,24 @@ export class DatePickerInput extends LitElement {
    */
   private renderCalendarBody(): HTMLTemplateResult {
     if (this._viewMode === "months") {
-      return this.renderMonthGrid();
+      return renderMonthGridTemplate(
+        this._currentYear,
+        this._currentMonth,
+        (month) => this.handleMonthSelect(month),
+      );
     }
 
     if (this._viewMode === "years") {
-      return this.renderYearGrid();
+      return renderYearGridTemplate({
+        yearRangeStart: this._yearRangeStart,
+        currentYear: this._currentYear,
+        yearJumpInput: this._yearJumpInput,
+        yearJumpError: this._yearJumpError,
+        onEraJump: (startYear) => this.handleEraJump(startYear),
+        onYearJumpInput: (val) => this.handleYearJumpInput(val),
+        onYearJumpSubmit: this.handleYearJumpSubmit,
+        onYearSelect: (year) => this.handleYearSelect(year),
+      });
     }
 
     if (this._viewMode === "time") {

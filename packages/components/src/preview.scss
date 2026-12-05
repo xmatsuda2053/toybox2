@@ -46,10 +46,12 @@
 body {
   margin: 0;
   padding: 2rem;
-  font-family: 'Segoe UI', 'BIZ UD Gothic', 'Yu Gothic UI', Meiryo, sans-serif;
+  font-family: "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-main);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .preview-container {
@@ -76,23 +78,23 @@ body {
     font-size: 0.875rem;
     color: var(--text-muted);
   }
+}
 
-  &__theme-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 6px;
-    color: var(--text-main);
-    cursor: pointer;
-    font-size: 0.875rem;
-    transition: all 0.2s ease;
+.preview-header__theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
 
-    &:hover {
-      background: var(--card-border);
-    }
+  &:hover {
+    background: var(--card-border);
   }
 }
 
@@ -151,32 +153,32 @@ body {
     font-weight: 600;
   }
 
-  &__clear-btn {
-    background: transparent;
-    border: 1px solid var(--card-border);
-    border-radius: 4px;
-    padding: 0.25rem 0.75rem;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--card-border);
-      color: var(--text-main);
-    }
-  }
-
   &__log {
     background: var(--log-bg);
     color: var(--log-text);
     border: 1px solid var(--log-border);
     border-radius: 6px;
     padding: 1rem;
-    font-family: Consolas, 'Courier New', monospace;
+    font-family: Consolas, "Courier New", monospace;
     font-size: 0.8125rem;
     height: 180px;
     overflow-y: auto;
     white-space: pre-wrap;
     word-break: break-all;
+  }
+}
+
+.preview-console__clear-btn {
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  padding: 0.25rem 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--card-border);
+    color: var(--text-main);
   }
 }
