@@ -1,8 +1,11 @@
 import type { ReactiveControllerHost } from "lit";
 import type { LogsRepository } from "@/repositories/logs.repository";
 import type { LogRecord } from "@/db/models/journal.model";
-import { extractMarkdownTitle } from "@shared/utils";
-import { BaseTaskSubItemController } from "./base-reactive.controller";
+import {
+  BaseTaskSubItemController,
+  buildMarkdownUpdatePayload,
+  resolveMarkdownItemTitle,
+} from "./base-reactive.controller";
 
 /**
  * Log関連イベント・状態を管理する Reactive Controller
@@ -34,7 +37,11 @@ export class LogsController extends BaseTaskSubItemController<
   public createLog = async (
     data: Omit<LogRecord, "id" | "taskId">,
   ): Promise<number | undefined> => {
-    const title = data.title ?? extractMarkdownTitle(data.value, "(無題のログ)");
+    const title = resolveMarkdownItemTitle(
+      data.value,
+      "(無題のログ)",
+      data.title,
+    );
     return this.createSubItem({ ...data, title });
   };
 
@@ -43,18 +50,12 @@ export class LogsController extends BaseTaskSubItemController<
     id: number,
     data: Partial<Omit<LogRecord, "id" | "taskId">>,
   ): Promise<void> => {
-    const title =
-      data.title !== undefined
-        ? data.title
-        : data.value !== undefined
-          ? extractMarkdownTitle(data.value, "(無題のログ)")
-          : undefined;
-
-    const updatePayload = title !== undefined ? { ...data, title } : data;
-    await this.updateSubItem(id, updatePayload);
+    await this.updateSubItem(
+      id,
+      buildMarkdownUpdatePayload(data, "(無題のログ)"),
+    );
   };
 
   /** 指定したIDのLogを削除する */
   public deleteLog = this.deleteSubItem;
 }
-

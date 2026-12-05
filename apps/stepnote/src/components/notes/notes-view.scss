@@ -4,8 +4,7 @@
 @include tab-view-host;
 
 .notes-view {
-  display: flex;
-  flex-direction: column;
+  @include view-column-stack;
   height: 100%;
   width: 100%;
   box-sizing: border-box;
@@ -44,16 +43,14 @@
 
 /* エディタ表示領域 */
 .notes-view__editor {
-  display: flex;
-  flex-direction: column;
+  @include view-column-stack;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
 .notes-view__editor markdown-editor-preview {
-  display: flex;
-  flex-direction: column;
+  @include view-column-stack;
   flex: 1;
   height: 100%;
   min-height: 0;
@@ -62,13 +59,7 @@
 /* 空状態・結果なし */
 .notes-view__empty,
 .notes-view__no-results {
-  @include flex-center;
-  flex-direction: column;
-  gap: var(--wa-space-s, 8px);
-  padding: var(--wa-space-2xl, 32px);
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-s, 13px);
-  flex: 1;
+  @include tab-view-empty-state(1);
 }
 
 /* 削除確認ダイアログ */

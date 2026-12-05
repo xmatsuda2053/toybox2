@@ -20,6 +20,7 @@ import {
   WithIssuesController,
 } from "@/utils/controller-consumers.mixin.js";
 import { getIssuesDueStatus } from "@/utils/task-due.utils.js";
+import { selectNotesViewItem } from "@/utils/view-state.utils.js";
 import "@/components/task/task-summary.js";
 import "@/components/task/task-property.js";
 import "@/components/task/task-tag-bar.js";
@@ -214,16 +215,7 @@ export class TaskPane extends WithLayoutUIController(
     if (this.isConnected) {
       await this.updateComplete;
     }
-    const notesView = this.renderRoot?.querySelector("notes-view") as
-      | (HTMLElement & {
-          handleSelectNote?: (id: number) => void;
-          updateComplete?: Promise<unknown>;
-        })
-      | null;
-    if (notesView?.isConnected) {
-      await notesView.updateComplete;
-    }
-    notesView?.handleSelectNote?.(noteId);
+    await selectNotesViewItem(this.renderRoot, noteId);
   };
 
   /**

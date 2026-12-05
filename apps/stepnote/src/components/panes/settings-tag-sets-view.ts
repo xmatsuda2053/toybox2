@@ -8,11 +8,16 @@ import {
   WithTagsController,
   WithTagSetsController,
 } from "@/utils/controller-consumers.mixin.js";
+import { normalizeTagIds, normalizeTagSetName } from "@/utils/tag.utils.js";
 import {
-  normalizeTagIds,
-  normalizeTagSetName,
-  resolveWaTagVariant,
-} from "@/utils/tag.utils.js";
+  renderSettingsDeleteDialog,
+  renderSettingsDetailForm,
+  renderSettingsDetailPane,
+  renderSettingsMasterDeleteButton,
+  renderSettingsMasterItem,
+  renderSettingsMasterPane,
+  renderStepnoteTag,
+} from "./settings-master-detail.templates.js";
 import styles from "./settings-tag-sets-view.scss?inline";
 
 /**
@@ -174,17 +179,7 @@ export class SettingsTagSetsView extends WithTagsController(
     }
     return html`
       <div class="settings-tag-sets-view__item-tags">
-        ${tags.map(
-          (tag) =>
-            html`<wa-tag
-              size="xs"
-              pill
-              appearance="filled"
-              class="stepnote-tag stepnote-tag--${tag.variant}"
-              variant=${resolveWaTagVariant(tag.variant)}
-              >${tag.name}</wa-tag
-            >`,
-        )}
+        ${tags.map((tag) => renderStepnoteTag(tag.name, tag.variant, "xs"))}
       </div>
     `;
   }
@@ -195,46 +190,27 @@ export class SettingsTagSetsView extends WithTagsController(
   private renderMasterItem(tagSet: TagSetRecord): HTMLTemplateResult {
     const isSelected =
       this.editingTagSetId === tagSet.id && !this.isCreatingNew;
-    const itemClass = isSelected
-      ? "settings-tag-sets-view__master-item settings-tag-sets-view__master-item--selected"
-      : "settings-tag-sets-view__master-item";
     const resolvedTags = this.tagsController?.getTagsByIds(tagSet.tagIds) ?? [];
 
-    return html`
-      <div
-        class=${itemClass}
-        role="button"
-        tabindex="0"
-        @click=${() => this.selectTagSet(tagSet)}
-        @keydown=${(e: KeyboardEvent) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            this.selectTagSet(tagSet);
-          }
-        }}
-      >
-        <div class="settings-tag-sets-view__item-main">
-          <span class="settings-tag-sets-view__item-title">${tagSet.name}</span>
-          ${this.renderItemTagBadges(resolvedTags)}
-          ${tagSet.description
-            ? html`<span class="settings-tag-sets-view__item-desc">${tagSet.description}</span>`
-            : nothing}
-        </div>
-        <wa-button
-          variant="danger"
-          appearance="plain"
-          size="s"
-          title="タグセットを削除"
-          aria-label="タグセットを削除"
-          @click=${(e: MouseEvent) => {
-            e.stopPropagation();
-            this.requestDeleteTagSet(tagSet);
-          }}
-        >
-          <wa-icon library="my-icons" name="trash-solid-full"></wa-icon>
-        </wa-button>
-      </div>
-    `;
+    return renderSettingsMasterItem({
+      blockClass: "settings-tag-sets-view",
+      isSelected,
+      onSelect: () => this.selectTagSet(tagSet),
+      mainContent: html`
+        <span class="settings-tag-sets-view__item-title">${tagSet.name}</span>
+        ${this.renderItemTagBadges(resolvedTags)}
+        ${
+          tagSet.description
+            ? html`<span class="settings-tag-sets-view__item-desc"
+                >${tagSet.description}</span
+              >`
+            : nothing
+        }
+      `,
+      trailingAction: renderSettingsMasterDeleteButton("タグセットを削除", () =>
+        this.requestDeleteTagSet(tagSet),
+      ),
+    });
   }
 
   /**
@@ -242,39 +218,21 @@ export class SettingsTagSetsView extends WithTagsController(
    */
   private renderMasterPane(): HTMLTemplateResult {
     const tagSets = this.tagSetsController?.state ?? [];
+    const listContent =
+      tagSets.length === 0
+        ? html`<div class="settings-tag-sets-view__empty">
+            タグセットが登録されていません
+          </div>`
+        : tagSets.map((set) => this.renderMasterItem(set));
 
-    return html`
-      <div class="settings-tag-sets-view__master">
-        <div class="settings-tag-sets-view__master-header">
-          <span class="settings-tag-sets-view__master-title">タグセット一覧</span>
-          <wa-tooltip
-            for="settings-tagset-create-btn"
-            placement="bottom"
-            trigger="hover"
-          >
-            新規タグセットを作成
-          </wa-tooltip>
-          <wa-button
-            id="settings-tagset-create-btn"
-            class="settings-tag-sets-view__btn-new"
-            variant="neutral"
-            appearance="plain"
-            size="s"
-            aria-label="新規タグセットを作成"
-            @click=${this.startNewTagSet}
-          >
-            <wa-icon library="my-icons" name="plus-solid-full"></wa-icon>
-          </wa-button>
-        </div>
-        <div class="settings-tag-sets-view__master-list">
-          ${tagSets.length === 0
-            ? html`<div class="settings-tag-sets-view__empty">
-                タグセットが登録されていません
-              </div>`
-            : tagSets.map((set) => this.renderMasterItem(set))}
-        </div>
-      </div>
-    `;
+    return renderSettingsMasterPane({
+      blockClass: "settings-tag-sets-view",
+      title: "タグセット一覧",
+      createBtnId: "settings-tagset-create-btn",
+      createLabel: "新規タグセットを作成",
+      onCreateNew: this.startNewTagSet,
+      listContent,
+    });
   }
 
   /**
@@ -288,35 +246,30 @@ export class SettingsTagSetsView extends WithTagsController(
       <div class="settings-tag-sets-view__tag-selector">
         <span class="settings-tag-sets-view__field-label">含めるタグ</span>
         <div class="settings-tag-sets-view__tag-list">
-          ${allTags.length === 0
-            ? html`<span class="settings-tag-sets-view__tag-hint">
-                タグ管理から先にタグを登録してください
-              </span>`
-            : allTags.map((tag) => {
-                const tagId = tag.id;
-                const checked = tagId !== undefined && selectedSet.has(tagId);
-                return html`
-                  <div class="settings-tag-sets-view__tag-item">
-                    <wa-checkbox
-                      size="s"
-                      class="settings-tag-sets-view__tag-checkbox"
-                      .checked=${live(checked)}
-                      @change=${() => {
-                        if (tagId !== undefined) this.toggleFormTag(tagId);
-                      }}
-                    >
-                      <wa-tag
-                        size="xs"
-                        pill
-                        appearance="filled"
-                        class="stepnote-tag stepnote-tag--${tag.variant}"
-                        variant=${resolveWaTagVariant(tag.variant)}
-                        >${tag.name}</wa-tag
+          ${
+            allTags.length === 0
+              ? html`<span class="settings-tag-sets-view__tag-hint">
+                  タグ管理から先にタグを登録してください
+                </span>`
+              : allTags.map((tag) => {
+                  const tagId = tag.id;
+                  const checked = tagId !== undefined && selectedSet.has(tagId);
+                  return html`
+                    <div class="settings-tag-sets-view__tag-item">
+                      <wa-checkbox
+                        size="s"
+                        class="settings-tag-sets-view__tag-checkbox"
+                        .checked=${live(checked)}
+                        @change=${() => {
+                          if (tagId !== undefined) this.toggleFormTag(tagId);
+                        }}
                       >
-                    </wa-checkbox>
-                  </div>
-                `;
-              })}
+                        ${renderStepnoteTag(tag.name, tag.variant, "xs")}
+                      </wa-checkbox>
+                    </div>
+                  `;
+                })
+          }
         </div>
       </div>
     `;
@@ -355,100 +308,50 @@ export class SettingsTagSetsView extends WithTagsController(
    * 右ペイン（新規作成・編集フォーム）の描画
    */
   private renderDetailForm(): HTMLTemplateResult {
-    const isSaveDisabled = !normalizeTagSetName(this.formName);
-    const title = this.isCreatingNew
-      ? "新規タグセットの作成"
-      : "タグセットの編集";
-
-    return html`
-      <form
-        class="settings-tag-sets-view__form"
-        @submit=${(e: Event) => {
-          e.preventDefault();
-          void this.handleSave();
-        }}
-      >
-        <div class="settings-tag-sets-view__form-header">
-          <span class="settings-tag-sets-view__form-title">${title}</span>
-        </div>
-        ${this.renderFormFields()}
-        ${this.errorMessage
-          ? html`<div class="settings-tag-sets-view__error">${this.errorMessage}</div>`
-          : nothing}
-        <div class="settings-tag-sets-view__form-actions">
-          <wa-button
-            variant="brand"
-            size="s"
-            type="submit"
-            ?disabled=${isSaveDisabled}
-          >
-            保存
-          </wa-button>
-        </div>
-      </form>
-    `;
+    return renderSettingsDetailForm({
+      blockClass: "settings-tag-sets-view",
+      title: this.isCreatingNew ? "新規タグセットの作成" : "タグセットの編集",
+      fields: this.renderFormFields(),
+      errorMessage: this.errorMessage,
+      isSaveDisabled: !normalizeTagSetName(this.formName),
+      onSubmit: this.handleSave,
+    });
   }
 
   /**
    * 右ペインの描画
    */
   private renderDetailPane(): HTMLTemplateResult {
-    const hasSelection =
-      this.isCreatingNew || this.editingTagSetId !== undefined;
-
-    return html`
-      <div class="settings-tag-sets-view__detail">
-        ${hasSelection
-          ? this.renderDetailForm()
-          : html`
-              <div class="settings-tag-sets-view__empty">
-                左の一覧からタグセットを選択するか、「＋」ボタンから新規作成してください。
-              </div>
-            `}
-      </div>
-    `;
+    return renderSettingsDetailPane({
+      blockClass: "settings-tag-sets-view",
+      hasSelection: this.isCreatingNew || this.editingTagSetId !== undefined,
+      emptyMessage:
+        "左の一覧からタグセットを選択するか、「＋」ボタンから新規作成してください。",
+      renderContent: () => this.renderDetailForm(),
+    });
   }
 
   /**
    * 削除確認ダイアログの描画
    */
   private renderDeleteDialog(): HTMLTemplateResult {
-    return html`
-      <wa-dialog
-        label="タグセットの削除確認"
-        ?open=${this.isDeleteDialogOpen}
-        @wa-after-hide=${this.handleCloseDeleteDialog}
-      >
-        <div class="settings-tag-sets-view__dialog-body">
-          タグセット「<strong>${this.deletingTagSet?.name ?? ""}</strong>」を削除してもよろしいですか？<br />
-          ※ 既にタスクへ付与されている個別のタグは削除されません。
-        </div>
-        <div slot="footer" class="settings-tag-sets-view__dialog-footer">
-          <wa-button
-            variant="neutral"
-            appearance="plain"
-            size="s"
-            @click=${this.handleCloseDeleteDialog}
-          >
-            キャンセル
-          </wa-button>
-          <wa-button
-            variant="danger"
-            size="s"
-            @click=${this.handleConfirmDelete}
-          >
-            削除
-          </wa-button>
-        </div>
-      </wa-dialog>
-    `;
+    return renderSettingsDeleteDialog({
+      blockClass: "settings-tag-sets-view",
+      label: "タグセットの削除確認",
+      isOpen: this.isDeleteDialogOpen,
+      onClose: this.handleCloseDeleteDialog,
+      onConfirm: this.handleConfirmDelete,
+      bodyContent: html`
+        タグセット「<strong>${this.deletingTagSet?.name ?? ""}</strong>」を削除してもよろしいですか？<br />
+        ※ 既にタスクへ付与されている個別のタグは削除されません。
+      `,
+    });
   }
 
   override render(): HTMLTemplateResult {
     return html`
       <div class="settings-tag-sets-view">
-        ${this.renderMasterPane()}
-        ${this.renderDetailPane()}
+        ${this.renderMasterPane()} ${this.renderDetailPane()}
         ${this.renderDeleteDialog()}
       </div>
     `;

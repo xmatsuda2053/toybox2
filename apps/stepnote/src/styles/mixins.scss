@@ -250,7 +250,10 @@ $stepnote-tag-variants: (
 }
 
 /* タブ内ビュー（Logs / Notes）のヘッダーツールバー */
-@mixin tab-view-header($margin-bottom: var(--wa-space-xs, 8px), $gap: var(--wa-space-xs, 8px)) {
+@mixin tab-view-header(
+  $margin-bottom: var(--wa-space-xs, 8px),
+  $gap: var(--wa-space-xs, 8px)
+) {
   @include flex-between;
   gap: $gap;
   margin-bottom: $margin-bottom;
@@ -286,4 +289,76 @@ $stepnote-tag-variants: (
   gap: var(--wa-space-s);
 }
 
+/* 縦積みフレックスコンテナ共通 Mixin */
+@mixin view-column-stack($gap: 0) {
+  display: flex;
+  flex-direction: column;
+  @if $gap != 0 {
+    gap: $gap;
+  }
+}
 
+/* ペイン／ビュー全面縦積みルート共通 Mixin */
+@mixin pane-column-shell($overflow: hidden) {
+  @include view-column-stack;
+  width: 100%;
+  height: 100%;
+  @if $overflow != null {
+    overflow: $overflow;
+  }
+  @include theme-transition;
+}
+
+/* タブ内ビュー（Logs / Notes）の空状態・検索0件メッセージ共通 Mixin */
+@mixin tab-view-empty-state($flex: null) {
+  @include flex-center;
+  flex-direction: column;
+  gap: var(--wa-space-s, 8px);
+  padding: var(--wa-space-2xl, 32px);
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s, 13px);
+  @if $flex != null {
+    flex: $flex;
+  }
+}
+
+/* アコーディオン詳細展開アニメーションフレーム */
+@mixin accordion-expand-frames($include-overflow: true) {
+  0% {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    @if $include-overflow {
+      overflow: hidden;
+    }
+  }
+  30% {
+    opacity: 0.15;
+  }
+  99% {
+    @if $include-overflow {
+      overflow: hidden;
+    }
+  }
+  100% {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    @if $include-overflow {
+      overflow: visible;
+    }
+  }
+}
+
+/* アコーディオン詳細折りたたみアニメーションフレーム */
+@mixin accordion-collapse-frames {
+  0% {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  35% {
+    opacity: 0;
+  }
+  100% {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
