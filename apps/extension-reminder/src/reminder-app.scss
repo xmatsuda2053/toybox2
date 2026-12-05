@@ -1,5 +1,7 @@
 @use "./styles/mixins.scss" as mixins;
 
+$reminder-header-height: 54px;
+
 :host {
   display: block;
   width: 100%;
@@ -17,7 +19,7 @@
   height: 100%;
 
   &__bar {
-    @include mixins.shell-bar;
+    @include mixins.shell-bar($reminder-header-height, 0 var(--wa-space-s));
   }
 
   &__title {
@@ -42,18 +44,20 @@
   &__toolbar {
     display: flex;
     flex-direction: column;
-    gap: var(--wa-space-s);
-    padding: var(--wa-space-s);
+    gap: var(--wa-space-2xs);
+    padding: 0 var(--wa-space-s) var(--wa-space-s);
     border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
     background-color: var(--wa-color-surface-default);
     flex-shrink: 0;
   }
 
   &__tabs-row {
+    box-sizing: content-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--wa-space-xs);
+    height: $reminder-header-height;
   }
 
   &__tabs {
