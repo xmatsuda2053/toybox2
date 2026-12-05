@@ -1,4 +1,4 @@
-import type { Table, UpdateSpec } from "dexie";
+import { type Table, type UpdateSpec } from "dexie";
 
 /**
  * 単一Dexieテーブルに対する基本CRUD操作を提供する基底リポジトリ
@@ -87,4 +87,95 @@ export class BaseRepository<TRecord extends { id?: number }> {
   public delete = async (id: number): Promise<void> => {
     await this.table.delete(id);
   };
+}
+
+/**
+ * 名前付きマスタリポジトリの設定オプション
+ */
+export interface NamedResourceConfig<TRecord> {
+  label: string;
+  normalizeName: (rawName: string) => string;
+  sortRecords: (records: TRecord[]) => TRecord[];
+}
+
+/**
+ * 一意な name を持つマスタレコードの検索・ソート・重複検証を提供する共通基底リポジトリ
+ */
+export class NamedResourceRepository<
+  TRecord extends { id?: number; name: string },
+> extends BaseRepository<TRecord> {
+  constructor(
+    table: Table<TRecord, number>,
+    protected readonly resourceConfig: NamedResourceConfig<TRecord>,
+  ) {
+    super(table);
+  }
+
+  /**
+   * 定義されたソート規則で全レコードを取得する。
+   */
+  public getAllSorted = async (): Promise<TRecord[]> => {
+    const records = await this.getAll();
+    return this.resourceConfig.sortRecords(records);
+  };
+
+  /**
+   * 大文字小文字を区別せずに名前からレコードを検索する。
+   */
+  public findByNameIgnoreCase = async (
+    name: string,
+  ): Promise<TRecord | undefined> => {
+    const normalized = this.resourceConfig.normalizeName(name).toLowerCase();
+    if (!normalized) {
+      return undefined;
+    }
+    const records = await this.getAll();
+    return records.find((record) => record.name.toLowerCase() === normalized);
+  };
+
+  /**
+   * 重複しない名前であることを検証し、正規化済み名称を返す。
+   */
+  protected async validateUniqueName(
+    rawName: string,
+    excludeId?: number,
+  ): Promise<string> {
+    const normalized = this.resourceConfig.normalizeName(rawName);
+    if (!normalized) {
+      throw new Error(`${this.resourceConfig.label}名を入力してください`);
+    }
+
+    const existing = await this.findByNameIgnoreCase(normalized);
+    if (existing && existing.id !== excludeId) {
+      throw new Error(
+        `同名の${this.resourceConfig.label}「${normalized}」は既に存在します`,
+      );
+    }
+    return normalized;
+  }
+
+  /**
+   * 名前と説明文の正規化・重複検証を行った共通更新ペイロードを構築する。
+   */
+  protected async buildNamedUpdatePayload(
+    id: number,
+    partial: Partial<Omit<TRecord, "id">> & { description?: string },
+  ): Promise<Partial<Omit<TRecord, "id">>> {
+    const updatePayload: Partial<Omit<TRecord, "id">> & {
+      description?: string;
+      updatedAt?: Date;
+    } = {
+      ...partial,
+      updatedAt: new Date(),
+    };
+
+    if (partial.name !== undefined) {
+      updatePayload.name = await this.validateUniqueName(partial.name, id);
+    }
+    if (partial.description !== undefined) {
+      updatePayload.description = partial.description.trim();
+    }
+
+    return updatePayload;
+  }
 }

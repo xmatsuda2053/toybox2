@@ -3,11 +3,9 @@
 @include task-detail-host($box-sizing: true);
 
 .issues-view {
-  display: flex;
-  flex-direction: column;
+  @include view-column-stack(var(--wa-space-m));
   flex: 1;
   min-height: 100%;
-  gap: var(--wa-space-m);
   @include theme-transition;
 }
 
@@ -36,9 +34,7 @@
 
 .issues-view__list,
 .issues-view__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include view-column-stack(var(--wa-space-xs));
 }
 
 .issues-view__list {
@@ -225,9 +221,7 @@
 }
 
 .issues-view__add-dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-s);
+  @include view-column-stack(var(--wa-space-s));
 }
 
 .issues-view__add-dialog-description {
@@ -273,9 +267,7 @@
 }
 
 .issues-view__template-preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
+  @include view-column-stack(var(--wa-space-xs));
   padding: var(--wa-space-s);
   background-color: var(--wa-color-surface-subtle);
   border: 1px solid var(--wa-color-border-subtle);
@@ -302,36 +294,20 @@
 }
 
 @keyframes issues-view-detail-expand {
+  @include accordion-expand-frames(false);
   0% {
-    grid-template-rows: 0fr;
-    opacity: 0;
     overflow: hidden;
-  }
-  30% {
-    opacity: 0.15;
   }
   99% {
     overflow: hidden;
   }
   100% {
-    grid-template-rows: 1fr;
-    opacity: 1;
     overflow: visible;
   }
 }
 
 @keyframes issues-view-detail-collapse {
-  0% {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-  35% {
-    opacity: 0;
-  }
-  100% {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
+  @include accordion-collapse-frames;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,11 +4,7 @@
 @include tab-view-host;
 
 .logs-view {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-  @include theme-transition;
+  @include pane-column-shell($overflow: null);
 }
 
 /* ヘッダーツールバー */
@@ -31,8 +27,7 @@
 
 /* ログ一覧領域 */
 .logs-view__list {
-  display: flex;
-  flex-direction: column;
+  @include view-column-stack;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -252,12 +247,7 @@
 
 /* 空状態 */
 .logs-view__empty {
-  @include flex-center;
-  flex-direction: column;
-  gap: var(--wa-space-s, 8px);
-  padding: var(--wa-space-2xl, 32px);
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-s, 13px);
+  @include tab-view-empty-state;
 }
 
 /* 削除確認ダイアログ */
@@ -267,36 +257,20 @@
 
 /* アコーディオン開閉キーフレームアニメーション */
 @keyframes logs-view-detail-expand {
+  @include accordion-expand-frames(false);
   0% {
-    grid-template-rows: 0fr;
-    opacity: 0;
     overflow: hidden;
-  }
-  30% {
-    opacity: 0.15;
   }
   99% {
     overflow: hidden;
   }
   100% {
-    grid-template-rows: 1fr;
-    opacity: 1;
     overflow: visible;
   }
 }
 
 @keyframes logs-view-detail-collapse {
-  0% {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-  35% {
-    opacity: 0;
-  }
-  100% {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
+  @include accordion-collapse-frames;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,11 +11,19 @@ import {
   reorderTemplateIssues,
   isTemplateDirty,
 } from "@/utils/task-template.utils.js";
-import { extractIssueTitle } from "@/utils/task-filter.utils.js";
 import type {
   TaskTemplateRecord,
   TaskTemplateIssue,
 } from "@/db/models/template.model.js";
+import {
+  renderTemplateDetailForm,
+  renderTemplateDetailPane,
+  renderTemplateIssueDetail,
+  renderTemplateIssueMasterItem,
+  renderTemplateIssueMasterPane,
+  renderTemplateIssueMenuItems,
+  renderTemplateMasterPane,
+} from "./settings-templates-view.templates.js";
 import styles from "./settings-templates-view.scss?inline";
 
 /**
@@ -195,21 +203,17 @@ export class SettingsTemplatesView extends WithTaskTemplateController(
     }
   };
 
-  /**
-   * Issue追加ハンドラー
-   */
+  /** 新規Issueを生成して末尾へ追加する */
   public addIssue = (): void => {
-    const nextOrder = this.formIssues.length + 1;
     const id =
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
         : `tpl-iss-${Date.now()}-${Math.random()}`;
-
     this.formIssues = [
       ...this.formIssues,
       {
         id,
-        order: nextOrder,
+        order: this.formIssues.length + 1,
         value: "### New Issue",
         dayOffset: undefined,
       },
@@ -218,105 +222,64 @@ export class SettingsTemplatesView extends WithTaskTemplateController(
     this.issueDescMode = "edit";
   };
 
-  /**
-   * Issue削除ハンドラー
-   */
+  /** 指定インデックスのIssueを削除し選択位置を調整する */
   public removeIssue = (index: number): void => {
-    const next = this.formIssues.filter((_, idx) => idx !== index);
-    this.formIssues = next.map((iss, idx) => ({ ...iss, order: idx + 1 }));
+    this.formIssues = this.formIssues
+      .filter((_, idx) => idx !== index)
+      .map((iss, idx) => ({ ...iss, order: idx + 1 }));
     this.selectedIssueIndex = Math.min(
       this.selectedIssueIndex,
       Math.max(0, this.formIssues.length - 1),
     );
   };
 
-  /**
-   * Issueを1つ上に移動
-   */
-  public moveIssueUp = (index: number): void => {
-    this.formIssues = reorderTemplateIssues(this.formIssues, index, index - 1);
+  /** 指定インデックスのIssueを上下に移動する */
+  private moveIssue(index: number, delta: -1 | 1): void {
+    const nextIndex = index + delta;
+    this.formIssues = reorderTemplateIssues(this.formIssues, index, nextIndex);
     if (this.selectedIssueIndex === index) {
-      this.selectedIssueIndex = index - 1;
-    } else if (this.selectedIssueIndex === index - 1) {
+      this.selectedIssueIndex = nextIndex;
+    } else if (this.selectedIssueIndex === nextIndex) {
       this.selectedIssueIndex = index;
     }
-  };
+  }
 
-  /**
-   * Issueを1つ下に移動
-   */
-  public moveIssueDown = (index: number): void => {
-    this.formIssues = reorderTemplateIssues(this.formIssues, index, index + 1);
-    if (this.selectedIssueIndex === index) {
-      this.selectedIssueIndex = index + 1;
-    } else if (this.selectedIssueIndex === index + 1) {
-      this.selectedIssueIndex = index;
-    }
-  };
+  public moveIssueUp = (index: number): void => this.moveIssue(index, -1);
+  public moveIssueDown = (index: number): void => this.moveIssue(index, 1);
 
-  /**
-   * Issueドロップダウンメニュー選択ハンドラー
-   */
   public handleIssueMenuSelect = (action: string, index: number): void => {
-    if (action === "move-up") {
-      this.moveIssueUp(index);
-    } else if (action === "move-down") {
-      this.moveIssueDown(index);
-    } else if (action === "delete") {
-      this.removeIssue(index);
-    }
+    if (action === "move-up") this.moveIssueUp(index);
+    else if (action === "move-down") this.moveIssueDown(index);
+    else if (action === "delete") this.removeIssue(index);
   };
 
-  /**
-   * Issueアイテムのキーボード操作ハンドラー（Enter / Space で選択）
-   */
-  public handleIssueItemKeyDown = (
-    e: KeyboardEvent,
-    index: number,
-  ): void => {
+  public handleIssueItemKeyDown = (e: KeyboardEvent, index: number): void => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       this.selectIssue(index);
     }
   };
 
-  /**
-   * Issue本文変更ハンドラー
-   */
-  public handleIssueValueChange = (index: number, value: string): void => {
+  private updateIssueAt(
+    index: number,
+    patch: Partial<TaskTemplateIssue>,
+  ): void {
     this.formIssues = this.formIssues.map((iss, idx) =>
-      idx === index ? { ...iss, value } : iss,
+      idx === index ? { ...iss, ...patch } : iss,
     );
-  };
+  }
 
-  /**
-   * Issue相対オフセット日数変更ハンドラー
-   */
+  public handleIssueValueChange = (index: number, value: string): void =>
+    this.updateIssueAt(index, { value });
+
   public handleIssueOffsetChange = (
     index: number,
     dayOffset: number | undefined,
-  ): void => {
-    this.formIssues = this.formIssues.map((iss, idx) =>
-      idx === index ? { ...iss, dayOffset } : iss,
-    );
-  };
+  ): void => this.updateIssueAt(index, { dayOffset });
 
-  /**
-   * Issue期日設定有効・無効トグルハンドラー
-   */
-  public handleToggleOffsetEnabled = (index: number, enabled: boolean): void => {
-    this.formIssues = this.formIssues.map((iss, idx) => {
-      if (idx !== index) return iss;
-      return {
-        ...iss,
-        dayOffset: enabled ? 0 : undefined,
-      };
-    });
-  };
+  public handleToggleOffsetEnabled = (index: number, enabled: boolean): void =>
+    this.updateIssueAt(index, { dayOffset: enabled ? 0 : undefined });
 
-  /**
-   * テンプレートアイテムのキーボード操作ハンドラー（Enter / Space で選択）
-   */
   public handleMasterItemKeyDown = (
     e: KeyboardEvent,
     template: TaskTemplateRecord,
@@ -326,146 +289,6 @@ export class SettingsTemplatesView extends WithTaskTemplateController(
       this.selectTemplate(template);
     }
   };
-
-  /**
-   * マスターペイン（テンプレート一覧アイテム）の描画
-   */
-  private renderMasterItem(t: TaskTemplateRecord): HTMLTemplateResult {
-    const isSelected = this.editingTemplateId === t.id && !this.isCreatingNew;
-    const itemClass = isSelected
-      ? "settings-templates-view__master-item settings-templates-view__master-item--selected"
-      : "settings-templates-view__master-item";
-
-    return html`
-      <div
-        class="${itemClass}"
-        role="button"
-        tabindex="0"
-        @click=${() => this.selectTemplate(t)}
-        @keydown=${(e: KeyboardEvent) => this.handleMasterItemKeyDown(e, t)}
-      >
-        <div class="settings-templates-view__item-main">
-          <span class="settings-templates-view__item-title">${t.name}</span>
-        </div>
-        <wa-dropdown
-          class="settings-templates-view__item-dropdown"
-          placement="bottom-end"
-          @click=${(e: MouseEvent) => e.stopPropagation()}
-          @wa-select=${(e: CustomEvent<{ item: { value: string } }>) => {
-            e.stopPropagation();
-            if (t.id !== undefined) {
-              this.handleMenuSelect(e.detail.item.value, t.id);
-            }
-          }}
-        >
-          <wa-button
-            slot="trigger"
-            class="settings-templates-view__btn-menu"
-            variant="neutral"
-            appearance="plain"
-            size="s"
-            title="メニュー"
-            aria-label="Template options"
-          >
-            <wa-icon library="my-icons" name="bars-solid-full"></wa-icon>
-          </wa-button>
-          <wa-dropdown-item value="clone">
-            <wa-icon slot="icon" library="my-icons" name="copy-solid-full"></wa-icon>
-            複製
-          </wa-dropdown-item>
-          <wa-dropdown-item value="delete" variant="danger">
-            <wa-icon slot="icon" library="my-icons" name="trash-solid-full"></wa-icon>
-            削除
-          </wa-dropdown-item>
-        </wa-dropdown>
-      </div>
-    `;
-  }
-
-  /**
-   * マスターペイン（一覧領域）の描画
-   */
-  private renderMasterPane(): HTMLTemplateResult {
-    const templates = this.taskTemplateController?.state ?? [];
-
-    return html`
-      <div class="settings-templates-view__master">
-        <div class="settings-templates-view__master-header">
-          <span class="settings-templates-view__master-title">テンプレート一覧</span>
-          <wa-tooltip
-            for="settings-template-create-btn"
-            placement="bottom"
-            trigger="hover"
-          >
-            新規テンプレートを作成
-          </wa-tooltip>
-          <wa-button
-            id="settings-template-create-btn"
-            class="settings-templates-view__btn-new"
-            variant="neutral"
-            appearance="plain"
-            size="s"
-            title="新規テンプレートを作成"
-            aria-label="新規テンプレートを作成"
-            @click=${this.startNewTemplate}
-          >
-            <wa-icon library="my-icons" name="plus-solid-full"></wa-icon>
-          </wa-button>
-        </div>
-        <div class="settings-templates-view__master-list">
-          ${templates.map((t) => this.renderMasterItem(t))}
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * テンプレート保存ボタンの描画
-   */
-  private renderSaveButton(): HTMLTemplateResult {
-    const isSaveDisabled = !this.formName.trim();
-    const dirty = this.isDirty;
-    const saveButtonVariant = dirty ? "brand" : "neutral";
-    const saveButtonAppearance = dirty ? "accent" : "plain";
-    const saveButtonClass = `settings-templates-view__btn-save${dirty ? " settings-templates-view__btn-save--dirty" : ""}`;
-    const tooltipText = dirty
-      ? "未保存の変更があります（クリックして保存）"
-      : "テンプレートを保存";
-
-    return html`
-      <wa-tooltip
-        for="settings-template-save-btn"
-        placement="bottom"
-        trigger="hover"
-      >
-        ${tooltipText}
-      </wa-tooltip>
-      <wa-button
-        id="settings-template-save-btn"
-        class="${saveButtonClass}"
-        variant="${saveButtonVariant}"
-        appearance="${saveButtonAppearance}"
-        size="m"
-        title="${tooltipText}"
-        aria-label="${tooltipText}"
-        ?disabled=${isSaveDisabled}
-        @click=${this.handleSave}
-      >
-        ${dirty
-          ? html`<wa-icon
-              library="my-icons"
-              name="floppy-disk-regular-full"
-              label="${tooltipText}"
-              animation="shake"
-            ></wa-icon>`
-          : html`<wa-icon
-              library="my-icons"
-              name="floppy-disk-regular-full"
-              label="${tooltipText}"
-            ></wa-icon>`}
-      </wa-button>
-    `;
-  }
 
   /**
    * Issueドロップダウンメニューの描画
@@ -496,172 +319,8 @@ export class SettingsTemplatesView extends WithTaskTemplateController(
         >
           <wa-icon library="my-icons" name="bars-solid-full"></wa-icon>
         </wa-button>
-        <wa-dropdown-item value="move-up" ?disabled=${isFirst}>
-          <wa-icon slot="icon" library="my-icons" name="angle-up-solid-full"></wa-icon>
-          上へ移動
-        </wa-dropdown-item>
-        <wa-dropdown-item value="move-down" ?disabled=${isLast}>
-          <wa-icon slot="icon" library="my-icons" name="angle-down-solid-full"></wa-icon>
-          下へ移動
-        </wa-dropdown-item>
-        <wa-dropdown-item value="delete">
-          <wa-icon slot="icon" library="my-icons" name="trash-solid-full"></wa-icon>
-          削除
-        </wa-dropdown-item>
+        ${renderTemplateIssueMenuItems(isFirst, isLast)}
       </wa-dropdown>
-    `;
-  }
-
-  /**
-   * Issueリストアイテムの描画
-   */
-  private renderIssueMasterItem(
-    issue: TaskTemplateIssue,
-    index: number,
-  ): HTMLTemplateResult {
-    const isSelected = this.selectedIssueIndex === index;
-    const itemClass = isSelected
-      ? "settings-templates-view__issue-item settings-templates-view__issue-item--selected"
-      : "settings-templates-view__issue-item";
-    const isFirst = index === 0;
-    const isLast = index === this.formIssues.length - 1;
-    const displayTitle = extractIssueTitle(issue.value);
-
-    return html`
-      <div
-        class="${itemClass}"
-        role="button"
-        tabindex="0"
-        @click=${() => this.selectIssue(index)}
-        @keydown=${(e: KeyboardEvent) => this.handleIssueItemKeyDown(e, index)}
-      >
-        <div class="settings-templates-view__item-main">
-          <span class="settings-templates-view__item-title">${displayTitle}</span>
-        </div>
-        ${this.renderIssueItemDropdown(index, isFirst, isLast)}
-      </div>
-    `;
-  }
-
-  /**
-   * Issueマスター領域（左側リスト）の描画
-   */
-  private renderIssueMaster(): HTMLTemplateResult {
-    return html`
-      <div class="settings-templates-view__issue-master">
-        <div class="settings-templates-view__issue-master-header">
-          <span class="settings-templates-view__section-label">登録Issue一覧</span>
-          <wa-tooltip
-            for="settings-issue-add-btn"
-            placement="bottom"
-            trigger="hover"
-          >
-            Issueを追加
-          </wa-tooltip>
-          <wa-button
-            id="settings-issue-add-btn"
-            class="settings-templates-view__btn-add-issue"
-            variant="neutral"
-            appearance="plain"
-            size="s"
-            title="Issueを追加"
-            aria-label="Issueを追加"
-            @click=${this.addIssue}
-          >
-            <wa-icon library="my-icons" name="plus-solid-full"></wa-icon>
-          </wa-button>
-        </div>
-        <div class="settings-templates-view__issue-list">
-          ${repeat(
-            this.formIssues,
-            (issue) => issue.id,
-            (issue, index) => this.renderIssueMasterItem(issue, index),
-          )}
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * Issue期日オフセット設定行の描画
-   */
-  private renderIssueOffsetRow(
-    currentIssue: TaskTemplateIssue,
-  ): HTMLTemplateResult {
-    const hasDueDate = typeof currentIssue.dayOffset === "number";
-
-    return html`
-      <div class="settings-templates-view__issue-offset-row">
-        <wa-switch
-          class="settings-templates-view__issue-offset-switch"
-          size="s"
-          ?checked=${hasDueDate}
-          @change=${(e: Event) => {
-            const checked = (e.target as HTMLInputElement).checked;
-            this.handleToggleOffsetEnabled(this.selectedIssueIndex, checked);
-          }}
-        >
-          期日を設定
-        </wa-switch>
-        <wa-input
-          type="number"
-          size="s"
-          class="settings-templates-view__issue-offset-input"
-          ?disabled=${!hasDueDate}
-          .value=${hasDueDate ? String(currentIssue.dayOffset) : ""}
-          @input=${(e: Event) => {
-            const val = (e.target as HTMLInputElement).value;
-            const num = val === "" ? 0 : Number(val);
-            this.handleIssueOffsetChange(
-              this.selectedIssueIndex,
-              Number.isNaN(num) ? 0 : num,
-            );
-          }}
-        ></wa-input>
-        <span class="settings-templates-view__issue-offset-unit">日後</span>
-      </div>
-    `;
-  }
-
-  /**
-   * Issueディテール領域（右側エディタ・日数設定）の描画
-   */
-  private renderIssueDetail(): HTMLTemplateResult {
-    const currentIssue = this.formIssues[this.selectedIssueIndex];
-    if (!currentIssue) {
-      return html`
-        <div class="settings-templates-view__issue-detail">
-          <div class="settings-templates-view__placeholder">
-            Issueが登録されていません。「＋」ボタンから追加してください。
-          </div>
-        </div>
-      `;
-    }
-
-    const themeMode = this.theme === "dark" ? "dark" : "light";
-
-    return html`
-      <div class="settings-templates-view__issue-detail">
-        <markdown-editor-preview
-          class="settings-templates-view__issue-editor"
-          .titleText=${`#${currentIssue.order} Issue本文`}
-          .value=${currentIssue.value}
-          .mode=${this.issueDescMode}
-          .themeMode=${themeMode}
-          .darkTheme=${"soft"}
-          @mode-change=${(e: CustomEvent<{ mode: MarkdownDisplayMode }>) => {
-            this.issueDescMode = e.detail?.mode ?? "edit";
-          }}
-          @markdown-change=${(e: CustomEvent<{ value: string }>) => {
-            this.handleIssueValueChange(
-              this.selectedIssueIndex,
-              e.detail?.value ?? "",
-            );
-          }}
-        ></markdown-editor-preview>
-
-        ${this.renderIssueOffsetRow(currentIssue)}
-      </div>
     `;
   }
 
@@ -669,85 +328,92 @@ export class SettingsTemplatesView extends WithTaskTemplateController(
    * Issue一覧編集セクション（左右分割）の描画
    */
   private renderIssueSection(): HTMLTemplateResult {
+    const themeMode = this.theme === "dark" ? "dark" : "light";
+    const issueList = repeat(
+      this.formIssues,
+      (issue) => issue.id,
+      (issue, index) =>
+        renderTemplateIssueMasterItem(
+          issue,
+          this.selectedIssueIndex === index,
+          () => this.selectIssue(index),
+          (e) => this.handleIssueItemKeyDown(e, index),
+          this.renderIssueItemDropdown(
+            index,
+            index === 0,
+            index === this.formIssues.length - 1,
+          ),
+        ),
+    );
+
     return html`
       <div class="settings-templates-view__issue-section">
-        ${this.renderIssueMaster()}
-        ${this.renderIssueDetail()}
-      </div>
-    `;
-  }
-
-  /**
-   * 詳細編集フォームの描画
-   */
-  private renderDetailForm(): HTMLTemplateResult {
-    const themeMode = this.theme === "dark" ? "dark" : "light";
-
-    return html`
-      <div class="settings-templates-view__form">
-        <div class="settings-templates-view__name-row">
-          <wa-input
-            class="settings-templates-view__form-name"
-            label="テンプレート名"
-            placeholder="テンプレートの名称を入力"
-            .value=${this.formName}
-            required
-            @input=${(e: Event) => {
-              this.formName = (e.target as HTMLInputElement).value;
-            }}
-          ></wa-input>
-          ${this.renderSaveButton()}
-        </div>
-
-        <div class="settings-templates-view__form-body">
-          <div class="settings-templates-view__desc-container">
-            <markdown-editor-preview
-              class="settings-templates-view__desc-editor"
-              .titleText=${"タスク概要"}
-              .value=${this.formDescription}
-              .mode=${this.descMode}
-              .themeMode=${themeMode}
-              .darkTheme=${"soft"}
-              @mode-change=${(e: CustomEvent<{ mode: MarkdownDisplayMode }>) => {
-                this.descMode = e.detail?.mode ?? "edit";
-              }}
-              @markdown-change=${(e: CustomEvent<{ value: string }>) => {
-                this.formDescription = e.detail?.value ?? "";
-              }}
-            ></markdown-editor-preview>
-          </div>
-
-          ${this.renderIssueSection()}
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * ディテールペイン（詳細領域）の描画
-   */
-  private renderDetailPane(): HTMLTemplateResult {
-    const hasSelection =
-      this.isCreatingNew || this.editingTemplateId !== undefined;
-
-    return html`
-      <div class="settings-templates-view__detail">
-        ${hasSelection
-          ? this.renderDetailForm()
-          : html`
-              <div class="settings-templates-view__placeholder">
-                左の一覧からテンプレートを選択するか、「新規作成」をクリックしてください。
-              </div>
-            `}
+        ${renderTemplateIssueMasterPane(this.addIssue, issueList)}
+        ${renderTemplateIssueDetail(
+          this.formIssues[this.selectedIssueIndex],
+          this.issueDescMode,
+          themeMode,
+          {
+            onModeChange: (mode) => {
+              this.issueDescMode = mode;
+            },
+            onValueChange: (val) => {
+              this.handleIssueValueChange(this.selectedIssueIndex, val);
+            },
+            onToggleOffsetEnabled: (enabled) => {
+              this.handleToggleOffsetEnabled(this.selectedIssueIndex, enabled);
+            },
+            onOffsetChange: (dayOffset) => {
+              this.handleIssueOffsetChange(this.selectedIssueIndex, dayOffset);
+            },
+          },
+        )}
       </div>
     `;
   }
 
   public override render(): HTMLTemplateResult {
+    const templates = this.taskTemplateController?.state ?? [];
+    const hasSelection =
+      this.isCreatingNew || this.editingTemplateId !== undefined;
+    const themeMode = this.theme === "dark" ? "dark" : "light";
+
     return html`
       <div class="settings-templates-view">
-        ${this.renderMasterPane()}
-        ${this.renderDetailPane()}
+        ${renderTemplateMasterPane(
+          templates,
+          this.editingTemplateId,
+          this.isCreatingNew,
+          {
+            onCreateNew: this.startNewTemplate,
+            onSelect: (t) => this.selectTemplate(t),
+            onKeyDown: this.handleMasterItemKeyDown,
+            onMenuSelect: (action, id) => {
+              void this.handleMenuSelect(action, id);
+            },
+          },
+        )}
+        ${renderTemplateDetailPane(hasSelection, () =>
+          renderTemplateDetailForm({
+            formName: this.formName,
+            formDescription: this.formDescription,
+            descMode: this.descMode,
+            themeMode,
+            isSaveDisabled: !this.formName.trim(),
+            isDirty: this.isDirty,
+            issueSection: this.renderIssueSection(),
+            onNameInput: (name) => {
+              this.formName = name;
+            },
+            onDescModeChange: (mode) => {
+              this.descMode = mode;
+            },
+            onDescriptionChange: (value) => {
+              this.formDescription = value;
+            },
+            onSave: this.handleSave,
+          }),
+        )}
       </div>
     `;
   }

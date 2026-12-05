@@ -1,8 +1,11 @@
 import type { ReactiveControllerHost } from "lit";
 import type { ScratchRepository } from "@/repositories/scratch.repository";
 import type { ScratchRecord } from "@/db/models/scratch.model";
-import { extractMarkdownTitle } from "@shared/utils";
-import { BaseDataController } from "./base-reactive.controller";
+import {
+  BaseDataController,
+  buildMarkdownUpdatePayload,
+  resolveMarkdownItemTitle,
+} from "./base-reactive.controller";
 
 /**
  * スクラッチ（アプリ共通メモ）の状態管理およびCRUD操作を提供する Reactive Controller
@@ -49,7 +52,11 @@ export class ScratchController extends BaseDataController<
     data: Omit<ScratchRecord, "id">,
   ): Promise<number | undefined> => {
     const now = new Date();
-    const title = data.title ?? extractMarkdownTitle(data.value, "(無題のメモ)");
+    const title = resolveMarkdownItemTitle(
+      data.value,
+      "(無題のメモ)",
+      data.title,
+    );
     const itemData = {
       createdAt: now,
       updatedAt: now,
@@ -74,17 +81,9 @@ export class ScratchController extends BaseDataController<
     id: number,
     data: Partial<Omit<ScratchRecord, "id">>,
   ): Promise<void> => {
-    const title =
-      data.title !== undefined
-        ? data.title
-        : data.value !== undefined
-          ? extractMarkdownTitle(data.value, "(無題のメモ)")
-          : undefined;
-
     const updateData = {
       updatedAt: new Date(),
-      ...data,
-      ...(title !== undefined ? { title } : {}),
+      ...buildMarkdownUpdatePayload(data, "(無題のメモ)"),
     };
     await this.repository.update(id, updateData);
     await this.loadState();

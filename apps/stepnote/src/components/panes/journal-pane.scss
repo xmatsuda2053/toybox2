@@ -4,11 +4,7 @@
 @include pane-tab-host;
 
 .journal-pane {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
+  @include pane-column-shell;
   @include theme-transition;
 }
 

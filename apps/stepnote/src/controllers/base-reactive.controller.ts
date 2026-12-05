@@ -1,4 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { extractMarkdownTitle } from "@shared/utils";
 import type { BaseTaskSubItemRepository } from "@/repositories/base-task-sub-item.repository";
 
 /**
@@ -9,9 +10,9 @@ import type { BaseTaskSubItemRepository } from "@/repositories/base-task-sub-ite
  * @template TNotification リスナー通知時に渡されるデータの型（デフォルト: void）
  * @implements {ReactiveController}
  */
-export class BaseReactiveController<TNotification = void>
-  implements ReactiveController
-{
+export class BaseReactiveController<
+  TNotification = void,
+> implements ReactiveController {
   /**
    * このコントローラーを保持する Lit コンポーネントのホスト参照
    *
@@ -274,7 +275,8 @@ export abstract class BaseTaskScopeController<
  */
 export abstract class BaseTaskSubItemController<
   TRecord extends { id?: number; taskId: number },
-  TRepository extends BaseTaskSubItemRepository<TRecord> = BaseTaskSubItemRepository<TRecord>,
+  TRepository extends BaseTaskSubItemRepository<TRecord> =
+    BaseTaskSubItemRepository<TRecord>,
 > extends BaseTaskScopeController<TRepository, ReadonlyArray<TRecord>> {
   /**
    * Creates an instance of BaseTaskSubItemController.
@@ -350,10 +352,7 @@ export abstract class BaseTaskSubItemController<
       updatedAt: new Date(),
       ...data,
     };
-    await this.repository.update(
-      id,
-      updateData as unknown as Partial<TRecord>,
-    );
+    await this.repository.update(id, updateData as unknown as Partial<TRecord>);
     await this.loadState();
   };
 
@@ -369,4 +368,31 @@ export abstract class BaseTaskSubItemController<
     await this.repository.delete(id);
     await this.loadState();
   };
+}
+
+/**
+ * Markdown コンテンツと明示タイトルから表示用タイトルを解決する共通ヘルパー
+ */
+export function resolveMarkdownItemTitle(
+  value: string | undefined,
+  fallbackTitle: string,
+  explicitTitle?: string,
+): string {
+  return explicitTitle ?? extractMarkdownTitle(value, fallbackTitle);
+}
+
+/**
+ * Markdown サブアイテム更新時のタイトル再解決およびペイロード構築を行う共通ヘルパー
+ */
+export function buildMarkdownUpdatePayload<
+  TData extends { title?: string; value?: string },
+>(data: TData, fallbackTitle: string): TData {
+  const title =
+    data.title !== undefined
+      ? data.title
+      : data.value !== undefined
+        ? resolveMarkdownItemTitle(data.value, fallbackTitle)
+        : undefined;
+
+  return title !== undefined ? { ...data, title } : data;
 }
