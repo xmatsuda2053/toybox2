@@ -221,12 +221,23 @@ describe("Reminder Controllers", () => {
         snoozeMinutes: 20,
         autoTrashDays: 5,
         autoPurgeDays: 21,
+        osNotification: true,
+        persistentPopup: true,
       });
       expect(await loadSettings(localStorage)).toEqual({
         snoozeMinutes: 20,
         autoTrashDays: 5,
         autoPurgeDays: 21,
+        osNotification: true,
+        persistentPopup: true,
       });
+
+      await controller.updateSettings({
+        osNotification: false,
+        persistentPopup: false,
+      });
+      expect(controller.settings.osNotification).toBe(false);
+      expect(controller.settings.persistentPopup).toBe(false);
     });
   });
 });

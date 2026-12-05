@@ -5,17 +5,27 @@ import {
 } from "../models/reminder.model";
 import {
   addReminder,
+  appendPopupIds,
+  clearPopupIds,
+  loadPopupIds,
+  loadPopupWindowId,
   loadReminders,
   loadSettings,
   markRemindersNotified,
   purgeReminder,
+  REMINDER_POPUP_IDS_STORAGE_KEY,
+  removePopupIdFromStorage,
   restoreReminder,
   runLifecycleCleanup,
+  savePopupWindowId,
   saveSettings,
   snoozeReminder,
   softDeleteReminder,
+  subscribeReminderStorage,
   updateReminder,
   type LocalStorageAreaLike,
+  type StorageChangeRecord,
+  type StorageOnChangedLike,
 } from "./reminder-storage";
 
 /**
@@ -37,8 +47,13 @@ import {
  *    - 3-4. runLifecycleCleanup で経過日数に応じた自動論理削除・自動完全削除が永続化されること
  *
  * 4. 設定永続化（loadSettings / saveSettings）
- *    - 4-1. 未設定時はデフォルト設定（スヌーズ10分・論理削除7日・完全削除14日）を返すこと
+ *    - 4-1. 未設定時はデフォルト設定（スヌーズ10分・論理削除7日・完全削除14日・常駐ポップアップ有効）を返すこと
  *    - 4-2. saveSettings で変更した設定値が正規化されて保存・再読込できること
+ *
+ * 5. 常駐通知ポップアップ状態永続化（popupIds / popupWindowId / subscribeReminderStorage）
+ *    - 5-1. appendPopupIds / removePopupIdFromStorage / clearPopupIds で未確認通知ID群を重複なく管理できること
+ *    - 5-2. savePopupWindowId / loadPopupWindowId でウィンドウIDの保存とクリアができること
+ *    - 5-3. subscribeReminderStorage が popupIds 変更時に popupIdsChanged: true を通知すること
  */
 
 function createMemoryStorage(): LocalStorageAreaLike {
@@ -213,30 +228,99 @@ describe("reminder-storage", () => {
   });
 
   describe("4. 設定永続化", () => {
-    it("4-1. 未設定時はデフォルト設定（スヌーズ10分・論理削除7日・完全削除14日）を返すこと", async () => {
+    it("4-1. 未設定時はデフォルト設定（スヌーズ10分・論理削除7日・完全削除14日・OS通知有効・常駐ポップアップ有効）を返すこと", async () => {
       expect(await loadSettings(storage)).toEqual(DEFAULT_REMINDER_SETTINGS);
       expect(DEFAULT_REMINDER_SETTINGS).toEqual({
         snoozeMinutes: 10,
         autoTrashDays: 7,
         autoPurgeDays: 14,
+        osNotification: true,
+        persistentPopup: true,
       });
     });
 
     it("4-2. saveSettings で変更した設定値が正規化されて保存・再読込できること", async () => {
       const saved = await saveSettings(
-        { snoozeMinutes: 15, autoTrashDays: 3, autoPurgeDays: 30 },
+        {
+          snoozeMinutes: 15,
+          autoTrashDays: 3,
+          autoPurgeDays: 30,
+          osNotification: false,
+          persistentPopup: false,
+        },
         storage,
       );
       expect(saved).toEqual({
         snoozeMinutes: 15,
         autoTrashDays: 3,
         autoPurgeDays: 30,
+        osNotification: false,
+        persistentPopup: false,
       });
       expect(await loadSettings(storage)).toEqual({
         snoozeMinutes: 15,
         autoTrashDays: 3,
         autoPurgeDays: 30,
+        osNotification: false,
+        persistentPopup: false,
       });
+    });
+  });
+
+  describe("5. 常駐通知ポップアップ状態永続化", () => {
+    it("5-1. appendPopupIds / removePopupIdFromStorage / clearPopupIds で未確認通知ID群を重複なく管理できること", async () => {
+      expect(await loadPopupIds(storage)).toEqual([]);
+
+      expect(await appendPopupIds(["a", "b", "a"], storage)).toEqual([
+        "a",
+        "b",
+      ]);
+      expect(await appendPopupIds(["b", "c"], storage)).toEqual([
+        "a",
+        "b",
+        "c",
+      ]);
+
+      expect(await removePopupIdFromStorage("b", storage)).toEqual(["a", "c"]);
+
+      await clearPopupIds(storage);
+      expect(await loadPopupIds(storage)).toEqual([]);
+    });
+
+    it("5-2. savePopupWindowId / loadPopupWindowId でウィンドウIDの保存とクリアができること", async () => {
+      expect(await loadPopupWindowId(storage)).toBeNull();
+      await savePopupWindowId(1234, storage);
+      expect(await loadPopupWindowId(storage)).toBe(1234);
+      await savePopupWindowId(null, storage);
+      expect(await loadPopupWindowId(storage)).toBeNull();
+    });
+
+    it("5-3. subscribeReminderStorage が popupIds 変更時に popupIdsChanged: true を通知すること", () => {
+      const listeners: Array<
+        (changes: Record<string, StorageChangeRecord>, areaName: string) => void
+      > = [];
+      const onChanged: StorageOnChangedLike = {
+        addListener: (cb) => {
+          listeners.push(cb);
+        },
+        removeListener: (cb) => {
+          const idx = listeners.indexOf(cb);
+          if (idx >= 0) listeners.splice(idx, 1);
+        },
+      };
+
+      const received: unknown[] = [];
+      const unsubscribe = subscribeReminderStorage((keys) => {
+        received.push(keys);
+      }, onChanged);
+
+      for (const cb of listeners) {
+        cb({ [REMINDER_POPUP_IDS_STORAGE_KEY]: { newValue: ["a"] } }, "local");
+      }
+      expect(received).toEqual([
+        { itemsChanged: false, settingsChanged: false, popupIdsChanged: true },
+      ]);
+      unsubscribe();
     });
   });
 });

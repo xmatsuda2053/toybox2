@@ -14,6 +14,9 @@ import {
   normalizeReminderSettings,
   parseReminderDateTimeValue,
   sortReminders,
+  mergePopupIds,
+  removePopupId,
+  resolvePopupReminderItems,
 } from "./reminder.utils";
 
 /**
@@ -38,6 +41,8 @@ import {
  *    - 4-1. normalizeReminderSettings が不正値・0以下の値をデフォルト値または最小値1へ補正すること
  *    - 4-2. applyLifecycleCleanup が通知後 autoTrashDays 日経過した項目を論理削除（status: "deleted"）へ移行すること
  *    - 4-3. applyLifecycleCleanup が論理削除後 autoPurgeDays 日経過した項目を完全削除（除外）すること
+ *    - 4-4. mergePopupIds / removePopupId が重複排除および対象ID除外を行うこと
+ *    - 4-5. resolvePopupReminderItems が popupIds に含まれ status === "notified" の項目のみを通知時刻降順で返すこと
  */
 
 function createRecord(overrides: Partial<ReminderRecord>): ReminderRecord {
@@ -197,11 +202,15 @@ describe("reminder.utils", () => {
           snoozeMinutes: 0,
           autoTrashDays: -5,
           autoPurgeDays: 21.8,
+          osNotification: false,
+          persistentPopup: false,
         }),
       ).toEqual({
         snoozeMinutes: 1,
         autoTrashDays: 1,
         autoPurgeDays: 21,
+        osNotification: false,
+        persistentPopup: false,
       });
     });
 
@@ -223,7 +232,13 @@ describe("reminder.utils", () => {
 
       const result = applyLifecycleCleanup(
         items,
-        { snoozeMinutes: 10, autoTrashDays: 7, autoPurgeDays: 14 },
+        {
+          snoozeMinutes: 10,
+          autoTrashDays: 7,
+          autoPurgeDays: 14,
+          osNotification: true,
+          persistentPopup: true,
+        },
         now,
       );
 
@@ -254,12 +269,62 @@ describe("reminder.utils", () => {
 
       const result = applyLifecycleCleanup(
         items,
-        { snoozeMinutes: 10, autoTrashDays: 7, autoPurgeDays: 14 },
+        {
+          snoozeMinutes: 10,
+          autoTrashDays: 7,
+          autoPurgeDays: 14,
+          osNotification: true,
+          persistentPopup: true,
+        },
         now,
       );
 
       expect(result.changed).toBe(true);
       expect(result.reminders.map((r) => r.id)).toEqual(["keep-deleted"]);
+    });
+
+    it("4-4. mergePopupIds / removePopupId が重複排除および対象ID除外を行うこと", () => {
+      expect(mergePopupIds(["a", "b"], ["b", "c", "a", "d"])).toEqual([
+        "a",
+        "b",
+        "c",
+        "d",
+      ]);
+      expect(removePopupId(["a", "b", "c"], "b")).toEqual(["a", "c"]);
+    });
+
+    it('4-5. resolvePopupReminderItems が popupIds に含まれ status === "notified" の項目のみを通知時刻降順で返すこと', () => {
+      const items = [
+        createRecord({
+          id: "old",
+          status: "notified",
+          notifiedAt: 1000,
+          scheduledAt: 900,
+        }),
+        createRecord({
+          id: "new",
+          status: "notified",
+          notifiedAt: 3000,
+          scheduledAt: 2900,
+        }),
+        createRecord({
+          id: "snoozed",
+          status: "scheduled",
+          notifiedAt: 2000,
+          scheduledAt: 5000,
+        }),
+        createRecord({
+          id: "dismissed",
+          status: "notified",
+          notifiedAt: 4000,
+        }),
+      ];
+
+      expect(
+        resolvePopupReminderItems(items, ["old", "new", "snoozed"]).map(
+          (i) => i.id,
+        ),
+      ).toEqual(["new", "old"]);
     });
   });
 });

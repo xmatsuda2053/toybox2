@@ -20,6 +20,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         sidepanel: resolve(import.meta.dirname, "sidepanel.html"),
+        notification: resolve(import.meta.dirname, "notification.html"),
         background: resolve(import.meta.dirname, "src/background.ts"),
       },
       output: {

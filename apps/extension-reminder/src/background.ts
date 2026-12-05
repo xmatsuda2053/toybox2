@@ -7,15 +7,21 @@ import {
   type SidePanelPortLike,
 } from "@shared/utils";
 import {
+  REMINDER_NOTIFICATION_PREFIX,
   REMINDER_SIDEPANEL_COMMAND,
   REMINDER_SIDEPANEL_PORT_NAME,
 } from "./models/reminder.model";
 import {
+  appendPopupIds,
+  clearPopupIds,
+  loadPopupWindowId,
   loadReminders,
   loadSettings,
   markRemindersNotified,
   REMINDERS_STORAGE_KEY,
+  removePopupIdFromStorage,
   runLifecycleCleanup,
+  savePopupWindowId,
   snoozeReminder,
   type LocalStorageAreaLike,
   type StorageChangeRecord,
@@ -36,9 +42,12 @@ export const CONTEXT_MENU_ADD_SELECTION_TITLE = "「%s」をリマインダー�
 
 export const REMINDER_DUE_ALARM_NAME = "reminder:due";
 export const REMINDER_CLEANUP_ALARM_NAME = "reminder:cleanup";
-export const REMINDER_NOTIFICATION_PREFIX = "reminder:";
+export { REMINDER_NOTIFICATION_PREFIX };
+export const NOTIFICATION_POPUP_PAGE = "notification.html";
 const CLEANUP_INTERVAL_MINUTES = 60;
 const NOTIFICATION_ICON_URL = "icons/icon-128.png";
+const POPUP_WINDOW_WIDTH = 400;
+const POPUP_WINDOW_HEIGHT = 480;
 
 export interface ContextMenusCreateProperties {
   readonly id: string;
@@ -114,12 +123,32 @@ export interface NotificationsApiLike {
   };
 }
 
+export interface WindowsApiLike {
+  create?: (options: {
+    url: string;
+    type: "popup";
+    width?: number;
+    height?: number;
+    focused?: boolean;
+  }) => Promise<{ id?: number } | undefined>;
+  update?: (
+    windowId: number,
+    updateInfo: { focused?: boolean },
+  ) => Promise<{ id?: number } | undefined>;
+  remove?: (windowId: number) => Promise<void>;
+  onRemoved?: {
+    addListener: (cb: (windowId: number) => void) => void;
+  };
+}
+
 export interface BackgroundDeps {
   readonly localStorage?: LocalStorageAreaLike;
   readonly sessionStorage?: SessionStorageAreaLike;
   readonly sidePanel?: SidePanelOpenApiLike;
   readonly alarms?: AlarmsApiLike;
   readonly notifications?: NotificationsApiLike;
+  readonly windows?: WindowsApiLike;
+  readonly getPopupUrl?: () => string;
   readonly getLastFocusedWindow?: () => Promise<{ id?: number }>;
   readonly now?: () => number;
 }
@@ -129,8 +158,8 @@ interface ChromeBackgroundGlobalLike {
   contextMenus?: ContextMenusApiLike;
   alarms?: AlarmsApiLike;
   notifications?: NotificationsApiLike;
-  windows?: {
-    getLastFocused: () => Promise<{ id?: number }>;
+  windows?: WindowsApiLike & {
+    getLastFocused?: () => Promise<{ id?: number }>;
   };
   storage?: {
     local?: LocalStorageAreaLike & SessionStorageAreaLike;
@@ -138,6 +167,7 @@ interface ChromeBackgroundGlobalLike {
     onChanged?: StorageOnChangedLike;
   };
   runtime?: {
+    getURL?: (path: string) => string;
     onInstalled?: { addListener: (cb: () => void) => void };
     onStartup?: { addListener: (cb: () => void) => void };
   };
@@ -167,7 +197,7 @@ function openSidePanel(
   const getWindow =
     deps?.getLastFocusedWindow ??
     (() =>
-      chromeApi?.windows
+      chromeApi?.windows?.getLastFocused
         ? chromeApi.windows.getLastFocused()
         : Promise.resolve<{ id?: number }>({}));
 
@@ -268,7 +298,83 @@ export async function syncNextAlarm(deps?: BackgroundDeps): Promise<void> {
 }
 
 /**
- * 期限到来済みかつ未通知のリマインダーを検知し、OS 通知を発行する
+ * 常駐通知ポップアップウィンドウを開くか、既に存在する場合は前面フォーカスする
+ */
+export async function openOrFocusNotificationPopup(
+  deps?: BackgroundDeps,
+): Promise<void> {
+  const chromeApi = getChromeApi();
+  const windowsApi = deps?.windows ?? chromeApi?.windows;
+  const localStorage = deps?.localStorage ?? chromeApi?.storage?.local;
+  if (!windowsApi?.create) return;
+
+  const existingId = await loadPopupWindowId(localStorage);
+  if (existingId !== null && windowsApi.update) {
+    try {
+      await windowsApi.update(existingId, { focused: true });
+      return;
+    } catch {
+      await savePopupWindowId(null, localStorage);
+    }
+  }
+
+  const popupUrl =
+    deps?.getPopupUrl?.() ??
+    chromeApi?.runtime?.getURL?.(NOTIFICATION_POPUP_PAGE) ??
+    NOTIFICATION_POPUP_PAGE;
+  const created = await windowsApi.create({
+    url: popupUrl,
+    type: "popup",
+    width: POPUP_WINDOW_WIDTH,
+    height: POPUP_WINDOW_HEIGHT,
+    focused: true,
+  });
+  if (typeof created?.id === "number") {
+    await savePopupWindowId(created.id, localStorage);
+  }
+}
+
+/**
+ * 通知ポップアップウィンドウ閉鎖時のクリーンアップ処理
+ */
+export async function handlePopupWindowRemoved(
+  windowId: number,
+  deps?: BackgroundDeps,
+): Promise<void> {
+  const localStorage = deps?.localStorage ?? getChromeApi()?.storage?.local;
+  const trackedId = await loadPopupWindowId(localStorage);
+  if (trackedId === null || trackedId !== windowId) return;
+
+  await savePopupWindowId(null, localStorage);
+  await clearPopupIds(localStorage);
+}
+
+async function issueOsNotification(
+  notifications: NotificationsApiLike,
+  item: { readonly id: string; readonly description: string },
+  snoozeMinutes: number,
+  iconUrl: string,
+): Promise<void> {
+  try {
+    await notifications.create(`${REMINDER_NOTIFICATION_PREFIX}${item.id}`, {
+      type: "basic",
+      iconUrl,
+      title: extractReminderTitle(item.description),
+      message: extractNotificationBody(item.description),
+      buttons: [
+        { title: `スヌーズ (${snoozeMinutes}分)` },
+        { title: "閉じる" },
+      ],
+      priority: 2,
+      requireInteraction: true,
+    });
+  } catch (err: unknown) {
+    console.error("Failed to create OS notification:", err);
+  }
+}
+
+/**
+ * 期限到来済みかつ未通知のリマインダーを検知し、OS 通知・常駐ポップアップを発行する
  */
 export async function processDueReminders(
   deps?: BackgroundDeps,
@@ -284,23 +390,22 @@ export async function processDueReminders(
   });
   const dueList = findDueReminders(reminders, now);
 
-  if (dueList.length > 0 && notifications) {
+  if (dueList.length > 0 && (notifications || deps?.windows)) {
     const settings = await loadSettings(localStorage);
     const notifiedIds: string[] = [];
+    const iconUrl =
+      chromeApi?.runtime?.getURL?.(NOTIFICATION_ICON_URL) ??
+      NOTIFICATION_ICON_URL;
 
     for (const item of dueList) {
-      await notifications.create(`${REMINDER_NOTIFICATION_PREFIX}${item.id}`, {
-        type: "basic",
-        iconUrl: NOTIFICATION_ICON_URL,
-        title: extractReminderTitle(item.description),
-        message: extractNotificationBody(item.description),
-        buttons: [
-          { title: `スヌーズ (${settings.snoozeMinutes}分)` },
-          { title: "閉じる" },
-        ],
-        priority: 2,
-        requireInteraction: true,
-      });
+      if (settings.osNotification && notifications) {
+        await issueOsNotification(
+          notifications,
+          item,
+          settings.snoozeMinutes,
+          iconUrl,
+        );
+      }
       notifiedIds.push(item.id);
     }
 
@@ -308,6 +413,11 @@ export async function processDueReminders(
       storage: localStorage,
       now,
     });
+
+    if (settings.persistentPopup) {
+      await appendPopupIds(notifiedIds, localStorage);
+      await openOrFocusNotificationPopup(deps);
+    }
   }
 
   await syncNextAlarm(deps);
@@ -356,6 +466,28 @@ function extractReminderIdFromNotification(
   return id || null;
 }
 
+async function clearPopupEntryAndCloseIfEmpty(
+  reminderId: string | null,
+  deps?: BackgroundDeps,
+): Promise<void> {
+  if (!reminderId) return;
+  const chromeApi = getChromeApi();
+  const localStorage = deps?.localStorage ?? chromeApi?.storage?.local;
+  const remaining = await removePopupIdFromStorage(reminderId, localStorage);
+  if (remaining.length > 0) return;
+
+  const popupWindowId = await loadPopupWindowId(localStorage);
+  if (popupWindowId === null) return;
+
+  const windowsApi = deps?.windows ?? chromeApi?.windows;
+  try {
+    await windowsApi?.remove?.(popupWindowId);
+  } catch {
+    // すでに閉じられている場合は無視
+  }
+  await savePopupWindowId(null, localStorage);
+}
+
 /**
  * OS 通知のアクションボタン押下時のハンドラ
  */
@@ -379,6 +511,7 @@ export async function handleNotificationButtonClick(
     await syncNextAlarm(deps);
   }
 
+  await clearPopupEntryAndCloseIfEmpty(reminderId, deps);
   await notifications?.clear(notificationId);
 }
 
@@ -390,6 +523,8 @@ export async function handleNotificationClick(
   deps?: BackgroundDeps,
 ): Promise<void> {
   const notifications = deps?.notifications ?? getChromeApi()?.notifications;
+  const reminderId = extractReminderIdFromNotification(notificationId);
+  await clearPopupEntryAndCloseIfEmpty(reminderId, deps);
   await notifications?.clear(notificationId);
 }
 
@@ -421,6 +556,9 @@ function registerServiceWorkerListeners(): void {
   );
   chromeApi.notifications?.onClicked?.addListener((notificationId) => {
     void handleNotificationClick(notificationId);
+  });
+  chromeApi.windows?.onRemoved?.addListener((windowId) => {
+    void handlePopupWindowRemoved(windowId);
   });
   chromeApi.storage?.onChanged?.addListener(
     (changes: Record<string, StorageChangeRecord>, areaName: string) => {

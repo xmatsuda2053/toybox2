@@ -70,6 +70,30 @@ function renderNumberSettingField(params: {
   `;
 }
 
+function renderSwitchSettingField(params: {
+  id: string;
+  label: string;
+  checked: boolean;
+  onToggle: (checked: boolean) => void;
+}): TemplateResult {
+  return html`
+    <div class="settings-view__switch-field">
+      <wa-switch
+        id=${params.id}
+        class="settings-view__switch"
+        size="s"
+        ?checked=${params.checked}
+        @change=${(e: Event) => {
+          const target = e.target as { checked?: boolean } | null;
+          params.onToggle(Boolean(target?.checked));
+        }}
+      >
+        ${params.label}
+      </wa-switch>
+    </div>
+  `;
+}
+
 function renderLifecycleSection(props: SettingsViewProps): TemplateResult {
   const { settings, onSaveSettings } = props;
 
@@ -96,6 +120,20 @@ function renderLifecycleSection(props: SettingsViewProps): TemplateResult {
         value: settings.autoPurgeDays,
         max: 365,
         onChange: (val) => onSaveSettings({ ...settings, autoPurgeDays: val }),
+      })}
+      ${renderSwitchSettingField({
+        id: "setting-os-notification",
+        label: "OS通知を表示",
+        checked: settings.osNotification,
+        onToggle: (checked) =>
+          onSaveSettings({ ...settings, osNotification: checked }),
+      })}
+      ${renderSwitchSettingField({
+        id: "setting-persistent-popup",
+        label: "操作するまで閉じない通知ウィンドウを表示",
+        checked: settings.persistentPopup,
+        onToggle: (checked) =>
+          onSaveSettings({ ...settings, persistentPopup: checked }),
       })}
     </section>
   `;

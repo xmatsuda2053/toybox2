@@ -190,6 +190,14 @@ export function normalizeReminderSettings(
       raw.autoPurgeDays,
       DEFAULT_REMINDER_SETTINGS.autoPurgeDays,
     ),
+    osNotification:
+      typeof raw.osNotification === "boolean"
+        ? raw.osNotification
+        : DEFAULT_REMINDER_SETTINGS.osNotification,
+    persistentPopup:
+      typeof raw.persistentPopup === "boolean"
+        ? raw.persistentPopup
+        : DEFAULT_REMINDER_SETTINGS.persistentPopup,
   };
 }
 
@@ -236,4 +244,51 @@ export function applyLifecycleCleanup(
   }
 
   return { reminders: next, changed };
+}
+
+/**
+ * 既存の通知ポップアップ表示ID一覧に新規ID群を重複なく追記する
+ */
+export function mergePopupIds(
+  currentIds: readonly string[],
+  incomingIds: readonly string[],
+): string[] {
+  const seen = new Set(currentIds);
+  const merged = [...currentIds];
+
+  for (const id of incomingIds) {
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    merged.push(id);
+  }
+
+  return merged;
+}
+
+/**
+ * 通知ポップアップ表示ID一覧から指定IDを除外する
+ */
+export function removePopupId(
+  currentIds: readonly string[],
+  targetId: string,
+): string[] {
+  return currentIds.filter((id) => id !== targetId);
+}
+
+/**
+ * ポップアップ表示ID一覧に一致する未確認（status === "notified"）リマインダーを通知時刻降順で抽出する
+ */
+export function resolvePopupReminderItems(
+  reminders: readonly ReminderRecord[],
+  popupIds: readonly string[],
+): ReminderRecord[] {
+  if (popupIds.length === 0) return [];
+  const idSet = new Set(popupIds);
+  return reminders
+    .filter((item) => item.status === "notified" && idSet.has(item.id))
+    .sort(
+      (a, b) =>
+        (b.notifiedAt ?? b.updatedAt) - (a.notifiedAt ?? a.updatedAt) ||
+        a.scheduledAt - b.scheduledAt,
+    );
 }

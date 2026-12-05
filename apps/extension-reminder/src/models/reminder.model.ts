@@ -29,6 +29,8 @@ export interface ReminderSettings {
   readonly snoozeMinutes: number;
   readonly autoTrashDays: number;
   readonly autoPurgeDays: number;
+  readonly osNotification: boolean;
+  readonly persistentPopup: boolean;
 }
 
 /**
@@ -38,7 +40,10 @@ export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
   snoozeMinutes: 10,
   autoTrashDays: 7,
   autoPurgeDays: 14,
+  osNotification: true,
+  persistentPopup: true,
 } as const;
 
 export const REMINDER_SIDEPANEL_COMMAND = "open-reminder-sidepanel";
 export const REMINDER_SIDEPANEL_PORT_NAME = "reminder-sidepanel";
+export const REMINDER_NOTIFICATION_PREFIX = "reminder:";
