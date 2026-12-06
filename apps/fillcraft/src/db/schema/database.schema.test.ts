@@ -50,7 +50,6 @@ describe("FillCraftDatabase Schema", () => {
         {
           name: "挨拶",
           type: "select",
-          optionSource: "listSet",
           listSetId,
           inlineOptions: [],
           defaultValue: "",

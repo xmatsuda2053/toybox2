@@ -9,7 +9,8 @@ import * as path from "node:path";
  *    - --fillcraft-header-height (48px), --fillcraft-footer-height (32px), --fillcraft-pane-menu-width (45px) が定義されていること
  *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）が定義されていること
  * 2. mixins.scss:
- *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout が定義されていること
+ *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout, pane-header が定義されていること
+ *    - 3ペイン（category-pane / parameter-pane / template-pane）のヘッダーに @include pane-header が適用されていること
  * 3. コンポーネント SCSS の静的品質:
  *    - src/components 配下および app-root.scss に !important、@extend、カラー直値（Hex/RGB/RGBA）が含まれないこと
  */
@@ -57,7 +58,21 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     expect(mixins).toMatch(/@mixin\s+custom-scrollbar\s*\{/);
     expect(mixins).toMatch(/@mixin\s+box-sizing-reset\s*\{/);
     expect(mixins).toMatch(/@mixin\s+pane-host-layout\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+pane-header\s*\{/);
     expect(mixins).not.toContain("@extend");
+
+    const srcRoot = path.resolve(__dirname, "..");
+    for (const paneScss of [
+      "category-pane.scss",
+      "parameter-pane.scss",
+      "template-pane.scss",
+    ]) {
+      const content = fs.readFileSync(
+        path.join(srcRoot, "components", "panes", paneScss),
+        "utf-8",
+      );
+      expect(content).toContain("@include pane-header;");
+    }
   });
 
   it("コンポーネント SCSS に !important・@extend・カラー直値が含まれないこと", () => {
@@ -83,5 +98,11 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
         /\brgba?\s*\(/i,
       );
     }
+
+    const templatePaneScss = fs.readFileSync(
+      path.join(srcRoot, "components", "panes", "template-pane.scss"),
+      "utf-8",
+    );
+    expect(templatePaneScss).toContain("box-decoration-break: clone;");
   });
 });

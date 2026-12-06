@@ -1,0 +1,114 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+:host {
+  @include pane-host-layout;
+  width: 100%;
+  background-color: var(--wa-color-surface-default);
+}
+
+.template-pane {
+  @include view-column-stack;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.template-pane__header {
+  @include pane-header;
+}
+
+.template-pane__title {
+  @include text-ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.template-pane__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 4px);
+  flex-shrink: 0;
+}
+
+.template-pane__header-icon {
+  @include pane-header-icon;
+}
+
+.template-pane__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--wa-space-m, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m, 16px);
+  @include custom-scrollbar;
+}
+
+.template-pane__preview {
+  flex: 1;
+  min-height: 0;
+  padding: var(--wa-space-m, 16px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 8px;
+  background-color: var(--fillcraft-surface-elevated);
+  color: var(--wa-color-text-normal);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+  cursor: pointer;
+  @include custom-scrollbar;
+  @include theme-transition;
+
+  &:hover {
+    border-color: var(--fillcraft-border-hover);
+  }
+}
+
+.template-pane__token {
+  display: inline;
+  padding: 1px 4px;
+  border: var(--wa-border-width-s) var(--wa-border-style) transparent;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  @include theme-transition;
+}
+
+.template-pane__token--filled {
+  background-color: var(--fillcraft-highlight-filled-bg);
+  color: var(--fillcraft-highlight-filled-color);
+}
+
+.template-pane__token--empty {
+  background-color: var(--fillcraft-highlight-empty-bg);
+  color: var(--fillcraft-highlight-empty-color);
+  border-color: var(--fillcraft-highlight-empty-border);
+}
+
+.template-pane__token--active {
+  background-color: var(--fillcraft-highlight-active-bg);
+  color: var(--fillcraft-highlight-active-color);
+  border-color: var(--fillcraft-highlight-active-border);
+  font-weight: 600;
+}
+
+.template-pane__editor-hint {
+  font-size: 12px;
+  color: var(--wa-color-text-quiet);
+}
+
+.template-pane__empty {
+  padding: var(--wa-space-m, 16px);
+  color: var(--wa-color-text-quiet);
+  font-size: 13px;
+  text-align: center;
+}

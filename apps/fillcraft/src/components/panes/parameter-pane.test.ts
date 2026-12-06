@@ -1,0 +1,273 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { flattenTemplate } from "@shared/utils";
+import type { FillCraftController } from "../../controllers/fillcraft.controller";
+import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import type { TemplateRecord } from "../../db/models/index";
+import type { FillCraftState, LayoutState } from "../../types/view/ui.types";
+import { ParameterPane } from "./parameter-pane";
+
+/**
+ * テスト仕様一覧:
+ * 1. 作成モード（templateMode="create"）:
+ *    - ペインヘッダーにラベルなしの「パラメータ入力値をリセット」アイコンボタン（#btn-reset-params, trigger="hover"）が描画され、押下で resetParamValues が呼ばれること
+ *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）に対応する入力 UI を描画すること
+ *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用すること
+ *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
+ * 2. 編集モード（templateMode="edit"）:
+ *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
+ *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
+ */
+
+function createSampleTemplate(): TemplateRecord {
+  const now = new Date();
+  return {
+    id: 1,
+    title: "総合テスト定型文",
+    content: "{{件名}} {{詳細}} {{区分}} {{優先度}} {{日付}} {{日時}}",
+    tagIds: [],
+    parameters: [
+      {
+        name: "件名",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "定期連絡",
+      },
+      {
+        name: "詳細",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+      },
+      {
+        name: "区分",
+        type: "radio",
+        inlineOptions: ["通常", "至急"],
+        defaultValue: "通常",
+      },
+      {
+        name: "優先度",
+        type: "select",
+        listSetId: 5,
+        inlineOptions: ["最優先"],
+        defaultValue: "中",
+      },
+      {
+        name: "日付",
+        type: "date",
+        dateDefaultMode: "today",
+      },
+      {
+        name: "日時",
+        type: "datetime",
+        dateDefaultMode: "empty",
+      },
+    ],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+describe("ParameterPane Component", () => {
+  let pane: ParameterPane;
+  let mockFillCraft: {
+    state: FillCraftState;
+    selectedTemplate: TemplateRecord | undefined;
+    setParamValue: ReturnType<typeof vi.fn>;
+    setActiveParamName: ReturnType<typeof vi.fn>;
+    resetParamValues: ReturnType<typeof vi.fn>;
+    updateTemplateDraft: ReturnType<typeof vi.fn>;
+    subscribe: ReturnType<typeof vi.fn>;
+  };
+  let mockLayout: {
+    state: LayoutState;
+    subscribe: ReturnType<typeof vi.fn>;
+  };
+
+  beforeEach(() => {
+    const template = createSampleTemplate();
+    const now = new Date();
+    mockFillCraft = {
+      selectedTemplate: template,
+      state: {
+        templates: [template],
+        filteredTemplates: [template],
+        tags: [],
+        listSets: [
+          {
+            id: 5,
+            name: "優先度セット",
+            options: ["高", "中", "低"],
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 6,
+            name: "保留セット",
+            options: ["保留", "最優先"],
+            createdAt: now,
+            updatedAt: now,
+          },
+        ],
+        selectedTemplateId: 1,
+        selectedTagIds: [],
+        uncategorizedOnly: false,
+        searchKeyword: "",
+        paramValues: { 件名: "定期連絡", 区分: "通常", 優先度: "中" },
+        activeParamName: null,
+        outputSegments: [],
+        outputPlainText: "",
+        outputMetrics: { charCount: 0, lineCount: 0 },
+      },
+      setParamValue: vi.fn(),
+      setActiveParamName: vi.fn(),
+      resetParamValues: vi.fn(),
+      updateTemplateDraft: vi.fn().mockResolvedValue(undefined),
+      subscribe: vi.fn(() => () => {}),
+    };
+    mockLayout = {
+      state: {
+        activeView: "workspace",
+        templateMode: "create",
+        settingsTab: "tags",
+        transferMode: null,
+        isSearchDialogOpen: false,
+        isShortcutHelpOpen: false,
+        isTransferDialogOpen: false,
+      },
+      subscribe: vi.fn(() => () => {}),
+    };
+
+    pane = new ParameterPane();
+    pane.fillCraftController = mockFillCraft as unknown as FillCraftController;
+    pane.layoutUiController = mockLayout as unknown as LayoutUIController;
+  });
+
+  it("作成モードで5属性の入力UIとヘッダーのリセットアイコンボタン（hoverツールチップ付き）を描画すること", () => {
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain("パラメータ入力");
+    expect(htmlStr).toContain('id="btn-reset-params"');
+    expect(htmlStr).toContain('for="btn-reset-params" trigger="hover"');
+    expect(htmlStr).toContain("parameter-pane__header-icon");
+    expect(htmlStr).toContain("<wa-input");
+    expect(htmlStr).toContain("<wa-textarea");
+    expect(htmlStr).toContain("<wa-radio-group");
+    expect(htmlStr).toContain("通常");
+    expect(htmlStr).toContain("<wa-select");
+    expect(htmlStr).toContain("高");
+    expect(htmlStr).toContain("最優先");
+    expect(htmlStr).toContain("<datepicker-input");
+    expect(htmlStr).toContain('data-param-name="件名"');
+    expect(htmlStr).toContain('data-param-name="日時"');
+    expect(htmlStr).toContain("enable-time");
+
+    pane.handleResetParams();
+    expect(mockFillCraft.resetParamValues).toHaveBeenCalledTimes(1);
+
+    const focusSpy = vi.fn();
+    const scrollSpy = vi.fn();
+    const dateFocusSpy = vi.fn();
+    Object.defineProperty(pane, "renderRoot", {
+      value: {
+        querySelectorAll: () => [
+          {
+            tagName: "WA-INPUT",
+            getAttribute: (attr: string) =>
+              attr === "data-param-name" ? "件名" : null,
+            scrollIntoView: scrollSpy,
+            focus: focusSpy,
+          },
+          {
+            tagName: "DATEPICKER-INPUT",
+            getAttribute: (attr: string) =>
+              attr === "data-param-name" ? "日時" : null,
+            scrollIntoView: scrollSpy,
+            focus: vi.fn(),
+            shadowRoot: {
+              querySelector: () => ({ focus: dateFocusSpy }),
+            },
+          },
+        ],
+      },
+      configurable: true,
+    });
+    pane.focusParameter("件名");
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    pane.focusParameter("日時");
+    expect(dateFocusSpy).toHaveBeenCalledTimes(1);
+    expect(scrollSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("編集モードで各パラメータの属性設定UI（箇条書き・リストセット呼び出しボタン・当日/空欄選択）を描画し、リセットボタンを表示しないこと", () => {
+    mockLayout.state.templateMode = "edit";
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain("パラメータ属性設定");
+    expect(htmlStr).not.toContain('id="btn-reset-params"');
+    expect(htmlStr).toContain("箇条書き");
+    expect(htmlStr).not.toContain("（・自動付与）");
+    expect(htmlStr).toContain("parameter-pane__switches");
+    expect(htmlStr).toContain("parameter-pane__default-input");
+    expect(htmlStr).toContain("parameter-pane__options-section");
+    expect(htmlStr).toContain("選択肢を追加");
+    expect(htmlStr).toContain('id="btn-add-inline-opt-優先度"');
+    expect(htmlStr).toContain(
+      'for="btn-add-inline-opt-優先度" trigger="hover"',
+    );
+    expect(htmlStr).toContain("plus-solid-full");
+    expect(htmlStr).toContain("parameter-pane__options-section");
+    expect(htmlStr).toContain("選択肢を追加");
+    expect(htmlStr).toContain('id="btn-add-inline-opt-優先度"');
+    expect(htmlStr).toContain(
+      'for="btn-add-inline-opt-優先度" trigger="hover"',
+    );
+    expect(htmlStr).toContain("plus-solid-full");
+    expect(htmlStr).toContain('id="btn-open-listset-優先度"');
+    expect(htmlStr).toContain('for="btn-open-listset-優先度" trigger="hover"');
+    expect(htmlStr).toContain("list-ul-solid-full");
+    expect(htmlStr).not.toContain('label="リストセット"');
+    expect(htmlStr).toContain("優先度セット");
+    expect(htmlStr).toContain("高 / 中 / 低");
+    expect(htmlStr).toContain("inline-opt-input-優先度");
+    expect(htmlStr).toContain("parameter-pane__options-list");
+    expect(htmlStr).toContain("初期選択値");
+    expect(htmlStr).not.toContain("選択肢の定義方法");
+    expect(htmlStr).toContain("当日");
+    expect(htmlStr).toContain("空欄");
+  });
+
+  it("リストセット呼び出しダイアログで複数セットを選択して追加すると重複を除いて選択肢へ追加されること", async () => {
+    mockLayout.state.templateMode = "edit";
+    pane.handleOpenListSetDialog("優先度");
+    pane.handleToggleListSet(5, true);
+    pane.handleToggleListSet(6, true);
+    await pane.handleConfirmListSetAppend();
+
+    expect(mockFillCraft.updateTemplateDraft).toHaveBeenCalledTimes(1);
+    const updatedParams = mockFillCraft.updateTemplateDraft.mock.calls[0]?.[0]
+      .parameters as TemplateRecord["parameters"];
+    const target = updatedParams.find((p) => p.name === "優先度");
+    expect(target).toMatchObject({
+      name: "優先度",
+      type: "select",
+      inlineOptions: ["最優先", "高", "中", "低", "保留"],
+    });
+  });
+
+  it("編集モードでインライン選択肢が空の場合はリストコンテナを描画しないこと", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "選択",
+        type: "select",
+        inlineOptions: [],
+        defaultValue: "",
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).not.toContain("parameter-pane__options-list");
+    expect(htmlStr).toContain("parameter-pane__default-input");
+  });
+});

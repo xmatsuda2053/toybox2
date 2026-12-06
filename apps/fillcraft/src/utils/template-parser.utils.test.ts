@@ -76,7 +76,6 @@ describe("template-parser.utils", () => {
         {
           name: "優先度",
           type: "radio",
-          optionSource: "inline",
           inlineOptions: ["高", "中", "低"],
           defaultValue: "中",
         },
@@ -106,7 +105,6 @@ describe("template-parser.utils", () => {
         {
           name: "優先度",
           type: "radio",
-          optionSource: "inline",
           inlineOptions: ["高", "中", "低"],
           defaultValue: "中",
         },

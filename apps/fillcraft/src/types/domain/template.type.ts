@@ -9,9 +9,6 @@ export type TagColorVariant = (typeof TAG_COLOR_VARIANTS)[number];
 /** パラメータ属性種別（5属性） */
 export type ParameterType = (typeof PARAMETER_TYPES)[number];
 
-/** ラジオボタン・ドロップダウンリストの選択肢供給元 */
-export type OptionSourceMode = "listSet" | "inline";
-
 /** 日付・日時パラメータの作成画面初期値モード */
 export type DateDefaultMode = "today" | "empty";
 
@@ -28,7 +25,6 @@ export interface TextParameterDefinition {
 export interface ChoiceParameterDefinition {
   name: string;
   type: "radio" | "select";
-  optionSource: OptionSourceMode;
   listSetId?: number;
   inlineOptions: string[];
   defaultValue: string;
