@@ -39,24 +39,13 @@
 }
 
 .template-pane__body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--wa-space-m, 16px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-m, 16px);
-  @include custom-scrollbar;
+  @include pane-scrollable-body;
 }
 
 .template-pane__preview {
+  @include surface-card(var(--wa-space-m, 16px), 0);
   flex: 1;
   min-height: 0;
-  padding: var(--wa-space-m, 16px);
-  border: var(--wa-border-width-s) var(--wa-border-style)
-    var(--wa-color-surface-border);
-  border-radius: 8px;
-  background-color: var(--fillcraft-surface-elevated);
   color: var(--wa-color-text-normal);
   font-size: 14px;
   line-height: 1.7;
@@ -65,7 +54,6 @@
   overflow-y: auto;
   cursor: pointer;
   @include custom-scrollbar;
-  @include theme-transition;
 
   &:hover {
     border-color: var(--fillcraft-border-hover);

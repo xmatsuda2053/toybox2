@@ -1,9 +1,9 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
+import {
+  SubscriberElement,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import { FILLCRAFT_SHORTCUTS } from "../../utils/shortcut.utils";
 import styles from "./shortcut-help-dialog.scss?inline";
 
@@ -11,25 +11,10 @@ import styles from "./shortcut-help-dialog.scss?inline";
  * キーボードショートカット一覧ヘルプダイアログ
  */
 @customElement("shortcut-help-dialog")
-export class ShortcutHelpDialog extends LitElement {
+export class ShortcutHelpDialog extends WithLayoutUiController(
+  SubscriberElement,
+) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _layoutUiController?: LayoutUIController;
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   private handleClose = (): void => {
     this.layoutUiController?.closeShortcutHelp();

@@ -72,6 +72,44 @@
   }
 }
 
+@mixin pane-scrollable-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--wa-space-m, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m, 16px);
+  @include custom-scrollbar;
+}
+
+@mixin surface-card(
+  $padding: var(--wa-space-m, 16px),
+  $gap: var(--wa-space-s, 12px)
+) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+  padding: $padding;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 8px;
+  background-color: var(--fillcraft-surface-elevated);
+  @include theme-transition;
+}
+
+@mixin option-item-row($bg: var(--fillcraft-surface-subtle), $font-size: 13px) {
+  @include flex-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: $bg;
+  font-size: $font-size;
+  @include theme-transition;
+}
+
 @mixin custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);

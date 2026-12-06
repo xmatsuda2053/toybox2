@@ -96,15 +96,7 @@
 }
 
 .settings-view__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-s, 12px);
-  padding: var(--wa-space-m, 16px);
-  border: var(--wa-border-width-s) var(--wa-border-style)
-    var(--wa-color-surface-border);
-  border-radius: 8px;
-  background-color: var(--fillcraft-surface-elevated);
-  @include theme-transition;
+  @include surface-card;
 }
 
 .settings-view__card--create {
@@ -199,15 +191,7 @@
 }
 
 .settings-view__option-row {
-  @include flex-between;
-  gap: 6px;
-  padding: 4px 8px;
-  border: var(--wa-border-width-s) var(--wa-border-style)
-    var(--wa-color-surface-border);
-  border-radius: 6px;
-  background-color: var(--fillcraft-surface-elevated);
-  font-size: 13px;
-  @include theme-transition;
+  @include option-item-row(var(--fillcraft-surface-elevated), 13px);
 }
 
 .settings-view__empty {

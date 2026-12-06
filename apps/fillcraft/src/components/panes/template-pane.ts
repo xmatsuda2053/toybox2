@@ -1,18 +1,12 @@
-import {
-  LitElement,
-  html,
-  nothing,
-  unsafeCSS,
-  type HTMLTemplateResult,
-} from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { fillCraftContext, layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { FillCraftController } from "../../controllers/fillcraft.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import { html, nothing, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
 import { copyTextToClipboard } from "../../services/clipboard.service";
 import type { OutputSegment } from "../../types/domain/template.type";
+import {
+  SubscriberElement,
+  WithFillCraftController,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import styles from "./template-pane.scss?inline";
 
 function readSelectedTagIds(target: EventTarget | null): number[] {
@@ -31,40 +25,10 @@ function readInputString(target: EventTarget | null): string {
  * 第4ペイン：定型文出力（作成モード）／定型文入力（編集モード）
  */
 @customElement("template-pane")
-export class TemplatePane extends LitElement {
+export class TemplatePane extends WithFillCraftController(
+  WithLayoutUiController(SubscriberElement),
+) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _fillCraftController?: FillCraftController;
-  private _layoutUiController?: LayoutUIController;
-
-  @consume({ context: fillCraftContext, subscribe: true })
-  @property({ attribute: false })
-  public set fillCraftController(controller: FillCraftController | undefined) {
-    this._fillCraftController = this.subscriber.bind(
-      "fillCraft",
-      this._fillCraftController,
-      controller,
-    );
-  }
-
-  public get fillCraftController(): FillCraftController | undefined {
-    return this._fillCraftController;
-  }
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   public handleToggleMode = (): void => {
     const wasEdit = this.layoutUiController?.state.templateMode === "edit";

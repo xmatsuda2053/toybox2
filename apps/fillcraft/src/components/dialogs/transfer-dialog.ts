@@ -1,17 +1,11 @@
-import {
-  LitElement,
-  html,
-  nothing,
-  unsafeCSS,
-  type HTMLTemplateResult,
-} from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { consume } from "@lit/context";
+import { html, nothing, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement, state } from "lit/decorators.js";
 import { format, triggerFileDownload } from "@shared/utils";
-import { fillCraftContext, layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { FillCraftController } from "../../controllers/fillcraft.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import {
+  SubscriberElement,
+  WithFillCraftController,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import styles from "./transfer-dialog.scss?inline";
 
 function readTargetValue(e: Event): string {
@@ -27,12 +21,10 @@ function sanitizeFileName(raw: string): string {
  * JSON インポート／エクスポートダイアログ
  */
 @customElement("transfer-dialog")
-export class TransferDialog extends LitElement {
+export class TransferDialog extends WithFillCraftController(
+  WithLayoutUiController(SubscriberElement),
+) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _fillCraftController?: FillCraftController;
-  private _layoutUiController?: LayoutUIController;
 
   @state()
   private exportScope: "full" | "single" = "full";
@@ -51,34 +43,6 @@ export class TransferDialog extends LitElement {
 
   @state()
   private errorMessage = "";
-
-  @consume({ context: fillCraftContext, subscribe: true })
-  @property({ attribute: false })
-  public set fillCraftController(controller: FillCraftController | undefined) {
-    this._fillCraftController = this.subscriber.bind(
-      "fillCraft",
-      this._fillCraftController,
-      controller,
-    );
-  }
-
-  public get fillCraftController(): FillCraftController | undefined {
-    return this._fillCraftController;
-  }
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   private emitToast(message: string, variant: "success" | "danger"): void {
     this.dispatchEvent(

@@ -31,30 +31,17 @@
 }
 
 .parameter-pane__body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--wa-space-m, 16px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-m, 16px);
-  @include custom-scrollbar;
+  @include pane-scrollable-body;
 }
 
-.parameter-pane__field,
-.parameter-pane__card {
+.parameter-pane__field {
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-s, 12px);
 }
 
 .parameter-pane__card {
-  padding: var(--wa-space-m, 14px);
-  border: var(--wa-border-width-s) var(--wa-border-style)
-    var(--wa-color-surface-border);
-  border-radius: 8px;
-  background-color: var(--fillcraft-surface-elevated);
-  @include theme-transition;
+  @include surface-card(var(--wa-space-m, 14px), var(--wa-space-s, 12px));
 }
 
 .parameter-pane__card-header {
@@ -149,14 +136,7 @@
 }
 
 .parameter-pane__option-item {
-  @include flex-between;
-  gap: 6px;
-  padding: 4px 8px;
-  border: var(--wa-border-width-s) var(--wa-border-style)
-    var(--wa-color-surface-border);
-  border-radius: 6px;
-  background-color: var(--fillcraft-surface-subtle);
-  font-size: 12px;
+  @include option-item-row(var(--fillcraft-surface-subtle), 12px);
 }
 
 .parameter-pane__option-actions {
