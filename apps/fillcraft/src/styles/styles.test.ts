@@ -1,0 +1,87 @@
+import { describe, it, expect } from "vitest";
+import * as fs from "node:fs";
+import * as path from "node:path";
+
+/**
+ * テスト仕様一覧:
+ * 1. tokens.scss:
+ *    - ライト／ダーク／OS連動および prefers-reduced-motion が定義されていること
+ *    - --fillcraft-header-height (48px), --fillcraft-footer-height (32px), --fillcraft-pane-menu-width (45px) が定義されていること
+ *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）が定義されていること
+ * 2. mixins.scss:
+ *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout が定義されていること
+ * 3. コンポーネント SCSS の静的品質:
+ *    - src/components 配下および app-root.scss に !important、@extend、カラー直値（Hex/RGB/RGBA）が含まれないこと
+ */
+
+function collectScssFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const results: string[] = [];
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectScssFiles(fullPath));
+    } else if (entry.name.endsWith(".scss")) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
+  const tokensPath = path.resolve(__dirname, "tokens.scss");
+  const mixinsPath = path.resolve(__dirname, "mixins.scss");
+
+  it("tokens.scss にレイアウト・テーマ遷移・ハイライト用トークンが定義されていること", () => {
+    const tokens = fs.readFileSync(tokensPath, "utf-8");
+    expect(tokens).toContain("--fillcraft-header-height: 48px;");
+    expect(tokens).toContain("--fillcraft-footer-height: 32px;");
+    expect(tokens).toContain("--fillcraft-pane-menu-width: 45px;");
+    expect(tokens).toContain("--fillcraft-transition-theme:");
+    expect(tokens).toContain("--fillcraft-highlight-active-bg:");
+    expect(tokens).toContain("--fillcraft-highlight-empty-bg:");
+    expect(tokens).toContain("@mixin dark-theme-tokens");
+    expect(tokens).toContain("prefers-color-scheme: dark");
+    expect(tokens).toContain("prefers-reduced-motion: reduce");
+  });
+
+  it("mixins.scss に共通 Mixin 群が定義され、@extend を含まないこと", () => {
+    const mixins = fs
+      .readFileSync(mixinsPath, "utf-8")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(mixins).toMatch(/@mixin\s+flex-center\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+flex-between\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+text-ellipsis\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+theme-transition\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+custom-scrollbar\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+box-sizing-reset\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+pane-host-layout\s*\{/);
+    expect(mixins).not.toContain("@extend");
+  });
+
+  it("コンポーネント SCSS に !important・@extend・カラー直値が含まれないこと", () => {
+    const srcRoot = path.resolve(__dirname, "..");
+    const componentScssFiles = [
+      path.join(srcRoot, "app-root.scss"),
+      ...collectScssFiles(path.join(srcRoot, "components")),
+    ];
+    expect(componentScssFiles.length).toBeGreaterThan(0);
+
+    for (const filePath of componentScssFiles) {
+      const content = fs.readFileSync(filePath, "utf-8");
+      expect(content, `${filePath} に !important があります`).not.toContain(
+        "!important",
+      );
+      expect(content, `${filePath} に @extend があります`).not.toContain(
+        "@extend",
+      );
+      expect(content, `${filePath} に Hex 直値があります`).not.toMatch(
+        /#[0-9a-fA-F]{3,8}\b/,
+      );
+      expect(content, `${filePath} に rgb/rgba 直値があります`).not.toMatch(
+        /\brgba?\s*\(/i,
+      );
+    }
+  });
+});

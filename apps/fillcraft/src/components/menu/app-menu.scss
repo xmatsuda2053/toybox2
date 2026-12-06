@@ -1,0 +1,42 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+:host {
+  @include pane-host-layout;
+  width: 100%;
+  background-color: var(--wa-color-surface-default);
+}
+
+.app-menu {
+  @include view-column-stack;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: var(--wa-space-xs, 8px) 0;
+}
+
+.app-menu__primary,
+.app-menu__secondary {
+  @include view-column-stack;
+  align-items: center;
+  gap: var(--wa-space-2xs, 4px);
+  width: 100%;
+}
+
+.app-menu__button {
+  @include flex-center;
+  @include theme-transition;
+  border-radius: 6px;
+}
+
+.app-menu__button--active {
+  background-color: var(--wa-color-neutral-fill-quiet);
+  color: var(--wa-color-brand-60, var(--wa-color-neutral-on-normal));
+}
+
+.app-menu__icon {
+  display: inline-block;
+  font-size: var(--wa-font-size-l, 18px);
+}

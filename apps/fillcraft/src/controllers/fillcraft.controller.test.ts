@@ -1,0 +1,188 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import "fake-indexeddb/auto";
+import { FillCraftDatabase } from "../db/schema/database.schema";
+import { TagRepository } from "../repositories/tag.repository";
+import { ListSetRepository } from "../repositories/list-set.repository";
+import { TemplateRepository } from "../repositories/template.repository";
+import { TemplateQuery } from "../db/queries/template.query";
+import { FillCraftController } from "./fillcraft.controller";
+
+/**
+ * テスト仕様一覧:
+ * 1. データ読み込みと選択:
+ *    - loadAll でテンプレート・タグ・リストセットを読み込み、先頭テンプレートを自動選択して初期値を適用すること
+ * 2. パラメータ入力・アクティブハイライト・リセット:
+ *    - setParamValue で入力値と出力プレビュー・文字数/行数をリアルタイム更新すること
+ *    - setActiveParamName で出力セグメントの isActive を切り替えること
+ *    - resetParamValues で定義済み初期値へ戻すこと
+ * 3. タグフィルタ・キーワード検索:
+ *    - setTagFilter / setSearchKeyword で filteredTemplates を更新すること
+ */
+
+function createMockHost() {
+  return {
+    addController: vi.fn(),
+    removeController: vi.fn(),
+    requestUpdate: vi.fn(),
+    updateComplete: Promise.resolve(true),
+  };
+}
+
+describe("FillCraftController", () => {
+  let db: FillCraftDatabase;
+  let tagRepo: TagRepository;
+  let listSetRepo: ListSetRepository;
+  let templateRepo: TemplateRepository;
+  let templateQuery: TemplateQuery;
+  let controller: FillCraftController;
+
+  beforeEach(async () => {
+    db = new FillCraftDatabase();
+    await db.delete();
+    await db.open();
+    tagRepo = new TagRepository(db);
+    listSetRepo = new ListSetRepository(db);
+    templateRepo = new TemplateRepository(db);
+    templateQuery = new TemplateQuery(db);
+    controller = new FillCraftController(createMockHost(), {
+      tagRepo,
+      listSetRepo,
+      templateRepo,
+      templateQuery,
+    });
+  });
+
+  afterEach(async () => {
+    await db.delete();
+    db.close();
+  });
+
+  it("loadAll で全データを読み込み、先頭テンプレートの初期値と出力を計算すること", async () => {
+    const tagId = await tagRepo.add({
+      name: "業務",
+      colorVariant: "brand",
+      order: 1,
+    });
+    const listSetId = await listSetRepo.add({
+      name: "敬称",
+      options: ["様", "殿"],
+    });
+    const templateId = await templateRepo.add({
+      title: "案内メール",
+      content: "{{宛先}}{{敬称}} よろしくお願いします。",
+      tagIds: [tagId],
+      parameters: [
+        {
+          name: "宛先",
+          type: "text",
+          multiline: false,
+          bulleted: false,
+          defaultValue: "田中",
+        },
+        {
+          name: "敬称",
+          type: "select",
+          optionSource: "listSet",
+          listSetId,
+          inlineOptions: [],
+          defaultValue: "様",
+        },
+      ],
+    });
+
+    await controller.loadAll();
+
+    expect(controller.state.tags).toHaveLength(1);
+    expect(controller.state.listSets).toHaveLength(1);
+    expect(controller.state.selectedTemplateId).toBe(templateId);
+    expect(controller.state.outputPlainText).toBe(
+      "田中様 よろしくお願いします。",
+    );
+    expect(controller.state.outputMetrics).toEqual({
+      charCount: "田中様 よろしくお願いします。".length,
+      lineCount: 1,
+    });
+  });
+
+  it("パラメータ値の変更・アクティブ切り替え・リセットが出力セグメントに反映されること", async () => {
+    await templateRepo.add({
+      title: "連絡文",
+      content: "{{宛先}}様 / {{内容}}",
+      tagIds: [],
+      parameters: [
+        {
+          name: "宛先",
+          type: "text",
+          multiline: false,
+          bulleted: false,
+          defaultValue: "佐藤",
+        },
+        {
+          name: "内容",
+          type: "text",
+          multiline: false,
+          bulleted: false,
+          defaultValue: "",
+        },
+      ],
+    });
+
+    await controller.loadAll();
+    controller.setActiveParamName("内容");
+    controller.setParamValue("内容", "明日の予定について");
+
+    expect(controller.state.outputPlainText).toBe(
+      "佐藤様 / 明日の予定について",
+    );
+    const activeSeg = controller.state.outputSegments.find(
+      (s) => s.isParameter && s.paramName === "内容",
+    );
+    expect(activeSeg && activeSeg.isParameter && activeSeg.isActive).toBe(true);
+
+    controller.resetParamValues();
+    expect(controller.state.paramValues).toEqual({
+      宛先: "佐藤",
+      内容: "",
+    });
+    expect(controller.state.outputPlainText).toBe("佐藤様 / {{内容}}");
+  });
+
+  it("タグ絞り込みおよびキーワード検索で表示一覧を更新すること", async () => {
+    const tagId = await tagRepo.add({
+      name: "障害",
+      colorVariant: "danger",
+      order: 1,
+    });
+    await templateRepo.add({
+      title: "障害一報",
+      content: "発生しました",
+      tagIds: [tagId],
+      parameters: [],
+    });
+    await templateRepo.add({
+      title: "通常連絡",
+      content: "定例です",
+      tagIds: [],
+      parameters: [],
+    });
+
+    await controller.loadAll();
+    expect(controller.state.filteredTemplates).toHaveLength(2);
+
+    await controller.setTagFilter([tagId], false);
+    expect(controller.state.filteredTemplates.map((t) => t.title)).toEqual([
+      "障害一報",
+    ]);
+
+    await controller.setTagFilter([], true);
+    expect(controller.state.filteredTemplates.map((t) => t.title)).toEqual([
+      "通常連絡",
+    ]);
+
+    await controller.setTagFilter([], false);
+    await controller.setSearchKeyword("一報");
+    expect(controller.state.filteredTemplates.map((t) => t.title)).toEqual([
+      "障害一報",
+    ]);
+  });
+});

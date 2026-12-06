@@ -1,0 +1,131 @@
+/* ==========================================================================
+   FillCraft SCSS Mixins (mixins.scss)
+   ※ Shadow DOM 互換性維持のため @mixin を使用する
+   ========================================================================== */
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin theme-transition {
+  transition: var(--fillcraft-transition-theme);
+}
+
+@mixin view-column-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin pane-host-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  @include theme-transition;
+}
+
+@mixin pane-border-right {
+  border-right: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  @include theme-transition;
+}
+
+@mixin custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--scrollbar-track-color);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb-color);
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover-color);
+  }
+}
+
+@mixin box-sizing-reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+@mixin dialog-common {
+  &::part(dialog) {
+    background-color: var(--fillcraft-dialog-bg);
+    border: var(--wa-border-width-s) var(--wa-border-style)
+      var(--fillcraft-dialog-border);
+    box-shadow: var(--fillcraft-dialog-shadow);
+    color: var(--fillcraft-dialog-body-color);
+  }
+
+  &::part(title) {
+    color: var(--fillcraft-dialog-title-color);
+  }
+}
+
+@mixin dialog-dark-theme {
+  :host-context(.wa-dark),
+  :host-context([data-theme="dark"]) {
+    &::part(dialog) {
+      background-color: var(--fillcraft-dialog-bg);
+      border-color: var(--fillcraft-dialog-border);
+    }
+  }
+}
+
+$fillcraft-tag-variants: (
+  "neutral",
+  "brand",
+  "success",
+  "warning",
+  "danger",
+  "purple",
+  "pink",
+  "cyan",
+  "orange",
+  "indigo"
+);
+
+@mixin fillcraft-tag-styles {
+  .fillcraft-tag {
+    border-width: 0;
+    border-color: transparent;
+    @include theme-transition;
+  }
+
+  @each $variant in $fillcraft-tag-variants {
+    .fillcraft-tag--#{$variant} {
+      --wa-color-fill-quiet: var(--fillcraft-tag-#{$variant}-bg);
+      --wa-color-on-quiet: var(--fillcraft-tag-#{$variant}-color);
+      background-color: var(--fillcraft-tag-#{$variant}-bg);
+      color: var(--fillcraft-tag-#{$variant}-color);
+    }
+  }
+}
