@@ -25,6 +25,7 @@ describe("AppRoot Component", () => {
   it("Header・4ペイン（Menu / Category / Parameter / Template）・Footer の基本骨格とテーマ属性を描画すること", () => {
     const htmlStr = flattenTemplate(root.render());
     expect(htmlStr).toContain("app-header");
+    expect(htmlStr).toContain("app-header__branding-icon");
     expect(htmlStr).toContain("FillCraft");
     expect(htmlStr).toContain("header-search-trigger");
     expect(htmlStr).toContain("<theme-switcher");

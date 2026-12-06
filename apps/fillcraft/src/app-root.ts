@@ -169,7 +169,10 @@ export class AppRoot extends LitElement {
     return html`
       <header class="app-header">
         <div class="app-header__branding">
-          <wa-icon name="wand-magic-sparkles-solid-full"></wa-icon>
+          <wa-icon
+            class="app-header__branding-icon"
+            name="wand-magic-sparkles-solid-full"
+          ></wa-icon>
           <span>FillCraft</span>
         </div>
         <div class="app-header__search">

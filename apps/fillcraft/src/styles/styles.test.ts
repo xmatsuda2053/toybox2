@@ -17,6 +17,7 @@ import * as path from "node:path";
  *    - category-pane.scss にテンプレート一覧アイテムの境界線・選択強調、余白詰スタイル解除、削除ボタン danger hover が反映されていること
  *    - parameter-pane.scss / settings-view.scss の削除ボタンに @include danger-hover-button が適用されていること
  *    - transfer-dialog.scss のファイル入力に var(--fillcraft-form-bg) が適用されていること
+ *    - template-pane.scss の .template-pane__preview に display: block; が指定されていること（パラメータトークンの縦積み・横幅伸び防止）
  */
 
 function collectScssFiles(dir: string): string[] {
@@ -55,6 +56,7 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     );
     expect(tokens).toContain("--fillcraft-danger-color:");
     expect(tokens).toContain("--fillcraft-danger-hover-bg:");
+    expect(tokens).toContain("--fillcraft-brand-icon-color:");
   });
 
   it("mixins.scss に共通 Mixin 群が定義され、@extend を含まないこと", () => {
@@ -118,6 +120,9 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
       "utf-8",
     );
     expect(templatePaneScss).toContain("box-decoration-break: clone;");
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__preview\s*\{[^}]*display:\s*block;/,
+    );
 
     const categoryPaneScss = fs.readFileSync(
       path.join(srcRoot, "components", "panes", "category-pane.scss"),

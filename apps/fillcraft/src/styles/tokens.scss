@@ -60,6 +60,7 @@
   --fillcraft-form-bg: var(--fillcraft-color-white);
   --wa-form-control-background-color: var(--fillcraft-form-bg);
   --wa-form-control-border-color: var(--wa-color-surface-border);
+  --fillcraft-brand-icon-color: var(--wa-color-brand-60, #0969da);
 
   /* 危険操作（削除ボタン hover 等）用トークン（Light モード） */
   --fillcraft-danger-color: var(--wa-color-danger-60, #cf222e);
@@ -134,6 +135,7 @@
   --fillcraft-form-bg: #383c4b;
   --wa-form-control-background-color: var(--fillcraft-form-bg);
   --wa-form-control-border-color: var(--fillcraft-border-hover);
+  --fillcraft-brand-icon-color: var(--wa-color-brand-80, #79c0ff);
 
   /* 危険操作（削除ボタン hover 等）用トークン（Dark モード） */
   --fillcraft-danger-color: var(--wa-color-danger-70, #ff7b72);
