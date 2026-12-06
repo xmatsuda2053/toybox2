@@ -5,8 +5,10 @@ import "@awesome.me/webawesome/dist/components/callout/callout.js";
 import "@awesome.me/webawesome/dist/components/divider/divider.js";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/input/input.js";
+import "@awesome.me/webawesome/dist/components/option/option.js";
 import "@awesome.me/webawesome/dist/components/popover/popover.js";
 import "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
+import "@awesome.me/webawesome/dist/components/select/select.js";
 import "@awesome.me/webawesome/dist/components/switch/switch.js";
 import "@awesome.me/webawesome/dist/components/tag/tag.js";
 import "@awesome.me/webawesome/dist/components/textarea/textarea.js";
@@ -46,8 +48,10 @@ export const WEB_AWESOME_COMPONENTS = [
   "divider",
   "icon",
   "input",
+  "option",
   "popover",
   "qr-code",
+  "select",
   "switch",
   "tag",
   "textarea",

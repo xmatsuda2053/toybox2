@@ -21,6 +21,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様8: 西暦・和暦変換ツールで既存の datepicker-input を使用し、今日ボタンが存在しないこと
  * - 仕様9: QRコード生成ツールで wa-textarea・wa-qr-code（error-correction="M"）・S/M/L ダウンロードおよびクリップボードコピーが実装されていること
  * - 仕様10: Excel表・Markdown相互変換ツールで上段Excel(TSV)・下段Markdownの2つの wa-textarea、オプション切替（wa-switch）、簡易テーブルプレビューが実装されていること
+ * - 仕様15: テキスト編集ツール (text-editor-tool) がツールシェルと SCSS 規約に組み込まれていること
  * - 仕様11: 配布用 ZIP 生成スクリプトおよび huboffice-extension.zip（直下に manifest.json）が整備されていること
  * - 仕様12: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
  * - 仕様13: .huboffice-shell__body に scrollbar-gutter: stable が指定されておらず、scrollbar-width: thin により右側余白が最小限に保たれていること
@@ -35,6 +36,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     resolve(srcRoot, "tools/wareki-converter/wareki-converter-tool.scss"),
     resolve(srcRoot, "tools/qr-generator/qr-generator-tool.scss"),
     resolve(srcRoot, "tools/table-converter/table-converter-tool.scss"),
+    resolve(srcRoot, "tools/text-editor/text-editor-tool.scss"),
   ];
   const templateFiles = [
     resolve(srcRoot, "huboffice-app.ts"),
@@ -43,6 +45,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     resolve(srcRoot, "tools/wareki-converter/wareki-converter-tool.ts"),
     resolve(srcRoot, "tools/qr-generator/qr-generator-tool.ts"),
     resolve(srcRoot, "tools/table-converter/table-converter-tool.ts"),
+    resolve(srcRoot, "tools/text-editor/text-editor-tool.ts"),
   ];
 
   it("全 SCSS ファイルにカラー直値・!important・@extend が含まれないこと", () => {
@@ -144,6 +147,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(htmlStr).toContain("西暦・和暦変換");
     expect(htmlStr).toContain("QRコード生成");
     expect(htmlStr).toContain("Excel表・Markdown相互変換");
+    expect(htmlStr).toContain("テキスト編集");
     expect(htmlStr).toContain("ピン留め");
   });
 
@@ -372,5 +376,13 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(themeCss).toMatch(
       /\.wa-dark[\s\S]*--wa-color-brand-border-loud:\s*var\(--wa-color-orange-60\)/,
     );
+  });
+
+  it("テキスト編集ツールが huboffice-app.ts に組み込まれていること", () => {
+    const appSource = readFileSync(
+      resolve(srcRoot, "huboffice-app.ts"),
+      "utf-8",
+    );
+    expect(appSource).toContain("<text-editor-tool");
   });
 });

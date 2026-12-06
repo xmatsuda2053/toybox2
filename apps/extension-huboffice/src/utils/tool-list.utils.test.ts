@@ -6,7 +6,7 @@ import type { ToolDefinition } from "../models/huboffice.model";
 /**
  * テスト仕様: ツールレジストリ・フィルタ・ピン留めユーティリティ (tool-list.utils.ts / tool-registry.ts)
  *
- * - 仕様1: TOOL_REGISTRY に西暦・和暦変換 (wareki-converter)、QRコード生成 (qr-generator)、Excel表・Markdown相互変換 (table-converter) が登録されていること
+ * - 仕様1: TOOL_REGISTRY に西暦・和暦変換 (wareki-converter)、QRコード生成 (qr-generator)、Excel表・Markdown相互変換 (table-converter)、テキスト編集 (text-editor) が登録されていること
  * - 仕様2: findToolById で登録済みツールを検索でき、未登録 ID は undefined を返すこと
  * - 仕様3: filterAndSortTools がツール名・説明文・キーワードを対象に大文字小文字・全角半角・複数語 AND で絞り込むこと
  * - 仕様4: ピン留めされたツールが常に上部に固定され、未ピン留めツールは元の順序を維持すること
@@ -42,15 +42,20 @@ describe("Tool Registry & List Utils Tests", () => {
       "wareki-converter",
       "qr-generator",
       "table-converter",
+      "text-editor",
     ]);
     expect(findToolById("wareki-converter")?.name).toContain("和暦");
     expect(findToolById("qr-generator")?.name).toContain("QR");
     expect(findToolById("table-converter")?.name).toBe(
       "Excel表・Markdown相互変換",
     );
+    expect(findToolById("text-editor")?.name).toBe("テキスト編集");
     expect(
       filterAndSortTools(TOOL_REGISTRY, "excel tsv", []).map((t) => t.id),
-    ).toEqual(["table-converter"]);
+    ).toEqual(["table-converter", "text-editor"]);
+    expect(
+      filterAndSortTools(TOOL_REGISTRY, "方眼紙", []).map((t) => t.id),
+    ).toEqual(["text-editor"]);
     expect(findToolById("non-existent")).toBeUndefined();
   });
 
