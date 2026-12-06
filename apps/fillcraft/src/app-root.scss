@@ -42,6 +42,11 @@
   line-height: 1;
 }
 
+.app-header__branding-icon {
+  color: var(--fillcraft-brand-icon-color);
+  @include theme-transition;
+}
+
 .app-header__search {
   flex: 1;
   display: flex;
