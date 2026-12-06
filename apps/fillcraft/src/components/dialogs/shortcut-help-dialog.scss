@@ -1,0 +1,42 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+.shortcut-help-dialog {
+  @include dialog-common;
+  @include dialog-dark-theme;
+}
+
+.shortcut-help-dialog__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.shortcut-help-dialog__row {
+  @include flex-between;
+  gap: var(--wa-space-s, 12px);
+  padding: 6px 10px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+}
+
+.shortcut-help-dialog__desc {
+  font-size: 13px;
+  color: var(--wa-color-text-normal);
+}
+
+.shortcut-help-dialog__kbd {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 4px;
+  background-color: var(--fillcraft-surface-elevated);
+  color: var(--wa-color-text-normal);
+  white-space: nowrap;
+}

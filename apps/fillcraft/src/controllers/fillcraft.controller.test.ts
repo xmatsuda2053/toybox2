@@ -269,4 +269,45 @@ describe("FillCraftController", () => {
       /^\{\{日付\}\} \/ \d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
     );
   });
+
+  it("タグ・リストセットの CRUD および JSON エクスポート／インポートを実行できること", async () => {
+    await controller.loadAll();
+
+    const tagId = await controller.createTag({
+      name: "顧客対応",
+      colorVariant: "brand",
+    });
+    expect(tagId).toBeDefined();
+    expect(controller.state.tags).toHaveLength(1);
+
+    if (tagId !== undefined) {
+      await controller.updateTag(tagId, { name: "社内連絡" });
+    }
+    expect(controller.state.tags[0]?.name).toBe("社内連絡");
+
+    const listSetId = await controller.createListSet({
+      name: "優先度",
+      options: ["高", "低"],
+    });
+    expect(listSetId).toBeDefined();
+    expect(controller.state.listSets).toHaveLength(1);
+
+    if (listSetId !== undefined) {
+      await controller.updateListSet(listSetId, {
+        options: ["高", "中", "低"],
+      });
+    }
+    expect(controller.state.listSets[0]?.options).toEqual(["高", "中", "低"]);
+
+    const exportedJson = controller.exportFullJson();
+    if (tagId !== undefined) await controller.deleteTag(tagId);
+    if (listSetId !== undefined) await controller.deleteListSet(listSetId);
+    expect(controller.state.tags).toHaveLength(0);
+    expect(controller.state.listSets).toHaveLength(0);
+
+    const importResult = await controller.importJsonData(exportedJson, "full");
+    expect(importResult.kind).toBe("full");
+    expect(controller.state.tags).toHaveLength(1);
+    expect(controller.state.listSets).toHaveLength(1);
+  });
 });
