@@ -1,0 +1,21 @@
+@use "../../styles/mixins.scss" as *;
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  @include theme-transition;
+}
+
+.theme-switcher__group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-switcher__button {
+  @include flex-center;
+  @include theme-transition;
+}
+
+.theme-switcher__button--active {
+  font-weight: var(--wa-font-weight-semibold, 600);
+}
