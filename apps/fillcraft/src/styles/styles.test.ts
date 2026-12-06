@@ -10,7 +10,7 @@ import * as path from "node:path";
  *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）が定義されていること
  *    - フォーム背景（--fillcraft-form-bg, --wa-form-control-background-color）および危険操作用トークン（--fillcraft-danger-*）がライト／ダーク双方に定義されていること
  * 2. mixins.scss:
- *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout, pane-header, danger-hover-button が定義されていること
+ *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout, pane-header, danger-hover-button, pane-scrollable-body, surface-card, option-item-row が定義されていること
  *    - 3ペイン（category-pane / parameter-pane / template-pane）のヘッダーに @include pane-header が適用されていること
  * 3. コンポーネント SCSS の静的品質・UI調整仕様:
  *    - src/components 配下および app-root.scss に !important、@extend、カラー直値（Hex/RGB/RGBA）が含まれないこと
@@ -70,6 +70,9 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     expect(mixins).toMatch(/@mixin\s+pane-host-layout\s*\{/);
     expect(mixins).toMatch(/@mixin\s+pane-header\s*\{/);
     expect(mixins).toMatch(/@mixin\s+danger-hover-button\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+pane-scrollable-body\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+surface-card/);
+    expect(mixins).toMatch(/@mixin\s+option-item-row/);
     expect(mixins).not.toContain("@extend");
 
     const srcRoot = path.resolve(__dirname, "..");
@@ -136,6 +139,9 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
       path.join(srcRoot, "components", "panes", "parameter-pane.scss"),
       "utf-8",
     );
+    expect(parameterPaneScss).toContain("@include pane-scrollable-body;");
+    expect(parameterPaneScss).toContain("@include surface-card(");
+    expect(parameterPaneScss).toContain("@include option-item-row(");
     expect(parameterPaneScss).toMatch(
       /\.parameter-pane__delete-btn\s*\{[^}]*@include danger-hover-button;/,
     );
@@ -144,6 +150,8 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
       path.join(srcRoot, "components", "settings", "settings-view.scss"),
       "utf-8",
     );
+    expect(settingsViewScss).toContain("@include surface-card;");
+    expect(settingsViewScss).toContain("@include option-item-row(");
     expect(settingsViewScss).toMatch(
       /\.settings-view__delete-btn\s*\{[^}]*@include danger-hover-button;/,
     );

@@ -21,6 +21,7 @@
 | ファイル名 | タイトル | 主な適用スコープ・内容 |
 | :--- | :--- | :--- |
 | [`code-style-common.md`](rules/code-style-common.md) | モノレポ共通開発・品質予防規約（Common Rules & Implementation Prevention） | リポジトリ全体（`apps/*`, `packages/*`）対象。関数行数（50 行以内）・認知的複雑度（15 以下）・`any` 禁止・純粋関数分離・SCSS 規約（トークン/Mixin・簡易 BEM・ペア構成）・Git ブランチ戦略・拡張機能 ZIP 同梱規約・定量的品質ゲート・ユーザー許可制 TDD・ルール更新フロー・標準作業ワークフロー |
+| [`code-style-fillcraft.md`](rules/code-style-fillcraft.md) | プロジェクト固有開発ルール（Project Rules: FillCraft） | `apps/fillcraft/` 対象。Header / Footer＋4 ペイン構成、5 属性パラメータ仕様、Pure Lit + Dexie 層分離、型定義配置、ペイン内独立スクロール・ハイライトトークン管理 |
 | [`code-style-stepnote.md`](rules/code-style-stepnote.md) | プロジェクト固有開発ルール（Project Rules: Step-Note） | `apps/stepnote/` 対象。5 ペイン＋一覧モード画面構成、`LayoutUIController`、Pure Lit + Dexie 層分離、型定義配置、ペイン内独立スクロール制御 |
 
 ---

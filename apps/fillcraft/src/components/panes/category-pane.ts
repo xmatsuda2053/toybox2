@@ -1,17 +1,11 @@
-import {
-  LitElement,
-  html,
-  unsafeCSS,
-  nothing,
-  type HTMLTemplateResult,
-} from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { fillCraftContext, layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { FillCraftController } from "../../controllers/fillcraft.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import { html, unsafeCSS, nothing, type HTMLTemplateResult } from "lit";
+import { customElement, state } from "lit/decorators.js";
 import type { TagRecord, TemplateRecord } from "../../db/models/index";
+import {
+  SubscriberElement,
+  WithFillCraftController,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import styles from "./category-pane.scss?inline";
 
 const UNCATEGORIZED_FILTER_VALUE = "__uncategorized__";
@@ -26,43 +20,13 @@ function readSelectValues(target: EventTarget | null): string[] {
  * 第2ペイン：タグフィルタ＋定型文一覧ペイン
  */
 @customElement("category-pane")
-export class CategoryPane extends LitElement {
+export class CategoryPane extends WithFillCraftController(
+  WithLayoutUiController(SubscriberElement),
+) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _fillCraftController?: FillCraftController;
-  private _layoutUiController?: LayoutUIController;
 
   @state()
   private deleteTarget: TemplateRecord | null = null;
-
-  @consume({ context: fillCraftContext, subscribe: true })
-  @property({ attribute: false })
-  public set fillCraftController(controller: FillCraftController | undefined) {
-    this._fillCraftController = this.subscriber.bind(
-      "fillCraft",
-      this._fillCraftController,
-      controller,
-    );
-  }
-
-  public get fillCraftController(): FillCraftController | undefined {
-    return this._fillCraftController;
-  }
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   public handleCreateTemplate = async (): Promise<void> => {
     if (!this.fillCraftController) return;

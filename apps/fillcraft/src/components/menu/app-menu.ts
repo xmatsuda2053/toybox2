@@ -1,34 +1,17 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
+import {
+  SubscriberElement,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import styles from "./app-menu.scss?inline";
 
 /**
  * 最左ペイン（幅 45px 固定）のナビゲーションメニュー
  */
 @customElement("app-menu")
-export class AppMenu extends LitElement {
+export class AppMenu extends WithLayoutUiController(SubscriberElement) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _layoutUiController?: LayoutUIController;
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   public handleOpenWorkspace = (): void => {
     this.layoutUiController?.openWorkspace();

@@ -1,10 +1,10 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { fillCraftContext, layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { FillCraftController } from "../../controllers/fillcraft.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
+import {
+  SubscriberElement,
+  WithFillCraftController,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import styles from "./app-footer.scss?inline";
 
 const APP_VERSION =
@@ -14,40 +14,10 @@ const APP_VERSION =
  * 画面最下部のステータスバー（出力文字数・行数、バージョン番号、ショートカットヘルプ）
  */
 @customElement("app-footer")
-export class AppFooter extends LitElement {
+export class AppFooter extends WithFillCraftController(
+  WithLayoutUiController(SubscriberElement),
+) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _fillCraftController?: FillCraftController;
-  private _layoutUiController?: LayoutUIController;
-
-  @consume({ context: fillCraftContext, subscribe: true })
-  @property({ attribute: false })
-  public set fillCraftController(controller: FillCraftController | undefined) {
-    this._fillCraftController = this.subscriber.bind(
-      "fillCraft",
-      this._fillCraftController,
-      controller,
-    );
-  }
-
-  public get fillCraftController(): FillCraftController | undefined {
-    return this._fillCraftController;
-  }
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   public handleOpenShortcutHelp = (): void => {
     this.layoutUiController?.openShortcutHelp();

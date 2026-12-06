@@ -1,12 +1,10 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { themeContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type {
-  ThemeController,
-  ThemeMode,
-} from "../../controllers/theme.controller";
+import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
+import type { ThemeMode } from "../../controllers/theme.controller";
+import {
+  SubscriberElement,
+  WithThemeController,
+} from "../../utils/controller-consumers.mixin";
 import styles from "./theme-switcher.scss?inline";
 
 interface ThemeOption {
@@ -41,25 +39,8 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
  * ヘッダー右端に配置するテーマ切替ボタングループ（Light / Dark / System）
  */
 @customElement("theme-switcher")
-export class ThemeSwitcher extends LitElement {
+export class ThemeSwitcher extends WithThemeController(SubscriberElement) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _themeController?: ThemeController;
-
-  @consume({ context: themeContext, subscribe: true })
-  @property({ attribute: false })
-  public set themeController(controller: ThemeController | undefined) {
-    this._themeController = this.subscriber.bind(
-      "theme",
-      this._themeController,
-      controller,
-    );
-  }
-
-  public get themeController(): ThemeController | undefined {
-    return this._themeController;
-  }
 
   public handleThemeChange = (theme: ThemeMode): void => {
     this.themeController?.setTheme(theme);

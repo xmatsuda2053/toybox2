@@ -13,6 +13,7 @@
 ```text
 toybox2/
 ├── apps/                        # アプリケーション群
+│   ├── fillcraft/               # パラメータ差し込み型定型文作成アプリ（単一 HTML ビルド）
 │   ├── stepnote/                # タスク管理・作業記録アプリ（単一 HTML ビルド）
 │   ├── stepnote-migrator/       # Step-Note 向けデータ移行ツール（単一 HTML ビルド）
 │   ├── extension-hubaddress/    # Chrome / Edge 向けブラウザ拡張機能「HubAddress」
@@ -32,6 +33,7 @@ toybox2/
 
 | アプリ名               | ディレクトリ                | バージョン | 形態                    | 概要                                                                                | 内部依存                                               | 備考 / 成果物                                                           |
 | :--------------------- | :-------------------------- | :--------- | :---------------------- | :---------------------------------------------------------------------------------- | :----------------------------------------------------- | :---------------------------------------------------------------------- |
+| `fillcraft`            | `apps/fillcraft`            | `0.1.0`    | 単一 HTML Web アプリ    | パラメータ差し込みによる対話的な定型文作成・出力ツール（FillCraft）                 | `@shared/components`, `@shared/icons`, `@shared/utils` | `vite-plugin-singlefile` 出力                                           |
 | `stepnote`             | `apps/stepnote`             | `1.3.0`    | 単一 HTML Web アプリ    | スタンドアロン動作するタスク管理・作業記録アプリ（StepNote）                        | `@shared/components`, `@shared/icons`, `@shared/utils` | `vite-plugin-singlefile` 出力                                           |
 | `stepnote-migrator`    | `apps/stepnote-migrator`    | `1.0.1`    | 単一 HTML Web アプリ    | Step-Note データ移行ツール（SnDB to StepNote）                                      | `@shared/components`, `@shared/utils`                  | `vite-plugin-singlefile` 出力                                           |
 | `extension-hubaddress` | `apps/extension-hubaddress` | `1.3.0`    | ブラウザ拡張機能（MV3） | 職員情報・組織情報をサイドパネルで素早く検索・参照できる拡張機能「HubAddress」      | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-hubaddress/dist-zip/hubaddress-extension.zip` |
@@ -76,6 +78,7 @@ npm install
 
 | コマンド                 | 内容                                                                 |
 | :----------------------- | :------------------------------------------------------------------- |
+| `npm run dev:fillcraft`  | `apps/fillcraft` の開発サーバーを起動                                |
 | `npm run dev:stepnote`   | `apps/stepnote` の開発サーバーを起動                                 |
 | `npm run dev:migrator`   | `apps/stepnote-migrator` の開発サーバーを起動                        |
 | `npm run dev:components` | `packages/components` のコンポーネントプレビュー用開発サーバーを起動 |
@@ -84,6 +87,7 @@ npm install
 
 | コマンド                         | 内容                                                                                            |
 | :------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `npm run build:fillcraft`        | `apps/fillcraft` の型チェックおよび単一 HTML ビルドを実行                                       |
 | `npm run build:stepnote`         | `apps/stepnote` の型チェックおよび単一 HTML ビルドを実行                                        |
 | `npm run build:migrator`         | `apps/stepnote-migrator` の型チェックおよび単一 HTML ビルドを実行                               |
 | `npm run build:ext-hubaddress`   | `apps/extension-hubaddress` の型チェックおよび拡張機能ビルド（`dist/`）を実行                   |

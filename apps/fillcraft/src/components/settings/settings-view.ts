@@ -1,13 +1,13 @@
-import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { consume } from "@lit/context";
-import { fillCraftContext, layoutUiContext } from "../../contexts/index";
-import { ControllerSubscriber } from "../../controllers/base-reactive.controller";
-import type { FillCraftController } from "../../controllers/fillcraft.controller";
-import type { LayoutUIController } from "../../controllers/layout-ui.controller";
+import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
+import { customElement, state } from "lit/decorators.js";
 import type { ListSetRecord, TagRecord } from "../../db/models/index";
 import type { TagColorVariant } from "../../types/domain/template.type";
 import type { SettingsTab } from "../../types/view/ui.types";
+import {
+  SubscriberElement,
+  WithFillCraftController,
+  WithLayoutUiController,
+} from "../../utils/controller-consumers.mixin";
 import {
   renderListSetsSettingsPanel,
   renderTagsSettingsPanel,
@@ -23,12 +23,10 @@ type DeleteTarget =
  * 設定画面コンポーネント（タグ設定／リストセット設定）
  */
 @customElement("settings-view")
-export class SettingsView extends LitElement {
+export class SettingsView extends WithFillCraftController(
+  WithLayoutUiController(SubscriberElement),
+) {
   public static override styles = unsafeCSS(styles);
-
-  private readonly subscriber = new ControllerSubscriber(this);
-  private _fillCraftController?: FillCraftController;
-  private _layoutUiController?: LayoutUIController;
 
   @state()
   private draftTagName = "";
@@ -41,34 +39,6 @@ export class SettingsView extends LitElement {
 
   @state()
   private deleteTarget: DeleteTarget | null = null;
-
-  @consume({ context: fillCraftContext, subscribe: true })
-  @property({ attribute: false })
-  public set fillCraftController(controller: FillCraftController | undefined) {
-    this._fillCraftController = this.subscriber.bind(
-      "fillCraft",
-      this._fillCraftController,
-      controller,
-    );
-  }
-
-  public get fillCraftController(): FillCraftController | undefined {
-    return this._fillCraftController;
-  }
-
-  @consume({ context: layoutUiContext, subscribe: true })
-  @property({ attribute: false })
-  public set layoutUiController(controller: LayoutUIController | undefined) {
-    this._layoutUiController = this.subscriber.bind(
-      "layoutUi",
-      this._layoutUiController,
-      controller,
-    );
-  }
-
-  public get layoutUiController(): LayoutUIController | undefined {
-    return this._layoutUiController;
-  }
 
   private readonly tagCallbacks: TagTabCallbacks = {
     onChangeDraftName: (name) => {
