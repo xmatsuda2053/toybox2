@@ -49,6 +49,26 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     ],
     icon: "table-solid-full",
   },
+  {
+    id: "text-editor",
+    name: "テキスト編集",
+    description: "特化型のテキスト編集・整形（Excel方眼紙TSVのシンプル化など）",
+    keywords: [
+      "text",
+      "テキスト",
+      "編集",
+      "整形",
+      "excel",
+      "方眼紙",
+      "tsv",
+      "tab",
+      "タブ",
+      "空白行",
+      "空行",
+      "削除",
+    ],
+    icon: "pen-to-square-solid-full",
+  },
 ] as const;
 
 /**
