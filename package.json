@@ -8,9 +8,11 @@
   "scripts": {
     "dev:stepnote": "npm run dev --workspace=apps/stepnote",
     "dev:migrator": "npm run dev --workspace=apps/stepnote-migrator",
+    "dev:fillcraft": "npm run dev --workspace=apps/fillcraft",
     "dev:components": "npm run dev --workspace=packages/components",
     "build:stepnote": "npm run build --workspace=apps/stepnote",
     "build:migrator": "npm run build --workspace=apps/stepnote-migrator",
+    "build:fillcraft": "npm run build --workspace=apps/fillcraft",
     "build:ext-hubaddress": "npm run build --workspace=apps/extension-hubaddress",
     "package:ext-hubaddress": "npm run build:ext-hubaddress && npm run package --workspace=apps/extension-hubaddress",
     "build:ext-huboffice": "npm run build --workspace=apps/extension-huboffice",

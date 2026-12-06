@@ -1,0 +1,195 @@
+import { format } from "@shared/utils";
+import {
+  DATE_OUTPUT_FORMAT,
+  DATETIME_OUTPUT_FORMAT,
+  DEFAULT_BULLET_PREFIX,
+  PARAMETER_PLACEHOLDER_REGEX,
+} from "../constants/template.constants";
+import type {
+  OutputMetrics,
+  OutputSegment,
+  ParameterDefinition,
+} from "../types/domain/template.type";
+
+const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATE_TIME_REGEX = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/;
+
+function parseLocalDateValue(
+  rawValue: string,
+  expectTime: boolean,
+): Date | null {
+  const trimmed = rawValue.trim();
+  const match = (expectTime ? DATE_TIME_REGEX : DATE_ONLY_REGEX).exec(trimmed);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hours = expectTime ? Number(match[4]) : 0;
+  const minutes = expectTime ? Number(match[5]) : 0;
+
+  const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  const isValidDate =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day &&
+    date.getHours() === hours &&
+    date.getMinutes() === minutes;
+
+  return isValidDate ? date : null;
+}
+
+/**
+ * 複数行テキストの各非空行の行頭に「・」を自動付与する（既付与行は二重付与しない）
+ */
+export function formatBulletedText(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      if (line.trim() === "") return line;
+      if (line.startsWith(DEFAULT_BULLET_PREFIX)) return line;
+      return `${DEFAULT_BULLET_PREFIX}${line}`;
+    })
+    .join("\n");
+}
+
+/**
+ * 日付・日時入力値を曜日付きの固定出力フォーマット文字列へ変換する
+ */
+export function formatDateParameterValue(
+  rawValue: string,
+  type: "date" | "datetime",
+): string {
+  if (!rawValue.trim()) return "";
+  const isDateTime = type === "datetime";
+  const parsed = parseLocalDateValue(rawValue, isDateTime);
+  if (!parsed) return "";
+
+  const targetFormat = isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT;
+  return format(parsed, targetFormat);
+}
+
+function resolveInitialParameterValue(
+  param: ParameterDefinition,
+  now: Date,
+): string {
+  switch (param.type) {
+    case "date":
+      return param.dateDefaultMode === "today" ? format(now, "yyyy-MM-dd") : "";
+    case "datetime":
+      return param.dateDefaultMode === "today"
+        ? format(now, "yyyy-MM-dd HH:mm:ss").slice(0, 16)
+        : "";
+    case "text":
+    case "radio":
+    case "select":
+      return param.defaultValue;
+  }
+}
+
+/**
+ * パラメータ定義一覧と現在時刻から、作成モード初期値（およびリセット値）マップを生成する
+ */
+export function getInitialParameterValues(
+  parameters: readonly ParameterDefinition[],
+  now: Date = new Date(),
+): Record<string, string> {
+  const values: Record<string, string> = {};
+  for (const param of parameters) {
+    values[param.name] = resolveInitialParameterValue(param, now);
+  }
+  return values;
+}
+
+/**
+ * パラメータ属性に応じた最終出力文字列を解決する
+ */
+export function resolveParameterOutputText(
+  param: ParameterDefinition | undefined,
+  rawValue: string,
+): string {
+  if (!rawValue) return "";
+  if (!param) return rawValue;
+
+  if (param.type === "text") {
+    return param.multiline && param.bulleted
+      ? formatBulletedText(rawValue)
+      : rawValue;
+  }
+  if (param.type === "date" || param.type === "datetime") {
+    return formatDateParameterValue(rawValue, param.type);
+  }
+  return rawValue;
+}
+
+/**
+ * 定型文本文を通常テキストとパラメータ置換セグメントに分割する（ハイライト表示用）
+ */
+export function buildTemplateOutputSegments(
+  content: string,
+  parameters: readonly ParameterDefinition[],
+  values: Readonly<Record<string, string>>,
+  activeParamName: string | null = null,
+): OutputSegment[] {
+  const paramMap = new Map(parameters.map((p) => [p.name, p]));
+  const regex = new RegExp(PARAMETER_PLACEHOLDER_REGEX.source, "g");
+  const segments: OutputSegment[] = [];
+  let lastIndex = 0;
+
+  let match = regex.exec(content);
+  while (match !== null) {
+    const paramName = match[1]?.trim() ?? "";
+    if (!paramName) {
+      match = regex.exec(content);
+      continue;
+    }
+    if (match.index > lastIndex) {
+      segments.push({
+        text: content.slice(lastIndex, match.index),
+        isParameter: false,
+      });
+    }
+    const rawValue = values[paramName] ?? "";
+    const resolved = resolveParameterOutputText(
+      paramMap.get(paramName),
+      rawValue,
+    );
+    const isEmpty = resolved === "";
+    segments.push({
+      text: isEmpty ? `{{${paramName}}}` : resolved,
+      isParameter: true,
+      paramName,
+      isActive: activeParamName === paramName,
+      isEmpty,
+    });
+    lastIndex = match.index + match[0].length;
+    match = regex.exec(content);
+  }
+
+  if (lastIndex < content.length) {
+    segments.push({ text: content.slice(lastIndex), isParameter: false });
+  }
+  return segments;
+}
+
+/**
+ * 出力セグメント配列からプレーンテキストを結合生成する
+ */
+export function renderOutputPlainText(
+  segments: readonly OutputSegment[],
+): string {
+  return segments.map((segment) => segment.text).join("");
+}
+
+/**
+ * 出力テキストの文字数および行数を集計する
+ */
+export function countOutputMetrics(text: string): OutputMetrics {
+  if (text.length === 0) {
+    return { charCount: 0, lineCount: 0 };
+  }
+  return {
+    charCount: text.length,
+    lineCount: text.split("\n").length,
+  };
+}
