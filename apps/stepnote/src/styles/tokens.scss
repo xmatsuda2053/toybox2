@@ -89,6 +89,9 @@
   /* フォーム入力コントロール用トークン（Light モード） */
   --stepnote-form-bg: #f6f8fa;
   --stepnote-form-border: var(--wa-color-surface-border);
+  --stepnote-control-bg: var(--stepnote-color-white);
+  --wa-form-control-background-color: var(--stepnote-control-bg);
+  --wa-form-control-border-color: var(--wa-color-surface-border);
   --stepnote-form-label-color: var(--wa-color-text-normal);
   --stepnote-form-value-color: var(--wa-color-text-normal);
   --stepnote-form-placeholder-color: #8c959f;
@@ -194,8 +197,11 @@
   --stepnote-dialog-body-color: #f0f6fc;
 
   /* フォーム入力コントロール用トークン（Dark モード） */
-  --stepnote-form-bg: #0d1117;
-  --stepnote-form-border: var(--stepnote-dialog-border);
+  --stepnote-form-bg: #383c4b;
+  --stepnote-form-border: var(--stepnote-header-search-border-hover);
+  --stepnote-control-bg: #383c4b;
+  --wa-form-control-background-color: var(--stepnote-control-bg);
+  --wa-form-control-border-color: var(--stepnote-header-search-border-hover);
   --stepnote-form-label-color: var(--wa-color-text-normal);
   --stepnote-form-value-color: var(--wa-color-neutral-on-normal);
   --stepnote-form-placeholder-color: #768390;

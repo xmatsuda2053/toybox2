@@ -54,6 +54,7 @@ import { TaskProperty } from "./task-property.js";
  *    - 6-4. task-property.scss に @extend が一切含まれていないこと
  *    - 6-5. task-property.scss 全体においてハードコードされたカラーコードが 0 件（完全ゼロ）であること
  *    - 6-6. task-property.scss において .task-property__field が定義され、各項目のラベルおよびコントロール配置が整備されていること
+ *    - 6-7. task-property.scss において .task-property__input[readonly] に非編集用の背景色（--wa-color-neutral-fill-quiet）・枠線・文字色が設定されていること
  *
  * 7. 子データ（Issues / Notes / Logs）の件数・集計表示
  *    - 7-1. 課題（Issues）件数フィールドが存在し、総件数および未完了件数が正しく表示されること
@@ -398,7 +399,10 @@ describe("TaskProperty Component", () => {
         { id: 2, name: "Apple", description: "", isSelected: false },
       ];
 
-      expect(element.sortedLabels.map((l) => l.name)).toEqual(["Apple", "Zebra"]);
+      expect(element.sortedLabels.map((l) => l.name)).toEqual([
+        "Apple",
+        "Zebra",
+      ]);
     });
   });
 
@@ -418,8 +422,7 @@ describe("TaskProperty Component", () => {
         state: [...sampleLabels],
         subscribe: vi.fn().mockReturnValue(vi.fn()),
       };
-      element.labelsController =
-        newController as unknown as LabelsController;
+      element.labelsController = newController as unknown as LabelsController;
       expect(newController.subscribe).toHaveBeenCalled();
     });
 
@@ -471,6 +474,19 @@ describe("TaskProperty Component", () => {
     it("6-6. task-property.scss において .task-property__field が定義され、各項目のラベルおよびコントロール配置が整備されていること", () => {
       const content = fs.readFileSync(scssPath, "utf-8");
       expect(content).toContain(".task-property__field");
+    });
+
+    it("6-7. task-property.scss において .task-property__input[readonly] に非編集用の背景色・枠線・文字色が設定されていること", () => {
+      const content = fs.readFileSync(scssPath, "utf-8");
+      expect(content).toMatch(
+        /\.task-property__input\[readonly\]\s*\{[^}]*--wa-form-control-background-color:\s*var\(--wa-color-neutral-fill-quiet\);/,
+      );
+      expect(content).toMatch(
+        /\.task-property__input\[readonly\]\s*\{[^}]*--wa-form-control-border-color:\s*var\(--wa-color-surface-border\);/,
+      );
+      expect(content).toMatch(
+        /\.task-property__input\[readonly\]\s*\{[^}]*--wa-form-control-value-color:\s*var\(--wa-color-text-quiet\);/,
+      );
     });
   });
 
@@ -557,7 +573,9 @@ describe("TaskProperty Component", () => {
       const notesIdx = htmlStr.indexOf("task-property__input--notes-count");
       const logsIdx = htmlStr.indexOf("task-property__input--logs-count");
       const dividerIdx = htmlStr.indexOf("<wa-divider");
-      const fiscalYearIdx = htmlStr.indexOf("task-property__fiscal-year-select");
+      const fiscalYearIdx = htmlStr.indexOf(
+        "task-property__fiscal-year-select",
+      );
       const labelIdx = htmlStr.indexOf("task-property__label-select");
 
       expect(createdAtIdx).toBeGreaterThan(-1);

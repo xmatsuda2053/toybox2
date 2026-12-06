@@ -37,6 +37,12 @@
   width: 100%;
 }
 
+.task-property__input[readonly] {
+  --wa-form-control-background-color: var(--wa-color-neutral-fill-quiet);
+  --wa-form-control-border-color: var(--wa-color-surface-border);
+  --wa-form-control-value-color: var(--wa-color-text-quiet);
+}
+
 .task-property__icon {
   font-size: var(--wa-font-size-s);
   color: var(--wa-color-text-quiet);
