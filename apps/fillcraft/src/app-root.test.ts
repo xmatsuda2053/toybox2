@@ -33,6 +33,9 @@ describe("AppRoot Component", () => {
     expect(htmlStr).toContain("<parameter-pane");
     expect(htmlStr).toContain("<template-pane");
     expect(htmlStr).toContain("<app-footer");
+    expect(htmlStr).toContain("<global-search-dialog");
+    expect(htmlStr).toContain("<shortcut-help-dialog");
+    expect(htmlStr).toContain("<transfer-dialog");
     expect(htmlStr).toContain('data-theme="light"');
     expect(htmlStr).toContain("wa-light");
   });
@@ -42,6 +45,7 @@ describe("AppRoot Component", () => {
     const htmlStr = flattenTemplate(root.render());
     expect(htmlStr).toContain("<app-menu");
     expect(htmlStr).toContain("pane-settings");
+    expect(htmlStr).toContain("<settings-view");
     expect(htmlStr).not.toContain("pane-category");
   });
 

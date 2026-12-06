@@ -16,7 +16,36 @@ import "./components/panes/category-pane";
 import "./components/panes/parameter-pane";
 import type { ParameterPane } from "./components/panes/parameter-pane";
 import "./components/panes/template-pane";
+import type { TemplatePane } from "./components/panes/template-pane";
+import "./components/settings/settings-view";
+import "./components/dialogs/global-search-dialog";
+import "./components/dialogs/shortcut-help-dialog";
+import "./components/dialogs/transfer-dialog";
+import {
+  resolveShortcutAction,
+  type FillCraftShortcutAction,
+} from "./utils/shortcut.utils";
 import styles from "./app-root.scss?inline";
+
+function isEditableEventTarget(event: KeyboardEvent): boolean {
+  const path = event.composedPath?.() ?? [];
+  for (const node of path) {
+    if (!(node instanceof HTMLElement)) continue;
+    const tag = node.tagName.toUpperCase();
+    if (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      tag === "WA-INPUT" ||
+      tag === "WA-TEXTAREA" ||
+      tag === "WA-SELECT" ||
+      node.isContentEditable
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
  * FillCraft アプリケーションのルートシェルコンポーネント（Header / 4ペイン / Footer）
@@ -38,6 +67,9 @@ export class AppRoot extends LitElement {
     super.connectedCallback();
     this.addEventListener("fillcraft-toast", this.handleToastEvent);
     this.addEventListener("fillcraft-focus-param", this.handleFocusParamEvent);
+    if (typeof window !== "undefined") {
+      window.addEventListener("keydown", this.handleGlobalKeyDown);
+    }
     void this.fillCraftController.loadAll();
   }
 
@@ -48,6 +80,58 @@ export class AppRoot extends LitElement {
       "fillcraft-focus-param",
       this.handleFocusParamEvent,
     );
+    if (typeof window !== "undefined") {
+      window.removeEventListener("keydown", this.handleGlobalKeyDown);
+    }
+  }
+
+  private readonly handleGlobalKeyDown = (e: KeyboardEvent): void => {
+    const action = resolveShortcutAction({
+      key: e.key,
+      ctrlKey: e.ctrlKey,
+      metaKey: e.metaKey,
+      altKey: e.altKey,
+      shiftKey: e.shiftKey,
+      isEditableTarget: isEditableEventTarget(e),
+    });
+    if (!action) return;
+    e.preventDefault();
+    void this.executeShortcutAction(action);
+  };
+
+  private async executeShortcutAction(
+    action: FillCraftShortcutAction,
+  ): Promise<void> {
+    switch (action) {
+      case "open-search":
+        this.layoutUiController.openSearchDialog();
+        return;
+      case "open-help":
+        this.layoutUiController.openShortcutHelp();
+        return;
+      case "close-overlay":
+        this.layoutUiController.closeSearchDialog();
+        this.layoutUiController.closeShortcutHelp();
+        this.layoutUiController.closeTransferDialog();
+        return;
+      case "create-template":
+        this.layoutUiController.openWorkspace();
+        await this.fillCraftController.createTemplate();
+        this.layoutUiController.setTemplateMode("edit");
+        return;
+      case "copy-output":
+        if (this.layoutUiController.state.templateMode === "create") {
+          const tplPane =
+            this.renderRoot?.querySelector<TemplatePane>("template-pane");
+          await tplPane?.handleCopyOutput?.();
+        }
+        return;
+      case "reset-params":
+        if (this.layoutUiController.state.templateMode === "create") {
+          this.fillCraftController.resetParamValues();
+        }
+        return;
+    }
   }
 
   private readonly handleFocusParamEvent = (e: Event): void => {
@@ -127,9 +211,7 @@ export class AppRoot extends LitElement {
   private renderSettingsView(): HTMLTemplateResult {
     return html`
       <section class="pane-settings" aria-label="設定画面">
-        <div class="pane-placeholder">
-          設定画面（タグ設定 / リストセット設定）
-        </div>
+        <settings-view></settings-view>
       </section>
     `;
   }
@@ -155,6 +237,9 @@ export class AppRoot extends LitElement {
         <div class="app-footer-bar">
           <app-footer data-theme="${resolvedTheme}"></app-footer>
         </div>
+        <global-search-dialog></global-search-dialog>
+        <shortcut-help-dialog></shortcut-help-dialog>
+        <transfer-dialog></transfer-dialog>
         <wa-toast id="app-toast"></wa-toast>
       </div>
     `;

@@ -4,10 +4,26 @@ import { TagRepository } from "../repositories/tag.repository";
 import { ListSetRepository } from "../repositories/list-set.repository";
 import { TemplateRepository } from "../repositories/template.repository";
 import { TemplateQuery } from "../db/queries/template.query";
-import type { TemplateRecord } from "../db/models/index";
-import type { ParameterDefinition } from "../types/domain/template.type";
+import type {
+  CreateListSetInput,
+  CreateTagInput,
+  TemplateRecord,
+} from "../db/models/index";
+import {
+  importFullBackup,
+  importSingleTemplate,
+} from "../services/transfer.service";
+import type {
+  ParameterDefinition,
+  TagColorVariant,
+} from "../types/domain/template.type";
 import type { FillCraftState } from "../types/view/ui.types";
 import { syncParametersWithContent } from "../utils/template-parser.utils";
+import {
+  buildFullExportPayload,
+  buildSingleTemplateExportPayload,
+  parseTransferImportJson,
+} from "../utils/transfer.utils";
 import {
   buildTemplateOutputSegments,
   countOutputMetrics,
@@ -259,6 +275,168 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
       ),
     };
     await this.loadAll();
+  }
+
+  /** タグを新規作成し、ID を返す */
+  public async createTag(input: {
+    name: string;
+    colorVariant: TagColorVariant;
+  }): Promise<number | undefined> {
+    const trimmed = input.name.trim();
+    if (!trimmed) return undefined;
+    const maxOrder = this._state.tags.reduce(
+      (max, tag) => Math.max(max, tag.order),
+      0,
+    );
+    const id = await this.tagRepo.add({
+      name: trimmed,
+      colorVariant: input.colorVariant,
+      order: maxOrder + 1,
+    });
+    await this.loadAll();
+    return id;
+  }
+
+  /** 指定 ID のタグを更新する */
+  public async updateTag(
+    id: number,
+    patch: Partial<CreateTagInput>,
+  ): Promise<void> {
+    const nextPatch: Partial<CreateTagInput> = { ...patch };
+    if (patch.name !== undefined) {
+      const trimmed = patch.name.trim();
+      if (!trimmed) return;
+      nextPatch.name = trimmed;
+    }
+    await this.tagRepo.update(id, nextPatch);
+    await this.loadAll();
+  }
+
+  /** 指定 ID のタグ表示順を上下（-1 / 1）へ移動する */
+  public async moveTag(id: number, direction: -1 | 1): Promise<void> {
+    const tags = this._state.tags;
+    const index = tags.findIndex((t) => t.id === id);
+    const targetIndex = index + direction;
+    if (index < 0 || targetIndex < 0 || targetIndex >= tags.length) return;
+    const current = tags[index];
+    const swap = tags[targetIndex];
+    if (!current?.id || !swap?.id) return;
+    await this.tagRepo.update(current.id, { order: swap.order });
+    await this.tagRepo.update(swap.id, { order: current.order });
+    await this.loadAll();
+  }
+
+  /** 指定 ID のタグを削除し、全テンプレートの tagIds から安全に切り離す */
+  public async deleteTag(id: number): Promise<void> {
+    await this.templateQuery.deleteTagAndDetachFromTemplates(id);
+    this._state = {
+      ...this._state,
+      selectedTagIds: this._state.selectedTagIds.filter((tid) => tid !== id),
+    };
+    await this.loadAll();
+  }
+
+  /** リストセットを新規作成し、ID を返す */
+  public async createListSet(input: {
+    name: string;
+    options: string[];
+  }): Promise<number | undefined> {
+    const trimmed = input.name.trim();
+    if (!trimmed) return undefined;
+    const id = await this.listSetRepo.add({
+      name: trimmed,
+      options: input.options.map((o) => o.trim()).filter(Boolean),
+    });
+    await this.loadAll();
+    return id;
+  }
+
+  /** 指定 ID のリストセットを更新する */
+  public async updateListSet(
+    id: number,
+    patch: Partial<CreateListSetInput>,
+  ): Promise<void> {
+    const nextPatch: Partial<CreateListSetInput> = { ...patch };
+    if (patch.name !== undefined) {
+      const trimmed = patch.name.trim();
+      if (!trimmed) return;
+      nextPatch.name = trimmed;
+    }
+    await this.listSetRepo.update(id, nextPatch);
+    await this.loadAll();
+  }
+
+  /** 指定 ID のリストセットを削除し、旧参照を安全にインライン展開する */
+  public async deleteListSet(id: number): Promise<void> {
+    await this.templateQuery.deleteListSetAndFallbackParameters(id);
+    await this.loadAll();
+  }
+
+  /** 全量エクスポート用 JSON 文字列を生成する */
+  public exportFullJson(): string {
+    const payload = buildFullExportPayload(
+      this._state.tags,
+      this._state.listSets,
+      this._state.templates,
+    );
+    return JSON.stringify(payload, null, 2);
+  }
+
+  /** 指定テンプレート 1 本単位エクスポート用 JSON 文字列を生成する */
+  public exportSingleTemplateJson(templateId: number): string | null {
+    const target = this._state.templates.find((t) => t.id === templateId);
+    if (!target) return null;
+    const payload = buildSingleTemplateExportPayload(
+      target,
+      this._state.listSets,
+    );
+    return JSON.stringify(payload, null, 2);
+  }
+
+  /** JSON 文字列を検証・インポートし、状態を最新化する */
+  public async importJsonData(
+    jsonText: string,
+    expectedMode?: "full" | "single",
+  ): Promise<{
+    kind: "full" | "single";
+    importedCount: number;
+    newTemplateId?: number;
+  }> {
+    const parsed = parseTransferImportJson(jsonText);
+    if (expectedMode === "full" && parsed.kind !== "fillcraft-full") {
+      throw new Error("全量インポート用の JSON ファイルを選択してください");
+    }
+    if (expectedMode === "single" && parsed.kind !== "fillcraft-template") {
+      throw new Error("1本単位インポート用の JSON ファイルを選択してください");
+    }
+
+    if (parsed.kind === "fillcraft-full") {
+      await importFullBackup(this.templateQuery.database, parsed);
+      this._state = {
+        ...this._state,
+        selectedTagIds: [],
+        uncategorizedOnly: false,
+        searchKeyword: "",
+        selectedTemplateId: null,
+      };
+      await this.loadAll();
+      return { kind: "full", importedCount: parsed.templates.length };
+    }
+
+    const newId = await importSingleTemplate(
+      this.templateQuery.database,
+      parsed,
+    );
+    this._state = {
+      ...this._state,
+      selectedTagIds: [],
+      uncategorizedOnly: false,
+      searchKeyword: "",
+      selectedTemplateId: newId,
+    };
+    await this.loadAll();
+    this.selectTemplate(newId);
+    return { kind: "single", importedCount: 1, newTemplateId: newId };
   }
 
   private mergeParamValues(

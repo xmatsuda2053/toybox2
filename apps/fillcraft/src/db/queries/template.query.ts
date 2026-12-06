@@ -66,6 +66,11 @@ function fallbackParameterListSet(
 export class TemplateQuery {
   constructor(private readonly db: FillCraftDatabase) {}
 
+  /** クエリが接続している Dexie データベースインスタンスを取得する */
+  public get database(): FillCraftDatabase {
+    return this.db;
+  }
+
   /** タグ絞り込み・未分類・キーワード検索条件に一致するテンプレートを更新日時降順で取得する */
   public async findByFilter(
     filter: TemplateFilterOptions = {},

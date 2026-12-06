@@ -1,0 +1,32 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+.transfer-dialog {
+  @include dialog-common;
+  @include dialog-dark-theme;
+}
+
+.transfer-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s, 12px);
+}
+
+.transfer-dialog__file-input {
+  width: 100%;
+  padding: 8px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  color: var(--wa-color-text-normal);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.transfer-dialog__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--wa-color-text-quiet);
+}

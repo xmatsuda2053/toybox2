@@ -1,0 +1,221 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+:host {
+  @include pane-host-layout;
+  width: 100%;
+  background-color: var(--wa-color-surface-default);
+}
+
+.settings-view {
+  @include view-column-stack;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-view__header {
+  @include pane-header;
+}
+
+.settings-view__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.settings-view__header-icon {
+  @include pane-header-icon;
+}
+
+.settings-view__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--wa-space-s, 12px) var(--wa-space-m, 16px);
+}
+
+.settings-view__tabs {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+
+  &::part(tab-group),
+  &::part(base) {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  &::part(body) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+}
+
+.settings-view__tab-panel {
+  display: none;
+
+  &[active] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    --padding: 0;
+    padding: 0 0 0 var(--wa-space-m, 16px);
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
+
+  &[active]::part(base) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.settings-view__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s, 12px);
+}
+
+.settings-view__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s, 12px);
+  padding: var(--wa-space-m, 16px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 8px;
+  background-color: var(--fillcraft-surface-elevated);
+  @include theme-transition;
+}
+
+.settings-view__card--create {
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-left: 4px var(--wa-border-style)
+    var(--fillcraft-highlight-active-border);
+  background-color: var(--fillcraft-surface-subtle);
+}
+
+.settings-view__card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.settings-view__card-title--create {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 6px);
+  color: var(--fillcraft-highlight-active-color);
+}
+
+.settings-view__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs, 8px);
+  flex-wrap: wrap;
+}
+
+.settings-view__grow {
+  flex: 1;
+  min-width: 160px;
+}
+
+.settings-view__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.settings-view__item {
+  @include flex-between;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-xs, 8px) var(--wa-space-s, 12px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  flex-wrap: wrap;
+  @include theme-transition;
+}
+
+.settings-view__listset-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-s, 12px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  @include theme-transition;
+}
+
+.settings-view__listset-header {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs, 8px);
+  padding-bottom: var(--wa-space-xs, 8px);
+  border-bottom: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  @include theme-transition;
+}
+
+.settings-view__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.settings-view__option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-view__option-row {
+  @include flex-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-elevated);
+  font-size: 13px;
+  @include theme-transition;
+}
+
+.settings-view__empty {
+  padding: var(--wa-space-m, 16px);
+  text-align: center;
+  color: var(--wa-color-text-quiet);
+  font-size: 13px;
+}
+
+.settings-view__dialog {
+  @include dialog-common;
+  @include dialog-dark-theme;
+}
+
+@include fillcraft-tag-styles;
