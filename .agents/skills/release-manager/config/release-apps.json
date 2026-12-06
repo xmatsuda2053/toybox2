@@ -6,6 +6,37 @@
   },
   "apps": [
     {
+      "id": "fillcraft",
+      "displayName": "FillCraft",
+      "workspaceDir": "apps/fillcraft",
+      "appType": "standalone-singlefile-web-app",
+      "tagPrefix": "fillcraft",
+      "versionFiles": [
+        {
+          "path": "apps/fillcraft/package.json",
+          "type": "json"
+        }
+      ],
+      "buildCommand": "npm run build:fillcraft",
+      "testCommand": "npx vitest run apps/fillcraft",
+      "artifactSource": "apps/fillcraft/dist/index.html",
+      "artifactNameTemplate": "fillcraft-v{{version}}.html",
+      "changelogPath": "apps/fillcraft/CHANGELOG.md",
+      "wikiPage": "FillCraft",
+      "watchPaths": [
+        "apps/fillcraft",
+        "packages/components",
+        "packages/icons",
+        "packages/utils"
+      ],
+      "summary": "パラメータ差し込みによる対話的な定型文作成・出力ツール（単一 HTML ファイル）",
+      "installSteps": [
+        "下記のダウンロードリンクから `fillcraft-v<version>.html` を任意のローカルフォルダへ保存します。",
+        "保存した HTML ファイルを Chrome / Edge 等のブラウザで直接開きます（外部サーバーやネットワーク接続は不要です）。",
+        "テンプレート・タグ・リストセットのデータはブラウザのローカル IndexedDB に自動保存されます。JSON エクスポート機能による定期バックアップをおすすめします。"
+      ]
+    },
+    {
       "id": "stepnote",
       "displayName": "Step-Note",
       "workspaceDir": "apps/stepnote",

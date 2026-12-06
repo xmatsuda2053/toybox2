@@ -13,5 +13,6 @@
 - **設定画面・全体検索・ショートカットヘルプ・JSON 移行** ([#671](https://github.com/xmatsuda2053/toybox2/issues/671))
   - 縦向きタブ構成の設定画面にて、タグ設定（10色カラーバリアント・並び替え）およびリストセット設定（作成・選択肢管理）を提供しました。
   - `Ctrl+K` / `Cmd+K` による全体検索ダイアログ、`?` キーによるショートカットヘルプダイアログ、および JSON 全量／1本単位エクスポート・インポート機能を実装しました。
-- **UI 洗練・品質仕上げ** ([#673](https://github.com/xmatsuda2053/toybox2/issues/673), [#675](https://github.com/xmatsuda2053/toybox2/issues/675))
+- **UI 洗練・品質仕上げ** ([#673](https://github.com/xmatsuda2053/toybox2/issues/673), [#675](https://github.com/xmatsuda2053/toybox2/issues/675), [#677](https://github.com/xmatsuda2053/toybox2/issues/677))
   - 一覧アイテム境界線・選択状態強調、削除ボタン hover の danger 表示統一、ライト／ダーク両テーマ対応フォーム背景色、コンテキスト購読 Mixin・SCSS 共通 Mixin による重複排除、および SVG ファビコン設定を行いました。
+  - 定型文プレビュー内のハイライトトークン横幅伸び修正およびヘッダーアイコン色の統一を行いました。
