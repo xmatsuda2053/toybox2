@@ -24,6 +24,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様11: 配布用 ZIP 生成スクリプトおよび huboffice-extension.zip（直下に manifest.json）が整備されていること
  * - 仕様12: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
  * - 仕様13: .huboffice-shell__body に scrollbar-gutter: stable が指定されておらず、scrollbar-width: thin により右側余白が最小限に保たれていること
+ * - 仕様14: HubOffice のブランドカラーが暖色（オレンジ系）に設定され、ライト/ダーク両モードで視認性を保つトークン定義が適用されていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -345,6 +346,31 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(appScss).not.toMatch(/scrollbar-gutter\s*:\s*stable/i);
     expect(appScss).toMatch(
       /\.huboffice-shell__body\s*\{[^}]*scrollbar-width:\s*thin\b/s,
+    );
+  });
+
+  it("ブランドカラーが暖色（オレンジ系）でライト/ダーク両モードに定義され、旧インディゴ指定が残っていないこと", () => {
+    const extRoot = resolve(srcRoot, "..");
+    const htmlSource = readFileSync(
+      resolve(extRoot, "sidepanel.html"),
+      "utf-8",
+    );
+    expect(htmlSource).toContain('class="wa-brand-orange"');
+    expect(htmlSource).not.toContain("wa-brand-indigo");
+
+    const themeCss = readFileSync(
+      resolve(srcRoot, "styles/theme.css"),
+      "utf-8",
+    );
+    expect(themeCss).not.toContain("indigo");
+    expect(themeCss).toMatch(
+      /--wa-color-brand-fill-loud:\s*var\(--wa-color-orange-50\)/,
+    );
+    expect(themeCss).toMatch(
+      /\.wa-dark[\s\S]*--wa-color-brand-on-quiet:\s*var\(--wa-color-orange-70\)/,
+    );
+    expect(themeCss).toMatch(
+      /\.wa-dark[\s\S]*--wa-color-brand-border-loud:\s*var\(--wa-color-orange-60\)/,
     );
   });
 });

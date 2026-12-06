@@ -1,9 +1,23 @@
-/* HubOffice ブランドカラー（インディゴ系）テーマ上書き */
+/* HubOffice ブランドカラー（オレンジ系・ライト/ダーク両モード視認性保証）テーマ上書き */
 :where(:root),
-.wa-light,
+.wa-light {
+  --wa-color-brand-fill-loud: var(--wa-color-orange-50);
+  --wa-color-brand-border-loud: var(--wa-color-orange-50);
+  --wa-color-brand-border-normal: var(--wa-color-orange-70);
+}
+
+.wa-dark,
+.wa-invert {
+  --wa-color-brand-fill-loud: var(--wa-color-orange-50);
+  --wa-color-brand-border-loud: var(--wa-color-orange-60);
+  --wa-color-brand-border-normal: var(--wa-color-orange-50);
+  --wa-color-brand-on-quiet: var(--wa-color-orange-70);
+}
+
 .wa-dark .wa-invert {
-  --wa-color-brand-fill-loud: var(--wa-color-indigo-50);
-  --wa-color-brand-border-loud: var(--wa-color-indigo-50);
+  --wa-color-brand-fill-loud: var(--wa-color-orange-50);
+  --wa-color-brand-border-loud: var(--wa-color-orange-50);
+  --wa-color-brand-border-normal: var(--wa-color-orange-70);
 }
 
 /* QR コード読み取りコントラスト保証用（ライト／ダーク共通・反転禁止） */
