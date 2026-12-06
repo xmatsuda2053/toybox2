@@ -3731,7 +3731,7 @@ import{n as e,o as t,r as n,t as r}from"./pending-tool-storage.js";var i=Object.
                 ${this.renderAppInfoSection()}
               `}
       </div>
-    `}};L([A({type:String,attribute:`theme-mode`})],Os.prototype,`themeMode`,void 0),L([A({type:String,attribute:`app-name`})],Os.prototype,`appName`,void 0),L([A({type:String,attribute:`app-version`})],Os.prototype,`appVersion`,void 0),L([A({type:String,attribute:`shortcut-key`})],Os.prototype,`shortcutKey`,void 0),L([A({type:String,attribute:`shortcut-mode`})],Os.prototype,`shortcutMode`,void 0),Os=L([lt(`extension-settings-view`)],Os);var ks=`1.0.3`;function As(e){let t=e.appVersion??ks;return D`
+    `}};L([A({type:String,attribute:`theme-mode`})],Os.prototype,`themeMode`,void 0),L([A({type:String,attribute:`app-name`})],Os.prototype,`appName`,void 0),L([A({type:String,attribute:`app-version`})],Os.prototype,`appVersion`,void 0),L([A({type:String,attribute:`shortcut-key`})],Os.prototype,`shortcutKey`,void 0),L([A({type:String,attribute:`shortcut-mode`})],Os.prototype,`shortcutMode`,void 0),Os=L([lt(`extension-settings-view`)],Os);var ks=`1.1.0`;function As(e){let t=e.appVersion??ks;return D`
     <extension-settings-view
       theme-mode=${e.themeMode}
       app-name="HubOffice"
