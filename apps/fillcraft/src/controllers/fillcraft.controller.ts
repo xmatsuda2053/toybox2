@@ -5,7 +5,9 @@ import { ListSetRepository } from "../repositories/list-set.repository";
 import { TemplateRepository } from "../repositories/template.repository";
 import { TemplateQuery } from "../db/queries/template.query";
 import type { TemplateRecord } from "../db/models/index";
+import type { ParameterDefinition } from "../types/domain/template.type";
 import type { FillCraftState } from "../types/view/ui.types";
+import { syncParametersWithContent } from "../utils/template-parser.utils";
 import {
   buildTemplateOutputSegments,
   countOutputMetrics,
@@ -36,6 +38,26 @@ const INITIAL_FILLCRAFT_STATE: FillCraftState = {
   outputPlainText: "",
   outputMetrics: { charCount: 0, lineCount: 0 },
 };
+
+function hasParameterDefaultChanged(
+  prev: ParameterDefinition | undefined,
+  next: ParameterDefinition,
+): boolean {
+  if (!prev || prev.type !== next.type) return true;
+  if (
+    (next.type === "date" || next.type === "datetime") &&
+    (prev.type === "date" || prev.type === "datetime")
+  ) {
+    return prev.dateDefaultMode !== next.dateDefaultMode;
+  }
+  if (
+    (next.type === "text" || next.type === "radio" || next.type === "select") &&
+    (prev.type === "text" || prev.type === "radio" || prev.type === "select")
+  ) {
+    return prev.defaultValue !== next.defaultValue;
+  }
+  return false;
+}
 
 /**
  * テンプレート・タグ・リストセットおよびパラメータ入力・出力計算を管理する Reactive Controller
@@ -174,6 +196,86 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
   public async setSearchKeyword(keyword: string): Promise<void> {
     this._state = { ...this._state, searchKeyword: keyword };
     await this.refreshFilteredTemplates();
+  }
+
+  /** 新規テンプレートを作成し、選択状態にする */
+  public async createTemplate(): Promise<number | undefined> {
+    const newId = await this.templateRepo.add({
+      title: "無題の定型文",
+      content: "",
+      tagIds: [],
+      parameters: [],
+    });
+    this._state = {
+      ...this._state,
+      selectedTagIds: [],
+      uncategorizedOnly: false,
+      searchKeyword: "",
+      selectedTemplateId: newId,
+    };
+    await this.loadAll();
+    return newId;
+  }
+
+  /** 指定 ID のテンプレートを削除する */
+  public async deleteTemplate(templateId: number): Promise<void> {
+    await this.templateRepo.delete(templateId);
+    if (this._state.selectedTemplateId === templateId) {
+      this._state = { ...this._state, selectedTemplateId: null };
+    }
+    await this.loadAll();
+  }
+
+  /** 現在選択中テンプレートのタイトル・タグ・本文・パラメータ定義を更新保存する */
+  public async updateTemplateDraft(patch: {
+    title?: string;
+    content?: string;
+    tagIds?: number[];
+    parameters?: ParameterDefinition[];
+  }): Promise<void> {
+    const current = this.selectedTemplate;
+    if (!current || current.id === undefined) return;
+
+    const nextContent = patch.content ?? current.content;
+    const baseParams = patch.parameters ?? current.parameters;
+    const nextParameters =
+      patch.content !== undefined
+        ? syncParametersWithContent(nextContent, baseParams)
+        : baseParams;
+
+    await this.templateRepo.update(current.id, {
+      title: patch.title ?? current.title,
+      content: nextContent,
+      tagIds: patch.tagIds ?? current.tagIds,
+      parameters: nextParameters,
+    });
+
+    this._state = {
+      ...this._state,
+      paramValues: this.mergeParamValues(
+        current.parameters,
+        nextParameters,
+        this._state.paramValues,
+      ),
+    };
+    await this.loadAll();
+  }
+
+  private mergeParamValues(
+    prevParameters: readonly ParameterDefinition[],
+    nextParameters: readonly ParameterDefinition[],
+    currentValues: Readonly<Record<string, string>>,
+  ): Record<string, string> {
+    const prevMap = new Map(prevParameters.map((p) => [p.name, p]));
+    const defaults = getInitialParameterValues(nextParameters);
+    const merged: Record<string, string> = {};
+    for (const param of nextParameters) {
+      const prev = prevMap.get(param.name);
+      merged[param.name] = hasParameterDefaultChanged(prev, param)
+        ? (defaults[param.name] ?? "")
+        : (currentValues[param.name] ?? defaults[param.name] ?? "");
+    }
+    return merged;
   }
 
   private async refreshFilteredTemplates(): Promise<void> {

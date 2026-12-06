@@ -1,0 +1,173 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+:host {
+  @include pane-host-layout;
+  width: 100%;
+  background-color: var(--wa-color-surface-default);
+}
+
+.parameter-pane {
+  @include view-column-stack;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.parameter-pane__header {
+  @include pane-header;
+}
+
+.parameter-pane__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.parameter-pane__header-icon {
+  @include pane-header-icon;
+}
+
+.parameter-pane__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--wa-space-m, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m, 16px);
+  @include custom-scrollbar;
+}
+
+.parameter-pane__field,
+.parameter-pane__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s, 12px);
+}
+
+.parameter-pane__card {
+  padding: var(--wa-space-m, 14px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 8px;
+  background-color: var(--fillcraft-surface-elevated);
+  @include theme-transition;
+}
+
+.parameter-pane__card-header {
+  @include flex-between;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__param-name {
+  font-size: var(--wa-font-size-m, 16px);
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+}
+
+.parameter-pane__label {
+  font-size: var(--wa-font-size-s, 14px);
+  font-weight: var(--wa-form-control-label-font-weight, 600);
+  line-height: var(--wa-form-control-label-line-height, 1.4);
+  color: var(--wa-form-control-label-color, var(--wa-color-text-normal));
+}
+
+.parameter-pane__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-s, 12px);
+  flex-wrap: wrap;
+}
+
+.parameter-pane__options-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  margin-top: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__add-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.parameter-pane__switches {
+  padding-block: var(--wa-space-2xs, 4px);
+}
+
+.parameter-pane__default-input {
+  margin-top: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__dialog {
+  @include dialog-common;
+  @include dialog-dark-theme;
+}
+
+.parameter-pane__dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__dialog-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-2xs, 4px);
+  padding: var(--wa-space-xs, 8px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+}
+
+.parameter-pane__dialog-options {
+  font-size: 12px;
+  color: var(--wa-color-text-quiet);
+  padding-inline-start: 24px;
+}
+
+.parameter-pane__dialog-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--wa-color-text-quiet);
+}
+
+.parameter-pane__options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.parameter-pane__option-item {
+  @include flex-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  font-size: 12px;
+}
+
+.parameter-pane__option-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.parameter-pane__empty {
+  padding: var(--wa-space-m, 16px);
+  color: var(--wa-color-text-quiet);
+  font-size: 13px;
+  text-align: center;
+}

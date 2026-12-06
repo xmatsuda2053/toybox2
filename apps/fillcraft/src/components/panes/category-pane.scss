@@ -1,0 +1,126 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+:host {
+  @include pane-host-layout;
+  width: 100%;
+  background-color: var(--wa-color-surface-default);
+}
+
+.category-pane {
+  @include view-column-stack;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.category-pane__header {
+  @include pane-header;
+}
+
+.category-pane__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.category-pane__header-icon {
+  @include pane-header-icon;
+}
+
+.category-pane__filters {
+  padding: var(--wa-space-xs, 8px) var(--wa-space-s, 12px);
+  border-bottom: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  flex-shrink: 0;
+  @include theme-transition;
+}
+
+.category-pane__filter-select {
+  width: 100%;
+}
+
+.category-pane__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--wa-space-xs, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  @include custom-scrollbar;
+}
+
+.category-pane__item {
+  @include flex-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border: var(--wa-border-width-s) var(--wa-border-style) transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  @include theme-transition;
+
+  &:hover {
+    background-color: var(--wa-color-neutral-fill-quiet);
+  }
+}
+
+.category-pane__item--active {
+  background-color: var(--wa-color-neutral-fill-normal);
+  border-color: var(--wa-color-surface-border);
+}
+
+.category-pane__item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.category-pane__item-title {
+  @include text-ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--wa-color-text-normal);
+}
+
+.category-pane__item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.category-pane__item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+.category-pane__action-btn {
+  --wa-form-control-height: 26px;
+  --wa-form-control-padding-inline: 4px;
+  opacity: 0.7;
+  flex-shrink: 0;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.category-pane__empty {
+  padding: var(--wa-space-m, 16px);
+  text-align: center;
+  color: var(--wa-color-text-quiet);
+  font-size: 12px;
+}
+
+.category-pane__dialog {
+  @include dialog-common;
+  @include dialog-dark-theme;
+}
+
+@include fillcraft-tag-styles;

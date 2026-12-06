@@ -29,9 +29,9 @@ describe("AppRoot Component", () => {
     expect(htmlStr).toContain("header-search-trigger");
     expect(htmlStr).toContain("<theme-switcher");
     expect(htmlStr).toContain("<app-menu");
-    expect(htmlStr).toContain("pane-category");
-    expect(htmlStr).toContain("pane-parameter");
-    expect(htmlStr).toContain("pane-template");
+    expect(htmlStr).toContain("<category-pane");
+    expect(htmlStr).toContain("<parameter-pane");
+    expect(htmlStr).toContain("<template-pane");
     expect(htmlStr).toContain("<app-footer");
     expect(htmlStr).toContain('data-theme="light"');
     expect(htmlStr).toContain("wa-light");

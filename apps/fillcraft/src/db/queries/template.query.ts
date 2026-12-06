@@ -43,17 +43,18 @@ function fallbackParameterListSet(
 ): { param: ParameterDefinition; changed: boolean } {
   if (
     (param.type !== "radio" && param.type !== "select") ||
-    param.optionSource !== "listSet" ||
     param.listSetId !== listSetId
   ) {
     return { param, changed: false };
   }
+  const merged = Array.from(
+    new Set([...fallbackOptions, ...param.inlineOptions]),
+  );
   return {
     param: {
       ...param,
-      optionSource: "inline",
       listSetId: undefined,
-      inlineOptions: [...fallbackOptions],
+      inlineOptions: merged,
     },
     changed: true,
   };

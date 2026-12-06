@@ -77,7 +77,6 @@ describe("template-render.utils", () => {
         {
           name: "区分",
           type: "select",
-          optionSource: "inline",
           inlineOptions: ["報告", "相談"],
           defaultValue: "報告",
         },

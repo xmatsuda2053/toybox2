@@ -102,6 +102,8 @@
 
 .app-menu-pane {
   width: var(--fillcraft-pane-menu-width);
+  height: 100%;
+  min-height: 0;
   flex-shrink: 0;
   overflow: hidden;
   @include pane-border-right;
@@ -109,9 +111,10 @@
 
 .pane-category {
   width: var(--fillcraft-pane-category-width);
+  height: 100%;
+  min-height: 0;
   flex-shrink: 0;
-  overflow-y: auto;
-  @include custom-scrollbar;
+  overflow: hidden;
   @include pane-border-right;
   @include theme-transition;
 }
@@ -119,8 +122,9 @@
 .pane-parameter {
   flex: 1 1 0%;
   min-width: 0;
-  overflow-y: auto;
-  @include custom-scrollbar;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   @include pane-border-right;
   @include theme-transition;
 }
@@ -128,8 +132,9 @@
 .pane-template {
   flex: 1 1 0%;
   min-width: 0;
-  overflow-y: auto;
-  @include custom-scrollbar;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   @include theme-transition;
 }
 

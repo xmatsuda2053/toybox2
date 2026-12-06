@@ -119,9 +119,8 @@ describe("TemplateQuery", () => {
         {
           name: "優先度",
           type: "radio",
-          optionSource: "listSet",
           listSetId,
-          inlineOptions: [],
+          inlineOptions: ["最優先"],
           defaultValue: "中",
         },
       ],
@@ -136,9 +135,8 @@ describe("TemplateQuery", () => {
     expect(updated?.parameters[0]).toEqual({
       name: "優先度",
       type: "radio",
-      optionSource: "inline",
       listSetId: undefined,
-      inlineOptions: ["高", "中", "低"],
+      inlineOptions: ["高", "中", "低", "最優先"],
       defaultValue: "中",
     });
   });

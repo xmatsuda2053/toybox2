@@ -45,6 +45,23 @@
   @include theme-transition;
 }
 
+@mixin pane-header {
+  @include flex-between;
+  height: var(--fillcraft-header-height);
+  gap: var(--wa-space-xs, 8px);
+  padding-inline: var(--wa-space-m, 16px);
+  border-bottom: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  flex-shrink: 0;
+  user-select: none;
+  @include theme-transition;
+}
+
+@mixin pane-header-icon {
+  display: inline-block;
+  font-size: var(--wa-font-size-l, 18px);
+}
+
 @mixin custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
@@ -91,8 +108,8 @@
 }
 
 @mixin dialog-dark-theme {
-  :host-context(.wa-dark),
-  :host-context([data-theme="dark"]) {
+  :host-context(.wa-dark) &,
+  :host-context([data-theme="dark"]) & {
     &::part(dialog) {
       background-color: var(--fillcraft-dialog-bg);
       border-color: var(--fillcraft-dialog-border);

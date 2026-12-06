@@ -17,6 +17,10 @@ import { FillCraftController } from "./fillcraft.controller";
  *    - resetParamValues で定義済み初期値へ戻すこと
  * 3. タグフィルタ・キーワード検索:
  *    - setTagFilter / setSearchKeyword で filteredTemplates を更新すること
+ * 4. テンプレート作成・更新（パラメータ自動同期）・削除:
+ *    - createTemplate で新規テンプレートを作成し選択状態にすること
+ *    - updateTemplateDraft で本文を更新すると {{パラメータ}} に応じて parameters が自動同期・永続化されること
+ *    - deleteTemplate でテンプレートを削除し一覧と選択状態を更新すること
  */
 
 function createMockHost() {
@@ -82,7 +86,6 @@ describe("FillCraftController", () => {
         {
           name: "敬称",
           type: "select",
-          optionSource: "listSet",
           listSetId,
           inlineOptions: [],
           defaultValue: "様",
@@ -184,5 +187,86 @@ describe("FillCraftController", () => {
     expect(controller.state.filteredTemplates.map((t) => t.title)).toEqual([
       "障害一報",
     ]);
+  });
+
+  it("createTemplate / updateTemplateDraft（パラメータ同期）/ deleteTemplate が永続化されること", async () => {
+    await controller.loadAll();
+
+    const newId = await controller.createTemplate();
+    expect(newId).toBeDefined();
+    expect(controller.state.selectedTemplateId).toBe(newId);
+    expect(controller.selectedTemplate?.title).toBe("無題の定型文");
+
+    await controller.updateTemplateDraft({
+      title: "面談案内",
+      content: "{{相手}}様、{{面談日}}にお願いします。",
+      tagIds: [1, 2],
+    });
+
+    expect(controller.selectedTemplate?.title).toBe("面談案内");
+    expect(controller.selectedTemplate?.tagIds).toEqual([1, 2]);
+    expect(controller.selectedTemplate?.parameters.map((p) => p.name)).toEqual([
+      "相手",
+      "面談日",
+    ]);
+
+    if (newId !== undefined) {
+      await controller.deleteTemplate(newId);
+    }
+    expect(controller.state.templates).toHaveLength(0);
+    expect(controller.state.selectedTemplateId).toBeNull();
+  });
+
+  it("date / datetime（当日設定）の読み込みおよび属性変更時に初期値と定型文出力が即座に反映されること", async () => {
+    await templateRepo.add({
+      title: "日時テスト",
+      content: "日付:{{日付}} 日時:{{日時}}",
+      tagIds: [],
+      parameters: [
+        { name: "日付", type: "date", dateDefaultMode: "today" },
+        { name: "日時", type: "datetime", dateDefaultMode: "today" },
+      ],
+    });
+
+    await controller.loadAll();
+    expect(controller.state.paramValues["日付"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(controller.state.paramValues["日時"]).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
+    );
+    expect(controller.state.outputPlainText).toMatch(
+      /^日付:\d{4}\/\d{2}\/\d{2} \(.\) 日時:\d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
+    );
+
+    const createdId = await controller.createTemplate();
+    expect(createdId).toBeDefined();
+    await controller.updateTemplateDraft({
+      content: "{{日付}} / {{日時}}",
+    });
+    expect(controller.state.paramValues).toEqual({ 日付: "", 日時: "" });
+
+    await controller.updateTemplateDraft({
+      parameters: [
+        { name: "日付", type: "date", dateDefaultMode: "today" },
+        { name: "日時", type: "datetime", dateDefaultMode: "today" },
+      ],
+    });
+    expect(controller.state.paramValues["日付"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(controller.state.paramValues["日時"]).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
+    );
+    expect(controller.state.outputPlainText).toMatch(
+      /^\d{4}\/\d{2}\/\d{2} \(.\) \/ \d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
+    );
+
+    await controller.updateTemplateDraft({
+      parameters: [
+        { name: "日付", type: "date", dateDefaultMode: "empty" },
+        { name: "日時", type: "datetime", dateDefaultMode: "today" },
+      ],
+    });
+    expect(controller.state.paramValues["日付"]).toBe("");
+    expect(controller.state.outputPlainText).toMatch(
+      /^\{\{日付\}\} \/ \d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
+    );
   });
 });

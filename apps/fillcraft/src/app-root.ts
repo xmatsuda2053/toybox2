@@ -12,6 +12,10 @@ import { FillCraftController } from "./controllers/fillcraft.controller";
 import "./components/theme-switcher/theme-switcher";
 import "./components/menu/app-menu";
 import "./components/footer/app-footer";
+import "./components/panes/category-pane";
+import "./components/panes/parameter-pane";
+import type { ParameterPane } from "./components/panes/parameter-pane";
+import "./components/panes/template-pane";
 import styles from "./app-root.scss?inline";
 
 /**
@@ -32,8 +36,46 @@ export class AppRoot extends LitElement {
 
   public override connectedCallback(): void {
     super.connectedCallback();
+    this.addEventListener("fillcraft-toast", this.handleToastEvent);
+    this.addEventListener("fillcraft-focus-param", this.handleFocusParamEvent);
     void this.fillCraftController.loadAll();
   }
+
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.removeEventListener("fillcraft-toast", this.handleToastEvent);
+    this.removeEventListener(
+      "fillcraft-focus-param",
+      this.handleFocusParamEvent,
+    );
+  }
+
+  private readonly handleFocusParamEvent = (e: Event): void => {
+    const paramName = (e as CustomEvent<{ paramName?: string }>).detail
+      ?.paramName;
+    if (!paramName) return;
+    const paramPane =
+      this.renderRoot?.querySelector<ParameterPane>("parameter-pane");
+    paramPane?.focusParameter?.(paramName);
+  };
+
+  private readonly handleToastEvent = (e: Event): void => {
+    const detail = (e as CustomEvent<{ message?: string; variant?: string }>)
+      .detail;
+    if (!detail?.message) return;
+    const toast = this.renderRoot?.querySelector<
+      HTMLElement & {
+        create: (
+          msg: string,
+          opts?: { variant?: string; duration?: number },
+        ) => void;
+      }
+    >("wa-toast");
+    toast?.create?.(detail.message, {
+      variant: detail.variant ?? "neutral",
+      duration: 3000,
+    });
+  };
 
   private handleOpenSearch = (): void => {
     this.layoutUiController.openSearchDialog();
@@ -69,19 +111,15 @@ export class AppRoot extends LitElement {
   }
 
   private renderWorkspacePanes(): HTMLTemplateResult {
-    const modeLabel =
-      this.layoutUiController.state.templateMode === "create"
-        ? "作成モード"
-        : "編集モード";
     return html`
       <section class="pane-category" aria-label="カテゴリ・テンプレート一覧">
-        <div class="pane-placeholder">カテゴリ・一覧ペイン（構築予定）</div>
+        <category-pane></category-pane>
       </section>
       <section class="pane-parameter" aria-label="パラメータ入力・属性設定">
-        <div class="pane-placeholder">パラメータペイン（${modeLabel}）</div>
+        <parameter-pane></parameter-pane>
       </section>
       <section class="pane-template" aria-label="定型文出力・編集">
-        <div class="pane-placeholder">定型文ペイン（${modeLabel}）</div>
+        <template-pane></template-pane>
       </section>
     `;
   }
@@ -117,6 +155,7 @@ export class AppRoot extends LitElement {
         <div class="app-footer-bar">
           <app-footer data-theme="${resolvedTheme}"></app-footer>
         </div>
+        <wa-toast id="app-toast"></wa-toast>
       </div>
     `;
   }
