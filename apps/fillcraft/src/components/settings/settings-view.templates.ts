@@ -97,6 +97,7 @@ function renderTagRowActions(
         <wa-icon name="angle-down-solid-full"></wa-icon>
       </wa-button>
       <wa-button
+        class="settings-view__delete-btn"
         size="s"
         appearance="plain"
         aria-label="タグを削除"
@@ -233,6 +234,7 @@ function renderListSetOptionRow(
           <wa-icon name="angle-down-solid-full"></wa-icon>
         </wa-button>
         <wa-button
+          class="settings-view__delete-btn"
           size="s"
           appearance="plain"
           aria-label="項目を削除"
@@ -302,6 +304,7 @@ function renderListSetCard(
           @change=${(e: Event) => cb.onUpdateListSetName(id, readValue(e))}
         ></wa-input>
         <wa-button
+          class="settings-view__delete-btn"
           size="s"
           appearance="plain"
           aria-label="リストセットを削除"

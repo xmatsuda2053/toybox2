@@ -106,6 +106,7 @@ describe("SettingsView Component", () => {
     expect(htmlStr).toContain("リストセット設定");
     expect(htmlStr).toContain("settings-view__card--create");
     expect(htmlStr).toContain("登録済みタグ一覧");
+    expect(htmlStr).toContain("settings-view__delete-btn");
     expect(htmlStr).toContain("重要");
     expect(htmlStr).toContain("fillcraft-tag--danger");
   });
@@ -117,6 +118,7 @@ describe("SettingsView Component", () => {
     expect(htmlStr).toContain("settings-view__listset-item");
     expect(htmlStr).not.toContain("settings-view__option-add");
     expect(htmlStr).toContain("登録済みリストセット一覧");
+    expect(htmlStr).toContain("settings-view__delete-btn");
     expect(htmlStr).toContain("優先度");
     expect(htmlStr).toContain("高");
     expect(htmlStr).toContain("リストセットを追加");

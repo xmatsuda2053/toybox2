@@ -165,6 +165,10 @@
   gap: 2px;
 }
 
+.parameter-pane__delete-btn {
+  @include danger-hover-button;
+}
+
 .parameter-pane__empty {
   padding: var(--wa-space-m, 16px);
   color: var(--wa-color-text-quiet);

@@ -230,6 +230,7 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain("高 / 中 / 低");
     expect(htmlStr).toContain("inline-opt-input-優先度");
     expect(htmlStr).toContain("parameter-pane__options-list");
+    expect(htmlStr).toContain("parameter-pane__delete-btn");
     expect(htmlStr).toContain("初期選択値");
     expect(htmlStr).not.toContain("選択肢の定義方法");
     expect(htmlStr).toContain("当日");

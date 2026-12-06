@@ -243,6 +243,7 @@ function renderInlineOptionRow(
           <wa-icon name="angle-down-solid-full"></wa-icon>
         </wa-button>
         <wa-button
+          class="parameter-pane__delete-btn"
           size="s"
           appearance="plain"
           aria-label="削除"
