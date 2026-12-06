@@ -188,6 +188,10 @@
   flex-shrink: 0;
 }
 
+.settings-view__delete-btn {
+  @include danger-hover-button;
+}
+
 .settings-view__option-list {
   display: flex;
   flex-direction: column;

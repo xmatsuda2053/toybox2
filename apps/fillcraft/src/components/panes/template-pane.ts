@@ -217,46 +217,27 @@ export class TemplatePane extends LitElement {
     hasTemplate: boolean,
   ): HTMLTemplateResult | typeof nothing {
     if (!hasTemplate) return nothing;
-    if (mode === "edit") {
-      return html`
-        <div class="template-pane__header-actions">
-          <wa-button
-            id="btn-toggle-template-mode"
-            variant="neutral"
-            size="s"
-            appearance="plain"
-            aria-label="作成モードへ"
-            @click=${this.handleToggleMode}
-          >
-            <wa-icon
-              class="template-pane__header-icon"
-              name="eye-solid-full"
-            ></wa-icon>
-          </wa-button>
-          <wa-tooltip for="btn-toggle-template-mode" trigger="hover">
-            作成モードへ
-          </wa-tooltip>
-        </div>
-      `;
-    }
+    const isEdit = mode === "edit";
+    const label = isEdit ? "作成モードへ" : "編集モードへ";
+    const iconName = isEdit ? "eye-solid-full" : "pen-to-square-solid-full";
 
     return html`
       <div class="template-pane__header-actions">
         <wa-button
-          id="btn-copy-output"
+          id="btn-toggle-template-mode"
           variant="neutral"
           size="s"
           appearance="plain"
-          aria-label="クリップボードにコピー"
-          @click=${this.handleCopyOutput}
+          aria-label="${label}"
+          @click=${this.handleToggleMode}
         >
           <wa-icon
             class="template-pane__header-icon"
-            name="copy-solid-full"
+            name="${iconName}"
           ></wa-icon>
         </wa-button>
-        <wa-tooltip for="btn-copy-output" trigger="hover">
-          クリップボードにコピー
+        <wa-tooltip for="btn-toggle-template-mode" trigger="hover">
+          ${label}
         </wa-tooltip>
       </div>
     `;

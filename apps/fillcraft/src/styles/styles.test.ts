@@ -8,11 +8,15 @@ import * as path from "node:path";
  *    - ライト／ダーク／OS連動および prefers-reduced-motion が定義されていること
  *    - --fillcraft-header-height (48px), --fillcraft-footer-height (32px), --fillcraft-pane-menu-width (45px) が定義されていること
  *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）が定義されていること
+ *    - フォーム背景（--fillcraft-form-bg, --wa-form-control-background-color）および危険操作用トークン（--fillcraft-danger-*）がライト／ダーク双方に定義されていること
  * 2. mixins.scss:
- *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout, pane-header が定義されていること
+ *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout, pane-header, danger-hover-button が定義されていること
  *    - 3ペイン（category-pane / parameter-pane / template-pane）のヘッダーに @include pane-header が適用されていること
- * 3. コンポーネント SCSS の静的品質:
+ * 3. コンポーネント SCSS の静的品質・UI調整仕様:
  *    - src/components 配下および app-root.scss に !important、@extend、カラー直値（Hex/RGB/RGBA）が含まれないこと
+ *    - category-pane.scss にテンプレート一覧アイテムの境界線・選択強調、余白詰スタイル解除、削除ボタン danger hover が反映されていること
+ *    - parameter-pane.scss / settings-view.scss の削除ボタンに @include danger-hover-button が適用されていること
+ *    - transfer-dialog.scss のファイル入力に var(--fillcraft-form-bg) が適用されていること
  */
 
 function collectScssFiles(dir: string): string[] {
@@ -45,6 +49,12 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     expect(tokens).toContain("@mixin dark-theme-tokens");
     expect(tokens).toContain("prefers-color-scheme: dark");
     expect(tokens).toContain("prefers-reduced-motion: reduce");
+    expect(tokens).toContain("--fillcraft-form-bg:");
+    expect(tokens).toContain(
+      "--wa-form-control-background-color: var(--fillcraft-form-bg);",
+    );
+    expect(tokens).toContain("--fillcraft-danger-color:");
+    expect(tokens).toContain("--fillcraft-danger-hover-bg:");
   });
 
   it("mixins.scss に共通 Mixin 群が定義され、@extend を含まないこと", () => {
@@ -59,6 +69,7 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     expect(mixins).toMatch(/@mixin\s+box-sizing-reset\s*\{/);
     expect(mixins).toMatch(/@mixin\s+pane-host-layout\s*\{/);
     expect(mixins).toMatch(/@mixin\s+pane-header\s*\{/);
+    expect(mixins).toMatch(/@mixin\s+danger-hover-button\s*\{/);
     expect(mixins).not.toContain("@extend");
 
     const srcRoot = path.resolve(__dirname, "..");
@@ -104,5 +115,45 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
       "utf-8",
     );
     expect(templatePaneScss).toContain("box-decoration-break: clone;");
+
+    const categoryPaneScss = fs.readFileSync(
+      path.join(srcRoot, "components", "panes", "category-pane.scss"),
+      "utf-8",
+    );
+    expect(categoryPaneScss).toMatch(
+      /\.category-pane__item\s*\{[^}]*border:\s*var\(--wa-border-width-s\)\s+var\(--wa-border-style\)\s+var\(--wa-color-surface-border\);/,
+    );
+    expect(categoryPaneScss).toMatch(
+      /\.category-pane__item--active\s*\{[^}]*border-left:\s*3px\s+var\(--wa-border-style\)\s+var\(--wa-color-brand-60\);/,
+    );
+    expect(categoryPaneScss).not.toContain("--wa-form-control-height");
+    expect(categoryPaneScss).not.toContain("--wa-form-control-padding-inline");
+    expect(categoryPaneScss).toMatch(
+      /\.category-pane__delete-btn\s*\{[^}]*@include danger-hover-button;/,
+    );
+
+    const parameterPaneScss = fs.readFileSync(
+      path.join(srcRoot, "components", "panes", "parameter-pane.scss"),
+      "utf-8",
+    );
+    expect(parameterPaneScss).toMatch(
+      /\.parameter-pane__delete-btn\s*\{[^}]*@include danger-hover-button;/,
+    );
+
+    const settingsViewScss = fs.readFileSync(
+      path.join(srcRoot, "components", "settings", "settings-view.scss"),
+      "utf-8",
+    );
+    expect(settingsViewScss).toMatch(
+      /\.settings-view__delete-btn\s*\{[^}]*@include danger-hover-button;/,
+    );
+
+    const transferDialogScss = fs.readFileSync(
+      path.join(srcRoot, "components", "dialogs", "transfer-dialog.scss"),
+      "utf-8",
+    );
+    expect(transferDialogScss).toContain(
+      "background-color: var(--fillcraft-form-bg);",
+    );
   });
 });

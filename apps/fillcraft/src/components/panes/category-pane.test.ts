@@ -9,8 +9,8 @@ import { CategoryPane } from "./category-pane";
  * テスト仕様一覧:
  * 1. ヘッダーにタイトルと新規作成ボタン（#btn-template-create, trigger="hover"）が描画されること
  * 2. タグフィルタに <wa-select id="category-tag-filter" multiple with-clear> が使用され、「未分類」および登録済みタグが <wa-option> として描画されること
- * 3. filteredTemplates の一覧が描画され、各テンプレートのタグバッジ・選択状態・編集ボタン（削除ボタンの左）と削除ボタンが表示されること
- * 4. 新規作成ボタンおよび一覧の編集ボタン押下で編集モードへ遷移し、アイテム行クリックで作成モードへ切り替えて選択すること
+ * 3. filteredTemplates の一覧が描画され、各テンプレートのタグバッジ・選択状態・削除ボタンが表示され、編集ボタンは配置されないこと
+ * 4. 新規作成ボタン押下で編集モードへ遷移し、アイテム行クリックで作成モードへ切り替えて選択すること
  * 5. タグ選択・未分類選択・クリア操作で setTagFilter が正しく呼び出されること
  */
 
@@ -111,21 +111,13 @@ describe("CategoryPane Component", () => {
     expect(htmlStr).toContain("顧客対応");
     expect(htmlStr).toContain("お詫びメール");
     expect(htmlStr).toContain("category-pane__item--active");
-    expect(htmlStr).toContain('id="btn-edit-template-1"');
-    expect(htmlStr).toContain('for="btn-edit-template-1" trigger="hover"');
+    expect(htmlStr).not.toContain('id="btn-edit-template-1"');
     expect(htmlStr).toContain('id="btn-delete-template-1"');
+    expect(htmlStr).toContain("category-pane__delete-btn");
     expect(htmlStr).toContain('for="btn-delete-template-1" trigger="hover"');
-    expect(htmlStr.indexOf('id="btn-edit-template-1"')).toBeLessThan(
-      htmlStr.indexOf('id="btn-delete-template-1"'),
-    );
   });
 
-  it("一覧の編集ボタン押下で編集モードへ、行クリックで作成モードへ切り替えること", () => {
-    const stopPropagation = vi.fn();
-    pane.handleEditTemplate({ stopPropagation } as unknown as Event, 1);
-    expect(stopPropagation).toHaveBeenCalledTimes(1);
-    expect(mockLayout.setTemplateMode).toHaveBeenCalledWith("edit");
-
+  it("アイテム行クリックでテンプレートを選択し、作成モードへ切り替えること", () => {
     pane.handleSelectTemplate(1);
     expect(mockFillCraft.selectTemplate).toHaveBeenCalledWith(1);
     expect(mockLayout.setTemplateMode).toHaveBeenCalledWith("create");

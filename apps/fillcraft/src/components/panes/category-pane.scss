@@ -57,8 +57,10 @@
   @include flex-between;
   gap: 6px;
   padding: 8px 10px;
-  border: var(--wa-border-width-s) var(--wa-border-style) transparent;
-  border-radius: 6px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-m, 6px);
+  background-color: var(--wa-color-surface-default);
   cursor: pointer;
   @include theme-transition;
 
@@ -69,7 +71,13 @@
 
 .category-pane__item--active {
   background-color: var(--wa-color-neutral-fill-normal);
-  border-color: var(--wa-color-surface-border);
+  border-color: var(--wa-color-brand-60);
+  border-left: 3px var(--wa-border-style) var(--wa-color-brand-60);
+  padding-left: 8px;
+
+  &:hover {
+    background-color: var(--wa-color-neutral-fill-normal-hover);
+  }
 }
 
 .category-pane__item-body {
@@ -96,19 +104,20 @@
 .category-pane__item-actions {
   display: flex;
   align-items: center;
-  gap: 0;
   flex-shrink: 0;
 }
 
 .category-pane__action-btn {
-  --wa-form-control-height: 26px;
-  --wa-form-control-padding-inline: 4px;
   opacity: 0.7;
   flex-shrink: 0;
 
   &:hover {
     opacity: 1;
   }
+}
+
+.category-pane__delete-btn {
+  @include danger-hover-button;
 }
 
 .category-pane__empty {

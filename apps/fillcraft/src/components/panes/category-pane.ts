@@ -76,18 +76,6 @@ export class CategoryPane extends LitElement {
     this.layoutUiController?.setTemplateMode("create");
   };
 
-  public handleEditTemplate = (
-    e: Event,
-    templateId: number | undefined,
-  ): void => {
-    e.stopPropagation();
-    if (templateId === undefined) return;
-    if (this.fillCraftController?.state.selectedTemplateId !== templateId) {
-      this.fillCraftController?.selectTemplate(templateId);
-    }
-    this.layoutUiController?.setTemplateMode("edit");
-  };
-
   public handleClearTagFilter = async (): Promise<void> => {
     await this.fillCraftController?.setTagFilter([], false);
   };
@@ -206,22 +194,10 @@ export class CategoryPane extends LitElement {
 
   private renderTemplateActions(template: TemplateRecord): HTMLTemplateResult {
     const idSuffix = template.id ?? "new";
-    const editBtnId = `btn-edit-template-${idSuffix}`;
     const deleteBtnId = `btn-delete-template-${idSuffix}`;
 
     return html`
       <div class="category-pane__item-actions">
-        <wa-button
-          id="${editBtnId}"
-          class="category-pane__action-btn category-pane__edit-btn"
-          size="s"
-          appearance="plain"
-          aria-label="定型文を編集"
-          @click=${(e: Event) => this.handleEditTemplate(e, template.id)}
-        >
-          <wa-icon name="pen-to-square-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="${editBtnId}" trigger="hover">編集</wa-tooltip>
         <wa-button
           id="${deleteBtnId}"
           class="category-pane__action-btn category-pane__delete-btn"

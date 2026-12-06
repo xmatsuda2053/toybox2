@@ -57,6 +57,13 @@
   --fillcraft-dialog-shadow: var(--fillcraft-shadow-dialog);
   --fillcraft-dialog-title-color: var(--wa-color-text-normal);
   --fillcraft-dialog-body-color: var(--wa-color-text-normal);
+  --fillcraft-form-bg: var(--fillcraft-color-white);
+  --wa-form-control-background-color: var(--fillcraft-form-bg);
+  --wa-form-control-border-color: var(--wa-color-surface-border);
+
+  /* 危険操作（削除ボタン hover 等）用トークン（Light モード） */
+  --fillcraft-danger-color: var(--wa-color-danger-60, #cf222e);
+  --fillcraft-danger-hover-bg: var(--wa-color-danger-95, #ffebe9);
 
   /* 定型文出力ペイン・ハイライト表示トークン（Light モード） */
   --fillcraft-highlight-active-bg: var(--wa-color-brand-90, #ddf4ff);
@@ -124,6 +131,13 @@
   --fillcraft-dialog-shadow: var(--fillcraft-shadow-dialog);
   --fillcraft-dialog-title-color: var(--wa-color-neutral-on-normal);
   --fillcraft-dialog-body-color: #f0f6fc;
+  --fillcraft-form-bg: #383c4b;
+  --wa-form-control-background-color: var(--fillcraft-form-bg);
+  --wa-form-control-border-color: var(--fillcraft-border-hover);
+
+  /* 危険操作（削除ボタン hover 等）用トークン（Dark モード） */
+  --fillcraft-danger-color: var(--wa-color-danger-70, #ff7b72);
+  --fillcraft-danger-hover-bg: var(--wa-color-danger-10, #3d1216);
 
   /* 定型文出力ペイン・ハイライト表示トークン（Dark モード） */
   --fillcraft-highlight-active-bg: var(--wa-color-brand-20, #0c2d6b);

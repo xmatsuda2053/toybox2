@@ -62,6 +62,16 @@
   font-size: var(--wa-font-size-l, 18px);
 }
 
+@mixin danger-hover-button {
+  @include theme-transition;
+
+  &:hover {
+    color: var(--fillcraft-danger-color);
+    --wa-color-on-quiet: var(--fillcraft-danger-color);
+    --wa-color-fill-quiet: var(--fillcraft-danger-hover-bg);
+  }
+}
+
 @mixin custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);

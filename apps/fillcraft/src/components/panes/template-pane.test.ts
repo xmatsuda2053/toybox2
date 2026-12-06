@@ -10,7 +10,7 @@ import { TemplatePane } from "./template-pane";
 /**
  * テスト仕様一覧:
  * 1. 作成モード:
- *    - ヘッダーにアイコンのみの「クリップボードにコピー」ボタン（#btn-copy-output, trigger="hover"）が配置され、「編集モードへ」ボタンは配置されないこと
+ *    - ヘッダーにアイコンのみの「編集モードへ」ボタン（#btn-toggle-template-mode, trigger="hover"）が配置され、「クリップボードにコピー」ボタン（#btn-copy-output）は配置されないこと
  *    - リセットボタンおよび旧アクションバーは TemplatePane 内に配置されないこと
  *    - 出力セグメントの isActive / isEmpty に応じたハイライトクラスが付与されること
  * 2. 編集モード:
@@ -112,11 +112,13 @@ describe("TemplatePane Component", () => {
     pane.layoutUiController = mockLayout as unknown as LayoutUIController;
   });
 
-  it("作成モード時にヘッダーへアイコンのみのコピーボタン（hoverツールチップ付き）とハイライト付き出力を描画し、編集モード切替ボタンを表示しないこと", async () => {
+  it("作成モード時にヘッダーへアイコンのみの編集モード切替ボタン（hoverツールチップ付き）とハイライト付き出力を描画し、コピーボタンを表示しないこと", async () => {
     const htmlStr = flattenTemplate(pane.render());
-    expect(htmlStr).toContain('id="btn-copy-output"');
-    expect(htmlStr).toContain('for="btn-copy-output" trigger="hover"');
-    expect(htmlStr).not.toContain('id="btn-toggle-template-mode"');
+    expect(htmlStr).not.toContain('id="btn-copy-output"');
+    expect(htmlStr).toContain('id="btn-toggle-template-mode"');
+    expect(htmlStr).toContain('for="btn-toggle-template-mode" trigger="hover"');
+    expect(htmlStr).toContain("編集モードへ");
+    expect(htmlStr).toContain("pen-to-square-solid-full");
     expect(htmlStr).toContain("template-pane__header-icon");
     expect(htmlStr).not.toContain('id="btn-reset-params"');
     expect(htmlStr).not.toContain("template-pane__actions");
