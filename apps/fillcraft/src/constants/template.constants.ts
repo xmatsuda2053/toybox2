@@ -1,0 +1,38 @@
+/**
+ * 定型文テンプレートで扱う定数マスタ定義
+ */
+
+export const TAG_COLOR_VARIANTS = [
+  "neutral",
+  "brand",
+  "success",
+  "warning",
+  "danger",
+  "purple",
+  "pink",
+  "cyan",
+  "orange",
+  "indigo",
+] as const;
+
+export const PARAMETER_TYPES = [
+  "text",
+  "radio",
+  "select",
+  "date",
+  "datetime",
+] as const;
+
+export const PARAMETER_TYPE_LABELS = {
+  text: "文字列",
+  radio: "ラジオボタン",
+  select: "ドロップダウンリスト",
+  date: "日付（曜日含む）",
+  datetime: "日時（曜日含む）",
+} as const;
+
+export const DATE_OUTPUT_FORMAT = "yyyy/MM/dd (EEE)" as const;
+export const DATETIME_OUTPUT_FORMAT = "yyyy/MM/dd (EEE) HH:mm" as const;
+
+export const DEFAULT_BULLET_PREFIX = "・" as const;
+export const PARAMETER_PLACEHOLDER_REGEX = /\{\{([^}\r\n]+)\}\}/g;

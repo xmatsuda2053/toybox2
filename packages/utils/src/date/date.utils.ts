@@ -17,32 +17,29 @@ export function format(
   const minutes = pad(date.getMinutes());
   const seconds = pad(date.getSeconds());
 
-  if (format === "yyyy/MM/dd HH:mm:ss") {
-    return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+  const formatters: Record<string, () => string> = {
+    "yyyy/MM/dd HH:mm:ss": () =>
+      `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`,
+    "yyyy-MM-dd HH:mm:ss": () =>
+      `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`,
+    "yyyy/MM/dd": () => `${year}/${month}/${day}`,
+    "yyyy-MM-dd": () => `${year}-${month}-${day}`,
+    "yyyy/MM/dd (EEE)": () =>
+      `${year}/${month}/${day} (${getJapaneseWeekday(date, "short")})`,
+    "yyyy/MM/dd (EEE) HH:mm": () =>
+      `${year}/${month}/${day} (${getJapaneseWeekday(date, "short")}) ${hours}:${minutes}`,
+    "yyyy-MM-dd (EEE)": () =>
+      `${year}-${month}-${day} (${getJapaneseWeekday(date, "short")})`,
+    yyyy年M月: () => `${year}年${date.getMonth() + 1}月`,
+    yyyyMMdd_HHmmss: () => `${year}${month}${day}_${hours}${minutes}${seconds}`,
+    "HH:mm:ss": () => `${hours}:${minutes}:${seconds}`,
+  };
+
+  const formatter = formatters[format];
+  if (!formatter) {
+    throw new Error(`Unsupported format: ${format}`);
   }
-  if (format === "yyyy-MM-dd HH:mm:ss") {
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-  }
-  if (format === "yyyy/MM/dd") {
-    return `${year}/${month}/${day}`;
-  }
-  if (format === "yyyy-MM-dd") {
-    return `${year}-${month}-${day}`;
-  }
-  if (format === "yyyy-MM-dd (EEE)") {
-    const weekday = getJapaneseWeekday(date, "short");
-    return `${year}-${month}-${day} (${weekday})`;
-  }
-  if (format === "yyyy年M月") {
-    return `${year}年${date.getMonth() + 1}月`;
-  }
-  if (format === "yyyyMMdd_HHmmss") {
-    return `${year}${month}${day}_${hours}${minutes}${seconds}`;
-  }
-  if (format === "HH:mm:ss") {
-    return `${hours}:${minutes}:${seconds}`;
-  }
-  throw new Error(`Unsupported format: ${format}`);
+  return formatter();
 }
 
 /**
@@ -102,7 +99,9 @@ export function isWithinAnyDaysBefore(
   const start = new Date(target.getTime());
   start.setDate(start.getDate() - days);
 
-  return today.getTime() >= start.getTime() && today.getTime() < target.getTime();
+  return (
+    today.getTime() >= start.getTime() && today.getTime() < target.getTime()
+  );
 }
 
 /**
@@ -178,5 +177,3 @@ export function getJapaneseEraYear(date: Date): string {
     year: "numeric",
   }).format(date);
 }
-
-

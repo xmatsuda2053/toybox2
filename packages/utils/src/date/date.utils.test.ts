@@ -22,6 +22,8 @@ import {
  * - [x] 仕様 4: yyyyMMdd_HHmmss を指定した場合、アンダースコア区切りのコンパクトな日時文字列（YYYYMMDD_HHmmss）を返すこと。
  * - [x] 仕様 5: 月、日、時、分、秒が1桁の場合に、正しく2桁ゼロ埋めされること。
  * - [x] 仕様 6: サポート対象外のフォーマット文字列が指定された場合は Error をスローすること。
+ * - [ ] 仕様 7: yyyy/MM/dd (EEE) を指定した場合、スラッシュ区切り＋日本語曜日（短縮形）の日付文字列を返すこと。
+ * - [ ] 仕様 8: yyyy/MM/dd (EEE) HH:mm を指定した場合、スラッシュ区切り＋日本語曜日＋時分の日時文字列を返すこと。
  *
  * addDays:
  * - [x] 仕様 6: 正の整数を指定した場合、指定した日数後の新しい Date オブジェクトを返すこと。
@@ -112,6 +114,16 @@ describe("date.utils.format", () => {
   it("サポート対象外のフォーマット文字列が指定された場合は Error をスローすること", () => {
     expect(() => format(target, "YYYY-MM-DD")).toThrow(Error);
     expect(() => format(target, "invalid")).toThrow(Error);
+  });
+
+  it("yyyy/MM/dd (EEE) を指定した場合、スラッシュ区切り＋日本語曜日（短縮形）の日付文字列を返すこと", () => {
+    expect(format(target, "yyyy/MM/dd (EEE)")).toBe("2026/01/05 (月)");
+  });
+
+  it("yyyy/MM/dd (EEE) HH:mm を指定した場合、スラッシュ区切り＋日本語曜日＋時分の日時文字列を返すこと", () => {
+    expect(format(target, "yyyy/MM/dd (EEE) HH:mm")).toBe(
+      "2026/01/05 (月) 09:07",
+    );
   });
 });
 
