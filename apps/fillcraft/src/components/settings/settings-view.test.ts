@@ -8,7 +8,7 @@ import { SettingsView } from "./settings-view";
 /**
  * テスト仕様一覧:
  * 1. ヘッダーに「ワークスペースへ戻る」アイコンボタン（#btn-settings-back, trigger="hover"）が描画されること
- * 2. タグ設定タブ（settingsTab="tags"）でタグ追加フォーム・既存タグ一覧（色選択・並び替え・削除）を描画すること
+ * 2. タグ設定タブ（settingsTab="tags"）でタグ追加フォーム・既存タグ一覧（色選択・削除、手動上下移動ボタンなし）を描画すること
  * 3. リストセット設定タブ（settingsTab="listSets"）でリストセット追加フォーム・選択肢編集UIを描画すること
  */
 
@@ -18,7 +18,6 @@ describe("SettingsView Component", () => {
     state: FillCraftState;
     createTag: ReturnType<typeof vi.fn>;
     updateTag: ReturnType<typeof vi.fn>;
-    moveTag: ReturnType<typeof vi.fn>;
     deleteTag: ReturnType<typeof vi.fn>;
     createListSet: ReturnType<typeof vi.fn>;
     updateListSet: ReturnType<typeof vi.fn>;
@@ -69,7 +68,6 @@ describe("SettingsView Component", () => {
       },
       createTag: vi.fn().mockResolvedValue(2),
       updateTag: vi.fn().mockResolvedValue(undefined),
-      moveTag: vi.fn().mockResolvedValue(undefined),
       deleteTag: vi.fn().mockResolvedValue(undefined),
       createListSet: vi.fn().mockResolvedValue(3),
       updateListSet: vi.fn().mockResolvedValue(undefined),
@@ -109,6 +107,13 @@ describe("SettingsView Component", () => {
     expect(htmlStr).toContain("settings-view__delete-btn");
     expect(htmlStr).toContain("重要");
     expect(htmlStr).toContain("fillcraft-tag--danger");
+    const tagsPanelMatch = htmlStr.match(
+      /<wa-tab-panel[^>]*name="tags"[^>]*>([\s\S]*?)<\/wa-tab-panel>/,
+    );
+    const tagsPanelHtml = tagsPanelMatch?.[1] ?? "";
+    expect(tagsPanelHtml).toContain("重要");
+    expect(tagsPanelHtml).not.toContain('aria-label="上へ移動"');
+    expect(tagsPanelHtml).not.toContain('aria-label="下へ移動"');
   });
 
   it("リストセット設定タブでリストセット一覧と選択肢編集UIを描画すること", () => {

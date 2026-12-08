@@ -24,7 +24,6 @@ export interface TagTabCallbacks {
     id: number,
     patch: { name?: string; colorVariant?: TagColorVariant },
   ) => void;
-  onMoveTag: (id: number, dir: -1 | 1) => void;
   onRequestDeleteTag: (tag: TagRecord) => void;
 }
 
@@ -71,31 +70,10 @@ function renderColorSelect(
 
 function renderTagRowActions(
   tag: TagRecord,
-  id: number,
-  index: number,
-  total: number,
   cb: TagTabCallbacks,
 ): HTMLTemplateResult {
   return html`
     <div class="settings-view__actions">
-      <wa-button
-        size="s"
-        appearance="plain"
-        aria-label="上へ移動"
-        ?disabled=${index === 0}
-        @click=${() => cb.onMoveTag(id, -1)}
-      >
-        <wa-icon name="angle-up-solid-full"></wa-icon>
-      </wa-button>
-      <wa-button
-        size="s"
-        appearance="plain"
-        aria-label="下へ移動"
-        ?disabled=${index === total - 1}
-        @click=${() => cb.onMoveTag(id, 1)}
-      >
-        <wa-icon name="angle-down-solid-full"></wa-icon>
-      </wa-button>
       <wa-button
         class="settings-view__delete-btn"
         size="s"
@@ -109,12 +87,7 @@ function renderTagRowActions(
   `;
 }
 
-function renderTagRow(
-  tag: TagRecord,
-  index: number,
-  total: number,
-  cb: TagTabCallbacks,
-): HTMLTemplateResult {
+function renderTagRow(tag: TagRecord, cb: TagTabCallbacks): HTMLTemplateResult {
   const id = tag.id;
   if (id === undefined) return html``;
   return html`
@@ -132,7 +105,7 @@ function renderTagRow(
       ${renderColorSelect(tag.colorVariant, `${tag.name} の色`, (color) =>
         cb.onUpdateTag(id, { colorVariant: color }),
       )}
-      ${renderTagRowActions(tag, id, index, total, cb)}
+      ${renderTagRowActions(tag, cb)}
     </div>
   `;
 }
@@ -195,9 +168,7 @@ export function renderTagsSettingsPanel(
                 タグが登録されていません
               </div>`
             : html`<div class="settings-view__list">
-                ${tags.map((tag, idx) =>
-                  renderTagRow(tag, idx, tags.length, cb),
-                )}
+                ${tags.map((tag) => renderTagRow(tag, cb))}
               </div>`
         }
       </div>

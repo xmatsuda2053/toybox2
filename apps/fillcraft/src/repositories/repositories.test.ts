@@ -8,9 +8,9 @@ import { TemplateRepository } from "./template.repository";
 /**
  * テスト仕様一覧:
  * 1. TagRepository:
- *    - タグの作成・order順全件取得・ID取得・更新・削除ができること
+ *    - タグの作成・タグ名昇順（数値自然順含む）全件取得・ID取得・更新・削除ができること
  * 2. ListSetRepository:
- *    - リストセットの作成・全件取得・ID取得・更新・削除ができること
+ *    - リストセットの作成・名前昇順（数値自然順含む）全件取得・ID取得・更新・削除ができること
  * 3. TemplateRepository:
  *    - テンプレートの作成・更新日時降順全件取得・ID取得・更新・削除ができること
  */
@@ -35,33 +35,46 @@ describe("FillCraft Repositories", () => {
     db.close();
   });
 
-  it("TagRepository でタグの CRUD と order 順取得ができること", async () => {
+  it("TagRepository でタグの CRUD とタグ名昇順（数値自然順）取得ができること", async () => {
     const id2 = await tagRepo.add({
-      name: "顧客対応",
+      name: "タグ10",
       colorVariant: "success",
-      order: 2,
+      order: 1,
     });
     const id1 = await tagRepo.add({
-      name: "社内連絡",
+      name: "タグ2",
       colorVariant: "brand",
-      order: 1,
+      order: 2,
+    });
+    await tagRepo.add({
+      name: "あいう",
+      colorVariant: "neutral",
+      order: 3,
     });
 
     const all = await tagRepo.getAll();
-    expect(all.map((t) => t.name)).toEqual(["社内連絡", "顧客対応"]);
+    expect(all.map((t) => t.name)).toEqual(["あいう", "タグ2", "タグ10"]);
 
-    await tagRepo.update(id2, { name: "顧客サポート" });
+    await tagRepo.update(id2, { name: "タグ20" });
     const updated = await tagRepo.getById(id2);
-    expect(updated?.name).toBe("顧客サポート");
+    expect(updated?.name).toBe("タグ20");
 
     await tagRepo.delete(id1);
-    expect(await tagRepo.getAll()).toHaveLength(1);
+    expect(await tagRepo.getAll()).toHaveLength(2);
   });
 
-  it("ListSetRepository でリストセットの CRUD ができること", async () => {
+  it("ListSetRepository でリストセットの CRUD と名前昇順（数値自然順）取得ができること", async () => {
     const id = await listSetRepo.add({
-      name: "部署一覧",
+      name: "部署10",
       options: ["開発部", "営業部"],
+    });
+    await listSetRepo.add({
+      name: "部署2",
+      options: ["人事部"],
+    });
+    await listSetRepo.add({
+      name: "あいう",
+      options: ["総務部"],
     });
 
     const fetched = await listSetRepo.getById(id);
@@ -69,10 +82,11 @@ describe("FillCraft Repositories", () => {
 
     await listSetRepo.update(id, { options: ["開発部", "営業部", "総務部"] });
     const all = await listSetRepo.getAll();
-    expect(all[0]?.options).toEqual(["開発部", "営業部", "総務部"]);
+    expect(all.map((ls) => ls.name)).toEqual(["あいう", "部署2", "部署10"]);
+    expect(all[2]?.options).toEqual(["開発部", "営業部", "総務部"]);
 
     await listSetRepo.delete(id);
-    expect(await listSetRepo.getAll()).toHaveLength(0);
+    expect(await listSetRepo.getAll()).toHaveLength(2);
   });
 
   it("TemplateRepository でテンプレートの CRUD ができること", async () => {
