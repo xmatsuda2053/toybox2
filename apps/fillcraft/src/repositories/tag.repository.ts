@@ -1,5 +1,6 @@
 import type { FillCraftDatabase } from "../db/schema/database.schema";
 import type { CreateTagInput, TagRecord } from "../db/models/index";
+import { sortTagsByName } from "../utils/sort.utils";
 
 /**
  * タグテーブル（tags）の単一テーブル CRUD を担当するリポジトリ
@@ -7,10 +8,10 @@ import type { CreateTagInput, TagRecord } from "../db/models/index";
 export class TagRepository {
   constructor(private readonly db: FillCraftDatabase) {}
 
-  /** 全タグを order 昇順・id 昇順で取得する */
+  /** 全タグをタグ名昇順（数値自然順）・id 昇順で取得する */
   public async getAll(): Promise<TagRecord[]> {
-    const rows = await this.db.tags.orderBy("order").toArray();
-    return rows.sort((a, b) => a.order - b.order || (a.id ?? 0) - (b.id ?? 0));
+    const rows = await this.db.tags.toArray();
+    return sortTagsByName(rows);
   }
 
   /** ID 指定でタグを取得する */

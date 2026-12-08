@@ -20,6 +20,11 @@ import type {
 import type { FillCraftState } from "../types/view/ui.types";
 import { syncParametersWithContent } from "../utils/template-parser.utils";
 import {
+  sortListSetsByName,
+  sortTagsByName,
+  sortTemplatesByFirstTagAndTitle,
+} from "../utils/sort.utils";
+import {
   buildFullExportPayload,
   buildSingleTemplateExportPayload,
   parseTransferImportJson,
@@ -110,12 +115,21 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
 
   /** 全データ（タグ・リストセット・テンプレート）を読み込み、表示一覧と出力を再計算する */
   public async loadAll(): Promise<void> {
-    const [tags, listSets, templates, filteredTemplates] = await Promise.all([
-      this.tagRepo.getAll(),
-      this.listSetRepo.getAll(),
-      this.templateRepo.getAll(),
-      this.queryFilteredTemplates(),
-    ]);
+    const [rawTags, rawListSets, rawTemplates, rawFilteredTemplates] =
+      await Promise.all([
+        this.tagRepo.getAll(),
+        this.listSetRepo.getAll(),
+        this.templateRepo.getAll(),
+        this.queryFilteredTemplates(),
+      ]);
+
+    const tags = sortTagsByName(rawTags);
+    const listSets = sortListSetsByName(rawListSets);
+    const templates = sortTemplatesByFirstTagAndTitle(rawTemplates, tags);
+    const filteredTemplates = sortTemplatesByFirstTagAndTitle(
+      rawFilteredTemplates,
+      tags,
+    );
 
     const nextSelectedId = this.resolveSelectedTemplateId(
       filteredTemplates,
@@ -312,20 +326,6 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
     await this.loadAll();
   }
 
-  /** 指定 ID のタグ表示順を上下（-1 / 1）へ移動する */
-  public async moveTag(id: number, direction: -1 | 1): Promise<void> {
-    const tags = this._state.tags;
-    const index = tags.findIndex((t) => t.id === id);
-    const targetIndex = index + direction;
-    if (index < 0 || targetIndex < 0 || targetIndex >= tags.length) return;
-    const current = tags[index];
-    const swap = tags[targetIndex];
-    if (!current?.id || !swap?.id) return;
-    await this.tagRepo.update(current.id, { order: swap.order });
-    await this.tagRepo.update(swap.id, { order: current.order });
-    await this.loadAll();
-  }
-
   /** 指定 ID のタグを削除し、全テンプレートの tagIds から安全に切り離す */
   public async deleteTag(id: number): Promise<void> {
     await this.templateQuery.deleteTagAndDetachFromTemplates(id);
@@ -457,7 +457,11 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
   }
 
   private async refreshFilteredTemplates(): Promise<void> {
-    const filteredTemplates = await this.queryFilteredTemplates();
+    const rawFiltered = await this.queryFilteredTemplates();
+    const filteredTemplates = sortTemplatesByFirstTagAndTitle(
+      rawFiltered,
+      this._state.tags,
+    );
     this._state = { ...this._state, filteredTemplates };
     this.notify(this._state);
   }

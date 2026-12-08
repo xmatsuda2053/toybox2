@@ -1,5 +1,6 @@
 import type { FillCraftDatabase } from "../db/schema/database.schema";
 import type { CreateListSetInput, ListSetRecord } from "../db/models/index";
+import { sortListSetsByName } from "../utils/sort.utils";
 
 /**
  * リストセットテーブル（listSets）の単一テーブル CRUD を担当するリポジトリ
@@ -7,9 +8,10 @@ import type { CreateListSetInput, ListSetRecord } from "../db/models/index";
 export class ListSetRepository {
   constructor(private readonly db: FillCraftDatabase) {}
 
-  /** 全リストセットを名前昇順で取得する */
+  /** 全リストセットを名前昇順（数値自然順）・id 昇順で取得する */
   public async getAll(): Promise<ListSetRecord[]> {
-    return this.db.listSets.orderBy("name").toArray();
+    const rows = await this.db.listSets.toArray();
+    return sortListSetsByName(rows);
   }
 
   /** ID 指定でリストセットを取得する */

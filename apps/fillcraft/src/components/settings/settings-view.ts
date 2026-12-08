@@ -50,7 +50,6 @@ export class SettingsView extends WithFillCraftController(
     onCreateTag: () => void this.handleCreateTag(),
     onUpdateTag: (id, patch) =>
       void this.fillCraftController?.updateTag(id, patch),
-    onMoveTag: (id, dir) => void this.fillCraftController?.moveTag(id, dir),
     onRequestDeleteTag: (tag) => {
       this.deleteTarget = { kind: "tag", item: tag };
     },

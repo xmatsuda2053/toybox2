@@ -4,6 +4,7 @@ import type {
   ParameterDefinition,
   TemplateFilterOptions,
 } from "../../types/domain/template.type";
+import { sortTemplatesByFirstTagAndTitle } from "../../utils/sort.utils";
 
 function matchesKeyword(
   template: TemplateRecord,
@@ -71,17 +72,18 @@ export class TemplateQuery {
     return this.db;
   }
 
-  /** タグ絞り込み・未分類・キーワード検索条件に一致するテンプレートを更新日時降順で取得する */
+  /** タグ絞り込み・未分類・キーワード検索条件に一致するテンプレートを未分類先頭・第1タグ名昇順・テンプレート名昇順で取得する */
   public async findByFilter(
     filter: TemplateFilterOptions = {},
   ): Promise<TemplateRecord[]> {
-    const allTemplates = await this.db.templates
-      .orderBy("updatedAt")
-      .reverse()
-      .toArray();
-    return allTemplates.filter((template) =>
+    const [allTemplates, allTags] = await Promise.all([
+      this.db.templates.toArray(),
+      this.db.tags.toArray(),
+    ]);
+    const matched = allTemplates.filter((template) =>
       matchesTemplateFilter(template, filter),
     );
+    return sortTemplatesByFirstTagAndTitle(matched, allTags);
   }
 
   /** タグを削除し、該当タグを参照している全テンプレートの tagIds から切り離す */

@@ -11,6 +11,7 @@ import { FillCraftController } from "./fillcraft.controller";
  * テスト仕様一覧:
  * 1. データ読み込みと選択:
  *    - loadAll でテンプレート・タグ・リストセットを読み込み、先頭テンプレートを自動選択して初期値を適用すること
+ *    - loadAll で tags（タグ名昇順）・listSets（名前昇順）・templates / filteredTemplates（未分類先頭・第1タグ名昇順・テンプレート名昇順）でソートされること
  * 2. パラメータ入力・アクティブハイライト・リセット:
  *    - setParamValue で入力値と出力プレビュー・文字数/行数をリアルタイム更新すること
  *    - setActiveParamName で出力セグメントの isActive を切り替えること
@@ -309,5 +310,60 @@ describe("FillCraftController", () => {
     expect(importResult.kind).toBe("full");
     expect(controller.state.tags).toHaveLength(1);
     expect(controller.state.listSets).toHaveLength(1);
+  });
+
+  it("loadAll でタグ・リストセット・テンプレート一覧が指定の昇順でソートされること", async () => {
+    const tagB = await tagRepo.add({
+      name: "タグ10",
+      colorVariant: "brand",
+      order: 1,
+    });
+    const tagA = await tagRepo.add({
+      name: "タグ2",
+      colorVariant: "success",
+      order: 2,
+    });
+    await listSetRepo.add({ name: "リスト10", options: ["a"] });
+    await listSetRepo.add({ name: "リスト2", options: ["b"] });
+
+    await templateRepo.add({
+      title: "テンプレート10",
+      content: "",
+      tagIds: [tagB],
+      parameters: [],
+    });
+    await templateRepo.add({
+      title: "テンプレート2",
+      content: "",
+      tagIds: [tagA],
+      parameters: [],
+    });
+    await templateRepo.add({
+      title: "未分類テンプレート",
+      content: "",
+      tagIds: [],
+      parameters: [],
+    });
+
+    await controller.loadAll();
+
+    expect(controller.state.tags.map((t) => t.name)).toEqual([
+      "タグ2",
+      "タグ10",
+    ]);
+    expect(controller.state.listSets.map((ls) => ls.name)).toEqual([
+      "リスト2",
+      "リスト10",
+    ]);
+    expect(controller.state.templates.map((t) => t.title)).toEqual([
+      "未分類テンプレート",
+      "テンプレート2",
+      "テンプレート10",
+    ]);
+    expect(controller.state.filteredTemplates.map((t) => t.title)).toEqual([
+      "未分類テンプレート",
+      "テンプレート2",
+      "テンプレート10",
+    ]);
   });
 });
