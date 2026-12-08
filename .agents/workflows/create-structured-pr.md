@@ -22,9 +22,9 @@ description: ユーザーと対話しながらリポジトリおよび差分コ�
 5. **PRフォーマット規約の厳格遵守:**
    - **タイトル規約**:
      - 形式: `<type>(<scope>): <変更目的・成果の日本語要約> [(#<Issue番号>)]`
-     - 使用可能タイプ: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
+     - 使用可能タイプ: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`
      - 何を変更したかではなく、「何を解決・実現したか（目的・成果）」を簡潔に記述すること。
-     - 関連 Issue 番号が存在する場合は末尾に `(#<Issue番号>)` を付与すること。
+     - 関連 Issue 番号が存在する場合は、必ずタイトル末尾に `(#<Issue番号>)` を付与すること（本文への記載のみで代替しない）。
    - **本文フォーマット規約（4大セクション必須）**:
      - `## 概要`:
        - 対応する Issue（`Issue #XX の対応として、...`）
@@ -56,6 +56,7 @@ pwsh -File .agents/skills/repo-context-inspect/scripts/inspect-context.ps1 -Mode
   - `prContext.hasUncommittedChanges`: 作業ツリーに未コミットの変更が存在する場合は、それらのファイルが PR に含まれない旨を警告し、コミット漏れがないか注意喚起する。
   - `prContext.commitCount`: Base〜Head 間のコミットが 0 件の場合は、「ベースブランチとの差分コミットが存在しません」と伝えて処理を中断する。
   - `prContext.relatedIssue`: 自動抽出された Issue の背景・目的・完了条件を確認し、PR 本文の生成に活用する。
+  - `prContext.commits`（対象ブランチのコミット subject 一覧）: ブランチ名や関連 Issue から Issue 番号が特定できる場合、各コミット（特に未プッシュコミット）の subject 末尾に `(#<Issue番号>)` が付与されているか確認する。欠落しているコミットがある場合は、PR 作成前にユーザーへ警告し、修正要否を確認する。
 
 ### 2. PR 本文（Markdown）ドラフトの生成
 - ステップ1で収集したコミット履歴、差分統計、関連 Issue 情報を統合し、以下のテンプレートに従ってドラフトを作成する。
@@ -88,6 +89,7 @@ Closes #<番号>
 ```
 
 ### 3. ドラフトの提示とユーザー承認待機（Wait for User Input / Stop Here）
+- 提示前に、PR タイトル末尾への `(#<Issue番号>)` 付与漏れ（関連 Issue がある場合）・Type / Scope の整合性・本文4大セクションおよび Why 記述の充足を自己検証する。
 - 生成した PR タイトル案および本文ドラフトを以下のフォーマットでユーザーに提示する。
 
 ```markdown
