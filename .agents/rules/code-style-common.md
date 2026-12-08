@@ -241,7 +241,7 @@ trigger: always_on
      5. **ビルド／パッケージング検証**: 変更対象ワークスペースに応じたビルド・パッケージング（例: `npm run build:stepnote`, `npm run build:migrator`, `npm run package:ext-*`, `npm run build:all` 等）が正常に完了すること（拡張機能ワークスペース変更時は第4.3項の ZIP 同梱規約も遵守）。
 6. **変更の commit（Commit）**:
    - コミット対象の変更をステージング（`git add`）する。
-   - ワークフロー `/git-commit` 等に沿って、Why（理由・設計判断）を重視したコミットメッセージドラフトを提示する。
+   - ワークフロー `/git-commit` に沿って、Why（理由・設計判断）を重視したコミットメッセージドラフトを提示する。対応する Issue 番号がある場合は **必ず subject 末尾に `(#<Issue番号>)` を付与し（本文の `Refs:` 記載等による代替禁止）**、提示前セルフチェックを完了させること。
    - ユーザーの明示的な承認を得た後、commit を実行する。
 7. **リモート branch への push（Push）**:
    - commit 完了後、作業 branch をリモートリポジトリ（`origin`）へ push する。
