@@ -21,6 +21,7 @@ const VIEW_LOADERS: Record<string, () => Promise<unknown>> = {
   "wareki-converter": () =>
     import("./tools/wareki-converter/wareki-converter-tool"),
   "qr-generator": () => import("./tools/qr-generator/qr-generator-tool"),
+  "qr-reader": () => import("./tools/qr-reader/qr-reader-tool"),
   "table-converter": () =>
     import("./tools/table-converter/table-converter-tool"),
   "text-editor": () => import("./tools/text-editor/text-editor-tool"),
@@ -145,6 +146,11 @@ export class HubOfficeApp extends LitElement {
         )}
       ></qr-generator-tool>`;
     }
+    if (toolId === "qr-reader") {
+      return html`<qr-reader-tool
+        .maxLogCount=${this.controller.qrLogMaxCount}
+      ></qr-reader-tool>`;
+    }
     if (toolId === "table-converter") {
       return html`<table-converter-tool
         .externalRequest=${this.controller.getToolExternalRequest(
@@ -166,7 +172,10 @@ export class HubOfficeApp extends LitElement {
         <main class="huboffice-shell__body">
           ${renderSettingsView({
             themeMode: this.controller.themeMode,
+            qrLogMaxCount: this.controller.qrLogMaxCount,
             onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
+            onChangeQrLogMaxCount: (count) =>
+              void this.controller.setQrLogMaxCount(count),
           })}
         </main>
       `;

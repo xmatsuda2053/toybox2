@@ -23,3 +23,31 @@ export interface ToolDefinition {
  * アクティブ画面識別子（"home" | "settings" | ツールID）
  */
 export type ActiveView = "home" | "settings" | string;
+
+/**
+ * QRコード読み取り入力元種別
+ */
+export type QrReadSource = "file" | "drop" | "clipboard";
+
+/**
+ * QRコード文字列判定文字コード
+ */
+export type QrTextEncoding = "utf-8" | "shift_jis" | "ascii";
+
+/**
+ * QRコード読み取りログエントリ
+ */
+export interface QrReadLogEntry {
+  readonly id: string;
+  readonly text: string;
+  readonly source: QrReadSource;
+  readonly encoding: QrTextEncoding;
+  readonly createdAt: string;
+}
+
+/**
+ * QRコード読取ツール設定
+ */
+export interface QrReaderSettings {
+  readonly maxLogCount: number;
+}

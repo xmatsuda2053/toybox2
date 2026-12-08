@@ -28,6 +28,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様14: HubOffice のブランドカラーが暖色（オレンジ系）に設定され、ライト/ダーク両モードで視認性を保つトークン定義が適用されていること
  * - 仕様16: バレル @shared/components を使用せずサブパス参照のみを用い、未使用の Web Awesome コンポーネントが webawesome.ts から排除されていること
  * - 仕様17: ツール・設定ビュー・qr-code が動的インポートへ分離され、sidepanel.html に初期テーマスクリプトと初期シェルが備わっていること
+ * - 仕様18: QRコード読取ツール (qr-reader-tool) が登録・動的インポートされ、設定画面にログ保持件数入力が設けられていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -37,6 +38,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     resolve(srcRoot, "components/settings-view.scss"),
     resolve(srcRoot, "tools/wareki-converter/wareki-converter-tool.scss"),
     resolve(srcRoot, "tools/qr-generator/qr-generator-tool.scss"),
+    resolve(srcRoot, "tools/qr-reader/qr-reader-tool.scss"),
     resolve(srcRoot, "tools/table-converter/table-converter-tool.scss"),
     resolve(srcRoot, "tools/text-editor/text-editor-tool.scss"),
   ];
@@ -46,6 +48,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     resolve(srcRoot, "components/settings-view.ts"),
     resolve(srcRoot, "tools/wareki-converter/wareki-converter-tool.ts"),
     resolve(srcRoot, "tools/qr-generator/qr-generator-tool.ts"),
+    resolve(srcRoot, "tools/qr-reader/qr-reader-tool.ts"),
     resolve(srcRoot, "tools/table-converter/table-converter-tool.ts"),
     resolve(srcRoot, "tools/text-editor/text-editor-tool.ts"),
   ];
@@ -148,6 +151,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(htmlStr).toContain("with-clear");
     expect(htmlStr).toContain("西暦・和暦変換");
     expect(htmlStr).toContain("QRコード生成");
+    expect(htmlStr).toContain("QRコード読取");
     expect(htmlStr).toContain("Excel表・Markdown相互変換");
     expect(htmlStr).toContain("テキスト編集");
     expect(htmlStr).toContain("ピン留め");
@@ -436,6 +440,7 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(appSource).toContain(
       'import("./tools/qr-generator/qr-generator-tool")',
     );
+    expect(appSource).toContain('import("./tools/qr-reader/qr-reader-tool")');
     expect(appSource).toContain(
       'import("./tools/table-converter/table-converter-tool")',
     );
@@ -477,5 +482,25 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
     expect(htmlSource).toContain('<script src="/theme-init.js"></script>');
     expect(htmlSource).toContain("sidepanel-boot");
     expect(existsSync(resolve(extRoot, "public/theme-init.js"))).toBe(true);
+  });
+
+  it("QRコード読取ツールが huboffice-app.ts に組み込まれ、設定画面に読取ログ保持件数の設定があること", () => {
+    const appSource = readFileSync(
+      resolve(srcRoot, "huboffice-app.ts"),
+      "utf-8",
+    );
+    expect(appSource).toContain("<qr-reader-tool");
+
+    const settingsHtml = flattenTemplate(
+      renderSettingsView({
+        themeMode: "system",
+        appVersion: "0.1.0",
+        qrLogMaxCount: 25,
+        onChangeTheme: vi.fn(),
+        onChangeQrLogMaxCount: vi.fn(),
+      }),
+    );
+    expect(settingsHtml).toContain("setting-qr-log-max-count");
+    expect(settingsHtml).toContain("QRコード読取ログ");
   });
 });
