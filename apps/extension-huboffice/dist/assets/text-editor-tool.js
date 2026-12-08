@@ -1,0 +1,130 @@
+import{a as e,i as t,l as n,n as r,o as i,p as a,t as o}from"./decorate.js";import{t as s}from"./tool-host.utils.js";var c=[{id:`grid-paper-tsv`,name:`Excel方眼紙TSV → シンプルTSV`,description:`連続するTabを1つのTabに集約し、行頭・行末のTabと空白行をすべて削除します。`}];function l(e){return c.find(t=>t.id===e)}function u(e){if(!e)return``;let t=e.replace(/\r\n?/g,`
+`).split(`
+`),n=[];for(let e of t){let t=e.replace(/\t+/g,`	`).replace(/^\t+|\t+$/g,``);/^\s*$/.test(t)||n.push(t)}return n.join(`
+`)}var d={"grid-paper-tsv":u};function f(e){return e===``?0:e.replace(/\r\n?/g,`
+`).split(`
+`).length}function p(e,t){let n=d[t],r=n(e);return{outputText:r,inputLineCount:f(e),outputLineCount:f(r)}}var m=`:host{display:block}.text-editor-tool{gap:var(--wa-space-m);flex-direction:column;display:flex}.text-editor-tool__card{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.text-editor-tool__field{gap:var(--wa-space-2xs);flex-direction:column;display:flex}.text-editor-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.text-editor-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.text-editor-tool__field-actions{align-items:center;gap:var(--wa-space-xs);display:inline-flex}.text-editor-tool__meta{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.text-editor-tool__textarea::part(textarea){font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-xs);white-space:pre;line-height:1.5;overflow-x:auto}.text-editor-tool__controls{gap:var(--wa-space-xs);padding:var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-direction:column;display:flex}.text-editor-tool__select-row{gap:var(--wa-space-2xs);flex-direction:column;display:flex}.text-editor-tool__preset-desc{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.45}.text-editor-tool__actions{justify-content:flex-end;display:flex}.text-editor-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}`,h=class extends e{constructor(...e){super(...e),this.inputText=``,this.outputText=``,this.selectedPresetId=`grid-paper-tsv`,this.inputLineCount=0,this.outputLineCount=0,this.hasTransformed=!1}static{this.styles=[a(m)]}emitToast(e){s(this,`huboffice-toast`,{message:e})}executeTransform(){let e=p(this.inputText,this.selectedPresetId);this.outputText=e.outputText,this.inputLineCount=e.inputLineCount,this.outputLineCount=e.outputLineCount,this.hasTransformed=!0,this.emitToast(`テキストを変換しました。`)}resetAll(){this.inputText=``,this.outputText=``,this.inputLineCount=0,this.outputLineCount=0,this.hasTransformed=!1}async copyOutput(){if(this.outputText)try{await navigator.clipboard.writeText(this.outputText),this.emitToast(`変換結果をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}handlePresetChange(e){let t=l(e);t&&(this.selectedPresetId=t.id)}renderInputField(){let e=!!(this.inputText||this.outputText);return n`
+      <div class="text-editor-tool__field">
+        <div class="text-editor-tool__field-header">
+          <label class="text-editor-tool__label" for="text-editor-input">
+            入力テキスト
+          </label>
+          <div class="text-editor-tool__field-actions">
+            <wa-button
+              id="text-editor-clear-btn"
+              size="xs"
+              variant="danger"
+              appearance="outlined"
+              aria-label="クリア"
+              ?disabled=${!e}
+              @click=${()=>this.resetAll()}
+            >
+              <wa-icon name="trash-solid-full"></wa-icon>
+            </wa-button>
+            <wa-tooltip for="text-editor-clear-btn" trigger="hover">
+              クリア
+            </wa-tooltip>
+          </div>
+        </div>
+        <wa-textarea
+          id="text-editor-input"
+          class="text-editor-tool__textarea"
+          size="s"
+          rows="6"
+          resize="vertical"
+          placeholder="Excel 方眼紙など整形したいテキストを貼り付け..."
+          .value=${this.inputText}
+          @input=${e=>{let t=e.target;this.inputText=t.value}}
+        ></wa-textarea>
+      </div>
+    `}renderPresetControls(){let e=l(this.selectedPresetId);return n`
+      <div class="text-editor-tool__controls">
+        <div class="text-editor-tool__select-row">
+          <label class="text-editor-tool__label" for="text-editor-preset">
+            変換処理
+          </label>
+          <wa-select
+            id="text-editor-preset"
+            class="text-editor-tool__select"
+            size="s"
+            .value=${this.selectedPresetId}
+            @change=${e=>{let t=e.target;this.handlePresetChange(String(t.value??``))}}
+          >
+            ${c.map(e=>n`
+                <wa-option value=${e.id}>${e.name}</wa-option>
+              `)}
+          </wa-select>
+        </div>
+        ${e?n`<p class="text-editor-tool__preset-desc">
+                ${e.description}
+              </p>`:i}
+        <div class="text-editor-tool__actions">
+          <wa-button
+            size="s"
+            variant="brand"
+            appearance="filled"
+            ?disabled=${!this.inputText}
+            @click=${()=>this.executeTransform()}
+          >
+            <wa-icon
+              slot="start"
+              name="wand-magic-sparkles-solid-full"
+            ></wa-icon>
+            変換実行
+          </wa-button>
+        </div>
+      </div>
+    `}renderOutputMeta(){return this.hasTransformed?n`
+      <span class="text-editor-tool__meta">
+        ${this.inputLineCount}行 → ${this.outputLineCount}行
+      </span>
+    `:i}renderOutputField(){return n`
+      <div class="text-editor-tool__field">
+        <div class="text-editor-tool__field-header">
+          <label class="text-editor-tool__label" for="text-editor-output">
+            変換結果
+          </label>
+          <div class="text-editor-tool__field-actions">
+            ${this.renderOutputMeta()}
+            <wa-button
+              id="text-editor-copy-btn"
+              size="xs"
+              variant="neutral"
+              appearance="outlined"
+              aria-label="変換結果をコピー"
+              ?disabled=${!this.outputText}
+              @click=${()=>void this.copyOutput()}
+            >
+              <wa-icon name="copy-solid-full"></wa-icon>
+            </wa-button>
+            <wa-tooltip for="text-editor-copy-btn" trigger="hover">
+              変換結果をコピー
+            </wa-tooltip>
+          </div>
+        </div>
+        <wa-textarea
+          id="text-editor-output"
+          class="text-editor-tool__textarea"
+          size="s"
+          rows="6"
+          resize="vertical"
+          readonly
+          placeholder="変換結果がここに表示されます..."
+          .value=${this.outputText}
+        ></wa-textarea>
+      </div>
+    `}renderHint(){return this.hasTransformed?i:n`
+      <p class="text-editor-tool__hint">
+        Excel 方眼紙からコピーした TSV を入力し「変換実行」を押すと、連続タブを
+        1 つにまとめ、行頭・行末タブと空白行を取り除いたシンプルな TSV
+        を生成します。
+      </p>
+    `}render(){return n`
+      <div class="text-editor-tool">
+        <section class="text-editor-tool__card">
+          ${this.renderInputField()} ${this.renderPresetControls()}
+          ${this.renderOutputField()}
+        </section>
+        ${this.renderHint()}
+      </div>
+    `}};o([r()],h.prototype,`inputText`,void 0),o([r()],h.prototype,`outputText`,void 0),o([r()],h.prototype,`selectedPresetId`,void 0),o([r()],h.prototype,`inputLineCount`,void 0),o([r()],h.prototype,`outputLineCount`,void 0),o([r()],h.prototype,`hasTransformed`,void 0),h=o([t(`text-editor-tool`)],h);export{h as TextEditorTool};

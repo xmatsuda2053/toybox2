@@ -198,3 +198,8 @@ $reminder-header-height: 54px;
     @include mixins.shell-actions(var(--wa-space-s), flex-end);
   }
 }
+
+wa-dialog:not(:defined),
+extension-settings-view:not(:defined) {
+  display: none;
+}

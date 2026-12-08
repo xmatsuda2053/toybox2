@@ -1,0 +1,1 @@
+function e(e,t,n,r){return!e.has(`externalRequest`)||!t||t.requestId===n?n:(r(t.inputText),t.requestId)}function t(e,t,n){e.dispatchEvent(new CustomEvent(t,{detail:n,bubbles:!0,composed:!0}))}export{e as n,t};

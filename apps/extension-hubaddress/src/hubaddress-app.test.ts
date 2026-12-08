@@ -14,6 +14,9 @@ import { HubAddressApp } from "./hubaddress-app";
  * 2. 肥大モジュール分割規約（REF-233）
  *    - 2-1. hubaddress-app.ts の描画テンプレートが分離され、500 行以内に収まっていること
  *    - 2-2. directory-cards.ts のカード描画が職員/組織別モジュールへ分割され、350 行以内に収まっていること
+ *
+ * 3. 高速化（遅延ロード・初期テーマ/シェル）
+ *    - 3-1. 設定画面および dialog が動的インポート化され、sidepanel.html に theme-init.js と初期シェルが備わっていること
  */
 
 describe("HubAddressApp コンポーネントおよび分割仕様", () => {
@@ -45,5 +48,44 @@ describe("HubAddressApp コンポーネントおよび分割仕様", () => {
     const cardsPath = path.resolve(__dirname, "components/directory-cards.ts");
     const lineCount = fs.readFileSync(cardsPath, "utf-8").split("\n").length;
     expect(lineCount).toBeLessThanOrEqual(350);
+  });
+
+  it("3-1. 設定画面と wa-dialog が動的インポート化され、sidepanel.html に theme-init.js と初期シェルが備わっていること", () => {
+    const webawesomeSource = fs.readFileSync(
+      path.resolve(__dirname, "webawesome.ts"),
+      "utf-8",
+    );
+    expect(webawesomeSource).not.toContain("/dialog.js");
+
+    const dialogsSource = fs.readFileSync(
+      path.resolve(__dirname, "components/editor-dialogs.ts"),
+      "utf-8",
+    );
+    expect(dialogsSource).toContain(
+      'import("@awesome.me/webawesome/dist/components/dialog/dialog.js")',
+    );
+
+    const settingsSource = fs.readFileSync(
+      path.resolve(__dirname, "components/settings-view.ts"),
+      "utf-8",
+    );
+    expect(settingsSource).not.toMatch(
+      /^\s*import\s+["']@shared\/components\/extension-settings["']/m,
+    );
+    expect(settingsSource).toContain(
+      'import("@shared/components/extension-settings")',
+    );
+
+    const extRoot = path.resolve(__dirname, "..");
+    const htmlSource = fs.readFileSync(
+      path.resolve(extRoot, "sidepanel.html"),
+      "utf-8",
+    );
+    expect(htmlSource).toContain('data-theme-key="hubaddress_theme"');
+    expect(htmlSource).toContain('<script src="/theme-init.js"></script>');
+    expect(htmlSource).toContain("sidepanel-boot");
+    expect(fs.existsSync(path.resolve(extRoot, "public/theme-init.js"))).toBe(
+      true,
+    );
   });
 });

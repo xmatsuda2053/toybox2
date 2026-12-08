@@ -39,6 +39,8 @@ export interface ReminderStorageOptions {
   readonly storage?: LocalStorageAreaLike;
   readonly now?: number;
   readonly createId?: () => string;
+  readonly settings?: ReminderSettings;
+  readonly currentReminders?: ReminderRecord[];
 }
 
 interface ChromeStorageGlobalLike {
@@ -291,8 +293,12 @@ export async function runLifecycleCleanup(
   const storage = options?.storage ?? getDefaultLocalStorage();
   const now = options?.now ?? Date.now();
   const [current, settings] = await Promise.all([
-    loadReminders(storage),
-    loadSettings(storage),
+    options?.currentReminders !== undefined
+      ? Promise.resolve(options.currentReminders)
+      : loadReminders(storage),
+    options?.settings !== undefined
+      ? Promise.resolve(options.settings)
+      : loadSettings(storage),
   ]);
   const { reminders, changed } = applyLifecycleCleanup(current, settings, now);
   if (changed) {

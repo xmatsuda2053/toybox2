@@ -1,15 +1,31 @@
-import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit";
+import {
+  LitElement,
+  html,
+  nothing,
+  unsafeCSS,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
 import { customElement } from "lit/decorators.js";
 import { HubOfficeController } from "./controllers/huboffice.controller";
 import { renderHomeView } from "./components/home-view";
-import { renderSettingsView } from "./components/settings-view";
-import "./tools/wareki-converter/wareki-converter-tool";
-import "./tools/qr-generator/qr-generator-tool";
-import "./tools/table-converter/table-converter-tool";
-import "./tools/text-editor/text-editor-tool";
+import {
+  ensureSettingsViewLoaded,
+  renderSettingsView,
+} from "./components/settings-view";
 import shellStyles from "./huboffice-app.scss?inline";
 import homeStyles from "./components/home-view.scss?inline";
 import settingsStyles from "./components/settings-view.scss?inline";
+
+const VIEW_LOADERS: Record<string, () => Promise<unknown>> = {
+  "wareki-converter": () =>
+    import("./tools/wareki-converter/wareki-converter-tool"),
+  "qr-generator": () => import("./tools/qr-generator/qr-generator-tool"),
+  "table-converter": () =>
+    import("./tools/table-converter/table-converter-tool"),
+  "text-editor": () => import("./tools/text-editor/text-editor-tool"),
+  settings: () => ensureSettingsViewLoaded(),
+};
 
 /**
  * HubOffice Side Panel アプリケーションルートコンポーネント
@@ -23,6 +39,32 @@ export class HubOfficeApp extends LitElement {
   ];
 
   readonly controller = new HubOfficeController(this);
+  private readonly loadedViews = new Set<string>();
+  private readonly loadingViews = new Map<string, Promise<void>>();
+
+  private ensureViewAssets(viewId: string): void {
+    if (this.loadedViews.has(viewId) || this.loadingViews.has(viewId)) {
+      return;
+    }
+    const loader = VIEW_LOADERS[viewId];
+    if (!loader) {
+      return;
+    }
+    const promise = loader()
+      .then(() => {
+        this.loadedViews.add(viewId);
+        this.requestUpdate();
+      })
+      .finally(() => {
+        this.loadingViews.delete(viewId);
+      });
+    this.loadingViews.set(viewId, promise);
+  }
+
+  protected override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    this.ensureViewAssets(this.controller.activeView);
+  }
 
   private renderTopBarLeft(): TemplateResult {
     const { activeView, activeTool } = this.controller;
