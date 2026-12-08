@@ -2,6 +2,13 @@
 
 本ファイルは Step-Note のリリース履歴を記録します。
 
+## [v1.3.2] - 2026-12-08
+
+### パフォーマンス改善
+
+- **`@shared/components` のサブパス切り出しおよび不要副作用インポートの排除** ([#689](https://github.com/xmatsuda2053/toybox2/issues/689))
+  - `@shared/components` からのバレルインポートをサブパスインポート（`@shared/components/search-input` / `@shared/components/datepicker-input` / `@shared/components/markdown` 等）へ整理し、不要な副作用インポートを排除しました。
+
 ## [v1.3.1] - 2026-12-06
 
 ### スタイル・UI 改善
