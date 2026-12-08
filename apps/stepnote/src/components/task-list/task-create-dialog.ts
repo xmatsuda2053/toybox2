@@ -6,14 +6,14 @@ import {
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
+import "@shared/components/datepicker-input";
 import {
   format,
   getCurrentFiscalYear,
   getFiscalYearRange,
   dispatchCustomEvent,
 } from "@shared/utils";
-import type { DatePickerChangeEventDetail } from "@shared/components";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import {
   SubscriberElement,
   WithLabelsController,
@@ -24,10 +24,7 @@ import {
 } from "@/utils/controller-consumers.mixin.js";
 import { WithDialogBase } from "@/utils/dialog-element.mixin.js";
 import { generateTemplateIssuePayloads } from "@/utils/task-template.utils.js";
-import {
-  normalizeTagIds,
-  resolveWaTagVariant,
-} from "@/utils/tag.utils.js";
+import { normalizeTagIds, resolveWaTagVariant } from "@/utils/tag.utils.js";
 import type { TaskTemplateRecord } from "@/db/models/template.model.js";
 import type { LabelRecord } from "@/db/models/navigation.model.js";
 import type { TagRecord, TagSetRecord } from "@/db/models/tag.model.js";
@@ -105,7 +102,10 @@ export class TaskCreateDialog extends WithDialogBase(
     if (changedProperties.has("fiscalYear") && !changedProperties.has("open")) {
       this.inputFiscalYear = this.fiscalYear;
     }
-    if (changedProperties.has("selectedLabelId") && !changedProperties.has("open")) {
+    if (
+      changedProperties.has("selectedLabelId") &&
+      !changedProperties.has("open")
+    ) {
       this.inputLabelId = this.selectedLabelId;
     }
   }
@@ -197,7 +197,8 @@ export class TaskCreateDialog extends WithDialogBase(
   public handleSelectLabel = (e: Event): void => {
     const target = e.target as HTMLElement & { value?: string };
     const val = target.value;
-    this.inputLabelId = val !== undefined && val !== "" ? Number(val) : undefined;
+    this.inputLabelId =
+      val !== undefined && val !== "" ? Number(val) : undefined;
   };
 
   /**
@@ -242,12 +243,9 @@ export class TaskCreateDialog extends WithDialogBase(
     if (!template) {
       return undefined;
     }
-    return generateTemplateIssuePayloads(
-      template,
-      new Date(),
-      dueDate,
-      0,
-    ).map(({ taskId: _, ...issue }) => issue);
+    return generateTemplateIssuePayloads(template, new Date(), dueDate, 0).map(
+      ({ taskId: _, ...issue }) => issue,
+    );
   }
 
   /**
@@ -267,9 +265,12 @@ export class TaskCreateDialog extends WithDialogBase(
       (this.sortedLabels[0]?.id as number | undefined) ??
       1;
 
-    const selectedTemplate = this.inputTemplateId !== undefined
-      ? this.taskTemplateController?.state.find((t) => t.id === this.inputTemplateId)
-      : undefined;
+    const selectedTemplate =
+      this.inputTemplateId !== undefined
+        ? this.taskTemplateController?.state.find(
+            (t) => t.id === this.inputTemplateId,
+          )
+        : undefined;
 
     const taskPayload = {
       name: this.inputName.trim(),
@@ -282,7 +283,10 @@ export class TaskCreateDialog extends WithDialogBase(
     };
 
     const initialIssues = this.resolveTemplateIssues(selectedTemplate, dueDate);
-    const newId = await this.taskController.createTask(taskPayload, initialIssues);
+    const newId = await this.taskController.createTask(
+      taskPayload,
+      initialIssues,
+    );
 
     dispatchCustomEvent(this, "task-created", {
       detail: { taskId: newId, ...taskPayload },
@@ -307,9 +311,15 @@ export class TaskCreateDialog extends WithDialogBase(
     return html`
       <div class="task-create-dialog__row">
         <label class="task-create-dialog__label" for="${forId}">
-          ${label}${options?.required
-            ? html`<span class="task-create-dialog__required" aria-hidden="true">*</span>`
-            : nothing}
+          ${label}${
+            options?.required
+              ? html`<span
+                  class="task-create-dialog__required"
+                  aria-hidden="true"
+                  >*</span
+                >`
+              : nothing
+          }
         </label>
         <div class="task-create-dialog__control">${control}</div>
         ${options?.extra ?? nothing}
@@ -426,7 +436,9 @@ export class TaskCreateDialog extends WithDialogBase(
         <wa-option value="">タグセットなし</wa-option>
         ${tagSets.map(
           (set) =>
-            html`<wa-option value=${String(set.id ?? "")}>${set.name}</wa-option>`,
+            html`<wa-option value=${String(set.id ?? "")}
+              >${set.name}</wa-option
+            >`,
         )}
       `,
       this.renderTagPreview(),
@@ -438,10 +450,7 @@ export class TaskCreateDialog extends WithDialogBase(
    */
   private renderForm(): HTMLTemplateResult {
     return html`
-      <form
-        class="task-create-dialog__form"
-        @submit=${this.handleSave}
-      >
+      <form class="task-create-dialog__form" @submit=${this.handleSave}>
         ${this.renderFormRow(
           "task-create-name",
           "タスク名",
@@ -474,8 +483,7 @@ export class TaskCreateDialog extends WithDialogBase(
           `,
           { required: true },
         )}
-        ${this.renderSelectors()}
-        ${this.renderTagSetField()}
+        ${this.renderSelectors()} ${this.renderTagSetField()}
       </form>
     `;
   }
@@ -514,8 +522,7 @@ export class TaskCreateDialog extends WithDialogBase(
         ?open=${this.open}
         @wa-after-hide=${this.handleCancel}
       >
-        ${this.renderForm()}
-        ${this.renderFooter()}
+        ${this.renderForm()} ${this.renderFooter()}
       </wa-dialog>
     `;
   }

@@ -7,8 +7,8 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
-import type { DatePickerChangeEventDetail } from "@shared/components";
+import "@shared/components/datepicker-input";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import type { ExternalToolInputRequest } from "../../storage/pending-tool-storage";
 import {
   buildCopyFormats,

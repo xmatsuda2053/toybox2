@@ -4,7 +4,7 @@ import * as sass from "sass-embedded";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import type { IssueRecord, TaskRecord } from "@/db/models/task.model";
-import type { SearchInputEventDetail } from "@shared/components";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import type { IssuesController } from "@/controllers/issues.controller.js";
 import type { TaskController } from "@/controllers/task.controller.js";
 import type { TaskTemplateController } from "@/controllers/task-template.controller.js";

@@ -1,6 +1,6 @@
 import { html, type HTMLTemplateResult } from "lit";
-import "@shared/components";
-import type { MarkdownDisplayMode } from "@shared/components";
+import "@shared/components/markdown";
+import type { MarkdownDisplayMode } from "@shared/components/markdown";
 import type {
   TaskTemplateIssue,
   TaskTemplateRecord,

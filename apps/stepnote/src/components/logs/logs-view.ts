@@ -5,10 +5,10 @@ import {
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type {
-  SearchInputEventDetail,
-  MarkdownDisplayMode,
-} from "@shared/components";
+import "@shared/components/search-input";
+import "@shared/components/markdown";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
+import type { MarkdownDisplayMode } from "@shared/components/markdown";
 import type { LogRecord } from "@/db/models/journal.model";
 import {
   SubscriberElement,
@@ -203,10 +203,7 @@ export class LogsView extends WithLogsController(
   };
 
   /** Markdown 内容変更ハンドラー（300ms デバウンス自動保存） */
-  public handleContentChange = (
-    logId: number,
-    value: string,
-  ): void => {
+  public handleContentChange = (logId: number, value: string): void => {
     this.debounceManager.debounce(
       logId,
       async () => {
@@ -309,23 +306,20 @@ export class LogsView extends WithLogsController(
   }
 
   /** タイムライングラフセルの描画 */
-  private renderGraphCell(
-    index: number,
-    total: number,
-  ): HTMLTemplateResult {
+  private renderGraphCell(index: number, total: number): HTMLTemplateResult {
     const hasTop = index > 0;
     const hasBottom = index < total - 1;
 
     return html`
       <div class="logs-view__cell logs-view__cell--graph">
         <div class="logs-view__graph-container">
-          ${hasTop
-            ? html`<div class="logs-view__graph-line-top"></div>`
-            : ""}
+          ${hasTop ? html`<div class="logs-view__graph-line-top"></div>` : ""}
           <div class="logs-view__graph-node"></div>
-          ${hasBottom
-            ? html`<div class="logs-view__graph-line-bottom"></div>`
-            : ""}
+          ${
+            hasBottom
+              ? html`<div class="logs-view__graph-line-bottom"></div>`
+              : ""
+          }
         </div>
       </div>
     `;
@@ -352,9 +346,11 @@ export class LogsView extends WithLogsController(
       >
         <div class="logs-view__detail">
           <div class="logs-view__detail-graph">
-            ${hasBottom
-              ? html`<div class="logs-view__graph-line-through"></div>`
-              : ""}
+            ${
+              hasBottom
+                ? html`<div class="logs-view__graph-line-through"></div>`
+                : ""
+            }
           </div>
           <div class="logs-view__detail-editor">
             <markdown-editor-preview
@@ -390,20 +386,19 @@ export class LogsView extends WithLogsController(
       >
         ${dateStr}
       </div>
-      ${createdAt
-        ? html`
-            <wa-tooltip
-              for="logs-view-date-${logId}"
-              placement="top"
-              trigger="hover"
-            >
-              <wa-relative-time
-                .date=${createdAt}
-                sync
-              ></wa-relative-time>
-            </wa-tooltip>
-          `
-        : ""}
+      ${
+        createdAt
+          ? html`
+              <wa-tooltip
+                for="logs-view-date-${logId}"
+                placement="top"
+                trigger="hover"
+              >
+                <wa-relative-time .date=${createdAt} sync></wa-relative-time>
+              </wa-tooltip>
+            `
+          : ""
+      }
     `;
   }
 
@@ -430,14 +425,14 @@ export class LogsView extends WithLogsController(
         @click=${() => this.handleToggleExpand(log.id!)}
       >
         ${this.renderGraphCell(index, total)}
-        <div class="logs-view__cell logs-view__cell--description">
-          ${title}
-        </div>
+        <div class="logs-view__cell logs-view__cell--description">${title}</div>
         ${this.renderDateCell(log.id, log.createdAt)}
       </div>
-      ${isExpanded || isCollapsing
-        ? this.renderInlineDetail(log, hasBottom, isCollapsing)
-        : ""}
+      ${
+        isExpanded || isCollapsing
+          ? this.renderInlineDetail(log, hasBottom, isCollapsing)
+          : ""
+      }
     `;
   }
 
@@ -503,8 +498,7 @@ export class LogsView extends WithLogsController(
 
     return html`
       <div class="logs-view">
-        ${this.renderHeader()}
-        ${this.renderLogList(filteredLogs)}
+        ${this.renderHeader()} ${this.renderLogList(filteredLogs)}
         ${this.renderDeleteDialog()}
       </div>
     `;

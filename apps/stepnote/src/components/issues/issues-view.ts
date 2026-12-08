@@ -5,12 +5,14 @@ import {
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
+import "@shared/components/search-input";
+import "@shared/components/datepicker-input";
+import "@shared/components/markdown";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import type {
-  SearchInputEventDetail,
   MarkdownDisplayMode,
   MarkdownEditorCommand,
-} from "@shared/components";
+} from "@shared/components/markdown";
 import type { TaskStatusCode } from "@/types";
 import {
   SubscriberElement,

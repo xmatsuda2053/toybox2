@@ -1,5 +1,5 @@
 import { html, nothing, type HTMLTemplateResult } from "lit";
-import type { DatePickerChangeEventDetail } from "@shared/components";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import {
   PARAMETER_TYPES,
   PARAMETER_TYPE_LABELS,

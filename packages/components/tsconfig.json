@@ -5,6 +5,14 @@
     "paths": {
       "@/*": ["./src/*"],
       "@shared/components": ["./src/index.ts"],
+      "@shared/components/search-input": ["./src/search-input/search-input.ts"],
+      "@shared/components/datepicker-input": [
+        "./src/datepicker-input/datepicker-input.ts"
+      ],
+      "@shared/components/extension-settings": [
+        "./src/extension-settings/extension-settings-view.ts"
+      ],
+      "@shared/components/markdown": ["./src/markdown/index.ts"],
       "@shared/icons": ["../icons/src/index.ts"],
       "@shared/utils": ["../utils/src/index.ts"]
     }

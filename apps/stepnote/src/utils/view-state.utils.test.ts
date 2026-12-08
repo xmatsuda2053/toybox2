@@ -7,10 +7,8 @@ import {
   extractSearchQuery,
   selectNotesViewItem,
 } from "./view-state.utils.js";
-import type {
-  MarkdownDisplayMode,
-  SearchInputEventDetail,
-} from "@shared/components";
+import type { MarkdownDisplayMode } from "@shared/components/markdown";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 
 /**
  * テスト仕様一覧:

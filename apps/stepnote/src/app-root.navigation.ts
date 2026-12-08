@@ -1,4 +1,4 @@
-import type { IdJumpDetail } from "@shared/components";
+import type { IdJumpDetail } from "@shared/components/markdown";
 import type { AppViewMode } from "@/types";
 
 type ScratchPaneHandle = HTMLElement & {

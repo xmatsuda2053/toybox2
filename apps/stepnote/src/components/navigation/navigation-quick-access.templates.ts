@@ -1,5 +1,4 @@
 import { html, nothing, type HTMLTemplateResult } from "lit";
-import "@shared/components";
 import type { QuickAccessRecord } from "@/db/models/navigation.model.js";
 import type { QuickAccessTaskCounts } from "@/types/view/navigation-view.type.js";
 

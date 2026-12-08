@@ -1,7 +1,5 @@
-import type {
-  MarkdownDisplayMode,
-  SearchInputEventDetail,
-} from "@shared/components";
+import type { MarkdownDisplayMode } from "@shared/components/markdown";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 
 /**
  * キー単位でタイマーを管理し、デバウンス実行およびクリーンアップを行うマネージャー

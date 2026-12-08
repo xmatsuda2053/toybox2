@@ -1,6 +1,5 @@
 import { html, nothing, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
 import {
   DEFAULT_TAG_VARIANT,
   TAG_VARIANT_LIST,

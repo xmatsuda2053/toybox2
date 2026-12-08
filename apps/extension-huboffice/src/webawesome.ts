@@ -1,16 +1,11 @@
-import "@awesome.me/webawesome/dist/components/badge/badge.js";
 import "@awesome.me/webawesome/dist/components/button/button.js";
-import "@awesome.me/webawesome/dist/components/button-group/button-group.js";
 import "@awesome.me/webawesome/dist/components/callout/callout.js";
-import "@awesome.me/webawesome/dist/components/divider/divider.js";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/input/input.js";
 import "@awesome.me/webawesome/dist/components/option/option.js";
-import "@awesome.me/webawesome/dist/components/popover/popover.js";
 import "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
 import "@awesome.me/webawesome/dist/components/select/select.js";
 import "@awesome.me/webawesome/dist/components/switch/switch.js";
-import "@awesome.me/webawesome/dist/components/tag/tag.js";
 import "@awesome.me/webawesome/dist/components/textarea/textarea.js";
 import "@awesome.me/webawesome/dist/components/tooltip/tooltip.js";
 import { registerIconLibrary } from "@awesome.me/webawesome/dist/webawesome.js";
@@ -41,19 +36,14 @@ const MERGED_ICONS: Record<string, string> = {
  * 拡張機能で利用される Web Awesome コンポーネント識別名一覧
  */
 export const WEB_AWESOME_COMPONENTS = [
-  "badge",
   "button",
-  "button-group",
   "callout",
-  "divider",
   "icon",
   "input",
   "option",
-  "popover",
   "qr-code",
   "select",
   "switch",
-  "tag",
   "textarea",
   "tooltip",
 ] as const;

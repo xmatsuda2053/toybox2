@@ -1,6 +1,5 @@
 import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import "@shared/components";
 import { format, getFiscalYearRange } from "@shared/utils";
 import type { TaskRecord } from "@/db/models/task.model.js";
 import type { LabelRecord } from "@/db/models/navigation.model.js";
@@ -326,13 +325,10 @@ export class TaskProperty extends WithIssuesController(
       ? html`
           <div class="task-property">
             ${this.renderCreatedAtField(task)}
-            ${this.renderUpdatedAtField(task)}
-            ${this.renderIssuesCountField()}
-            ${this.renderNotesCountField()}
-            ${this.renderLogsCountField()}
+            ${this.renderUpdatedAtField(task)} ${this.renderIssuesCountField()}
+            ${this.renderNotesCountField()} ${this.renderLogsCountField()}
             <wa-divider class="task-property__divider"></wa-divider>
-            ${this.renderFiscalYearField(task)}
-            ${this.renderLabelField(task)}
+            ${this.renderFiscalYearField(task)} ${this.renderLabelField(task)}
           </div>
         `
       : this.renderEmptyState();

@@ -1,6 +1,5 @@
 import { html, nothing, type HTMLTemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
-import "@shared/components";
 import { TAG_VARIANT_LIST } from "@/constants/tag.constants.js";
 import type {
   TagRecord,

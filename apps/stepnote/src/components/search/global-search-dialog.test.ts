@@ -33,7 +33,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { PropertyValues } from "lit";
-import type { SearchInputEventDetail } from "@shared/components";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import { flattenTemplate } from "@shared/utils";
 import type { GlobalSearchResultItem } from "@/db/queries/global-search.query";
 import { GlobalSearchDialog } from "./global-search-dialog.js";

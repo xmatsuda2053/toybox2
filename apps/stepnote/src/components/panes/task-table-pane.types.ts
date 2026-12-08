@@ -1,4 +1,4 @@
-import type { SearchInputEventDetail } from "@shared/components";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import type { LabelRecord } from "@/db/models/navigation.model";
 import type { TagRecord } from "@/db/models/tag.model";
 import type { TaskStatusCode } from "@/types/domain/task-status.type";

@@ -6,11 +6,10 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { consume } from "@lit/context";
-import "@shared/components";
-import type {
-  DatePickerChangeEventDetail,
-  MarkdownDisplayMode,
-} from "@shared/components";
+import "@shared/components/datepicker-input";
+import "@shared/components/markdown";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
+import type { MarkdownDisplayMode } from "@shared/components/markdown";
 import { debounce, format } from "@shared/utils";
 import type { Contact } from "@/types";
 import { taskContext } from "@/contexts/index.js";
@@ -47,8 +46,6 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
    */
   @state()
   public descriptionMode: MarkdownDisplayMode = "edit";
-
-
 
   private _lastTaskId?: number;
 
@@ -152,8 +149,6 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
     }
     this.debouncedUpdateDescription(description);
   };
-
-
 
   /**
    * タスクの期限情報（アイコン名および修飾クラス）を取得する

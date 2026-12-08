@@ -1,7 +1,6 @@
 import { html, nothing, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
-import "@shared/components";
 import type { TagRecord, TagSetRecord } from "@/db/models/tag.model.js";
 import {
   SubscriberElement,

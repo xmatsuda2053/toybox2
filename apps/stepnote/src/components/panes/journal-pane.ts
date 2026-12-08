@@ -6,7 +6,6 @@ import {
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
 import {
   SubscriberElement,
   WithTaskController,
