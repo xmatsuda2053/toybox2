@@ -160,6 +160,7 @@ export class TemplatePane extends WithFillCraftController(
         ${this.renderEditTagsSelect(template.tagIds)}
         <wa-textarea
           id="template-edit-content"
+          class="template-pane__editor-textarea"
           label="定型文本文"
           rows="12"
           .value=${template.content}

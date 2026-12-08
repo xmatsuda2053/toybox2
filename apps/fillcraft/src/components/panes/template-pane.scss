@@ -48,6 +48,7 @@
   flex: 1;
   min-height: 0;
   color: var(--wa-color-text-normal);
+  font-family: var(--wa-font-family-code);
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -88,6 +89,10 @@
   color: var(--fillcraft-highlight-active-color);
   border-color: var(--fillcraft-highlight-active-border);
   font-weight: 600;
+}
+
+.template-pane__editor-textarea::part(textarea) {
+  font-family: var(--wa-font-family-code);
 }
 
 .template-pane__editor-hint {

@@ -6,6 +6,7 @@ import * as path from "node:path";
  * テスト仕様一覧:
  * 1. tokens.scss:
  *    - ライト／ダーク／OS連動および prefers-reduced-motion が定義されていること
+ *    - --wa-font-family-code（日本語等幅フォントスタック）が定義されていること
  *    - --fillcraft-header-height (48px), --fillcraft-footer-height (32px), --fillcraft-pane-menu-width (45px) が定義されていること
  *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）が定義されていること
  *    - フォーム背景（--fillcraft-form-bg, --wa-form-control-background-color）および危険操作用トークン（--fillcraft-danger-*）がライト／ダーク双方に定義されていること
@@ -17,7 +18,8 @@ import * as path from "node:path";
  *    - category-pane.scss にテンプレート一覧アイテムの境界線・選択強調、余白詰スタイル解除、削除ボタン danger hover が反映されていること
  *    - parameter-pane.scss / settings-view.scss の削除ボタンに @include danger-hover-button が適用されていること
  *    - transfer-dialog.scss のファイル入力に var(--fillcraft-form-bg) が適用されていること
- *    - template-pane.scss の .template-pane__preview に display: block; が指定されていること（パラメータトークンの縦積み・横幅伸び防止）
+ *    - template-pane.scss の .template-pane__preview に display: block; および font-family: var(--wa-font-family-code); が指定されていること（パラメータトークンの縦積み・横幅伸び防止、等幅フォント適用）
+ *    - template-pane.scss の .template-pane__editor-textarea::part(textarea) に font-family: var(--wa-font-family-code); が指定されていること
  */
 
 function collectScssFiles(dir: string): string[] {
@@ -41,6 +43,10 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
 
   it("tokens.scss にレイアウト・テーマ遷移・ハイライト用トークンが定義されていること", () => {
     const tokens = fs.readFileSync(tokensPath, "utf-8");
+    const normalizedTokens = tokens.replace(/\s+/g, " ");
+    expect(normalizedTokens).toContain(
+      '--wa-font-family-code: "BIZ UDGothic", "BIZ UDゴシック", "MS Gothic", "ＭＳ ゴシック", Consolas, monospace;',
+    );
     expect(tokens).toContain("--fillcraft-header-height: 48px;");
     expect(tokens).toContain("--fillcraft-footer-height: 32px;");
     expect(tokens).toContain("--fillcraft-pane-menu-width: 45px;");
@@ -122,6 +128,12 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     expect(templatePaneScss).toContain("box-decoration-break: clone;");
     expect(templatePaneScss).toMatch(
       /\.template-pane__preview\s*\{[^}]*display:\s*block;/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__preview\s*\{[^}]*font-family:\s*var\(--wa-font-family-code\);/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-textarea::part\(textarea\)\s*\{[^}]*font-family:\s*var\(--wa-font-family-code\);/,
     );
 
     const categoryPaneScss = fs.readFileSync(
