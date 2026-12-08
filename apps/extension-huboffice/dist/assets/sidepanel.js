@@ -3230,7 +3230,7 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,f
               ${xa(n.length>0?`その他のツール`:`ツール一覧`,r,t,e)}
             `}
     </div>
-  `}var Ca;function wa(){return Ca??=Or(()=>import(`./extension-settings-view.js`).then(()=>void 0),__vite__mapDeps([0,1,2,3])),Ca}var Ta=`1.1.0`;function Ea(e){let t=e.qrLogMaxCount??20;return l`
+  `}var Ca;function wa(){return Ca??=Or(()=>import(`./extension-settings-view.js`).then(()=>void 0),__vite__mapDeps([0,1,2,3])),Ca}var Ta=`1.2.0`;function Ea(e){let t=e.qrLogMaxCount??20;return l`
     <section class="settings-view__section">
       <h2 class="settings-view__heading">QRコード読取ログ</h2>
       <div class="settings-view__field">

@@ -3230,7 +3230,7 @@ import{i as e,n as t,t as n}from"./pending-search-storage.js";var r=Object.creat
       ${pl(e,n.onCopy)}
       ${ml(e.notes,n.onCopy)}
     </article>
-  `}var gl;function _l(){return gl??=oa(()=>import(`./extension-settings-view.js`).then(()=>void 0),[]),gl}var vl=`1.3.0`;function yl(e){return j`
+  `}var gl;function _l(){return gl??=oa(()=>import(`./extension-settings-view.js`).then(()=>void 0),[]),gl}var vl=`1.3.1`;function yl(e){return j`
     <div class="settings-view__btn-grid">
       <wa-button
         size="s"
