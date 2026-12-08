@@ -1,6 +1,6 @@
 import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import type { SearchInputEventDetail } from "@shared/components";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import type { TemplateRecord } from "../../db/models/index";
 import {
   SubscriberElement,

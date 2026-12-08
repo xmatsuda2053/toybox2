@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { resolve } from "path";
 import { flattenTemplate } from "@shared/utils";
 import { HubOfficeApp } from "./huboffice-app";
@@ -26,6 +26,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様12: ダークモードでも QR コードの3隅（--corner-color）・本体・白余白が色反転しないよう不変トークンが定義・適用されていること
  * - 仕様13: .huboffice-shell__body に scrollbar-gutter: stable が指定されておらず、scrollbar-width: thin により右側余白が最小限に保たれていること
  * - 仕様14: HubOffice のブランドカラーが暖色（オレンジ系）に設定され、ライト/ダーク両モードで視認性を保つトークン定義が適用されていること
+ * - 仕様16: バレル @shared/components を使用せずサブパス参照のみを用い、未使用の Web Awesome コンポーネントが webawesome.ts から排除されていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -384,5 +385,41 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
       "utf-8",
     );
     expect(appSource).toContain("<text-editor-tool");
+  });
+
+  it("バレル @shared/components を使わずサブパスのみを参照し、webawesome.ts に未使用コンポーネントが含まれないこと", () => {
+    const collectFiles = (dir: string): string[] => {
+      const files: string[] = [];
+      for (const entry of readdirSync(dir)) {
+        const fullPath = resolve(dir, entry);
+        if (statSync(fullPath).isDirectory()) {
+          files.push(...collectFiles(fullPath));
+        } else if (entry.endsWith(".ts") && !entry.endsWith(".test.ts")) {
+          files.push(fullPath);
+        }
+      }
+      return files;
+    };
+
+    for (const filePath of collectFiles(srcRoot)) {
+      const source = readFileSync(filePath, "utf-8");
+      expect(source).not.toMatch(/from\s+["']@shared\/components["']/);
+      expect(source).not.toMatch(/import\s+["']@shared\/components["']/);
+    }
+
+    const webawesomeSource = readFileSync(
+      resolve(srcRoot, "webawesome.ts"),
+      "utf-8",
+    );
+    for (const unused of [
+      "badge",
+      "button-group",
+      "divider",
+      "popover",
+      "tag",
+    ]) {
+      expect(webawesomeSource).not.toContain(`"${unused}"`);
+      expect(webawesomeSource).not.toContain(`/${unused}.js`);
+    }
   });
 });

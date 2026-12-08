@@ -7,8 +7,8 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { consume } from "@lit/context";
-import "@shared/components";
-import type { SearchInputEventDetail } from "@shared/components";
+import "@shared/components/search-input";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import { dispatchCustomEvent } from "@shared/utils";
 import {
   taskListContext,

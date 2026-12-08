@@ -1,8 +1,8 @@
 import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
-import "@shared/components";
-import type { MarkdownDisplayMode } from "@shared/components";
+import "@shared/components/markdown";
+import type { MarkdownDisplayMode } from "@shared/components/markdown";
 import {
   SubscriberElement,
   WithTaskTemplateController,

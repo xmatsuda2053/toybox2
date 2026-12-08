@@ -1,7 +1,7 @@
 import { html, nothing, type HTMLTemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { format } from "@shared/utils";
-import type { DatePickerChangeEventDetail } from "@shared/components";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import {
   TASK_STATUS_ICON_MAP,
   TASK_STATUS_LIST,

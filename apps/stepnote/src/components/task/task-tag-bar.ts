@@ -6,7 +6,6 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { dispatchCustomEvent } from "@shared/utils";
-import "@shared/components";
 import { DEFAULT_TAG_VARIANT } from "@/constants/tag.constants.js";
 import type { TagRecord, TagVariant } from "@/db/models/tag.model.js";
 import {

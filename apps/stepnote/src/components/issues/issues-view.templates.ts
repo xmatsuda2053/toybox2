@@ -1,11 +1,11 @@
 import { html, type HTMLTemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import type {
-  DatePickerChangeEventDetail,
   MarkdownDisplayMode,
   MarkdownEditorCommand,
-  SearchInputEventDetail,
-} from "@shared/components";
+} from "@shared/components/markdown";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import { format } from "@shared/utils";
 import type { IssueRecord } from "@/db/models/task.model";
 import type { TaskStatusCode } from "@/types";
@@ -231,7 +231,8 @@ function renderInlineDetail(
           @copy-jump-tag=${() =>
             issue.id !== undefined && params.onCopyJumpTag(issue.id)}
           @mode-change=${(e: CustomEvent<{ mode: MarkdownDisplayMode }>) =>
-            issue.id !== undefined && params.onModeChange(issue.id, e.detail.mode)}
+            issue.id !== undefined &&
+            params.onModeChange(issue.id, e.detail.mode)}
           @markdown-change=${(e: CustomEvent<{ value: string }>) =>
             issue.id !== undefined &&
             params.onContentChange(issue.id, e.detail.value)}
@@ -284,9 +285,11 @@ function renderIssueRow(
           name="caret-right-solid-full"
         ></wa-icon>
       </div>
-      ${isExpanded || isCollapsing
-        ? renderInlineDetail(issue, isCollapsing, params)
-        : ""}
+      ${
+        isExpanded || isCollapsing
+          ? renderInlineDetail(issue, isCollapsing, params)
+          : ""
+      }
     </div>
   `;
 }
@@ -300,9 +303,7 @@ function renderSection(
 
   return html`
     <div class="issues-view__section">
-      <div class="issues-view__section-header">
-        ${title} (${issues.length})
-      </div>
+      <div class="issues-view__section-header">${title} (${issues.length})</div>
       ${repeat(
         issues,
         (issue) => issue.id,
@@ -332,9 +333,11 @@ export function renderIssuesList(params: IssuesListParams): HTMLTemplateResult {
   return html`
     <div class="issues-view__list">
       ${renderSection("未完了", openIssues, params)}
-      ${hasDivider
-        ? html`<wa-divider class="issues-view__divider"></wa-divider>`
-        : null}
+      ${
+        hasDivider
+          ? html`<wa-divider class="issues-view__divider"></wa-divider>`
+          : null
+      }
       ${renderSection("完了", completedIssues, params)}
     </div>
   `;

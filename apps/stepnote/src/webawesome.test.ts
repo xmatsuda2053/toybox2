@@ -14,8 +14,13 @@
  *
  * 3. 登録基盤実行仕様 (Registration Execution)
  *    - 3-1. registerWebAwesome 関数が正常に呼び出し可能であり、例外なく完了すること
+ *
+ * 4. 共有コンポーネントインポート仕様
+ *    - 4-1. アプリ内ソースでバレル @shared/components を直接インポートしていないこと
  */
 
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   WEB_AWESOME_COMPONENTS,
@@ -75,7 +80,9 @@ describe("Web Awesome コンポーネント登録基盤 (webawesome)", () => {
     it("WEB_AWESOME_TAG_NAMES に対応する 'wa-' プレフィックス付きカスタムタグ名一覧が定義されていること", () => {
       expect(WEB_AWESOME_TAG_NAMES.length).toBe(WEB_AWESOME_COMPONENTS.length);
       for (let i = 0; i < WEB_AWESOME_COMPONENTS.length; i++) {
-        expect(WEB_AWESOME_TAG_NAMES[i]).toBe(`wa-${WEB_AWESOME_COMPONENTS[i]}`);
+        expect(WEB_AWESOME_TAG_NAMES[i]).toBe(
+          `wa-${WEB_AWESOME_COMPONENTS[i]}`,
+        );
       }
     });
   });
@@ -105,6 +112,29 @@ describe("Web Awesome コンポーネント登録基盤 (webawesome)", () => {
   describe("3. 登録基盤実行仕様", () => {
     it("registerWebAwesome 関数が正常に呼び出し可能であり、例外なく完了すること", () => {
       expect(() => registerWebAwesome()).not.toThrow();
+    });
+  });
+
+  describe("4. 共有コンポーネントインポート仕様", () => {
+    it("アプリ内ソースでバレル @shared/components を直接インポートしていないこと", () => {
+      const collectFiles = (dir: string): string[] => {
+        const files: string[] = [];
+        for (const entry of fs.readdirSync(dir)) {
+          const fullPath = path.resolve(dir, entry);
+          if (fs.statSync(fullPath).isDirectory()) {
+            files.push(...collectFiles(fullPath));
+          } else if (entry.endsWith(".ts") && !entry.endsWith(".test.ts")) {
+            files.push(fullPath);
+          }
+        }
+        return files;
+      };
+
+      for (const filePath of collectFiles(__dirname)) {
+        const source = fs.readFileSync(filePath, "utf-8");
+        expect(source).not.toMatch(/from\s+["']@shared\/components["']/);
+        expect(source).not.toMatch(/import\s+["']@shared\/components["']/);
+      }
     });
   });
 });

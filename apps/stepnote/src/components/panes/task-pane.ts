@@ -5,7 +5,6 @@ import {
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
 import type { TaskStatusCode } from "@/types";
 import {
   TASK_STATUS_LIST,

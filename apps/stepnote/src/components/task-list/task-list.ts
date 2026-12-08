@@ -2,8 +2,8 @@ import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { consume } from "@lit/context";
-import "@shared/components";
-import type { SearchInputEventDetail } from "@shared/components";
+import "@shared/components/search-input";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import {
   getCurrentFiscalYear,
   getFiscalYearRange,

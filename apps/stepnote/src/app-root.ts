@@ -34,7 +34,7 @@ import "@/components/task-list/task-create-dialog.js";
 import "@/components/footer/app-footer.js";
 import "@/components/help/shortcut-help-drawer.js";
 import { getCurrentFiscalYear } from "@shared/utils";
-import type { IdJumpDetail } from "@shared/components";
+import type { IdJumpDetail } from "@shared/components/markdown";
 import { db } from "@/db/schema/database.schema.js";
 import type { SystemLogService } from "@/services/system-log.service.js";
 import { DatabaseBackupService } from "@/services/database-backup.service.js";
@@ -244,7 +244,8 @@ export class AppRoot extends LitElement {
       getNoteById: (noteId) => this.notesRepository.getById(noteId),
       getScratchById: (scratchId) => this.scratchRepository.getById(scratchId),
       getLayoutState: () => this.layoutUIController.state,
-      setScratchMode: (isOpen) => this.layoutUIController.setScratchMode(isOpen),
+      setScratchMode: (isOpen) =>
+        this.layoutUIController.setScratchMode(isOpen),
       setSettingsMode: (isOpen) =>
         this.layoutUIController.setSettingsMode(isOpen),
       setJournalAreaOpen: (isOpen) =>

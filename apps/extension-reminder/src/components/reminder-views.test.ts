@@ -1,4 +1,5 @@
 import * as fs from "node:fs";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as sass from "sass-embedded";
 import { describe, it, expect, vi } from "vitest";
@@ -31,6 +32,10 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/削除）が描画され、wa-tooltip に trigger="hover" が指定されていること
+ *
+ * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除）
+ *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
+ *    - 6-2. webawesome.ts から未使用の Web Awesome コンポーネントが排除されていること
  */
 
 describe("Reminder UI Views", () => {
@@ -356,6 +361,44 @@ describe("Reminder UI Views", () => {
     expect(tooltips.length).toBeGreaterThan(0);
     for (const tag of tooltips) {
       expect(tag).toMatch(/trigger=["']hover["']/);
+    }
+  });
+
+  it("6-1 / 6-2. バレル @shared/components を使わずサブパスのみを参照し、webawesome.ts に未使用コンポーネントが含まれないこと", () => {
+    const srcRoot = fileURLToPath(new URL("..", import.meta.url));
+    const collectFiles = (dir: string): string[] => {
+      const files: string[] = [];
+      for (const entry of fs.readdirSync(dir)) {
+        const fullPath = path.resolve(dir, entry);
+        if (fs.statSync(fullPath).isDirectory()) {
+          files.push(...collectFiles(fullPath));
+        } else if (entry.endsWith(".ts") && !entry.endsWith(".test.ts")) {
+          files.push(fullPath);
+        }
+      }
+      return files;
+    };
+
+    for (const filePath of collectFiles(srcRoot)) {
+      const source = fs.readFileSync(filePath, "utf-8");
+      expect(source).not.toMatch(/from\s+["']@shared\/components["']/);
+      expect(source).not.toMatch(/import\s+["']@shared\/components["']/);
+    }
+
+    const webawesomeSource = fs.readFileSync(
+      path.resolve(srcRoot, "webawesome.ts"),
+      "utf-8",
+    );
+    for (const unused of [
+      "divider",
+      "input",
+      "popover",
+      "tab",
+      "tab-group",
+      "tab-panel",
+      "time-input",
+    ]) {
+      expect(webawesomeSource).not.toContain(`/${unused}.js`);
     }
   });
 });

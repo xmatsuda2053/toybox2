@@ -1,6 +1,6 @@
 import { LitElement, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
-import type { DatePickerChangeEventDetail } from "@shared/components";
+import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import { ReminderPanelController } from "./controllers/reminder-panel.controller";
 import { renderReminderListView } from "./components/reminder-list-view";
 import { renderSettingsView } from "./components/settings-view";

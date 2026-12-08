@@ -6,11 +6,7 @@ import {
   type HTMLTemplateResult,
 } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import "@shared/components";
-import {
-  format,
-  dispatchCustomEvent,
-} from "@shared/utils";
+import { format, dispatchCustomEvent } from "@shared/utils";
 import type { TaskRecord } from "@/db/models/task.model";
 import type { TagRecord } from "@/db/models/tag.model";
 import {
@@ -201,13 +197,15 @@ export class TaskListItem extends LitElement {
           ${task?.name ?? ""}
         </span>
         <span class="task-list-item__issues-progress">
-          ${this.issuesDueInfo
-            ? html`<wa-icon
-                class="task-list-item__issues-due-icon task-list-item__issues-due-icon--${this.issuesDueInfo.status}"
-                library="my-icons"
-                name=${this.issuesDueInfo.icon}
-              ></wa-icon>`
-            : null}
+          ${
+            this.issuesDueInfo
+              ? html`<wa-icon
+                  class="task-list-item__issues-due-icon task-list-item__issues-due-icon--${this.issuesDueInfo.status}"
+                  library="my-icons"
+                  name=${this.issuesDueInfo.icon}
+                ></wa-icon>`
+              : null
+          }
           ${this.issuesDone}/${this.issuesTotal}
         </span>
       </div>
@@ -229,16 +227,16 @@ export class TaskListItem extends LitElement {
       <div class="task-list-item__row task-list-item__row--meta">
         <button
           type="button"
-          class="task-list-item__btn-bookmark ${isBookmarked
-            ? "task-list-item__btn-bookmark--active"
-            : ""}"
+          class="task-list-item__btn-bookmark ${
+            isBookmarked ? "task-list-item__btn-bookmark--active" : ""
+          }"
           title=${isBookmarked ? "ブックマーク解除" : "ブックマーク追加"}
           @click=${this.handleBookmarkClick}
         >
           <wa-icon
-            class="task-list-item__bookmark-icon ${isBookmarked
-              ? "task-list-item__bookmark-icon--active"
-              : ""}"
+            class="task-list-item__bookmark-icon ${
+              isBookmarked ? "task-list-item__bookmark-icon--active" : ""
+            }"
             library="my-icons"
             name="bookmark-solid-full"
           ></wa-icon>
@@ -293,19 +291,21 @@ export class TaskListItem extends LitElement {
             </wa-tag>
           `,
         )}
-        ${hiddenCount > 0
-          ? html`
-              <wa-tag
-                class="task-list-item__tags-overflow stepnote-tag stepnote-tag--neutral"
-                size="xs"
-                pill
-                appearance="filled"
-                variant="neutral"
-              >
-                +${hiddenCount}
-              </wa-tag>
-            `
-          : null}
+        ${
+          hiddenCount > 0
+            ? html`
+                <wa-tag
+                  class="task-list-item__tags-overflow stepnote-tag stepnote-tag--neutral"
+                  size="xs"
+                  pill
+                  appearance="filled"
+                  variant="neutral"
+                >
+                  +${hiddenCount}
+                </wa-tag>
+              `
+            : null
+        }
       </div>
     `;
   }
@@ -320,8 +320,7 @@ export class TaskListItem extends LitElement {
         tabindex="0"
         @click=${this.handleCardClick}
       >
-        ${this.renderHeaderRow()}
-        ${this.renderMetaRow()}
+        ${this.renderHeaderRow()} ${this.renderMetaRow()}
         ${this.renderTagsRow()}
       </div>
     `;

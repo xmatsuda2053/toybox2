@@ -1,6 +1,5 @@
 import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
 import { SubscriberElement } from "@/utils/controller-consumers.mixin.js";
 import "./settings-templates-view.js";
 import "./settings-tags-view.js";
@@ -51,7 +50,9 @@ export class SettingsPane extends SubscriberElement {
         <wa-tab slot="nav" panel="auto-export">Auto Export</wa-tab>
         <wa-tab slot="nav" panel="history">History</wa-tab>
         <wa-tab-panel name="templates" class="settings-pane__tab-panel" active>
-          <settings-templates-view .theme=${this.theme}></settings-templates-view>
+          <settings-templates-view
+            .theme=${this.theme}
+          ></settings-templates-view>
         </wa-tab-panel>
         <wa-tab-panel name="tags" class="settings-pane__tab-panel">
           <settings-tags-view .theme=${this.theme}></settings-tags-view>
@@ -73,9 +74,7 @@ export class SettingsPane extends SubscriberElement {
     return html`
       <div class="settings-pane">
         ${this.renderHeader()}
-        <div class="settings-pane__content">
-          ${this.renderTabGroup()}
-        </div>
+        <div class="settings-pane__content">${this.renderTabGroup()}</div>
       </div>
     `;
   }

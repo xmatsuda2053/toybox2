@@ -1,6 +1,5 @@
 import { html, unsafeCSS, LitElement, type HTMLTemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import "@shared/components";
 import { dispatchCustomEvent } from "@shared/utils";
 import type { Contact } from "@/types";
 import styles from "./task-contact.scss?inline";

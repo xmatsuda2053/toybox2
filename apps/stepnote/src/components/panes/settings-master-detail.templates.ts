@@ -1,5 +1,4 @@
 import { html, nothing, type HTMLTemplateResult } from "lit";
-import "@shared/components";
 import type { TagVariant } from "@/db/models/tag.model.js";
 import { resolveWaTagVariant } from "@/utils/tag.utils.js";
 

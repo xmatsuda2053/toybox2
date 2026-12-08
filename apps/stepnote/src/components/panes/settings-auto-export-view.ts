@@ -1,6 +1,5 @@
 import { html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import "@shared/components";
 import {
   SubscriberElement,
   WithAutoExportController,
@@ -105,11 +104,13 @@ export class SettingsAutoExportView extends WithAutoExportController(
   private renderScheduleTimesList(times: string[]): HTMLTemplateResult {
     return html`
       <div class="settings-auto-export-view__schedule-list">
-        ${times.length === 0
-          ? html`<div class="settings-auto-export-view__placeholder">
-              時刻が登録されていません。
-            </div>`
-          : times.map((t) => this.renderScheduleItem(t))}
+        ${
+          times.length === 0
+            ? html`<div class="settings-auto-export-view__placeholder">
+                時刻が登録されていません。
+              </div>`
+            : times.map((t) => this.renderScheduleItem(t))
+        }
       </div>
     `;
   }

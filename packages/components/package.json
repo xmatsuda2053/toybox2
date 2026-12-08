@@ -12,10 +12,25 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./search-input": {
+      "types": "./src/search-input/search-input.ts",
+      "import": "./src/search-input/search-input.ts",
+      "default": "./src/search-input/search-input.ts"
+    },
+    "./datepicker-input": {
+      "types": "./src/datepicker-input/datepicker-input.ts",
+      "import": "./src/datepicker-input/datepicker-input.ts",
+      "default": "./src/datepicker-input/datepicker-input.ts"
+    },
     "./extension-settings": {
       "types": "./src/extension-settings/extension-settings-view.ts",
       "import": "./src/extension-settings/extension-settings-view.ts",
       "default": "./src/extension-settings/extension-settings-view.ts"
+    },
+    "./markdown": {
+      "types": "./src/markdown/index.ts",
+      "import": "./src/markdown/index.ts",
+      "default": "./src/markdown/index.ts"
     }
   },
   "scripts": {

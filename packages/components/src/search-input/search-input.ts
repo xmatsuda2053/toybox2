@@ -1,12 +1,16 @@
 import { LitElement, html, unsafeCSS, type HTMLTemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { debounce, dispatchCustomEvent, type DebouncedFunction } from "@shared/utils";
+import "@awesome.me/webawesome/dist/components/input/input.js";
+import "@awesome.me/webawesome/dist/components/spinner/spinner.js";
+import "@awesome.me/webawesome/dist/components/icon/icon.js";
+import {
+  debounce,
+  dispatchCustomEvent,
+  type DebouncedFunction,
+} from "@shared/utils";
 import styles from "./search-input.scss?inline";
 
-import {
-  normalizeWaSize,
-  type ComponentSize,
-} from "../utils/size.utils";
+import { normalizeWaSize, type ComponentSize } from "../utils/size.utils";
 
 /**
  * 検索入力完了時に発行されるカスタムイベントのペイロード型定義
@@ -105,7 +109,8 @@ export class SearchInput extends LitElement {
   /**
    * 内部デバウンス実行関数インスタンス
    */
-  private _debouncedSearch: DebouncedFunction<(val: string) => void> | null = null;
+  private _debouncedSearch: DebouncedFunction<(val: string) => void> | null =
+    null;
   private _currentWait = 0;
   private _skipNextEmptyInput = false;
 
@@ -188,10 +193,10 @@ export class SearchInput extends LitElement {
       return true;
     }
     const waInput = this.renderRoot?.querySelector("wa-input") as
-      | { value?: string | null }
-      | null
-      | undefined;
-    return waInput !== null && waInput !== undefined && (waInput.value ?? "") === "";
+      { value?: string | null } | null | undefined;
+    return (
+      waInput !== null && waInput !== undefined && (waInput.value ?? "") === ""
+    );
   }
 
   /**
@@ -330,17 +335,19 @@ export class SearchInput extends LitElement {
         @compositionstart=${this.handleCompositionStart}
         @compositionend=${this.handleCompositionEnd}
       >
-        ${isLoading
-          ? html`<wa-spinner
-              slot="start"
-              class="search-input__spinner"
-            ></wa-spinner>`
-          : html`<wa-icon
-              slot="start"
-              class="search-input__icon"
-              library="my-icons"
-              name="magnifying-glass-solid-full"
-            ></wa-icon>`}
+        ${
+          isLoading
+            ? html`<wa-spinner
+                slot="start"
+                class="search-input__spinner"
+              ></wa-spinner>`
+            : html`<wa-icon
+                slot="start"
+                class="search-input__icon"
+                library="my-icons"
+                name="magnifying-glass-solid-full"
+              ></wa-icon>`
+        }
       </wa-input>
     `;
   }

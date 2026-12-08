@@ -6,9 +6,10 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
-import "@shared/components";
+import "@shared/components/search-input";
+import "@shared/components/datepicker-input";
 import { dispatchCustomEvent, getCurrentFiscalYear } from "@shared/utils";
-import type { SearchInputEventDetail } from "@shared/components";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import type { TaskStatusCode } from "@/types/domain/task-status.type";
 import type { TaskTableDueFilter, TaskTableSortKey } from "@/types";
 import {

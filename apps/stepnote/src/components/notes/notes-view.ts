@@ -5,13 +5,17 @@ import {
   type PropertyValues,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import "@shared/components";
+import "@shared/components/search-input";
+import "@shared/components/markdown";
+import type { SearchInputEventDetail } from "@shared/components/search-input";
 import type {
-  SearchInputEventDetail,
   MarkdownDisplayMode,
   MarkdownEditorCommand,
-} from "@shared/components";
-import type { NoteItemRecord, NotesManagerController } from "@/types/view/ui.types.js";
+} from "@shared/components/markdown";
+import type {
+  NoteItemRecord,
+  NotesManagerController,
+} from "@/types/view/ui.types.js";
 import {
   SubscriberElement,
   WithNotesController,
@@ -189,9 +193,9 @@ export class NotesView extends WithNotesController(
         }
       }
       const options = Array.from(
-        select.querySelectorAll<HTMLElement & { selected?: boolean; value?: string }>(
-          "wa-option",
-        ),
+        select.querySelectorAll<
+          HTMLElement & { selected?: boolean; value?: string }
+        >("wa-option"),
       );
       for (const opt of options) {
         opt.selected = opt.value === String(activeId);
@@ -201,7 +205,9 @@ export class NotesView extends WithNotesController(
       if (activeNote) {
         const title = activeNote.title || extractNoteTitle(activeNote.value);
         const prefix =
-          this.showTabId && activeNote.id !== undefined ? `#${activeNote.id} ` : "";
+          this.showTabId && activeNote.id !== undefined
+            ? `#${activeNote.id} `
+            : "";
         select.displayLabel = `${prefix}${title}`;
       }
     }
@@ -294,7 +300,8 @@ export class NotesView extends WithNotesController(
 
   /** タイトル入力変更ハンドラー */
   public handleTitleInput = (event: Event): void => {
-    const target = event.target as (HTMLInputElement & { value?: string }) | null;
+    const target = event.target as
+      (HTMLInputElement & { value?: string }) | null;
     this.inputTitle = target?.value ?? "";
   };
 
@@ -314,9 +321,9 @@ export class NotesView extends WithNotesController(
     const ctrl = this.activeController;
     if (!ctrl) return;
 
-    const inputElem = this.renderRoot?.querySelector<HTMLElement & { value?: string }>(
-      ".notes-view__input-title",
-    );
+    const inputElem = this.renderRoot?.querySelector<
+      HTMLElement & { value?: string }
+    >(".notes-view__input-title");
     const rawTitle =
       inputElem?.value !== undefined && inputElem.value !== ""
         ? inputElem.value
@@ -353,10 +360,7 @@ export class NotesView extends WithNotesController(
   };
 
   /** Markdown 内容変更ハンドラー（300ms デバウンス自動保存） */
-  public handleContentChange = (
-    noteId: number,
-    value: string,
-  ): void => {
+  public handleContentChange = (noteId: number, value: string): void => {
     this.debounceManager.debounce(
       noteId,
       async () => {
@@ -536,7 +540,9 @@ export class NotesView extends WithNotesController(
 
   /** 新規作成ダイアログの描画 */
   private renderAddDialog(): HTMLTemplateResult {
-    const dialogLabel = this.showTabId ? "新規ノートの作成" : "新規スクラッチの作成";
+    const dialogLabel = this.showTabId
+      ? "新規ノートの作成"
+      : "新規スクラッチの作成";
 
     return html`
       <wa-dialog
@@ -587,16 +593,21 @@ export class NotesView extends WithNotesController(
     return html`
       <div class="notes-view">
         ${this.renderHeader()}
-        ${totalNotes.length === 0
-          ? html`<div class="notes-view__empty">メモがありません。「+」ボタンから新規ページを追加してください。</div>`
-          : filtered.length === 0
-            ? html`<div class="notes-view__no-results">一致するメモが見つかりません。</div>`
-            : html`
-                ${this.renderSelector(filtered)}
-                ${activeNote ? this.renderEditor(activeNote) : html``}
-              `}
-        ${this.renderDeleteDialog()}
-        ${this.renderAddDialog()}
+        ${
+          totalNotes.length === 0
+            ? html`<div class="notes-view__empty">
+                メモがありません。「+」ボタンから新規ページを追加してください。
+              </div>`
+            : filtered.length === 0
+              ? html`<div class="notes-view__no-results">
+                  一致するメモが見つかりません。
+                </div>`
+              : html`
+                  ${this.renderSelector(filtered)}
+                  ${activeNote ? this.renderEditor(activeNote) : html``}
+                `
+        }
+        ${this.renderDeleteDialog()} ${this.renderAddDialog()}
       </div>
     `;
   }
