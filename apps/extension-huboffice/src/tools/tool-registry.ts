@@ -32,6 +32,23 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     icon: "qrcode-solid-full",
   },
   {
+    id: "qr-reader",
+    name: "QRコード読取",
+    description: "画像ファイルやクリップボードからQRコードを読み取り・ログ保存",
+    keywords: [
+      "qr",
+      "qrcode",
+      "読取",
+      "読み取り",
+      "スキャン",
+      "デコード",
+      "画像",
+      "クリップボード",
+      "ログ",
+    ],
+    icon: "magnifying-glass-solid-full",
+  },
+  {
     id: "table-converter",
     name: "Excel表・Markdown相互変換",
     description: "Excel用TSVとMarkdownテーブルを相互変換・プレビュー",

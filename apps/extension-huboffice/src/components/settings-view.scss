@@ -1,5 +1,46 @@
 @use "../styles/mixins.scss" as *;
 
 .settings-view__section {
-  @include surface-card;
+  @include surface-card(var(--wa-space-xs));
+}
+
+.settings-view__heading {
+  margin: 0;
+  font-size: var(--wa-font-size-s);
+  font-weight: var(--wa-font-weight-semibold);
+  color: var(--wa-color-text-normal);
+}
+
+.settings-view__field {
+  @include tool-flex-between(var(--wa-space-s));
+}
+
+.settings-view__label {
+  font-size: var(--wa-font-size-xs);
+  color: var(--wa-color-text-normal);
+}
+
+.settings-view__number-input {
+  width: 84px;
+  height: 32px;
+  padding: 0 var(--wa-space-xs);
+  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-s);
+  background-color: var(--wa-color-surface-default);
+  color: var(--wa-color-text-normal);
+  font-family: inherit;
+  font-size: var(--wa-font-size-s);
+  text-align: right;
+}
+
+.settings-view__number-input:focus-visible {
+  outline: 2px solid var(--wa-color-brand-border-loud);
+  outline-offset: 1px;
+}
+
+.settings-view__hint {
+  margin: 0;
+  font-size: var(--wa-font-size-xs);
+  color: var(--wa-color-text-quiet);
+  line-height: 1.45;
 }

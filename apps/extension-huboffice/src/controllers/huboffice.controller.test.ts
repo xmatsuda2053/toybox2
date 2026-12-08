@@ -6,6 +6,10 @@ import {
   PINNED_TOOLS_STORAGE_KEY,
 } from "../storage/office-storage";
 import {
+  QR_READER_SETTINGS_STORAGE_KEY,
+  QR_READ_LOGS_STORAGE_KEY,
+} from "../storage/qr-reader-storage";
+import {
   THEME_STORAGE_KEY,
   type StorageAreaLike,
 } from "../storage/theme-storage";
@@ -42,6 +46,7 @@ function createMemoryStorage(
  * - 仕様4: togglePin でツールのピン留めを切り替え、ホーム一覧の上部固定と永続化に反映すること
  * - 仕様5: setFilterQuery で表示ツール一覧を絞り込めること
  * - 仕様6: setThemeMode でテーマ設定を更新・永続化できること
+ * - 仕様7: 初期化時に QR 読取ログ保持件数を復元し、setQrLogMaxCount で更新・永続化・超過ログ切り詰めを行うこと
  */
 describe("HubOffice Controller Tests", () => {
   it("初期化時に前回画面・ピン留め・テーマをストレージから復元すること", async () => {
@@ -114,10 +119,57 @@ describe("HubOffice Controller Tests", () => {
     const controller = new HubOfficeController(host, { storageArea: storage });
 
     controller.setFilterQuery("QR");
-    expect(controller.visibleTools.map((t) => t.id)).toEqual(["qr-generator"]);
+    expect(controller.visibleTools.map((t) => t.id)).toEqual([
+      "qr-generator",
+      "qr-reader",
+    ]);
 
     await controller.setThemeMode("light");
     expect(controller.themeMode).toBe("light");
     expect(storage.set).toHaveBeenCalledWith({ [THEME_STORAGE_KEY]: "light" });
+  });
+
+  it("初期化時に QR 読取ログ保持件数を復元し、setQrLogMaxCount で保存とログ切り詰めを行うこと", async () => {
+    const host = createMockHost();
+    const storage = createMemoryStorage({
+      [QR_READER_SETTINGS_STORAGE_KEY]: { maxLogCount: 15 },
+      [QR_READ_LOGS_STORAGE_KEY]: [
+        {
+          id: "1",
+          text: "one",
+          source: "file",
+          encoding: "ascii",
+          createdAt: "2026-12-08T10:00:00.000Z",
+        },
+        {
+          id: "2",
+          text: "two",
+          source: "file",
+          encoding: "ascii",
+          createdAt: "2026-12-08T10:01:00.000Z",
+        },
+      ],
+    });
+
+    const controller = new HubOfficeController(host, { storageArea: storage });
+    await controller.initialize();
+    expect(controller.qrLogMaxCount).toBe(15);
+
+    await controller.setQrLogMaxCount(1);
+    expect(controller.qrLogMaxCount).toBe(1);
+    expect(storage.set).toHaveBeenCalledWith({
+      [QR_READER_SETTINGS_STORAGE_KEY]: { maxLogCount: 1 },
+    });
+    expect(storage.set).toHaveBeenCalledWith({
+      [QR_READ_LOGS_STORAGE_KEY]: [
+        {
+          id: "1",
+          text: "one",
+          source: "file",
+          encoding: "ascii",
+          createdAt: "2026-12-08T10:00:00.000Z",
+        },
+      ],
+    });
   });
 });

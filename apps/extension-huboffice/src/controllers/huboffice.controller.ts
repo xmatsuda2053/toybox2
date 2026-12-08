@@ -22,6 +22,11 @@ import {
   savePinnedToolIds,
 } from "../storage/office-storage";
 import {
+  DEFAULT_QR_LOG_MAX_COUNT,
+  loadQrReaderSettings,
+  saveQrReaderSettings,
+} from "../storage/qr-reader-storage";
+import {
   consumePendingToolAction,
   subscribePendingToolAction,
   type ExternalToolInputRequest,
@@ -55,6 +60,7 @@ export class HubOfficeController implements ReactiveController {
   filterQuery = "";
   pinnedToolIds: string[] = [];
   themeMode: ThemeMode = "system";
+  qrLogMaxCount = DEFAULT_QR_LOG_MAX_COUNT;
   toastMessage = "";
 
   private toastTimerId: ReturnType<typeof setTimeout> | undefined;
@@ -169,16 +175,19 @@ export class HubOfficeController implements ReactiveController {
   async initialize(): Promise<void> {
     this.isInitializing = true;
     try {
-      const [theme, pinned, lastView, pendingAction] = await Promise.all([
-        loadTheme(this.storageArea),
-        loadPinnedToolIds(this.validToolIds, this.storageArea),
-        loadLastView(this.validToolIds, this.storageArea),
-        consumePendingToolAction(this.sessionStorage),
-      ]);
+      const [theme, pinned, lastView, pendingAction, qrSettings] =
+        await Promise.all([
+          loadTheme(this.storageArea),
+          loadPinnedToolIds(this.validToolIds, this.storageArea),
+          loadLastView(this.validToolIds, this.storageArea),
+          consumePendingToolAction(this.sessionStorage),
+          loadQrReaderSettings(this.storageArea),
+        ]);
 
       this.themeMode = theme;
       applyThemeToRoot(this.themeMode);
       this.pinnedToolIds = pinned;
+      this.qrLogMaxCount = qrSettings.maxLogCount;
       this.activeView = lastView;
       if (lastView !== "settings") {
         this.previousNonSettingsView = lastView;
@@ -238,6 +247,12 @@ export class HubOfficeController implements ReactiveController {
     applyThemeToRoot(mode);
     this.host.requestUpdate();
     await saveTheme(mode, this.storageArea);
+  }
+
+  async setQrLogMaxCount(maxLogCount: number): Promise<void> {
+    const saved = await saveQrReaderSettings({ maxLogCount }, this.storageArea);
+    this.qrLogMaxCount = saved.maxLogCount;
+    this.host.requestUpdate();
   }
 
   showToast(message: string): void {
