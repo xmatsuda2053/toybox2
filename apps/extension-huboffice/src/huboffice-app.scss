@@ -52,3 +52,7 @@
 .huboffice-shell__toast {
   @include ext.extension-shell-toast;
 }
+
+extension-settings-view:not(:defined) {
+  display: none;
+}

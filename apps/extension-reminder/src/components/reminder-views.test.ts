@@ -24,10 +24,10 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 3-2. reminder-app.scss に 3階層以上の深いセレクタネストが存在しないこと
  *
  * 4. 登録・編集ダイアログフッターおよびタブ切り替え（ReminderApp）
- *    - 4-1. キャンセル・登録ボタンがアイコンのみで描画され、wa-tooltip に trigger="hover" が指定されていること
- *    - 4-2. 冗長なアプリタイトルバーを持たず、同一行に slot="start" アイコンと slot="end" 件数バッジ付き wa-button-group と設定ボタンが描画されること
+ *    - 4-1. 初期状態（isEditorOpen=false）ではダイアログ内容がDOMへ露出せず、編集開始後のみキャンセル・登録ボタン（trigger="hover"付き）が描画されること
+ *    - 4-2. 冗長なタイトルバーを排し、同一行にアイコン・バッジ付き wa-button-group と設定ボタンが描画されること
  *    - 4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること
- *    - 4-4. 編集ダイアログ内の datepicker-input に enable-time, required, default-now が付与されていること
+ *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素露出防止スタイルが定義されていること
  *    - 4-5. 通常画面のタブ行と設定画面のヘッダが同じ高さ・左右余白に揃っており、設定ボタン位置が一致すること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
@@ -36,6 +36,9 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除）
  *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
  *    - 6-2. webawesome.ts から未使用の Web Awesome コンポーネントが排除されていること
+ *
+ * 7. 高速化（遅延ロード・初期テーマ/シェル）
+ *    - 7-1. datepicker-input / wa-dialog / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること
  */
 
 describe("Reminder UI Views", () => {
@@ -219,11 +222,17 @@ describe("Reminder UI Views", () => {
     expect(maxNestingOnSelector).toBeLessThanOrEqual(2);
   });
 
-  it("4-1. 登録・編集ダイアログのキャンセル・登録ボタンがアイコンのみで描画され trigger=hover が指定されていること", async () => {
+  it("4-1. 初期状態ではダイアログが露出せず、編集開始後にキャンセル・登録ボタン（trigger=hover）が描画されること", async () => {
     const { ReminderApp } = await import("../reminder-app");
     const app = new ReminderApp();
+    const initialHtml = flattenTemplate(app.render());
+    expect(initialHtml).not.toContain("<wa-dialog");
+    expect(initialHtml).not.toContain("reminder-editor-cancel-btn");
+
+    app.controller.openCreateEditor();
     const htmlStr = flattenTemplate(app.render());
 
+    expect(htmlStr).toContain("<wa-dialog");
     expect(htmlStr).toContain("reminder-editor-cancel-btn");
     expect(htmlStr).toContain("reminder-editor-submit-btn");
     expect(htmlStr).toContain('name="xmark-solid-full"');
@@ -278,14 +287,23 @@ describe("Reminder UI Views", () => {
     expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
   });
 
-  it("4-4. 編集ダイアログ内の datepicker-input に enable-time, required, default-now が付与されていること", async () => {
+  it("4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素非表示ガードがあること", async () => {
     const { ReminderApp } = await import("../reminder-app");
     const app = new ReminderApp();
+    expect(flattenTemplate(app.render())).not.toContain("<datepicker-input");
+
+    app.controller.openCreateEditor();
     const htmlStr = flattenTemplate(app.render());
 
     expect(htmlStr).toMatch(/<datepicker-input[^>]*enable-time/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*required/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*default-now/);
+
+    const appScss = fs.readFileSync(
+      new URL("../reminder-app.scss", import.meta.url),
+      "utf-8",
+    );
+    expect(appScss).toMatch(/wa-dialog:not\(:defined\)[^}]*display:\s*none/s);
   });
 
   it("4-5. 通常画面のタブ行と設定画面のヘッダが同じ高さ・左右余白に揃っており、設定ボタン位置が一致すること", () => {
@@ -400,5 +418,60 @@ describe("Reminder UI Views", () => {
     ]) {
       expect(webawesomeSource).not.toContain(`/${unused}.js`);
     }
+  });
+
+  it("7-1. datepicker-input / wa-dialog / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること", () => {
+    const srcRoot = fileURLToPath(new URL("..", import.meta.url));
+    const webawesomeSource = fs.readFileSync(
+      path.resolve(srcRoot, "webawesome.ts"),
+      "utf-8",
+    );
+    expect(webawesomeSource).not.toContain("/dialog.js");
+    expect(webawesomeSource).not.toContain(
+      "@shared/components/datepicker-input",
+    );
+
+    const appSource = fs.readFileSync(
+      path.resolve(srcRoot, "reminder-app.ts"),
+      "utf-8",
+    );
+    expect(appSource).toContain(
+      'import("@awesome.me/webawesome/dist/components/dialog/dialog.js")',
+    );
+    expect(appSource).toContain(
+      'import("@shared/components/datepicker-input")',
+    );
+
+    const settingsSource = fs.readFileSync(
+      path.resolve(srcRoot, "components/settings-view.ts"),
+      "utf-8",
+    );
+    expect(settingsSource).not.toMatch(
+      /^\s*import\s+["']@shared\/components\/extension-settings["']/m,
+    );
+    expect(settingsSource).toContain(
+      'import("@shared/components/extension-settings")',
+    );
+
+    const extRoot = path.resolve(srcRoot, "..");
+    const sidepanelHtml = fs.readFileSync(
+      path.resolve(extRoot, "sidepanel.html"),
+      "utf-8",
+    );
+    expect(sidepanelHtml).toContain('data-theme-key="reminder_theme"');
+    expect(sidepanelHtml).toContain('<script src="/theme-init.js"></script>');
+    expect(sidepanelHtml).toContain("sidepanel-boot");
+
+    const notificationHtml = fs.readFileSync(
+      path.resolve(extRoot, "notification.html"),
+      "utf-8",
+    );
+    expect(notificationHtml).toContain('data-theme-key="reminder_theme"');
+    expect(notificationHtml).toContain(
+      '<script src="/theme-init.js"></script>',
+    );
+    expect(fs.existsSync(path.resolve(extRoot, "public/theme-init.js"))).toBe(
+      true,
+    );
   });
 });

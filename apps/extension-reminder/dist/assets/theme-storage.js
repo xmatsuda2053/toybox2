@@ -1,71 +1,4 @@
-import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var n=globalThis,r=n.ShadowRoot&&(n.ShadyCSS===void 0||n.ShadyCSS.nativeShadow)&&`adoptedStyleSheets`in Document.prototype&&`replace`in CSSStyleSheet.prototype,i=Symbol(),a=new WeakMap,o=class{constructor(e,t,n){if(this._$cssResult$=!0,n!==i)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(r&&e===void 0){let n=t!==void 0&&t.length===1;n&&(e=a.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),n&&a.set(t,e))}return e}toString(){return this.cssText}},s=e=>new o(typeof e==`string`?e:e+``,void 0,i),c=(e,...t)=>new o(e.length===1?e[0]:t.reduce((t,n,r)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if(typeof e==`number`)return e;throw Error(`Value passed to 'css' function must be a 'css' function result: `+e+`. Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.`)})(n)+e[r+1],e[0]),e,i),l=(e,t)=>{if(r)e.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let r of t){let t=document.createElement(`style`),i=n.litNonce;i!==void 0&&t.setAttribute(`nonce`,i),t.textContent=r.cssText,e.appendChild(t)}},u=r?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t=``;for(let n of e.cssRules)t+=n.cssText;return s(t)})(e):e,{is:d,defineProperty:f,getOwnPropertyDescriptor:p,getOwnPropertyNames:m,getOwnPropertySymbols:h,getPrototypeOf:g}=Object,_=globalThis,v=_.trustedTypes,y=v?v.emptyScript:``,b=_.reactiveElementPolyfillSupport,x=(e,t)=>e,S={toAttribute(e,t){switch(t){case Boolean:e=e?y:null;break;case Object:case Array:e=e==null?e:JSON.stringify(e)}return e},fromAttribute(e,t){let n=e;switch(t){case Boolean:n=e!==null;break;case Number:n=e===null?null:Number(e);break;case Object:case Array:try{n=JSON.parse(e)}catch{n=null}}return n}},C=(e,t)=>!d(e,t),ee={attribute:!0,type:String,converter:S,reflect:!1,useDefault:!1,hasChanged:C};Symbol.metadata??=Symbol(`metadata`),_.litPropertyMetadata??=new WeakMap;var w=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=ee){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let n=Symbol(),r=this.getPropertyDescriptor(e,n,t);r!==void 0&&f(this.prototype,e,r)}}static getPropertyDescriptor(e,t,n){let{get:r,set:i}=p(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){let a=r?.call(this);i?.call(this,t),this.requestUpdate(e,a,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??ee}static _$Ei(){if(this.hasOwnProperty(x(`elementProperties`)))return;let e=g(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(x(`finalized`)))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(x(`properties`))){let e=this.properties,t=[...m(e),...h(e)];for(let n of t)this.createProperty(n,e[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[e,n]of t)this.elementProperties.set(e,n)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let n=new Set(e.flat(1/0).reverse());for(let e of n)t.unshift(u(e))}else e!==void 0&&t.push(u(e));return t}static _$Eu(e,t){let n=t.attribute;return!1===n?void 0:typeof n==`string`?n:typeof e==`string`?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let n of t.keys())this.hasOwnProperty(n)&&(e.set(n,this[n]),delete this[n]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return l(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,n){this._$AK(e,n)}_$ET(e,t){let n=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,n);if(r!==void 0&&!0===n.reflect){let i=(n.converter?.toAttribute===void 0?S:n.converter).toAttribute(t,n.type);this._$Em=e,i==null?this.removeAttribute(r):this.setAttribute(r,i),this._$Em=null}}_$AK(e,t){let n=this.constructor,r=n._$Eh.get(e);if(r!==void 0&&this._$Em!==r){let e=n.getPropertyOptions(r),i=typeof e.converter==`function`?{fromAttribute:e.converter}:e.converter?.fromAttribute===void 0?S:e.converter;this._$Em=r;let a=i.fromAttribute(t,e.type);this[r]=a??this._$Ej?.get(r)??a,this._$Em=null}}requestUpdate(e,t,n,r=!1,i){if(e!==void 0){let a=this.constructor;if(!1===r&&(i=this[e]),n??=a.getPropertyOptions(e),!((n.hasChanged??C)(i,t)||n.useDefault&&n.reflect&&i===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,n))))return;this.C(e,t,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:n,reflect:r,wrapped:i},a){n&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==i||a!==void 0)||(this._$AL.has(e)||(this.hasUpdated||n||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}let e=this.constructor.elementProperties;if(e.size>0)for(let[t,n]of e){let{wrapped:e}=n,r=this[t];!0!==e||this._$AL.has(t)||r===void 0||this.C(t,void 0,n,r)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};w.elementStyles=[],w.shadowRootOptions={mode:`open`},w[x(`elementProperties`)]=new Map,w[x(`finalized`)]=new Map,b?.({ReactiveElement:w}),(_.reactiveElementVersions??=[]).push(`2.1.2`);var te=globalThis,ne=e=>e,re=te.trustedTypes,ie=re?re.createPolicy(`lit-html`,{createHTML:e=>e}):void 0,ae=`$lit$`,T=`lit$${Math.random().toFixed(9).slice(2)}$`,oe=`?`+T,se=`<${oe}>`,ce=document,le=()=>ce.createComment(``),ue=e=>e===null||typeof e!=`object`&&typeof e!=`function`,de=Array.isArray,fe=e=>de(e)||typeof e?.[Symbol.iterator]==`function`,pe=`[ 	
-\f\r]`,me=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,he=/-->/g,ge=/>/g,_e=RegExp(`>|${pe}(?:([^\\s"'>=/]+)(${pe}*=${pe}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,`g`),ve=/'/g,ye=/"/g,be=/^(?:script|style|textarea|title)$/i,xe=e=>(t,...n)=>({_$litType$:e,strings:t,values:n}),E=xe(1),Se=xe(2),D=Symbol.for(`lit-noChange`),O=Symbol.for(`lit-nothing`),Ce=new WeakMap,we=ce.createTreeWalker(ce,129);function Te(e,t){if(!de(e)||!e.hasOwnProperty(`raw`))throw Error(`invalid template strings array`);return ie===void 0?t:ie.createHTML(t)}var Ee=(e,t)=>{let n=e.length-1,r=[],i,a=t===2?`<svg>`:t===3?`<math>`:``,o=me;for(let t=0;t<n;t++){let n=e[t],s,c,l=-1,u=0;for(;u<n.length&&(o.lastIndex=u,c=o.exec(n),c!==null);)u=o.lastIndex,o===me?c[1]===`!--`?o=he:c[1]===void 0?c[2]===void 0?c[3]!==void 0&&(o=_e):(be.test(c[2])&&(i=RegExp(`</`+c[2],`g`)),o=_e):o=ge:o===_e?c[0]===`>`?(o=i??me,l=-1):c[1]===void 0?l=-2:(l=o.lastIndex-c[2].length,s=c[1],o=c[3]===void 0?_e:c[3]===`"`?ye:ve):o===ye||o===ve?o=_e:o===he||o===ge?o=me:(o=_e,i=void 0);let d=o===_e&&e[t+1].startsWith(`/>`)?` `:``;a+=o===me?n+se:l>=0?(r.push(s),n.slice(0,l)+ae+n.slice(l)+T+d):n+T+(l===-2?t:d)}return[Te(e,a+(e[n]||`<?>`)+(t===2?`</svg>`:t===3?`</math>`:``)),r]},De=class e{constructor({strings:t,_$litType$:n},r){let i;this.parts=[];let a=0,o=0,s=t.length-1,c=this.parts,[l,u]=Ee(t,n);if(this.el=e.createElement(l,r),we.currentNode=this.el.content,n===2||n===3){let e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;(i=we.nextNode())!==null&&c.length<s;){if(i.nodeType===1){if(i.hasAttributes())for(let e of i.getAttributeNames())if(e.endsWith(ae)){let t=u[o++],n=i.getAttribute(e).split(T),r=/([.?@])?(.*)/.exec(t);c.push({type:1,index:a,name:r[2],strings:n,ctor:r[1]===`.`?Me:r[1]===`?`?Ne:r[1]===`@`?Pe:je}),i.removeAttribute(e)}else e.startsWith(T)&&(c.push({type:6,index:a}),i.removeAttribute(e));if(be.test(i.tagName)){let e=i.textContent.split(T),t=e.length-1;if(t>0){i.textContent=re?re.emptyScript:``;for(let n=0;n<t;n++)i.append(e[n],le()),we.nextNode(),c.push({type:2,index:++a});i.append(e[t],le())}}}else if(i.nodeType===8){if(i.data===oe)c.push({type:2,index:a});else{let e=-1;for(;(e=i.data.indexOf(T,e+1))!==-1;)c.push({type:7,index:a}),e+=T.length-1}}a++}}static createElement(e,t){let n=ce.createElement(`template`);return n.innerHTML=e,n}};function Oe(e,t,n=e,r){if(t===D)return t;let i=r===void 0?n._$Cl:n._$Co?.[r],a=ue(t)?void 0:t._$litDirective$;return i?.constructor!==a&&(i?._$AO?.(!1),a===void 0?i=void 0:(i=new a(e),i._$AT(e,n,r)),r===void 0?n._$Cl=i:(n._$Co??=[])[r]=i),i!==void 0&&(t=Oe(e,i._$AS(e,t.values),i,r)),t}var ke=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:n}=this._$AD,r=(e?.creationScope??ce).importNode(t,!0);we.currentNode=r;let i=we.nextNode(),a=0,o=0,s=n[0];for(;s!==void 0;){if(a===s.index){let t;s.type===2?t=new Ae(i,i.nextSibling,this,e):s.type===1?t=new s.ctor(i,s.name,s.strings,this,e):s.type===6&&(t=new Fe(i,this,e)),this._$AV.push(t),s=n[++o]}a!==s?.index&&(i=we.nextNode(),a++)}return we.currentNode=ce,r}p(e){let t=0;for(let n of this._$AV)n!==void 0&&(n.strings===void 0?n._$AI(e[t]):(n._$AI(e,n,t),t+=n.strings.length-2)),t++}},Ae=class e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,n,r){this.type=2,this._$AH=O,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=n,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=Oe(this,e,t),ue(e)?e===O||e==null||e===``?(this._$AH!==O&&this._$AR(),this._$AH=O):e!==this._$AH&&e!==D&&this._(e):e._$litType$===void 0?e.nodeType===void 0?fe(e)?this.k(e):this._(e):this.T(e):this.$(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==O&&ue(this._$AH)?this._$AA.nextSibling.data=e:this.T(ce.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:n}=e,r=typeof n==`number`?this._$AC(e):(n.el===void 0&&(n.el=De.createElement(Te(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===r)this._$AH.p(t);else{let e=new ke(r,this),n=e.u(this.options);e.p(t),this.T(n),this._$AH=e}}_$AC(e){let t=Ce.get(e.strings);return t===void 0&&Ce.set(e.strings,t=new De(e)),t}k(t){de(this._$AH)||(this._$AH=[],this._$AR());let n=this._$AH,r,i=0;for(let a of t)i===n.length?n.push(r=new e(this.O(le()),this.O(le()),this,this.options)):r=n[i],r._$AI(a),i++;i<n.length&&(this._$AR(r&&r._$AB.nextSibling,i),n.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let t=ne(e).nextSibling;ne(e).remove(),e=t}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},je=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,n,r,i){this.type=1,this._$AH=O,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=i,n.length>2||n[0]!==``||n[1]!==``?(this._$AH=Array(n.length-1).fill(new String),this.strings=n):this._$AH=O}_$AI(e,t=this,n,r){let i=this.strings,a=!1;if(i===void 0)e=Oe(this,e,t,0),a=!ue(e)||e!==this._$AH&&e!==D,a&&(this._$AH=e);else{let r=e,o,s;for(e=i[0],o=0;o<i.length-1;o++)s=Oe(this,r[n+o],t,o),s===D&&(s=this._$AH[o]),a||=!ue(s)||s!==this._$AH[o],s===O?e=O:e!==O&&(e+=(s??``)+i[o+1]),this._$AH[o]=s}a&&!r&&this.j(e)}j(e){e===O?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??``)}},Me=class extends je{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===O?void 0:e}},Ne=class extends je{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==O)}},Pe=class extends je{constructor(e,t,n,r,i){super(e,t,n,r,i),this.type=5}_$AI(e,t=this){if((e=Oe(this,e,t,0)??O)===D)return;let n=this._$AH,r=e===O&&n!==O||e.capture!==n.capture||e.once!==n.once||e.passive!==n.passive,i=e!==O&&(n===O||r);r&&this.element.removeEventListener(this.name,this,n),i&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH==`function`?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},Fe=class{constructor(e,t,n){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(e){Oe(this,e)}},Ie={M:ae,P:T,A:oe,C:1,L:Ee,R:ke,D:fe,V:Oe,I:Ae,H:je,N:Ne,U:Pe,B:Me,F:Fe},Le=te.litHtmlPolyfillSupport;Le?.(De,Ae),(te.litHtmlVersions??=[]).push(`3.3.3`);var Re=(e,t,n)=>{let r=n?.renderBefore??t,i=r._$litPart$;if(i===void 0){let e=n?.renderBefore??null;r._$litPart$=i=new Ae(t.insertBefore(le(),e),e,void 0,n??{})}return i._$AI(e),i},ze=globalThis,Be=class extends w{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=Re(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return D}};Be._$litElement$=!0,Be.finalized=!0,ze.litElementHydrateSupport?.({LitElement:Be});var Ve=ze.litElementPolyfillSupport;Ve?.({LitElement:Be}),(ze.litElementVersions??=[]).push(`4.2.2`);var He=c`
-  :where(:root),
-  .wa-neutral,
-  :host([variant='neutral']) {
-    --wa-color-fill-loud: var(--wa-color-neutral-fill-loud);
-    --wa-color-fill-normal: var(--wa-color-neutral-fill-normal);
-    --wa-color-fill-quiet: var(--wa-color-neutral-fill-quiet);
-    --wa-color-border-loud: var(--wa-color-neutral-border-loud);
-    --wa-color-border-normal: var(--wa-color-neutral-border-normal);
-    --wa-color-border-quiet: var(--wa-color-neutral-border-quiet);
-    --wa-color-on-loud: var(--wa-color-neutral-on-loud);
-    --wa-color-on-normal: var(--wa-color-neutral-on-normal);
-    --wa-color-on-quiet: var(--wa-color-neutral-on-quiet);
-  }
-
-  .wa-brand,
-  :host([variant='brand']) {
-    --wa-color-fill-loud: var(--wa-color-brand-fill-loud);
-    --wa-color-fill-normal: var(--wa-color-brand-fill-normal);
-    --wa-color-fill-quiet: var(--wa-color-brand-fill-quiet);
-    --wa-color-border-loud: var(--wa-color-brand-border-loud);
-    --wa-color-border-normal: var(--wa-color-brand-border-normal);
-    --wa-color-border-quiet: var(--wa-color-brand-border-quiet);
-    --wa-color-on-loud: var(--wa-color-brand-on-loud);
-    --wa-color-on-normal: var(--wa-color-brand-on-normal);
-    --wa-color-on-quiet: var(--wa-color-brand-on-quiet);
-  }
-
-  .wa-success,
-  :host([variant='success']) {
-    --wa-color-fill-loud: var(--wa-color-success-fill-loud);
-    --wa-color-fill-normal: var(--wa-color-success-fill-normal);
-    --wa-color-fill-quiet: var(--wa-color-success-fill-quiet);
-    --wa-color-border-loud: var(--wa-color-success-border-loud);
-    --wa-color-border-normal: var(--wa-color-success-border-normal);
-    --wa-color-border-quiet: var(--wa-color-success-border-quiet);
-    --wa-color-on-loud: var(--wa-color-success-on-loud);
-    --wa-color-on-normal: var(--wa-color-success-on-normal);
-    --wa-color-on-quiet: var(--wa-color-success-on-quiet);
-  }
-
-  .wa-warning,
-  :host([variant='warning']) {
-    --wa-color-fill-loud: var(--wa-color-warning-fill-loud);
-    --wa-color-fill-normal: var(--wa-color-warning-fill-normal);
-    --wa-color-fill-quiet: var(--wa-color-warning-fill-quiet);
-    --wa-color-border-loud: var(--wa-color-warning-border-loud);
-    --wa-color-border-normal: var(--wa-color-warning-border-normal);
-    --wa-color-border-quiet: var(--wa-color-warning-border-quiet);
-    --wa-color-on-loud: var(--wa-color-warning-on-loud);
-    --wa-color-on-normal: var(--wa-color-warning-on-normal);
-    --wa-color-on-quiet: var(--wa-color-warning-on-quiet);
-  }
-
-  .wa-danger,
-  :host([variant='danger']) {
-    --wa-color-fill-loud: var(--wa-color-danger-fill-loud);
-    --wa-color-fill-normal: var(--wa-color-danger-fill-normal);
-    --wa-color-fill-quiet: var(--wa-color-danger-fill-quiet);
-    --wa-color-border-loud: var(--wa-color-danger-border-loud);
-    --wa-color-border-normal: var(--wa-color-danger-border-normal);
-    --wa-color-border-quiet: var(--wa-color-danger-border-quiet);
-    --wa-color-on-loud: var(--wa-color-danger-on-loud);
-    --wa-color-on-normal: var(--wa-color-danger-on-normal);
-    --wa-color-on-quiet: var(--wa-color-danger-on-quiet);
-  }
-`,Ue=c`
+import{A as e,C as t,D as n,E as r,F as i,L as a,M as o,N as s,O as c,P as l,R as u,S as d,T as f,_ as p,a as m,b as h,c as g,d as _,f as v,g as y,h as b,i as x,j as S,k as C,l as w,m as T,n as ee,o as te,p as E,r as D,s as ne,t as re,u as ie,v as ae,w as oe,x as se,y as O}from"./chunk.L6CIKOFQ.js";(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var ce=a`
   :host {
     --pulse-color: var(--wa-color-fill-loud, var(--wa-color-brand-fill-loud));
 
@@ -181,22 +114,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
   slot[name='end']::slotted(*) {
     margin-inline-start: 0.375em;
   }
-`,We=Object.defineProperty,Ge=Object.getOwnPropertyDescriptor,Ke=e=>{throw TypeError(e)},k=(e,t,n,r)=>{for(var i=r>1?void 0:r?Ge(t,n):t,a=e.length-1,o;a>=0;a--)(o=e[a])&&(i=(r?o(t,n,i):o(i))||i);return r&&i&&We(t,n,i),i},qe=(e,t,n)=>t.has(e)||Ke(`Cannot `+n),Je=(e,t,n)=>(qe(e,t,`read from private field`),n?n.call(e):t.get(e)),Ye=(e,t,n)=>t.has(e)?Ke(`Cannot add the same private member more than once`):t instanceof WeakSet?t.add(e):t.set(e,n),Xe=(e,t,n,r)=>(qe(e,t,`write to private field`),r?r.call(e,n):t.set(e,n),n),A=e=>(t,n)=>{n===void 0?customElements.define(e,t):n.addInitializer(()=>{customElements.define(e,t)})},Ze={attribute:!0,type:String,converter:S,reflect:!1,hasChanged:C},Qe=(e=Ze,t,n)=>{let{kind:r,metadata:i}=n,a=globalThis.litPropertyMetadata.get(i);if(a===void 0&&globalThis.litPropertyMetadata.set(i,a=new Map),r===`setter`&&((e=Object.create(e)).wrapped=!0),a.set(n.name,e),r===`accessor`){let{name:r}=n;return{set(n){let i=t.get.call(this);t.set.call(this,n),this.requestUpdate(r,i,e,!0,n)},init(t){return t!==void 0&&this.C(r,void 0,e,t),t}}}if(r===`setter`){let{name:r}=n;return function(n){let i=this[r];t.call(this,n),this.requestUpdate(r,i,e,!0,n)}}throw Error(`Unsupported decorator location: `+r)};function j(e){return(t,n)=>typeof n==`object`?Qe(e,t,n):((e,t,n)=>{let r=t.hasOwnProperty(n);return t.constructor.createProperty(n,e),r?Object.getOwnPropertyDescriptor(t,n):void 0})(e,t,n)}function M(e){return j({...e,state:!0,attribute:!1})}var $e=(e,t,n)=>(n.configurable=!0,n.enumerable=!0,Reflect.decorate&&typeof t!=`object`&&Object.defineProperty(e,t,n),n);function N(e,t){return(n,r,i)=>{let a=t=>t.renderRoot?.querySelector(e)??null;if(t){let{get:e,set:t}=typeof r==`object`?n:i??(()=>{let e=Symbol();return{get(){return this[e]},set(t){this[e]=t}}})();return $e(n,r,{get(){let n=e.call(this);return n===void 0&&(n=a(this),(n!==null||this.hasUpdated)&&t.call(this,n)),n}})}return $e(n,r,{get(){return a(this)}})}}var et=c`
-  :host {
-    box-sizing: border-box;
-  }
-
-  :host *,
-  :host *::before,
-  :host *::after {
-    box-sizing: inherit;
-  }
-
-  [hidden],
-  :host([hidden]) {
-    display: none !important;
-  }
-`,tt=/;\s+$/;function nt(e){return e.replace(/[A-Z]/g,e=>`-${e.toLowerCase()}`)}function rt(e){let{property:t,value:n,element:r}=e;if(n){let e=r.getAttribute(`style`)||``;e&&(e.match(tt)||(e+=`;`),e+=` `);let i=`${t}: ${n}`;return e.includes(i)?void 0:`${e}${i};`}return null}var it,P=class extends Be{constructor(){super(),Ye(this,it,!1),this.initialReflectedProperties=new Map,this.didSSR=!!this.shadowRoot,this.customStates={set:(e,t)=>{if(this.internals?.states)try{t?this.internals.states.add(e):this.internals.states.delete(e)}catch(e){if(String(e).includes(`must start with '--'`))console.error(`Your browser implements an outdated version of CustomStateSet. Consider using a polyfill`);else throw e}},has:e=>{if(!this.internals?.states)return!1;try{return this.internals.states.has(e)}catch{return!1}}};try{this.internals=this.attachInternals()}catch{console.error(`Element internals are not supported in your browser. Consider using a polyfill`)}this.customStates.set(`wa-defined`,!0);let e=this.constructor;for(let[t,n]of e.elementProperties)n.default===`inherit`&&n.initial!==void 0&&typeof t==`string`&&this.customStates.set(`initial-${t}-${n.initial}`,!0)}static get styles(){return[et,...Array.isArray(this.css)?this.css:this.css?[this.css]:[]]}connectedCallback(){super.connectedCallback(),this.didSSR||this.shadowRoot?.prepend(document.createComment(` Web Awesome: https://webawesome.com/docs/components/${this.localName.replace(`wa-`,``)} `)),this.didSSR&&this.updateComplete.then(()=>{this.shadowRoot?.prepend(document.createComment(` Web Awesome: https://webawesome.com/docs/components/${this.localName.replace(`wa-`,``)} `))})}attributeChangedCallback(e,t,n){Je(this,it)||(this.constructor.elementProperties.forEach((e,t)=>{e.reflect&&this[t]!=null&&this.initialReflectedProperties.set(t,this[t])}),Xe(this,it,!0)),super.attributeChangedCallback(e,t,n)}willUpdate(e){super.willUpdate(e),this.initialReflectedProperties.forEach((t,n)=>{e.has(n)&&this[n]==null&&(this[n]=t)})}firstUpdated(e){super.firstUpdated(e),this.didSSR&&this.shadowRoot?.querySelectorAll(`slot`).forEach(e=>{e.dispatchEvent(new Event(`slotchange`,{bubbles:!0,composed:!1,cancelable:!1}))})}update(e){try{super.update(e)}catch(e){if(this.didSSR&&!this.hasUpdated){let t=new Event(`lit-hydration-error`,{bubbles:!0,composed:!0,cancelable:!1});t.error=e,this.dispatchEvent(t)}throw e}}setStyle(e,t){if(!this.style){let n=rt({property:nt(e),value:t,element:this});n&&this.setAttribute(`style`,n);return}this.style[e]=t}setStyleProperty(e,t){if(!this.style){let n=rt({property:e,value:t,element:this});n&&this.setAttribute(`style`,n);return}this.style.setProperty(e,t)}relayNativeEvent(e,t){e.stopImmediatePropagation(),this.dispatchEvent(new e.constructor(e.type,{...e,...t}))}};it=new WeakMap,k([j()],P.prototype,`dir`,2),k([j()],P.prototype,`lang`,2),k([j({type:Boolean,reflect:!0,attribute:`did-ssr`})],P.prototype,`didSSR`,2);var at=class extends P{constructor(){super(...arguments),this.variant=`brand`,this.appearance=`accent`,this.pill=!1,this.attention=`none`}render(){return E`
+`,k=class extends f{constructor(){super(...arguments),this.variant=`brand`,this.appearance=`accent`,this.pill=!1,this.attention=`none`}render(){return i`
       <span part="start">
         <slot name="start"></slot>
       </span>
@@ -208,1358 +126,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       <span part="end">
         <slot name="end"></slot>
       </span>
-    `}};at.css=[He,Ue],k([j({reflect:!0})],at.prototype,`variant`,2),k([j({reflect:!0})],at.prototype,`appearance`,2),k([j({type:Boolean,reflect:!0})],at.prototype,`pill`,2),k([j({reflect:!0})],at.prototype,`attention`,2),at=k([A(`wa-badge`)],at);var ot=()=>({checkValidity(e){let t=e.input,n={message:``,isValid:!0,invalidKeys:[]};if(!t)return n;let r=!0;if(`checkValidity`in t&&(r=t.checkValidity()),r)return n;if(n.isValid=!1,`validationMessage`in t&&(n.message=t.validationMessage),!(`validity`in t))return n.invalidKeys.push(`customError`),n;for(let e in t.validity){if(e===`valid`)continue;let r=e;t.validity[r]&&n.invalidKeys.push(r)}return n}}),st=class extends Event{constructor(){super(`wa-invalid`,{bubbles:!0,cancelable:!1,composed:!0})}},ct=()=>({observedAttributes:[`custom-error`],checkValidity(e){let t={message:``,isValid:!0,invalidKeys:[]};return e.customError&&(t.message=e.customError,t.isValid=!1,t.invalidKeys=[`customError`]),t}}),F=class extends P{constructor(){super(),this.name=null,this.disabled=!1,this.required=!1,this.assumeInteractionOn=[`input`],this.validators=[],this.valueHasChanged=!1,this.hasInteracted=!1,this.customError=null,this.emittedEvents=[],this.emitInvalid=e=>{e.target===this&&(this.hasInteracted=!0,this.dispatchEvent(new st))},this.handleInteraction=e=>{let t=this.emittedEvents;t.includes(e.type)||t.push(e.type),t.length===this.assumeInteractionOn?.length&&(this.hasInteracted=!0)},`addEventListener`in this&&this.addEventListener(`invalid`,this.emitInvalid)}static get validators(){return[ct()]}static get observedAttributes(){let e=new Set(super.observedAttributes||[]);for(let t of this.validators)if(t.observedAttributes)for(let n of t.observedAttributes)e.add(n);return[...e]}connectedCallback(){super.connectedCallback(),this.didSSR&&!this.hasUpdated?this.updateComplete.then(()=>{this.updateValidity()}):this.updateValidity(),this.assumeInteractionOn.forEach(e=>{this.addEventListener?.(e,this.handleInteraction)})}firstUpdated(...e){super.firstUpdated(...e),this.updateValidity()}willUpdate(e){if(e.has(`customError`)&&(this.customError||=null,this.setCustomValidity(this.customError||``)),e.has(`value`)||e.has(`disabled`)||e.has(`defaultValue`)){let e=this.value;this.updateFormValue(e)}e.has(`disabled`)&&(this.customStates.set(`disabled`,this.disabled),(this.hasAttribute(`disabled`)||!this.matches(`:disabled`))&&this.toggleAttribute(`disabled`,this.disabled)),super.willUpdate(e),this.didSSR&&!this.hasUpdated?this.updateComplete.then(()=>this.updateValidity()):this.updateValidity()}updateFormValue(e){if(Array.isArray(e)){if(this.name){let t=new FormData;for(let n of e)t.append(this.name,n);this.setValue(t,t)}}else this.setValue(e,e)}get labels(){return this.internals.labels}getForm(){return this.internals.form}set form(e){e?this.setAttribute(`form`,e):this.removeAttribute(`form`)}get form(){return this.internals.form}get validity(){return this.internals.validity}get willValidate(){return this.internals.willValidate}get validationMessage(){return this.internals.validationMessage}checkValidity(){return this.updateValidity(),this.internals.checkValidity()}reportValidity(){return this.updateValidity(),this.hasInteracted=!0,this.internals.reportValidity()}get validationTarget(){return this.input||void 0}setValidity(...e){let t=e[0],n=e[1],r=e[2];r||=this.validationTarget,this.internals.setValidity(t,n,r||void 0),this.requestUpdate(`validity`),this.setCustomStates()}setCustomStates(){let e=!!this.required,t=this.internals.validity.valid,n=this.hasInteracted;this.customStates.set(`required`,e),this.customStates.set(`optional`,!e),this.customStates.set(`invalid`,!t),this.customStates.set(`valid`,t),this.customStates.set(`user-invalid`,!t&&n),this.customStates.set(`user-valid`,t&&n)}setCustomValidity(e){if(!e){this.customError=null,this.setValidity({});return}this.customError=e,this.setValidity({customError:!0},e,this.validationTarget)}formResetCallback(){this.resetValidity(),this.hasInteracted=!1,this.valueHasChanged=!1,this.emittedEvents=[],this.updateValidity()}formDisabledCallback(e){this.disabled=e,this.updateValidity()}formStateRestoreCallback(e,t){this.didSSR&&!this.hasUpdated?this.updateComplete.then(()=>{this.value=e,t===`restore`&&this.resetValidity(),this.updateValidity()}):(this.value=e,t===`restore`&&this.resetValidity(),this.updateValidity())}setValue(...e){let[t,n]=e;this.internals.setFormValue(t,n)}get allValidators(){let e=this.constructor.validators||[],t=this.validators||[];return[...e,...t]}resetValidity(){this.setCustomValidity(``),this.setValidity({})}updateValidity(){if(this.disabled||this.hasAttribute(`disabled`)||!this.willValidate){this.resetValidity();return}let e=this.allValidators;if(!e?.length)return;let t={customError:!!this.customError},n=this.validationTarget||this.input||void 0,r=``;for(let n of e){let{isValid:e,message:i,invalidKeys:a}=n.checkValidity(this);e||(r||=i,a?.length>=0&&a.forEach(e=>t[e]=!0))}r||=this.validationMessage,this.setValidity(t,r,n)}};F.formAssociated=!0,k([j({reflect:!0})],F.prototype,`name`,2),k([j({type:Boolean})],F.prototype,`disabled`,2),k([j({state:!0,attribute:!1})],F.prototype,`valueHasChanged`,2),k([j({state:!0,attribute:!1})],F.prototype,`hasInteracted`,2),k([j({attribute:`custom-error`,reflect:!0})],F.prototype,`customError`,2),k([j({attribute:!1,state:!0,type:Object})],F.prototype,`validity`,1);var lt=class{constructor(e,...t){this.slotNames=[],this.handleSlotChange=e=>{let t=e.target;(this.slotNames.includes(`[default]`)&&!t.name||t.name&&this.slotNames.includes(t.name))&&this.host.requestUpdate()},(this.host=e).addController(this),this.slotNames=t}hasDefaultSlot(){return this.host.childNodes?[...this.host.childNodes].some(e=>{if(e.nodeType===Node.TEXT_NODE&&e.textContent.trim()!==``)return!0;if(e.nodeType===Node.ELEMENT_NODE){let t=e;if(t.tagName.toLowerCase()===`wa-visually-hidden`)return!1;if(!t.hasAttribute(`slot`))return!0}return!1}):!1}hasNamedSlot(e){return this.host.querySelector?.(`:scope > [slot="${e}"]`)!==null}test(e,t){return t&&this.host.didSSR&&!this.host.hasUpdated?!!this.host[t]:e===`[default]`?this.hasDefaultSlot():this.hasNamedSlot(e)}hostConnected(){let e=this.host.shadowRoot;e&&`addEventListener`in e&&e.addEventListener(`slotchange`,this.handleSlotChange)}hostDisconnected(){let e=this.host.shadowRoot;e&&`removeEventListener`in e&&e.removeEventListener(`slotchange`,this.handleSlotChange)}},ut=c`
-  @layer wa-component {
-    :host {
-      display: inline-block;
-
-      /* Workaround because Chrome doesn't like :host(:has()) below
-       * https://issues.chromium.org/issues/40062355
-       * Firefox doesn't like this nested rule, so both are needed */
-      &:has(wa-badge) {
-        position: relative;
-      }
-    }
-
-    /* Apply relative positioning only when needed to position wa-badge
-     * This avoids creating a new stacking context for every button */
-    :host(:has(wa-badge)) {
-      position: relative;
-    }
-  }
-
-  .button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    user-select: none;
-    -webkit-user-select: none;
-    white-space: nowrap;
-    vertical-align: middle;
-    transition-property: background, border, box-shadow, color, opacity, transform;
-    transition-duration: var(--wa-transition-fast);
-    transition-timing-function: var(--wa-transition-easing);
-    transform-origin: center;
-    cursor: pointer;
-    padding: 0 var(--wa-form-control-padding-inline);
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: var(--wa-font-weight-action);
-    height: var(--wa-form-control-height);
-    width: 100%;
-
-    background-color: var(--wa-color-fill-loud, var(--wa-color-neutral-fill-loud));
-
-    border-color: transparent;
-    color: var(--wa-color-on-loud, var(--wa-color-neutral-on-loud));
-    border-start-start-radius: var(--_button-start-start-radius, var(--wa-form-control-border-radius));
-    border-start-end-radius: var(--_button-start-end-radius, var(--wa-form-control-border-radius));
-    border-end-start-radius: var(--_button-end-start-radius, var(--wa-form-control-border-radius));
-    border-end-end-radius: var(--_button-end-end-radius, var(--wa-form-control-border-radius));
-    border-style: var(--wa-form-control-border-style);
-    border-width: var(--wa-form-control-border-width);
-  }
-
-  /* Hover and active transforms */
-  .button:not(.disabled):not(.loading) {
-    @media (hover: hover) {
-      &:hover {
-        transform: var(--wa-button-transform-hover);
-      }
-    }
-    &:active {
-      transform: var(--wa-button-transform-active);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      &:hover,
-      &:active {
-        transform: none;
-      }
-    }
-  }
-
-  /* Appearance modifiers */
-  :host([appearance='plain']) {
-    /* Indentation overrides for grouping */
-    margin-inline-start: var(--_button-horizontal-indent);
-    margin-block-start: var(--_button-vertical-indent);
-
-    .button {
-      color: var(--wa-color-on-quiet, var(--wa-color-neutral-on-quiet));
-      background-color: transparent;
-      border-color: transparent;
-    }
-    @media (hover: hover) {
-      .button:not(.disabled):not(.loading):hover {
-        color: var(--wa-color-on-quiet, var(--wa-color-neutral-on-quiet));
-        background-color: var(--wa-color-fill-quiet, var(--wa-color-neutral-fill-quiet));
-      }
-    }
-    .button:not(.disabled):not(.loading):active {
-      color: var(--wa-color-on-quiet, var(--wa-color-neutral-on-quiet));
-      background-color: color-mix(
-        in oklab,
-        var(--wa-color-fill-quiet, var(--wa-color-neutral-fill-quiet)),
-        var(--wa-color-mix-active)
-      );
-    }
-  }
-
-  :host([appearance='outlined']) {
-    /* Indentation overrides for grouping outlined */
-    margin-inline-start: var(--_button-horizontal-indent-outlined);
-    margin-block-start: var(--_button-vertical-indent-outlined);
-
-    .button {
-      color: var(--wa-color-on-quiet, var(--wa-color-neutral-on-quiet));
-      background-color: transparent;
-      border-color: var(--wa-color-border-loud, var(--wa-color-neutral-border-loud));
-    }
-    @media (hover: hover) {
-      .button:not(.disabled):not(.loading):hover {
-        color: var(--wa-color-on-quiet, var(--wa-color-neutral-on-quiet));
-        background-color: var(--wa-color-fill-quiet, var(--wa-color-neutral-fill-quiet));
-      }
-    }
-    .button:not(.disabled):not(.loading):active {
-      color: var(--wa-color-on-quiet, var(--wa-color-neutral-on-quiet));
-      background-color: color-mix(
-        in oklab,
-        var(--wa-color-fill-quiet, var(--wa-color-neutral-fill-quiet)),
-        var(--wa-color-mix-active)
-      );
-    }
-  }
-
-  :host([appearance='filled']) {
-    /* Indentation overrides for grouping */
-    margin-inline-start: var(--_button-horizontal-indent);
-    margin-block-start: var(--_button-vertical-indent);
-
-    .button {
-      color: var(--wa-color-on-normal, var(--wa-color-neutral-on-normal));
-      background-color: var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal));
-      border-color: transparent;
-    }
-    @media (hover: hover) {
-      .button:not(.disabled):not(.loading):hover {
-        color: var(--wa-color-on-normal, var(--wa-color-neutral-on-normal));
-        background-color: color-mix(
-          in oklab,
-          var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal)),
-          var(--wa-color-mix-hover)
-        );
-      }
-    }
-    .button:not(.disabled):not(.loading):active {
-      color: var(--wa-color-on-normal, var(--wa-color-neutral-on-normal));
-      background-color: color-mix(
-        in oklab,
-        var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal)),
-        var(--wa-color-mix-active)
-      );
-    }
-  }
-
-  :host([appearance='filled-outlined']) {
-    /* Indentation overrides for grouping outlined */
-    margin-inline-start: var(--_button-horizontal-indent-outlined);
-    margin-block-start: var(--_button-vertical-indent-outlined);
-
-    .button {
-      color: var(--wa-color-on-normal, var(--wa-color-neutral-on-normal));
-      background-color: var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal));
-      border-color: var(--wa-color-border-normal, var(--wa-color-neutral-border-normal));
-    }
-    @media (hover: hover) {
-      .button:not(.disabled):not(.loading):hover {
-        color: var(--wa-color-on-normal, var(--wa-color-neutral-on-normal));
-        background-color: color-mix(
-          in oklab,
-          var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal)),
-          var(--wa-color-mix-hover)
-        );
-      }
-    }
-    .button:not(.disabled):not(.loading):active {
-      color: var(--wa-color-on-normal, var(--wa-color-neutral-on-normal));
-      background-color: color-mix(
-        in oklab,
-        var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal)),
-        var(--wa-color-mix-active)
-      );
-    }
-  }
-
-  :host([appearance='accent']) {
-    /* Indentation overrides for grouping */
-    margin-inline-start: var(--_button-horizontal-indent);
-    margin-block-start: var(--_button-vertical-indent);
-
-    .button {
-      color: var(--wa-color-on-loud, var(--wa-color-neutral-on-loud));
-      background-color: var(--wa-color-fill-loud, var(--wa-color-neutral-fill-loud));
-      border-color: transparent;
-    }
-    @media (hover: hover) {
-      .button:not(.disabled):not(.loading):hover {
-        background-color: color-mix(
-          in oklab,
-          var(--wa-color-fill-loud, var(--wa-color-neutral-fill-loud)),
-          var(--wa-color-mix-hover)
-        );
-      }
-    }
-    .button:not(.disabled):not(.loading):active {
-      background-color: color-mix(
-        in oklab,
-        var(--wa-color-fill-loud, var(--wa-color-neutral-fill-loud)),
-        var(--wa-color-mix-active)
-      );
-    }
-  }
-
-  /* Focus states */
-  .button:focus {
-    outline: none;
-  }
-
-  .button:focus-visible {
-    outline: var(--wa-focus-ring);
-    outline-offset: var(--wa-focus-ring-offset);
-  }
-
-  /* Disabled state */
-  :host([disabled]) {
-    opacity: 0.5;
-    cursor: not-allowed;
-
-    /* When disabled, prevent mouse events from bubbling up from children */
-    .button {
-      pointer-events: none;
-    }
-  }
-
-  /* Keep it last so Safari doesn't stop parsing this block */
-  .button::-moz-focus-inner {
-    border: 0;
-  }
-
-  /* Icon buttons */
-  .button.is-icon-button {
-    outline-offset: 2px;
-    width: var(--wa-form-control-height);
-    aspect-ratio: 1;
-  }
-
-  /* Icon buttons with a caret need to grow to fit both the icon and the caret */
-  .button.is-icon-button.caret {
-    width: auto;
-    aspect-ratio: auto;
-    min-width: var(--wa-form-control-height);
-  }
-
-  /* Pill modifier */
-  :host([pill]) .button {
-    border-start-start-radius: var(--_button-start-start-radius, var(--wa-border-radius-pill));
-    border-start-end-radius: var(--_button-start-end-radius, var(--wa-border-radius-pill));
-    border-end-start-radius: var(--_button-end-start-radius, var(--wa-border-radius-pill));
-    border-end-end-radius: var(--_button-end-end-radius, var(--wa-border-radius-pill));
-  }
-
-  /*
-   * Label
-   */
-
-  .start,
-  .end {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    pointer-events: none;
-  }
-
-  .label {
-    display: inline-block;
-  }
-
-  .is-icon-button .label {
-    display: flex;
-    justify-content: center;
-  }
-
-  .label::slotted(wa-icon) {
-    align-self: center;
-  }
-
-  /*
-   * Caret modifier
-   */
-
-  wa-icon[part='caret'] {
-    display: flex;
-    align-self: center;
-    align-items: center;
-
-    &::part(svg) {
-      width: 0.875em;
-      height: 0.875em;
-    }
-
-    .button:has(&) .end {
-      display: none;
-    }
-  }
-
-  /*
-   * Loading modifier
-   */
-
-  .loading {
-    position: relative;
-    cursor: wait;
-
-    .start,
-    .label,
-    .end,
-    .caret {
-      /* Hidden with opacity, not visibility, so the label stays in the accessibility tree */
-      opacity: 0;
-
-      /* Unlike visibility: hidden, opacity leaves the content clickable */
-      pointer-events: none;
-    }
-
-    wa-spinner {
-      --indicator-color: currentColor;
-      --track-color: color-mix(in oklab, currentColor, transparent 90%);
-
-      position: absolute;
-      font-size: 1em;
-      height: 1em;
-      width: 1em;
-      top: calc(50% - 0.5em);
-      left: calc(50% - 0.5em);
-    }
-  }
-
-  /*
-   * Badges
-   */
-
-  .button ::slotted(wa-badge) {
-    border-color: var(--wa-color-surface-default);
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    translate: 50% -50%;
-    pointer-events: none;
-  }
-
-  :host(:dir(rtl)) ::slotted(wa-badge) {
-    translate: -50% -50%;
-  }
-
-  /*
-  * Button spacing
-  */
-
-  slot[name='start']::slotted(*) {
-    margin-inline-end: 0.75em;
-  }
-
-  slot[name='end']::slotted(*),
-  .button:not(.visually-hidden-label) [part='caret'] {
-    margin-inline-start: 0.75em;
-  }
-`,dt={small:`s`,medium:`m`,large:`l`},ft=new Set;function pt(e,t){t in dt&&!ft.has(`${e}:${t}`)&&(ft.add(`${e}:${t}`),console.warn(`[${e}] size="${t}" is deprecated. Use size="${dt[t]}" instead. The long-form value will be removed in the next major version.`))}var mt=c`
-  :host([size='xs']) {
-    font-size: var(--wa-font-size-xs);
-  }
-
-  :host([size='s']),
-  :host([size='small']) {
-    font-size: var(--wa-font-size-s);
-  }
-
-  :host([size='m']),
-  :host([size='medium']) {
-    font-size: var(--wa-font-size-m);
-  }
-
-  :host([size='l']),
-  :host([size='large']) {
-    font-size: var(--wa-font-size-l);
-  }
-
-  :host([size='xl']) {
-    font-size: var(--wa-font-size-xl);
-  }
-`;function I(e,t){let n={waitUntilFirstUpdate:!1,...t};return(t,r)=>{let{update:i}=t,a=Array.isArray(e)?e:[e];t.update=function(e){a.forEach(t=>{let i=t;if(e.has(i)){let t=e.get(i),a=this[i];t!==a&&(!n.waitUntilFirstUpdate||this.hasUpdated)&&this[r](t,a)}}),i.call(this,e)}}}var ht=new Set,gt=new Map,_t,vt=`ltr`,yt=`en`,bt=typeof MutationObserver<`u`&&typeof document<`u`&&document.documentElement!==void 0;if(bt){let e=new MutationObserver(St);vt=document.documentElement.dir||`ltr`,yt=document.documentElement.lang||navigator.language,e.observe(document.documentElement,{attributes:!0,attributeFilter:[`dir`,`lang`]})}function xt(...e){e.map(e=>{let t=e.$code.toLowerCase();gt.has(t)?gt.set(t,Object.assign(Object.assign({},gt.get(t)),e)):gt.set(t,e),_t||=e}),St()}function St(){bt&&(vt=document.documentElement.dir||`ltr`,yt=document.documentElement.lang||navigator.language),[...ht.keys()].map(e=>{typeof e.requestUpdate==`function`&&e.requestUpdate()})}var Ct=class{constructor(e){this.host=e,this.host.addController(this)}hostConnected(){ht.add(this.host)}hostDisconnected(){ht.delete(this.host)}dir(){return`${this.host.dir||vt}`.toLowerCase()}lang(){let e=`${this.host.lang||yt}`.toLowerCase().replace(/_/g,`-`);try{return new Intl.Locale(e),e}catch{return _t?_t.$code.toLowerCase():`en`}}getTranslationData(e){let t;try{t=new Intl.Locale(e.replace(/_/g,`-`))}catch{return{locale:void 0,language:``,region:``,primary:void 0,secondary:void 0}}let n=t.language.toLowerCase(),r=t.region?.toLowerCase()??``,i=gt.get(`${n}-${r}`),a=gt.get(n);return{locale:t,language:n,region:r,primary:i,secondary:a}}exists(e,t){let{primary:n,secondary:r}=this.getTranslationData(t.lang??this.lang());return t=Object.assign({includeFallback:!1},t),!!(n&&n[e]||r&&r[e]||t.includeFallback&&_t&&_t[e])}term(e,...t){let{primary:n,secondary:r}=this.getTranslationData(this.lang()),i;if(n&&n[e])i=n[e];else if(r&&r[e])i=r[e];else if(_t&&_t[e])i=_t[e];else return console.error(`No translation found for: ${String(e)}`),String(e);return typeof i==`function`?i(...t):i}date(e,t){return e=new Date(e),new Intl.DateTimeFormat(this.lang(),t).format(e)}number(e,t){return e=Number(e),isNaN(e)?``:new Intl.NumberFormat(this.lang(),t).format(e)}relativeTime(e,t,n){return new Intl.RelativeTimeFormat(this.lang(),n).format(e,t)}},wt={$code:`en`,$name:`English`,$dir:`ltr`,allTagsRemoved:`All tags removed`,am:`AM`,autosizeColumn:`Autosize column`,captions:`Captions`,carousel:`Carousel`,chooseDate:`Choose date`,chooseDecade:`Choose decade`,chooseMonth:`Choose month`,chooseTime:`Choose time`,chooseYear:`Choose year`,clearEntry:`Clear entry`,clearFilter:`Clear filter`,clearSort:`Clear sort`,close:`Close`,closeCalendar:`Close calendar`,closeTimeInput:`Close time picker`,collapseRow:`Collapse row`,columnMenu:`Column options`,columnMovedToPosition:(e,t,n)=>`${e} moved to position ${t} of ${n}`,columns:`Columns`,compactPageXOfY:(e,t)=>`${e} of ${t}`,copied:`Copied`,copy:`Copy`,createOption:e=>`Create "${e}"`,currentlyPlaying:`currently playing`,currentValue:`Current value`,date:`Date`,datePickerKeyboardHelp:`Use arrow keys to change values; press Alt+Down Arrow to open the calendar.`,day:`Day`,dayPeriod:`AM/PM`,decrement:`Decrement`,deselectAllRows:`Deselect all rows`,dropFileHere:`Drop file here or click to browse`,dropFilesHere:`Drop files here or click to browse`,empty:`Empty`,endDate:`End date`,enterFullscreen:`Enter fullscreen`,error:`Error`,exitFullscreen:`Exit fullscreen`,expandRow:`Expand row`,filterByColumn:e=>`Filter by ${e}`,filterFrom:`From`,filterMax:`Max`,filterMin:`Min`,filterTo:`To`,firstPage:`First page`,goToSlide:(e,t)=>`Go to slide ${e} of ${t}`,hideColumn:`Hide column`,hidePassword:`Hide password`,hour:`Hour`,incompleteDate:`Enter a valid date.`,increment:`Increment`,jumpBackwardX:e=>`Jump back ${e} pages`,jumpForwardX:e=>`Jump forward ${e} pages`,lastPage:`Last page`,loading:`Loading`,minute:`Minute`,month:`Month`,moreOptions:`More Options`,mute:`Mute`,nextDecade:`Next decade`,nextMonth:`Next month`,nextPage:`Next page`,nextSlide:`Next slide`,nextVideo:`Next Video`,nextYear:`Next year`,noData:`No data`,noResults:`No matching results`,now:`Now`,numCharacters:e=>e===1?`1 character`:`${e} characters`,numCharactersRemaining:e=>e===1?`1 character remaining`:`${e} characters remaining`,numOptionsSelected:e=>e===0?`No options selected`:e===1?`1 option selected`:`${e} options selected`,numRowsCopied:e=>e===1?`1 row copied`:`${e} rows copied`,numRowsSelected:e=>e===1?`1 row selected`:`${e} rows selected`,pageXOfY:(e,t)=>`Page ${e} of ${t}`,pagination:`Pagination`,pause:`Pause`,pauseAnimation:`Pause animation`,pictureInPicture:`Picture in picture`,pinLeft:`Pin left`,pinRight:`Pin right`,play:`Play`,playAnimation:`Play animation`,playbackSpeed:`Playback speed`,playlist:`Playlist`,pm:`PM`,previousDecade:`Previous decade`,previousMonth:`Previous month`,previousPage:`Previous page`,previousSlide:`Previous slide`,previousVideo:`Previous video`,previousYear:`Previous year`,progress:`Progress`,rangeTooLong:e=>e===1?`Select a range no longer than 1 day`:`Select a range no longer than ${e} days`,rangeTooShort:e=>e===1?`Select a range at least 1 day long`:`Select a range at least ${e} days long`,readonly:`Read-only`,remove:`Remove`,resetColumns:`Reset columns`,resize:`Resize`,resizeColumn:`Resize column`,rowsPerPage:`Rows per page`,scrollableRegion:`Scrollable region`,scrollToEnd:`Scroll to end`,scrollToStart:`Scroll to start`,search:`Search`,second:`Second`,seek:`Seek`,seekProgress:(e,t)=>`${e} of ${t}`,selectAColorFromTheScreen:`Select a color from the screen`,selectAllRows:`Select all rows`,selected:`Selected`,selectedDateLabel:e=>`Selected: ${e}`,selectedRangeLabel:e=>`Selected range: ${e}`,selectGroup:`Select group`,selectionCleared:`Selection cleared`,selectRow:`Select row`,showingNofMRows:(e,t)=>`Showing ${e} of ${t} rows`,showingXtoYofZ:(e,t,n)=>`${e}\u2013${t} of ${n}`,showPassword:`Show password`,slideNum:e=>`Slide ${e}`,sortAscending:`Sort ascending`,sortColumn:`Sort column`,sortDescending:`Sort descending`,startDate:`Start date`,tagAdded:e=>`${e} added`,tagAlreadyAdded:e=>`${e} is already added`,tagInputKeyboardHelp:`Press Backspace or Delete to remove this tag.`,tagRemoved:e=>`${e} removed`,time:`Time`,timeInputKeyboardHelp:`Use arrow keys to change values; press Alt+Down Arrow to open the time picker.`,today:`Today`,toggleColorFormat:`Toggle color format`,tooFewTags:e=>e===1?`Add at least 1 tag`:`Add at least ${e} tags`,tooManyTags:e=>e===1?`Add no more than 1 tag`:`Add no more than ${e} tags`,unmute:`Unmute`,unpin:`Unpin`,unpinColumn:`Unpin column`,videoPlayer:`Video player`,volume:`Volume`,year:`Year`,zoomIn:`Zoom in`,zoomOut:`Zoom out`};xt(wt);var Tt=wt,Et=class extends Ct{lang(){return this.host.didSSR&&!this.host.hasUpdated?this.host.lang||`en`:super.lang()}};xt(Tt);var Dt={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Ot=e=>(...t)=>({_$litDirective$:e,values:t}),kt=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,n){this._$Ct=e,this._$AM=t,this._$Ci=n}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}},L=Ot(class extends kt{constructor(e){if(super(e),e.type!==Dt.ATTRIBUTE||e.name!==`class`||e.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(e){return` `+Object.keys(e).filter(t=>e[t]).join(` `)+` `}update(e,[t]){if(this.st===void 0){this.st=new Set,e.strings!==void 0&&(this.nt=new Set(e.strings.join(` `).split(/\s/).filter(e=>e!==``)));for(let e in t)t[e]&&!this.nt?.has(e)&&this.st.add(e);return this.render(t)}let n=e.element.classList;for(let e of this.st)e in t||(n.remove(e),this.st.delete(e));for(let e in t){let r=!!t[e];r===this.st.has(e)||this.nt?.has(e)||(r?(n.add(e),this.st.add(e)):(n.remove(e),this.st.delete(e)))}return D}}),R=e=>e??O,At=Symbol.for(``),jt=e=>{if(e?.r===At)return e?._$litStatic$},Mt=(e,...t)=>({_$litStatic$:t.reduce((t,n,r)=>t+(e=>{if(e._$litStatic$!==void 0)return e._$litStatic$;throw Error(`Value passed to 'literal' function must be a 'literal' result: ${e}. Use 'unsafeStatic' to pass non-literal values, but\n            take care to ensure page security.`)})(n)+e[r+1],e[0]),r:At}),Nt=new Map,Pt=(e=>(t,...n)=>{let r=n.length,i,a,o=[],s=[],c,l=0,u=!1;for(;l<r;){for(c=t[l];l<r&&(a=n[l],(i=jt(a))!==void 0);)c+=i+t[++l],u=!0;l!==r&&s.push(a),o.push(c),l++}if(l===r&&o.push(t[r]),u){let e=o.join(`$$lit$$`);(t=Nt.get(e))===void 0&&(o.raw=o,Nt.set(e,t=o)),n=s}return e(t,...n)})(E),z=class extends F{constructor(){super(...arguments),this.assumeInteractionOn=[`click`],this.hasSlotController=new lt(this,`[default]`,`start`,`end`),this.localize=new Et(this),this.invalid=!1,this.isIconButton=!1,this.title=``,this.variant=`neutral`,this.appearance=`accent`,this.size=`m`,this.withCaret=!1,this.withStart=!1,this.withEnd=!1,this.disabled=!1,this.loading=!1,this.pill=!1,this.type=`button`}static get validators(){return[...super.validators,ot()]}handleSizeChange(){pt(this.localName,this.size)}constructLightDOMButton(){let e=document.createElement(`button`);for(let t of this.attributes)t.name!==`style`&&e.setAttribute(t.name,t.value);return e.type=this.type,e.style.position=`absolute !important`,e.style.width=`0 !important`,e.style.height=`0 !important`,e.style.clipPath=`inset(50%) !important`,e.style.overflow=`hidden !important`,e.style.whiteSpace=`nowrap !important`,this.name&&(e.name=this.name),e.value=this.value||``,e}handleClick(e){if(this.disabled||this.loading){e.preventDefault(),e.stopImmediatePropagation();return}if(this.type!==`submit`&&this.type!==`reset`||!this.getForm())return;let t=this.constructLightDOMButton();this.parentElement?.append(t),t.click(),t.remove()}handleInvalid(){this.dispatchEvent(new st)}handleLabelSlotChange(){let e=this.labelSlot.assignedNodes({flatten:!0}),t=!1,n=!1,r=!1,i=!1;[...e].forEach(e=>{if(e.nodeType===Node.ELEMENT_NODE){let r=e;r.localName===`wa-icon`?(n=!0,t||=r.label!==void 0):i=!0}else e.nodeType===Node.TEXT_NODE&&(e.textContent?.trim()||``).length>0&&(r=!0)}),this.isIconButton=n&&!r&&!i,this.customStates.set(`icon-button`,this.isIconButton),this.isIconButton&&!t&&console.warn(`Icon buttons must have a label for screen readers. Add <wa-icon label="..."> to remove this warning.`,this)}isButton(){return!this.href}isLink(){return!!this.href}handleDisabledChange(){this.customStates.set(`disabled`,this.disabled),this.updateValidity()}handleHrefChange(){this.customStates.set(`link`,this.isLink())}handleLoadingChange(){this.customStates.set(`loading`,this.loading)}setValue(...e){}click(){this.button.click()}focus(e){this.button.focus(e)}blur(){this.button.blur()}render(){let e=this.isLink(),t=e?Mt`a`:Mt`button`;return Pt`
-      <${t}
-        part="base button"
-        class=${L({button:!0,caret:this.withCaret,disabled:this.disabled,loading:this.loading,rtl:this.localize.dir()===`rtl`,"has-label":this.hasSlotController.test(`[default]`),"has-start":this.hasSlotController.test(`start`,`withStart`),"has-end":this.hasSlotController.test(`end`,`withEnd`),"is-icon-button":this.isIconButton})}
-        ?disabled=${R(e?void 0:this.disabled)}
-        type=${R(e?void 0:this.type)}
-        title=${this.title}
-        name=${R(e?void 0:this.name)}
-        value=${R(e?void 0:this.value)}
-        href=${R(e?this.href:void 0)}
-        target=${R(e?this.target:void 0)}
-        download=${R(e?this.download:void 0)}
-        rel=${R(e&&this.rel?this.rel:void 0)}
-        role=${R(e?void 0:`button`)}
-        aria-disabled=${R(e&&this.disabled?`true`:void 0)}
-        aria-busy=${this.loading?`true`:`false`}
-        tabindex=${this.disabled?`-1`:`0`}
-        @invalid=${this.isButton()?this.handleInvalid:null}
-        @click=${this.handleClick}
-      >
-        <slot name="start" part="start" class="start"></slot>
-        <slot part="label" class="label" @slotchange=${this.handleLabelSlotChange}></slot>
-        <slot name="end" part="end" class="end"></slot>
-        ${this.withCaret?Pt`
-                <wa-icon part="caret" class="caret" library="system" name="chevron-down" variant="solid"></wa-icon>
-              `:``}
-        ${this.loading?Pt`<wa-spinner part="spinner"></wa-spinner>`:``}
-      </${t}>
-    `}};z.shadowRootOptions={...F.shadowRootOptions,delegatesFocus:!0},z.css=[ut,He,mt],k([N(`.button`)],z.prototype,`button`,2),k([N(`slot:not([name])`)],z.prototype,`labelSlot`,2),k([M()],z.prototype,`invalid`,2),k([M()],z.prototype,`isIconButton`,2),k([j()],z.prototype,`title`,2),k([j({reflect:!0})],z.prototype,`variant`,2),k([j({reflect:!0})],z.prototype,`appearance`,2),k([j({reflect:!0})],z.prototype,`size`,2),k([I(`size`)],z.prototype,`handleSizeChange`,1),k([j({attribute:`with-caret`,type:Boolean,reflect:!0})],z.prototype,`withCaret`,2),k([j({attribute:`with-start`,type:Boolean})],z.prototype,`withStart`,2),k([j({attribute:`with-end`,type:Boolean})],z.prototype,`withEnd`,2),k([j({type:Boolean})],z.prototype,`disabled`,2),k([j({type:Boolean,reflect:!0})],z.prototype,`loading`,2),k([j({type:Boolean,reflect:!0})],z.prototype,`pill`,2),k([j()],z.prototype,`type`,2),k([j({reflect:!0})],z.prototype,`name`,2),k([j({reflect:!0})],z.prototype,`value`,2),k([j({reflect:!0})],z.prototype,`href`,2),k([j()],z.prototype,`target`,2),k([j()],z.prototype,`rel`,2),k([j()],z.prototype,`download`,2),k([j({attribute:`formaction`})],z.prototype,`formAction`,2),k([j({attribute:`formenctype`})],z.prototype,`formEnctype`,2),k([j({attribute:`formmethod`})],z.prototype,`formMethod`,2),k([j({attribute:`formnovalidate`,type:Boolean})],z.prototype,`formNoValidate`,2),k([j({attribute:`formtarget`})],z.prototype,`formTarget`,2),k([I(`disabled`,{waitUntilFirstUpdate:!0})],z.prototype,`handleDisabledChange`,1),k([I(`href`)],z.prototype,`handleHrefChange`,1),k([I(`loading`,{waitUntilFirstUpdate:!0})],z.prototype,`handleLoadingChange`,1),z=k([A(`wa-button`)],z),z.disableWarning?.(`change-in-update`);var Ft=c`
-  :host {
-    --track-width: 2px;
-    --track-color: var(--wa-color-neutral-fill-normal);
-    --indicator-color: var(--wa-color-brand-fill-loud);
-    --speed: 2s;
-    --size: 1em;
-
-    /*
-      Resizing a spinner element using anything but font-size will break the animation because the animation uses em
-      units. Therefore, if a spinner is used in a flex container without \`flex: none\` applied, the spinner can
-      grow/shrink and break the animation. The use of \`flex: none\` on the host element prevents this by always having
-      the spinner sized according to its actual dimensions.
-    */
-    flex: none;
-    display: inline-flex;
-    width: var(--size);
-    height: var(--size);
-  }
-
-  svg {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 1;
-    animation: spin var(--speed) linear infinite;
-  }
-
-  .track,
-  .indicator {
-    --radius: calc(var(--size) / 2 - var(--track-width) / 2);
-    --circumference: calc(var(--radius) * 2 * 3.141592654);
-
-    cx: calc(var(--size) / 2);
-    cy: calc(var(--size) / 2);
-    r: var(--radius);
-    fill: none;
-    stroke-width: var(--track-width);
-  }
-
-  .track {
-    stroke: var(--track-color);
-  }
-
-  .indicator {
-    stroke: var(--indicator-color);
-    stroke-linecap: round;
-    stroke-dasharray: calc(0.597 * var(--circumference)), calc(0.796 * var(--circumference));
-    stroke-dashoffset: calc(-0.04 * var(--circumference));
-    animation: dash 1.5s ease-in-out infinite;
-  }
-
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes dash {
-    0% {
-      stroke-dasharray: calc(0.008 * var(--circumference)), calc(1.194 * var(--circumference));
-      stroke-dashoffset: 0;
-    }
-    50% {
-      stroke-dasharray: calc(0.716 * var(--circumference)), calc(1.194 * var(--circumference));
-      stroke-dashoffset: calc(-0.278 * var(--circumference));
-    }
-    100% {
-      stroke-dasharray: calc(0.716 * var(--circumference)), calc(1.194 * var(--circumference));
-      stroke-dashoffset: calc(-0.987 * var(--circumference));
-    }
-  }
-`,It=class extends P{constructor(){super(...arguments),this.localize=new Et(this)}render(){return E`
-      <svg
-        part="base spinner"
-        role="progressbar"
-        aria-label=${this.localize.term(`loading`)}
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <circle class="track" />
-        <circle class="indicator" />
-      </svg>
-    `}};It.css=Ft,It=k([A(`wa-spinner`)],It);var Lt=class extends Event{constructor(){super(`wa-error`,{bubbles:!0,cancelable:!1,composed:!0})}},Rt=class extends Event{constructor(){super(`wa-load`,{bubbles:!0,cancelable:!1,composed:!0})}},zt=c`
-  :host {
-    --primary-color: currentColor;
-    --primary-opacity: 1;
-    --secondary-color: currentColor;
-    --secondary-opacity: 0.4;
-    --rotate-angle: 0deg;
-
-    box-sizing: content-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    vertical-align: -0.125em;
-  }
-
-  /* #region Canvas — the box the icon is centered within (mirrors Font Awesome's icon canvas). Orthogonal to font-size. */
-
-  /* Fixed width (default): 1.25em × 1em (20 × 16px) */
-  :host(:not([canvas])),
-  :host([canvas='fixed']) {
-    width: 1.25em;
-    height: 1em;
-    min-width: 1.25em; /* <-- this is what Safari respects for intrinsic */
-    min-height: 1em;
-  }
-
-  /* Auto: hug the icon's width. \`auto-width\` is the deprecated alias for canvas="auto". */
-  :host([canvas='auto']),
-  :host([auto-width]:not([canvas])) {
-    width: auto;
-    height: 1em;
-  }
-
-  /* Square: 1.25em × 1.25em (20 × 20px) */
-  :host([canvas='square']) {
-    width: 1.25em;
-    height: 1.25em;
-    min-width: 1.25em;
-    min-height: 1.25em;
-  }
-
-  /* Roomy: 1.5em × 1.5em (24 × 24px) */
-  :host([canvas='roomy']) {
-    width: 1.5em;
-    height: 1.5em;
-    min-width: 1.5em;
-    min-height: 1.5em;
-  }
-
-  /* #endregion */
-
-  svg {
-    /* NOTE: Avoid setting fill here. A stylesheet rule beats SVG presentation attributes, breaking stroke-based
-       libraries like Lucide (fill="none" stroke="currentColor") and attribute-based mutators (issue #1733). The default
-       library applies fill="currentColor" in its mutator instead. */
-    height: 1em;
-    overflow: visible;
-    width: auto;
-
-    /* Duotone colors with path-specific opacity fallback */
-    path[data-duotone-primary] {
-      color: var(--primary-color);
-      opacity: var(--path-opacity, var(--primary-opacity));
-    }
-
-    path[data-duotone-secondary] {
-      color: var(--secondary-color);
-      opacity: var(--path-opacity, var(--secondary-opacity));
-    }
-  }
-
-  /* Rotation */
-  :host([rotate]) {
-    transform: rotate(var(--rotate-angle, 0deg));
-  }
-
-  /* Flipping */
-  :host([flip='x']) {
-    transform: scaleX(-1);
-  }
-  :host([flip='y']) {
-    transform: scaleY(-1);
-  }
-  :host([flip='both']) {
-    transform: scale(-1, -1);
-  }
-
-  /* Rotation and Flipping combined */
-  :host([rotate][flip='x']) {
-    transform: rotate(var(--rotate-angle, 0deg)) scaleX(-1);
-  }
-  :host([rotate][flip='y']) {
-    transform: rotate(var(--rotate-angle, 0deg)) scaleY(-1);
-  }
-  :host([rotate][flip='both']) {
-    transform: rotate(var(--rotate-angle, 0deg)) scale(-1, -1);
-  }
-
-  /* #region Animations — ported from Font Awesome 7.3 (--fa-* props mapped to wa-icon's --* names) */
-
-  :host([animation='beat']) {
-    animation-name: beat;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-  }
-
-  :host([animation='bounce']) {
-    animation-name: bounce;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, cubic-bezier(0.28, 0.84, 0.42, 1));
-  }
-
-  :host([animation='fade']) {
-    animation-name: fade;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-  }
-
-  :host([animation='beat-fade']) {
-    animation-name: beat-fade;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-  }
-
-  :host([animation='flip']) {
-    animation-name: flip;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1.5s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-  }
-
-  :host([animation='flip-360']) {
-    animation-name: flip-360;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-  }
-
-  :host([animation='shake']) {
-    animation-name: shake;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 0.75s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-  }
-
-  :host([animation='spin']) {
-    animation-name: spin;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 2s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, linear);
-  }
-
-  :host([animation='spin-pulse']) {
-    animation-name: spin;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, steps(8));
-  }
-
-  /* spin-reverse is FA's reverse modifier expressed as a standalone value; reverse any spin via --animation-direction: reverse */
-  :host([animation='spin-reverse']) {
-    animation-name: spin;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, reverse);
-    animation-duration: var(--animation-duration, 2s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, linear);
-  }
-
-  :host([animation='spin-snap']) {
-    animation-name: spin-snap;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 3s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, linear);
-  }
-
-  :host([animation='spin-snap-4']) {
-    animation-name: spin-snap-4;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 2.4s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, linear);
-  }
-
-  :host([animation='spin-snap-8']) {
-    animation-name: spin-snap-8;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 4s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, linear);
-  }
-
-  :host([animation='buzz']) {
-    animation-name: buzz;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 0.6s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, linear);
-  }
-
-  :host([animation='wag']) {
-    animation-name: wag;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 0.9s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-out);
-    transform-origin: bottom center;
-  }
-
-  :host([animation='float']) {
-    animation-name: float;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 3s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-in-out);
-    will-change: transform;
-  }
-
-  :host([animation='swing']) {
-    animation-name: swing;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 1.2s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-out);
-    transform-origin: top center;
-  }
-
-  :host([animation='jello']) {
-    animation-name: jello;
-    animation-delay: var(--animation-delay, 0s);
-    animation-direction: var(--animation-direction, normal);
-    animation-duration: var(--animation-duration, 0.9s);
-    animation-iteration-count: var(--animation-iteration-count, infinite);
-    animation-timing-function: var(--animation-timing, ease-out);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :host([animation='beat']),
-    :host([animation='bounce']),
-    :host([animation='fade']),
-    :host([animation='beat-fade']),
-    :host([animation='flip']),
-    :host([animation='flip-360']),
-    :host([animation='shake']),
-    :host([animation='spin']),
-    :host([animation='spin-pulse']),
-    :host([animation='spin-reverse']),
-    :host([animation='spin-snap']),
-    :host([animation='spin-snap-4']),
-    :host([animation='spin-snap-8']),
-    :host([animation='buzz']),
-    :host([animation='wag']),
-    :host([animation='float']),
-    :host([animation='swing']),
-    :host([animation='jello']) {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-
-  /* #endregion */
-
-  /* #region Keyframes — ported verbatim from Font Awesome 7.3 */
-
-  @keyframes beat {
-    0% {
-      transform: scale(1);
-    }
-    25% {
-      transform: scale(calc(1.25 * var(--beat-scale, 1.25)));
-    }
-    45% {
-      transform: scale(calc(1.22 * var(--beat-scale, 1.22)));
-    }
-    65% {
-      transform: scale(calc(1.25 * var(--beat-scale, 1.25)));
-    }
-    90% {
-      transform: scale(1);
-    }
-  }
-
-  @keyframes bounce {
-    0% {
-      transform: scale(1, 1) translateY(0);
-      /* No fallback by design (ported from FA 7.3): the first segment uses the user's --animation-timing or the CSS
-         initial ease, while the explicit cubic-beziers on later stops drive the bounce physics. */
-      animation-timing-function: var(--animation-timing);
-    }
-    14% {
-      transform: scale(var(--bounce-start-scale-x, 1.06), var(--bounce-start-scale-y, 0.94))
-        translateY(var(--bounce-anticipation, 3px));
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
-    }
-    32% {
-      transform: scale(var(--bounce-jump-scale-x, 0.94), var(--bounce-jump-scale-y, 1.12))
-        translateY(calc(-1 * var(--bounce-height, 0.5em)));
-      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-    }
-    52% {
-      transform: scale(1, 1) translateY(calc(-1 * var(--bounce-height, 0.5em) * 1.1));
-      animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
-    }
-    70% {
-      transform: scale(var(--bounce-land-scale-x, 1.06), var(--bounce-land-scale-y, 0.92)) translateY(0);
-      animation-timing-function: cubic-bezier(0.33, 0.33, 0.66, 1);
-    }
-    85% {
-      transform: scale(0.98, 1.04) translateY(calc(-2px * var(--bounce-rebound, 1)));
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 1);
-    }
-    100% {
-      transform: scale(1, 1) translateY(0);
-    }
-  }
-
-  @keyframes fade {
-    0% {
-      opacity: 1;
-      transform: scale(1);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
-    }
-    40% {
-      opacity: var(--fade-opacity, 0.4);
-      transform: scale(0.98);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes beat-fade {
-    0% {
-      opacity: var(--beat-fade-opacity, 0.4);
-      transform: scale(1);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
-    }
-    25% {
-      opacity: calc(var(--beat-fade-opacity, 0.4) + 0.4);
-      transform: scale(var(--beat-fade-scale, 1.28));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    45% {
-      opacity: 1;
-      transform: scale(var(--beat-fade-scale, 1.25));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    65% {
-      opacity: calc(var(--beat-fade-opacity, 0.4) + 0.4);
-      transform: scale(var(--beat-fade-scale, 1.28));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    100% {
-      opacity: var(--beat-fade-opacity, 0.4);
-      transform: scale(1);
-    }
-  }
-
-  @keyframes flip {
-    0% {
-      transform: perspective(2em) scale(1) rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), 0deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
-    }
-    8% {
-      transform: perspective(2em) scale(var(--flip-anticipation-scale, 0.95))
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), 0deg);
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
-    }
-    35% {
-      transform: perspective(2em) scale(1)
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), calc(var(--flip-angle, -360deg) * 0.6));
-      animation-timing-function: linear;
-    }
-    65% {
-      transform: perspective(2em) scale(1)
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), calc(var(--flip-angle, -360deg) * 0.5));
-      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-    }
-    92% {
-      transform: perspective(2em) scale(1)
-        rotate3d(
-          var(--flip-x, 0),
-          var(--flip-y, 1),
-          var(--flip-z, 0),
-          calc(var(--flip-angle, -360deg) * var(--flip-overshoot, 1.04))
-        );
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 1);
-    }
-    100% {
-      transform: perspective(2em) scale(1)
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), var(--flip-angle, -360deg));
-    }
-  }
-
-  @keyframes flip-360 {
-    0% {
-      transform: perspective(2em) scale(1) rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), 0deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
-    }
-    8% {
-      transform: perspective(2em) scale(var(--flip-anticipation-scale, 0.95))
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), 0deg);
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
-    }
-    50% {
-      transform: perspective(2em) scale(1)
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), calc(var(--flip-angle, -360deg) * 0.6));
-      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-    }
-    80% {
-      transform: perspective(2em) scale(1)
-        rotate3d(
-          var(--flip-x, 0),
-          var(--flip-y, 1),
-          var(--flip-z, 0),
-          calc(var(--flip-angle, -360deg) * var(--flip-overshoot, 1.04))
-        );
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 1);
-    }
-    100% {
-      transform: perspective(2em) scale(1)
-        rotate3d(var(--flip-x, 0), var(--flip-y, 1), var(--flip-z, 0), var(--flip-angle, -360deg));
-    }
-  }
-
-  @keyframes shake {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.8, 1);
-    }
-    8% {
-      transform: rotate(35deg) translateX(1px);
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    20% {
-      transform: rotate(-22deg) translateX(-1px);
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    35% {
-      transform: rotate(15deg) translateX(1px);
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    50% {
-      transform: rotate(-9deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    65% {
-      transform: rotate(5deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    78% {
-      transform: rotate(-3deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    90% {
-      transform: rotate(1deg);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
-
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes spin-snap {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    12% {
-      transform: rotate(60deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    16.67% {
-      transform: rotate(60deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    28.67% {
-      transform: rotate(120deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    33.33% {
-      transform: rotate(120deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    45.33% {
-      transform: rotate(180deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    50% {
-      transform: rotate(180deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    62% {
-      transform: rotate(240deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    66.67% {
-      transform: rotate(240deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    78.67% {
-      transform: rotate(300deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    83.33% {
-      transform: rotate(300deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    95.33% {
-      transform: rotate(360deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes spin-snap-4 {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    15% {
-      transform: rotate(90deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    25% {
-      transform: rotate(90deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    40% {
-      transform: rotate(180deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    50% {
-      transform: rotate(180deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    65% {
-      transform: rotate(270deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    75% {
-      transform: rotate(270deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    90% {
-      transform: rotate(360deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes spin-snap-8 {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    9% {
-      transform: rotate(45deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    12.5% {
-      transform: rotate(45deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    21.5% {
-      transform: rotate(90deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    25% {
-      transform: rotate(90deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    34% {
-      transform: rotate(135deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    37.5% {
-      transform: rotate(135deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    46.5% {
-      transform: rotate(180deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    50% {
-      transform: rotate(180deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    59% {
-      transform: rotate(225deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    62.5% {
-      transform: rotate(225deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    71.5% {
-      transform: rotate(270deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    75% {
-      transform: rotate(270deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    84% {
-      transform: rotate(315deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    87.5% {
-      transform: rotate(315deg);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
-    96.5% {
-      transform: rotate(360deg);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes buzz {
-    0% {
-      transform: translateX(0) rotate(0deg);
-      animation-timing-function: cubic-bezier(0.1, 0, 0.9, 1);
-    }
-    5% {
-      transform: translateX(var(--buzz-distance, 4px)) rotate(0.5deg);
-    }
-    10% {
-      transform: translateX(calc(-1 * var(--buzz-distance, 4px))) rotate(-0.5deg);
-    }
-    15% {
-      transform: translateX(var(--buzz-distance, 4px)) rotate(0.3deg);
-    }
-    20% {
-      transform: translateX(calc(-1 * var(--buzz-distance, 4px))) rotate(-0.3deg);
-    }
-    25% {
-      transform: translateX(calc(var(--buzz-distance, 4px) * 0.7)) rotate(0.2deg);
-    }
-    30% {
-      transform: translateX(calc(-1 * var(--buzz-distance, 4px) * 0.7)) rotate(-0.2deg);
-    }
-    35% {
-      transform: translateX(calc(var(--buzz-distance, 4px) * 0.4)) rotate(0.1deg);
-    }
-    40% {
-      transform: translateX(0) rotate(0deg);
-    }
-    100% {
-      transform: translateX(0) rotate(0deg);
-    }
-  }
-
-  @keyframes wag {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.6, 1);
-    }
-    12% {
-      transform: rotate(var(--wag-angle, 12deg));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    24% {
-      transform: rotate(2deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.6, 1);
-    }
-    36% {
-      transform: rotate(calc(var(--wag-angle, 12deg) * 0.85));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    48% {
-      transform: rotate(1deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.6, 1);
-    }
-    58% {
-      transform: rotate(calc(var(--wag-angle, 12deg) * 0.6));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    68% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
-
-  @keyframes float {
-    0% {
-      transform: translateY(0) translateX(0) rotate(0deg)
-        scale(var(--float-squash-x, 1.02), var(--float-squash-y, 0.98));
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
-    }
-    15% {
-      transform: translateY(calc(-0.4 * var(--float-height, 6px))) translateX(var(--float-drift, 1px))
-        rotate(var(--float-tilt, 1deg)) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-    }
-    35% {
-      transform: translateY(calc(-1 * var(--float-height, 6px))) translateX(0) rotate(0deg)
-        scale(var(--float-stretch-x, 0.98), var(--float-stretch-y, 1.03));
-      animation-timing-function: cubic-bezier(0.5, 0, 0.5, 0);
-    }
-    50% {
-      transform: translateY(calc(-0.92 * var(--float-height, 6px))) translateX(calc(-0.5 * var(--float-drift, 1px)))
-        rotate(calc(-0.5 * var(--float-tilt, 1deg))) scale(0.995, 1.01);
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
-    }
-    70% {
-      transform: translateY(calc(-0.3 * var(--float-height, 6px))) translateX(calc(-1 * var(--float-drift, 1px)))
-        rotate(calc(-1 * var(--float-tilt, 1deg))) scale(1, 1);
-      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-    }
-    90% {
-      transform: translateY(calc(0.05 * var(--float-height, 6px))) translateX(0) rotate(0deg)
-        scale(var(--float-squash-x, 1.02), var(--float-squash-y, 0.98));
-      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 1);
-    }
-    100% {
-      transform: translateY(0) translateX(0) rotate(0deg)
-        scale(var(--float-squash-x, 1.02), var(--float-squash-y, 0.98));
-    }
-  }
-
-  @keyframes swing {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.8, 1);
-    }
-    8% {
-      transform: rotate(var(--swing-angle, 22deg));
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    18% {
-      transform: rotate(calc(-1 * var(--swing-angle, 22deg) * 0.85));
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    28% {
-      transform: rotate(calc(var(--swing-angle, 22deg) * 0.65));
-      animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1);
-    }
-    38% {
-      transform: rotate(calc(-1 * var(--swing-angle, 22deg) * 0.45));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    48% {
-      transform: rotate(calc(var(--swing-angle, 22deg) * 0.25));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    56% {
-      transform: rotate(calc(-1 * var(--swing-angle, 22deg) * 0.1));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    64% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
-
-  @keyframes jello {
-    0% {
-      transform: scale(1, 1);
-      animation-timing-function: cubic-bezier(0.2, 0, 0.8, 1);
-    }
-    12% {
-      transform: scale(var(--jello-scale-x, 1.15), calc(2 - var(--jello-scale-x, 1.15)));
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    24% {
-      transform: scale(calc(2 - var(--jello-scale-y, 1.12)), var(--jello-scale-y, 1.12));
-      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-    }
-    36% {
-      transform: scale(
-        calc(1 + (var(--jello-scale-x, 1.15) - 1) * 0.5),
-        calc(2 - (1 + (var(--jello-scale-x, 1.15) - 1) * 0.5))
-      );
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    48% {
-      transform: scale(
-        calc(2 - (1 + (var(--jello-scale-y, 1.12) - 1) * 0.3)),
-        calc(1 + (var(--jello-scale-y, 1.12) - 1) * 0.3)
-      );
-      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    58% {
-      transform: scale(1.02, 0.98);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    68% {
-      transform: scale(1, 1);
-    }
-    100% {
-      transform: scale(1, 1);
-    }
-  }
-
-  /* #endregion */
-`,Bt=``,Vt=``,Ht=``;function Ut(e){Bt=e}function Wt(e=``){if(!Bt){let e=document.querySelector(`[data-webawesome]`);if(e?.hasAttribute(`data-webawesome`)){let t=new URL(e.getAttribute(`data-webawesome`)??``,window.location.href).pathname;Ut(t)}else{let e=[...document.getElementsByTagName(`script`)].find(e=>e.src.endsWith(`webawesome.js`)||e.src.endsWith(`webawesome.loader.js`)||e.src.endsWith(`webawesome.ssr-loader.js`));e&&Ut(String(e.getAttribute(`src`)).split(`/`).slice(0,-1).join(`/`))}}return Bt.replace(/\/$/,``)+(e?`/${e.replace(/^\//,``)}`:``)}function Gt(){return Vt.replace(/\/$/,``)}function Kt(e){Ht=e}function qt(){if(!Ht){let e=document.querySelector(`[data-fa-kit-code]`);e&&Kt(e.getAttribute(`data-fa-kit-code`)||``)}return Ht}var Jt=`7.3.0`;function Yt(e,t,n){let r=`solid`;return t===`chisel`&&(r=`chisel-regular`),t===`etch`&&(r=`etch-solid`),t===`graphite`&&(r=`graphite-thin`),t===`jelly`&&(r=`jelly-regular`,n===`duo-regular`&&(r=`jelly-duo-regular`),n===`fill-regular`&&(r=`jelly-fill-regular`)),t===`jelly-duo`&&(r=`jelly-duo-regular`),t===`jelly-fill`&&(r=`jelly-fill-regular`),t===`notdog`&&(n===`solid`&&(r=`notdog-solid`),n===`duo-solid`&&(r=`notdog-duo-solid`)),t===`notdog-duo`&&(r=`notdog-duo-solid`),t===`slab`&&((n===`solid`||n===`regular`)&&(r=`slab-regular`),n===`press-regular`&&(r=`slab-press-regular`)),t===`slab-press`&&(r=`slab-press-regular`),t===`slab-duo`&&(r=`slab-duo-regular`),t===`slab-press-duo`&&(r=`slab-press-duo-regular`),t===`thumbprint`&&(r=`thumbprint-light`),t===`utility`&&(r=`utility-semibold`),t===`utility-duo`&&(r=`utility-duo-semibold`),t===`utility-fill`&&(r=`utility-fill-semibold`),t===`whiteboard`&&(r=`whiteboard-semibold`),t===`mosaic`&&(r=`mosaic-solid`),t===`pixel`&&(r=`pixel-regular`),t===`vellum`&&(r=`vellum-solid`),t===`classic`&&(n===`thin`&&(r=`thin`),n===`light`&&(r=`light`),n===`regular`&&(r=`regular`),n===`solid`&&(r=`solid`)),t===`duotone`&&(n===`thin`&&(r=`duotone-thin`),n===`light`&&(r=`duotone-light`),n===`regular`&&(r=`duotone-regular`),n===`solid`&&(r=`duotone`)),t===`sharp`&&(n===`thin`&&(r=`sharp-thin`),n===`light`&&(r=`sharp-light`),n===`regular`&&(r=`sharp-regular`),n===`solid`&&(r=`sharp-solid`)),t===`sharp-duotone`&&(n===`thin`&&(r=`sharp-duotone-thin`),n===`light`&&(r=`sharp-duotone-light`),n===`regular`&&(r=`sharp-duotone-regular`),n===`solid`&&(r=`sharp-duotone-solid`)),t===`brands`&&(r=`brands`),r}function Xt(e,t,n){let r=Yt(e,t,n),i=Gt();if(i)return`${i}/${r}/${e}.svg`;let a=qt();return a.length>0?`https://ka-p.fontawesome.com/releases/v${Jt}/svgs/${r}/${e}.svg?token=${encodeURIComponent(a)}`:`https://ka-f.fontawesome.com/releases/v${Jt}/svgs/${r}/${e}.svg`}var Zt={name:`default`,resolver:(e,t=`classic`,n=`solid`)=>Xt(e,t,n),mutator:(e,t)=>{if(e.hasAttribute(`fill`)||e.setAttribute(`fill`,`currentColor`),t?.family&&!e.hasAttribute(`data-duotone-initialized`)){let{family:n,variant:r}=t;if(n===`duotone`||n===`sharp-duotone`||n===`notdog-duo`||n===`notdog`&&r===`duo-solid`||n===`jelly-duo`||n===`jelly`&&r===`duo-regular`||n===`utility-duo`||n===`slab-duo`||n===`slab-press-duo`||n===`thumbprint`){let n=[...e.querySelectorAll(`path`)],r=n.find(e=>!e.hasAttribute(`opacity`)),i=n.find(e=>e.hasAttribute(`opacity`));if(!r||!i)return;if(r.setAttribute(`data-duotone-primary`,``),i.setAttribute(`data-duotone-secondary`,``),t.swapOpacity&&r&&i){let e=i.getAttribute(`opacity`)||`0.4`;r.style.setProperty(`--path-opacity`,e),i.style.setProperty(`--path-opacity`,`1`)}e.setAttribute(`data-duotone-initialized`,``)}}}};function Qt(e){return`data:image/svg+xml,${encodeURIComponent(e)}`}var $t={solid:{"arrow-down":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7 224 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 370.7-105.4-105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>`,"arrow-up":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M214.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 109.3 160 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-370.7 105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/></svg>`,backward:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M236.3 107.1C247.9 96 265 92.9 279.7 99.2C294.4 105.5 304 120 304 136L304 272.3L476.3 107.2C487.9 96 505 92.9 519.7 99.2C534.4 105.5 544 120 544 136L544 504C544 520 534.4 534.5 519.7 540.8C505 547.1 487.9 544 476.3 532.9L304 367.7L304 504C304 520 294.4 534.5 279.7 540.8C265 547.1 247.9 544 236.3 532.9L44.3 348.9C36.5 341.3 32 330.9 32 320C32 309.1 36.5 298.7 44.3 291.1L236.3 107.1z"/></svg>`,"backward-step":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M491 100.8C478.1 93.8 462.3 94.5 450 102.6L192 272.1L192 128C192 110.3 177.7 96 160 96C142.3 96 128 110.3 128 128L128 512C128 529.7 142.3 544 160 544C177.7 544 192 529.7 192 512L192 367.9L450 537.5C462.3 545.6 478 546.3 491 539.3C504 532.3 512 518.8 512 504.1L512 136.1C512 121.4 503.9 107.9 491 100.9z"/></svg>`,"angles-left":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M77.3 256 214.7 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256zm192 0L406.7 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L269.3 256z"/></svg>`,"angles-right":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M434.7 256 297.3 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L434.7 256zm-192 0L105.3 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256z"/></svg>`,check:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M434.8 70.1c14.3 10.4 17.5 30.4 7.1 44.7l-256 352c-5.5 7.6-14 12.3-23.4 13.1s-18.5-2.7-25.1-9.3l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l101.5 101.5 234-321.7c10.4-14.3 30.4-17.5 44.7-7.1z"/></svg>`,"chevron-down":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M201.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 338.7 54.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>`,"chevron-left":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></svg>`,"chevron-right":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg>`,circle:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0z"/></svg>`,"closed-captioning":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M64 192C64 156.7 92.7 128 128 128L512 128C547.3 128 576 156.7 576 192L576 448C576 483.3 547.3 512 512 512L128 512C92.7 512 64 483.3 64 448L64 192zM216 272L248 272C252.4 272 256 275.6 256 280C256 293.3 266.7 304 280 304C293.3 304 304 293.3 304 280C304 249.1 278.9 224 248 224L216 224C185.1 224 160 249.1 160 280L160 360C160 390.9 185.1 416 216 416L248 416C278.9 416 304 390.9 304 360C304 346.7 293.3 336 280 336C266.7 336 256 346.7 256 360C256 364.4 252.4 368 248 368L216 368C211.6 368 208 364.4 208 360L208 280C208 275.6 211.6 272 216 272zM384 280C384 275.6 387.6 272 392 272L424 272C428.4 272 432 275.6 432 280C432 293.3 442.7 304 456 304C469.3 304 480 293.3 480 280C480 249.1 454.9 224 424 224L392 224C361.1 224 336 249.1 336 280L336 360C336 390.9 361.1 416 392 416L424 416C454.9 416 480 390.9 480 360C480 346.7 469.3 336 456 336C442.7 336 432 346.7 432 360C432 364.4 428.4 368 424 368L392 368C387.6 368 384 364.4 384 360L384 280z"/></svg>`,"closed-captioning-slash":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M39 39.1C48.4 29.7 63.6 29.7 72.9 39.1L161.8 128L512 128C547.3 128 576 156.7 576 192L576 448C576 473.5 561.1 495.4 539.6 505.8L601 567.1C610.4 576.5 610.4 591.7 601 601C591.6 610.3 576.4 610.4 567.1 601L39 73.1C29.7 63.7 29.7 48.5 39 39.1zM384 350.1L384 279.9C384 275.5 387.6 271.9 392 271.9L424 271.9C428.4 271.9 432 275.5 432 279.9C432 293.2 442.7 303.9 456 303.9C469.3 303.9 480 293.2 480 279.9C480 249 454.9 223.9 424 223.9L392 223.9C361.1 223.9 336 249 336 279.9L336 302.1L384 350.1zM445.5 411.6C465.7 403.2 480 383.2 480 359.9C480 346.6 469.3 335.9 456 335.9C442.7 335.9 432 346.6 432 359.9C432 364.3 428.4 367.9 424 367.9L401.8 367.9L445.5 411.6zM162.3 264.1C160.8 269.1 160 274.5 160 280L160 360C160 390.9 185.1 416 216 416L248 416C266.1 416 282.1 407.5 292.4 394.2L410.2 512L128 512C92.7 512 64 483.3 64 448L64 192C64 184.2 65.4 176.7 68 169.8L162.3 264.1zM256.1 357.9C256 358.6 256 359.3 256 360C256 364.4 252.4 368 248 368L216 368C211.6 368 208 364.4 208 360L208 309.8L256.1 357.9z"/></svg>`,compress:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M160 64c0-17.7-14.3-32-32-32S96 46.3 96 64l0 64-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32l0-96zM32 320c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0 0 64c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96c0-17.7-14.3-32-32-32l-96 0zM352 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0-64zM320 320c-17.7 0-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-64 64 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0z"/></svg>`,ellipsis:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.3.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M96 320C96 289.1 121.1 264 152 264C182.9 264 208 289.1 208 320C208 350.9 182.9 376 152 376C121.1 376 96 350.9 96 320zM264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320zM488 264C518.9 264 544 289.1 544 320C544 350.9 518.9 376 488 376C457.1 376 432 350.9 432 320C432 289.1 457.1 264 488 264z"/></svg>`,"ellipsis-vertical":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 208C289.1 208 264 182.9 264 152C264 121.1 289.1 96 320 96C350.9 96 376 121.1 376 152C376 182.9 350.9 208 320 208zM320 432C350.9 432 376 457.1 376 488C376 518.9 350.9 544 320 544C289.1 544 264 518.9 264 488C264 457.1 289.1 432 320 432zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320z"/></svg>`,expand:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 96C110.3 96 96 110.3 96 128L96 224C96 241.7 110.3 256 128 256C145.7 256 160 241.7 160 224L160 160L224 160C241.7 160 256 145.7 256 128C256 110.3 241.7 96 224 96L128 96zM160 416C160 398.3 145.7 384 128 384C110.3 384 96 398.3 96 416L96 512C96 529.7 110.3 544 128 544L224 544C241.7 544 256 529.7 256 512C256 494.3 241.7 480 224 480L160 480L160 416zM416 96C398.3 96 384 110.3 384 128C384 145.7 398.3 160 416 160L480 160L480 224C480 241.7 494.3 256 512 256C529.7 256 544 241.7 544 224L544 128C544 110.3 529.7 96 512 96L416 96zM544 416C544 398.3 529.7 384 512 384C494.3 384 480 398.3 480 416L480 480L416 480C398.3 480 384 494.3 384 512C384 529.7 398.3 544 416 544L512 544C529.7 544 544 529.7 544 512L544 416z"/></svg>`,eyedropper:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M341.6 29.2l-101.6 101.6-9.4-9.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-9.4-9.4 101.6-101.6c39-39 39-102.2 0-141.1s-102.2-39-141.1 0zM55.4 323.3c-15 15-23.4 35.4-23.4 56.6l0 42.4-26.6 39.9c-8.5 12.7-6.8 29.6 4 40.4s27.7 12.5 40.4 4l39.9-26.6 42.4 0c21.2 0 41.6-8.4 56.6-23.4l109.4-109.4-45.3-45.3-109.4 109.4c-3 3-7.1 4.7-11.3 4.7l-36.1 0 0-36.1c0-4.2 1.7-8.3 4.7-11.3l109.4-109.4-45.3-45.3-109.4 109.4z"/></svg>`,filter:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M32 64C19.1 64 7.4 71.8 2.4 83.8S.2 109.5 9.4 118.6L192 301.3 192 416c0 8.5 3.4 16.6 9.4 22.6l64 64c9.2 9.2 22.9 11.9 34.9 6.9S320 492.9 320 480l0-178.7 182.6-182.6c9.2-9.2 11.9-22.9 6.9-34.9S492.9 64 480 64L32 64z"/></svg>`,forward:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M403.7 107.1C392.1 96 375 92.9 360.3 99.2C345.6 105.5 336 120 336 136L336 272.3L163.7 107.2C152.1 96 135 92.9 120.3 99.2C105.6 105.5 96 120 96 136L96 504C96 520 105.6 534.5 120.3 540.8C135 547.1 152.1 544 163.7 532.9L336 367.7L336 504C336 520 345.6 534.5 360.3 540.8C375 547.1 392.1 544 403.7 532.9L595.7 348.9C603.6 341.4 608 330.9 608 320C608 309.1 603.5 298.7 595.7 291.1L403.7 107.1z"/></svg>`,file:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M192 64C156.7 64 128 92.7 128 128L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 234.5C512 217.5 505.3 201.2 493.3 189.2L386.7 82.7C374.7 70.7 358.5 64 341.5 64L192 64zM453.5 240L360 240C346.7 240 336 229.3 336 216L336 122.5L453.5 240z"/></svg>`,"file-audio":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM389.8 307.7C380.7 301.4 368.3 303.6 362 312.7C355.7 321.8 357.9 334.2 367 340.5C390.9 357.2 406.4 384.8 406.4 416C406.4 447.2 390.8 474.9 367 491.5C357.9 497.8 355.7 510.3 362 519.3C368.3 528.3 380.8 530.6 389.8 524.3C423.9 500.5 446.4 460.8 446.4 416C446.4 371.2 424 331.5 389.8 307.7zM208 376C199.2 376 192 383.2 192 392L192 440C192 448.8 199.2 456 208 456L232 456L259.2 490C262.2 493.8 266.8 496 271.7 496L272 496C280.8 496 288 488.8 288 480L288 352C288 343.2 280.8 336 272 336L271.7 336C266.8 336 262.2 338.2 259.2 342L232 376L208 376zM336 448.2C336 458.9 346.5 466.4 354.9 459.8C367.8 449.5 376 433.7 376 416C376 398.3 367.8 382.5 354.9 372.2C346.5 365.5 336 373.1 336 383.8L336 448.3z"/></svg>`,"file-code":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM282.2 359.6C290.8 349.5 289.7 334.4 279.6 325.8C269.5 317.2 254.4 318.3 245.8 328.4L197.8 384.4C190.1 393.4 190.1 406.6 197.8 415.6L245.8 471.6C254.4 481.7 269.6 482.8 279.6 474.2C289.6 465.6 290.8 450.4 282.2 440.4L247.6 400L282.2 359.6zM394.2 328.4C385.6 318.3 370.4 317.2 360.4 325.8C350.4 334.4 349.2 349.6 357.8 359.6L392.4 400L357.8 440.4C349.2 450.5 350.3 465.6 360.4 474.2C370.5 482.8 385.6 481.7 394.2 471.6L442.2 415.6C449.9 406.6 449.9 393.4 442.2 384.4L394.2 328.4z"/></svg>`,"file-excel":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM292 330.7C284.6 319.7 269.7 316.7 258.7 324C247.7 331.3 244.7 346.3 252 357.3L291.2 416L252 474.7C244.6 485.7 247.6 500.6 258.7 508C269.8 515.4 284.6 512.4 292 501.3L320 459.3L348 501.3C355.4 512.3 370.3 515.3 381.3 508C392.3 500.7 395.3 485.7 388 474.7L348.8 416L388 357.3C395.4 346.3 392.4 331.4 381.3 324C370.2 316.6 355.4 319.6 348 330.7L320 372.7L292 330.7z"/></svg>`,"file-image":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM256 320C256 302.3 241.7 288 224 288C206.3 288 192 302.3 192 320C192 337.7 206.3 352 224 352C241.7 352 256 337.7 256 320zM220.6 512L419.4 512C435.2 512 448 499.2 448 483.4C448 476.1 445.2 469 440.1 463.7L343.3 361.9C337.3 355.6 328.9 352 320.1 352L319.8 352C311 352 302.7 355.6 296.6 361.9L199.9 463.7C194.8 469 192 476.1 192 483.4C192 499.2 204.8 512 220.6 512z"/></svg>`,"file-pdf":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 64C92.7 64 64 92.7 64 128L64 512C64 547.3 92.7 576 128 576L208 576L208 464C208 428.7 236.7 400 272 400L448 400L448 234.5C448 217.5 441.3 201.2 429.3 189.2L322.7 82.7C310.7 70.7 294.5 64 277.5 64L128 64zM389.5 240L296 240C282.7 240 272 229.3 272 216L272 122.5L389.5 240zM272 444C261 444 252 453 252 464L252 592C252 603 261 612 272 612C283 612 292 603 292 592L292 564L304 564C337.1 564 364 537.1 364 504C364 470.9 337.1 444 304 444L272 444zM304 524L292 524L292 484L304 484C315 484 324 493 324 504C324 515 315 524 304 524zM400 444C389 444 380 453 380 464L380 592C380 603 389 612 400 612L432 612C460.7 612 484 588.7 484 560L484 496C484 467.3 460.7 444 432 444L400 444zM420 572L420 484L432 484C438.6 484 444 489.4 444 496L444 560C444 566.6 438.6 572 432 572L420 572zM508 464L508 592C508 603 517 612 528 612C539 612 548 603 548 592L548 548L576 548C587 548 596 539 596 528C596 517 587 508 576 508L548 508L548 484L576 484C587 484 596 475 596 464C596 453 587 444 576 444L528 444C517 444 508 453 508 464z"/></svg>`,"file-powerpoint":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM280 320C266.7 320 256 330.7 256 344L256 488C256 501.3 266.7 512 280 512C293.3 512 304 501.3 304 488L304 464L328 464C367.8 464 400 431.8 400 392C400 352.2 367.8 320 328 320L280 320zM328 416L304 416L304 368L328 368C341.3 368 352 378.7 352 392C352 405.3 341.3 416 328 416z"/></svg>`,"file-video":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM208 368L208 464C208 481.7 222.3 496 240 496L336 496C353.7 496 368 481.7 368 464L368 440L403 475C406.2 478.2 410.5 480 415 480C424.4 480 432 472.4 432 463L432 368.9C432 359.5 424.4 351.9 415 351.9C410.5 351.9 406.2 353.7 403 356.9L368 391.9L368 367.9C368 350.2 353.7 335.9 336 335.9L240 335.9C222.3 335.9 208 350.2 208 367.9z"/></svg>`,"file-word":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM263.4 338.8C260.5 325.9 247.7 317.7 234.8 320.6C221.9 323.5 213.7 336.3 216.6 349.2L248.6 493.2C250.9 503.7 260 511.4 270.8 512C281.6 512.6 291.4 505.9 294.8 495.6L320 419.9L345.2 495.6C348.6 505.8 358.4 512.5 369.2 512C380 511.5 389.1 503.8 391.4 493.2L423.4 349.2C426.3 336.3 418.1 323.4 405.2 320.6C392.3 317.8 379.4 325.9 376.6 338.8L363.4 398.2L342.8 336.4C339.5 326.6 330.4 320 320 320C309.6 320 300.5 326.6 297.2 336.4L276.6 398.2L263.4 338.8z"/></svg>`,"file-zipper":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM192 136C192 149.3 202.7 160 216 160L264 160C277.3 160 288 149.3 288 136C288 122.7 277.3 112 264 112L216 112C202.7 112 192 122.7 192 136zM192 232C192 245.3 202.7 256 216 256L264 256C277.3 256 288 245.3 288 232C288 218.7 277.3 208 264 208L216 208C202.7 208 192 218.7 192 232zM256 304L224 304C206.3 304 192 318.3 192 336L192 384C192 410.5 213.5 432 240 432C266.5 432 288 410.5 288 384L288 336C288 318.3 273.7 304 256 304zM240 368C248.8 368 256 375.2 256 384C256 392.8 248.8 400 240 400C231.2 400 224 392.8 224 384C224 375.2 231.2 368 240 368z"/></svg>`,"forward-step":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M21 36.8c12.9-7 28.7-6.3 41 1.8L320 208.1 320 64c0-17.7 14.3-32 32-32s32 14.3 32 32l0 384c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-144.1-258 169.6c-12.3 8.1-28 8.8-41 1.8S0 454.7 0 440L0 72C0 57.3 8.1 43.8 21 36.8z"/></svg>`,gauge:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm320 96c0-26.9-16.5-49.9-40-59.3L280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 172.7c-23.5 9.5-40 32.5-40 59.3 0 35.3 28.7 64 64 64s64-28.7 64-64zM144 176a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm-16 80a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64zM400 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>`,gear:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z"/></svg>`,"grip-vertical":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M128 40c0-22.1-17.9-40-40-40L40 0C17.9 0 0 17.9 0 40L0 88c0 22.1 17.9 40 40 40l48 0c22.1 0 40-17.9 40-40l0-48zm0 192c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40l48 0c22.1 0 40-17.9 40-40l0-48zM0 424l0 48c0 22.1 17.9 40 40 40l48 0c22.1 0 40-17.9 40-40l0-48c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40zM320 40c0-22.1-17.9-40-40-40L232 0c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40l48 0c22.1 0 40-17.9 40-40l0-48zM192 232l0 48c0 22.1 17.9 40 40 40l48 0c22.1 0 40-17.9 40-40l0-48c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40zM320 424c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40l48 0c22.1 0 40-17.9 40-40l0-48z"/></svg>`,indeterminate:`<svg part="indeterminate-icon" class="icon" viewBox="0 0 16 16"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round"><g stroke="currentColor" stroke-width="2"><g transform="translate(2.285714 6.857143)"><path d="M10.2857143,1.14285714 L1.14285714,1.14285714"/></g></g></g></svg>`,"magnifying-glass":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>`,minus:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32z"/></svg>`,pause:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M48 32C21.5 32 0 53.5 0 80L0 432c0 26.5 21.5 48 48 48l64 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48L48 32zm224 0c-26.5 0-48 21.5-48 48l0 352c0 26.5 21.5 48 48 48l64 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48l-64 0z"/></svg>`,"picture-in-picture":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M448 32c35.3 0 64 28.7 64 64l0 112-64 0 0-112-384 0 0 320 144 0 0 64-144 0-6.5-.3c-30.1-3.1-54.1-27-57.1-57.1L0 416 0 96C0 62.9 25.2 35.6 57.5 32.3L64 32 448 32zm16 224c26.5 0 48 21.5 48 48l0 128c0 26.5-21.5 48-48 48l-160 0c-26.5 0-48-21.5-48-48l0-128c0-26.5 21.5-48 48-48l160 0z"/></svg>`,play:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M91.2 36.9c-12.4-6.8-27.4-6.5-39.6 .7S32 57.9 32 72l0 368c0 14.1 7.5 27.2 19.6 34.4s27.2 7.5 39.6 .7l336-184c12.8-7 20.8-20.5 20.8-35.1s-8-28.1-20.8-35.1l-336-184z"/></svg>`,"play-circle":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zM188.3 147.1c-7.6 4.2-12.3 12.3-12.3 20.9l0 176c0 8.7 4.7 16.7 12.3 20.9s16.8 4.1 24.3-.5l144-88c7.1-4.4 11.5-12.1 11.5-20.5s-4.4-16.1-11.5-20.5l-144-88c-7.4-4.5-16.7-4.7-24.3-.5z"/></svg>`,plus:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M352 128C352 110.3 337.7 96 320 96C302.3 96 288 110.3 288 128L288 288L128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L288 352L288 512C288 529.7 302.3 544 320 544C337.7 544 352 529.7 352 512L352 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288L352 288L352 128z"/></svg>`,star:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M309.5-18.9c-4.1-8-12.4-13.1-21.4-13.1s-17.3 5.1-21.4 13.1L193.1 125.3 33.2 150.7c-8.9 1.4-16.3 7.7-19.1 16.3s-.5 18 5.8 24.4l114.4 114.5-25.2 159.9c-1.4 8.9 2.3 17.9 9.6 23.2s16.9 6.1 25 2L288.1 417.6 432.4 491c8 4.1 17.7 3.3 25-2s11-14.2 9.6-23.2L441.7 305.9 556.1 191.4c6.4-6.4 8.6-15.8 5.8-24.4s-10.1-14.9-19.1-16.3L383 125.3 309.5-18.9z"/></svg>`,"table-columns":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M0 96C0 60.7 28.7 32 64 32l320 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zm64 64l0 256 128 0 0-256-128 0zm320 0l-128 0 0 256 128 0 0-256z"/></svg>`,thumbtack:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M32 32C32 14.3 46.3 0 64 0L320 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-29.5 0 10.3 134.1c37.1 21.2 65.8 56.4 78.2 99.7l3.8 13.4c2.8 9.7 .8 20-5.2 28.1S362 352 352 352L32 352c-10 0-19.5-4.7-25.5-12.7s-8-18.4-5.2-28.1L5 297.8c12.4-43.3 41-78.5 78.2-99.7L93.5 64 64 64C46.3 64 32 49.7 32 32zM160 400l64 0 0 112c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-112z"/></svg>`,"up-down":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M406.6 502.6l96-96c9.2-9.2 11.9-22.9 6.9-34.9S492.9 352 480 352l-64 0 0-320c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 320-64 0c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l96 96c12.5 12.5 32.8 12.5 45.3 0zM150.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-9.2 9.2-11.9 22.9-6.9 34.9S19.1 160 32 160l64 0 0 320c0 17.7 14.3 32 32 32s32-14.3 32-32l0-320 64 0c12.9 0 24.6-7.8 29.6-19.8s2.2-25.7-6.9-34.9l-96-96z"/></svg>`,upload:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M352 173.3L352 384C352 401.7 337.7 416 320 416C302.3 416 288 401.7 288 384L288 173.3L246.6 214.7C234.1 227.2 213.8 227.2 201.3 214.7C188.8 202.2 188.8 181.9 201.3 169.4L297.3 73.4C309.8 60.9 330.1 60.9 342.6 73.4L438.6 169.4C451.1 181.9 451.1 202.2 438.6 214.7C426.1 227.2 405.8 227.2 393.3 214.7L352 173.3zM320 464C364.2 464 400 428.2 400 384L480 384C515.3 384 544 412.7 544 448L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 448C96 412.7 124.7 384 160 384L240 384C240 428.2 275.8 464 320 464zM464 488C477.3 488 488 477.3 488 464C488 450.7 477.3 440 464 440C450.7 440 440 450.7 440 464C440 477.3 450.7 488 464 488z"/></svg>`,user:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M224 248a120 120 0 1 0 0-240 120 120 0 1 0 0 240zm-29.7 56C95.8 304 16 383.8 16 482.3 16 498.7 29.3 512 45.7 512l356.6 0c16.4 0 29.7-13.3 29.7-29.7 0-98.5-79.8-178.3-178.3-178.3l-59.4 0z"/></svg>`,volume:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M48 352l48 0 134.1 119.2c6.4 5.7 14.6 8.8 23.1 8.8 19.2 0 34.8-15.6 34.8-34.8l0-378.4c0-19.2-15.6-34.8-34.8-34.8-8.5 0-16.7 3.1-23.1 8.8L96 160 48 160c-26.5 0-48 21.5-48 48l0 96c0 26.5 21.5 48 48 48zM441.1 107c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C443.3 170.7 464 210.9 464 256s-20.7 85.3-53.2 111.8c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5c43.2-35.2 70.9-88.9 70.9-149s-27.7-113.8-70.9-149zm-60.5 74.5c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C361.1 227.6 368 241 368 256s-6.9 28.4-17.7 37.3c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5C402.1 312.9 416 286.1 416 256s-13.9-56.9-35.5-74.5z"/></svg>`,"volume-low":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M48 352l48 0 134.1 119.2c6.4 5.7 14.6 8.8 23.1 8.8 19.2 0 34.8-15.6 34.8-34.8l0-378.4c0-19.2-15.6-34.8-34.8-34.8-8.5 0-16.7 3.1-23.1 8.8L96 160 48 160c-26.5 0-48 21.5-48 48l0 96c0 26.5 21.5 48 48 48zM380.6 181.5c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C361.1 227.6 368 241 368 256s-6.9 28.4-17.7 37.3c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5C402.1 312.9 416 286.1 416 256s-13.9-56.9-35.5-74.5z"/></svg>`,"volume-xmark":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M48 352l48 0 134.1 119.2c6.4 5.7 14.6 8.8 23.1 8.8 19.2 0 34.8-15.6 34.8-34.8l0-378.4c0-19.2-15.6-34.8-34.8-34.8-8.5 0-16.7 3.1-23.1 8.8L96 160 48 160c-26.5 0-48 21.5-48 48l0 96c0 26.5 21.5 48 48 48zM367 175c-9.4 9.4-9.4 24.6 0 33.9l47 47-47 47c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l47-47 47 47c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-47-47 47-47c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-47 47-47-47c-9.4-9.4-24.6-9.4-33.9 0z"/></svg>`,xmark:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"/></svg>`},regular:{calendar:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M216 64C229.3 64 240 74.7 240 88L240 128L400 128L400 88C400 74.7 410.7 64 424 64C437.3 64 448 74.7 448 88L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 88C192 74.7 202.7 64 216 64zM216 176L160 176C151.2 176 144 183.2 144 192L144 240L496 240L496 192C496 183.2 488.8 176 480 176L216 176zM144 288L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 288L144 288z"/></svg>`,"circle-question":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M464 256a208 208 0 1 0 -416 0 208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm256-80c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg>`,"circle-xmark":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM167 167c-9.4 9.4-9.4 24.6 0 33.9l55 55-55 55c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l55-55 55 55c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-55-55 55-55c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-55 55-55-55c-9.4-9.4-24.6-9.4-33.9 0z"/></svg>`,clock:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M528 320C528 434.9 434.9 528 320 528C205.1 528 112 434.9 112 320C112 205.1 205.1 112 320 112C434.9 112 528 205.1 528 320zM64 320C64 461.4 178.6 576 320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320zM296 184L296 320C296 328 300 335.5 306.7 340L402.7 404C413.7 411.4 428.6 408.4 436 397.3C443.4 386.2 440.4 371.4 429.3 364L344 307.2L344 184C344 170.7 333.3 160 320 160C306.7 160 296 170.7 296 184z"/></svg>`,copy:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg>`,eye:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M288 80C222.8 80 169.2 109.6 128.1 147.7 89.6 183.5 63 226 49.4 256 63 286 89.6 328.5 128.1 364.3 169.2 402.4 222.8 432 288 432s118.8-29.6 159.9-67.7C486.4 328.5 513 286 526.6 256 513 226 486.4 183.5 447.9 147.7 406.8 109.6 353.2 80 288 80zM95.4 112.6C142.5 68.8 207.2 32 288 32s145.5 36.8 192.6 80.6c46.8 43.5 78.1 95.4 93 131.1 3.3 7.9 3.3 16.7 0 24.6-14.9 35.7-46.2 87.7-93 131.1-47.1 43.7-111.8 80.6-192.6 80.6S142.5 443.2 95.4 399.4c-46.8-43.5-78.1-95.4-93-131.1-3.3-7.9-3.3-16.7 0-24.6 14.9-35.7 46.2-87.7 93-131.1zM288 336c44.2 0 80-35.8 80-80 0-29.6-16.1-55.5-40-69.3-1.4 59.7-49.6 107.9-109.3 109.3 13.8 23.9 39.7 40 69.3 40zm-79.6-88.4c2.5 .3 5 .4 7.6 .4 35.3 0 64-28.7 64-64 0-2.6-.2-5.1-.4-7.6-37.4 3.9-67.2 33.7-71.1 71.1zm45.6-115c10.8-3 22.2-4.5 33.9-4.5 8.8 0 17.5 .9 25.8 2.6 .3 .1 .5 .1 .8 .2 57.9 12.2 101.4 63.7 101.4 125.2 0 70.7-57.3 128-128 128-61.6 0-113-43.5-125.2-101.4-1.8-8.6-2.8-17.5-2.8-26.6 0-11 1.4-21.8 4-32 .2-.7 .3-1.3 .5-1.9 11.9-43.4 46.1-77.6 89.5-89.5z"/></svg>`,"eye-slash":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M41-24.9c-9.4-9.4-24.6-9.4-33.9 0S-2.3-.3 7 9.1l528 528c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-96.4-96.4c2.7-2.4 5.4-4.8 8-7.2 46.8-43.5 78.1-95.4 93-131.1 3.3-7.9 3.3-16.7 0-24.6-14.9-35.7-46.2-87.7-93-131.1-47.1-43.7-111.8-80.6-192.6-80.6-56.8 0-105.6 18.2-146 44.2L41-24.9zM176.9 111.1c32.1-18.9 69.2-31.1 111.1-31.1 65.2 0 118.8 29.6 159.9 67.7 38.5 35.7 65.1 78.3 78.6 108.3-13.6 30-40.2 72.5-78.6 108.3-3.1 2.8-6.2 5.6-9.4 8.4L393.8 328c14-20.5 22.2-45.3 22.2-72 0-70.7-57.3-128-128-128-26.7 0-51.5 8.2-72 22.2l-39.1-39.1zm182 182l-108-108c11.1-5.8 23.7-9.1 37.1-9.1 44.2 0 80 35.8 80 80 0 13.4-3.3 26-9.1 37.1zM103.4 173.2l-34-34c-32.6 36.8-55 75.8-66.9 104.5-3.3 7.9-3.3 16.7 0 24.6 14.9 35.7 46.2 87.7 93 131.1 47.1 43.7 111.8 80.6 192.6 80.6 37.3 0 71.2-7.9 101.5-20.6L352.2 422c-20 6.4-41.4 10-64.2 10-65.2 0-118.8-29.6-159.9-67.7-38.5-35.7-65.1-78.3-78.6-108.3 10.4-23.1 28.6-53.6 54-82.8z"/></svg>`,star:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M288.1-32c9 0 17.3 5.1 21.4 13.1L383 125.3 542.9 150.7c8.9 1.4 16.3 7.7 19.1 16.3s.5 18-5.8 24.4L441.7 305.9 467 465.8c1.4 8.9-2.3 17.9-9.6 23.2s-17 6.1-25 2L288.1 417.6 143.8 491c-8 4.1-17.7 3.3-25-2s-11-14.2-9.6-23.2L134.4 305.9 20 191.4c-6.4-6.4-8.6-15.8-5.8-24.4s10.1-14.9 19.1-16.3l159.9-25.4 73.6-144.2c4.1-8 12.4-13.1 21.4-13.1zm0 76.8L230.3 158c-3.5 6.8-10 11.6-17.6 12.8l-125.5 20 89.8 89.9c5.4 5.4 7.9 13.1 6.7 20.7l-19.8 125.5 113.3-57.6c6.8-3.5 14.9-3.5 21.8 0l113.3 57.6-19.8-125.5c-1.2-7.6 1.3-15.3 6.7-20.7l89.8-89.9-125.5-20c-7.6-1.2-14.1-6-17.6-12.8L288.1 44.8z"/></svg>`}},en={name:`system`,resolver:(e,t=`classic`,n=`solid`)=>{let r=$t[n][e]??$t.regular[e]??$t.regular[`circle-question`];return r?Qt(r):``},mutator:e=>{e.hasAttribute(`fill`)||e.setAttribute(`fill`,`currentColor`)}},tn=`classic`,nn=[Zt,en],rn=new Set;function an(e){rn.add(e)}function on(e){rn.delete(e)}function sn(e){return nn.find(t=>t.name===e)}function cn(e,t){ln(e),nn.push({name:e,resolver:t.resolver,mutator:t.mutator,spriteSheet:t.spriteSheet}),rn.forEach(t=>{t.library===e&&t.setIcon()})}function ln(e){nn=nn.filter(t=>t.name!==e)}function un(){return tn}var{I:dn}=Ie,fn=(e,t)=>t===void 0?e?._$litType$!==void 0:e?._$litType$===t,pn=e=>e.strings===void 0,mn={},hn=(e,t=mn)=>e._$AH=t,gn=Symbol(),_n=Symbol(),vn,yn=new Map,B=class extends P{constructor(){super(...arguments),this.svg=null,this.autoWidth=!1,this.swapOpacity=!1,this.label=``,this.library=`default`,this.rotate=0,this.resolveIcon=async(e,t)=>{let n;if(t?.spriteSheet){this.hasUpdated||await this.updateComplete,this.svg=E`<svg part="svg">
-        <use part="use" href="${e}"></use>
-      </svg>`,await this.updateComplete;let n=this.shadowRoot.querySelector(`[part='svg']`);return typeof t.mutator==`function`&&t.mutator(n,this),this.svg}try{if(n=await fetch(e,{mode:`cors`}),!n.ok)return n.status===410?gn:_n}catch{return _n}try{let e=document.createElement(`div`);e.innerHTML=await n.text();let t=e.firstElementChild;if(t?.tagName?.toLowerCase()!==`svg`)return gn;vn||=new DOMParser;let r=vn.parseFromString(t.outerHTML,`text/html`).body.querySelector(`svg`);return r?(r.part.add(`svg`),document.adoptNode(r)):gn}catch{return gn}}}connectedCallback(){super.connectedCallback(),an(this)}firstUpdated(e){super.firstUpdated(e),this.hasAttribute(`rotate`)&&this.style.setProperty(`--rotate-angle`,`${this.rotate}deg`),this.setIcon()}disconnectedCallback(){super.disconnectedCallback(),on(this)}async getIconSource(){let e=sn(this.library),t=this.family||un();if(this.name&&e){let n=this.canvas===`auto`||this.autoWidth,r;try{r=await e.resolver(this.name,t,this.variant,n)}catch{r=void 0}return{url:r,fromLibrary:!0}}return{url:this.src,fromLibrary:!1}}handleLabelChange(){typeof this.label==`string`&&this.label.length>0?(this.setAttribute(`role`,`img`),this.setAttribute(`aria-label`,this.label),this.removeAttribute(`aria-hidden`)):(this.removeAttribute(`role`),this.removeAttribute(`aria-label`),this.setAttribute(`aria-hidden`,`true`))}async setIcon(){let{url:e,fromLibrary:t}=await this.getIconSource(),n=t?sn(this.library):void 0;if(!e){this.svg=null;return}let r=yn.get(e);r||(r=this.resolveIcon(e,n),yn.set(e,r));let i=await r;if(i===_n&&yn.delete(e),e===(await this.getIconSource()).url){if(fn(i)){this.svg=i;return}switch(i){case _n:case gn:this.svg=null,this.dispatchEvent(new Lt);break;default:this.svg=i.cloneNode(!0),n?.mutator?.(this.svg,this),this.dispatchEvent(new Rt)}}}willUpdate(e){return this.style||this.setStyleProperty(`--rotate-angle`,`${this.rotate}deg`),super.willUpdate(e)}updated(e){super.updated(e);let t=sn(this.library);this.hasAttribute(`rotate`)&&this.style.setProperty(`--rotate-angle`,`${this.rotate}deg`);let n=this.shadowRoot?.querySelector(`svg`);n&&t?.mutator?.(n,this)}render(){return this.hasUpdated?this.svg:E`<svg part="svg" width="16" height="16" viewBox="0 0 16 16"></svg>`}};B.css=zt,k([M()],B.prototype,`svg`,2),k([j({reflect:!0})],B.prototype,`name`,2),k([j({reflect:!0})],B.prototype,`family`,2),k([j({reflect:!0})],B.prototype,`variant`,2),k([j({reflect:!0})],B.prototype,`canvas`,2),k([j({attribute:`auto-width`,type:Boolean,reflect:!0})],B.prototype,`autoWidth`,2),k([j({attribute:`swap-opacity`,type:Boolean,reflect:!0})],B.prototype,`swapOpacity`,2),k([j()],B.prototype,`src`,2),k([j()],B.prototype,`label`,2),k([j({reflect:!0})],B.prototype,`library`,2),k([j({type:Number,reflect:!0})],B.prototype,`rotate`,2),k([j({type:String,reflect:!0})],B.prototype,`flip`,2),k([j({type:String,reflect:!0})],B.prototype,`animation`,2),k([I(`label`)],B.prototype,`handleLabelChange`,1),k([I([`family`,`name`,`library`,`variant`,`src`,`autoWidth`,`canvas`,`swapOpacity`],{waitUntilFirstUpdate:!0})],B.prototype,`setIcon`,1),B=k([A(`wa-icon`)],B);var bn=c`
+    `}};k.css=[S,ce],e([c({reflect:!0})],k.prototype,`variant`,2),e([c({reflect:!0})],k.prototype,`appearance`,2),e([c({type:Boolean,reflect:!0})],k.prototype,`pill`,2),e([c({reflect:!0})],k.prototype,`attention`,2),k=e([C(`wa-badge`)],k);var le=a`
   :host {
     display: inline-flex;
   }
@@ -1649,7 +216,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       --_button-start-end-radius: 0;
     }
   }
-`,xn=class extends P{constructor(){super(...arguments),this.disableRole=!1,this.hasOutlined=!1,this.label=``,this.orientation=`horizontal`}updated(e){super.updated(e),e.has(`orientation`)&&this.setAttribute(`aria-orientation`,this.orientation)}handleFocus(e){Sn(e.target)?.classList.add(`button-focus`)}handleBlur(e){Sn(e.target)?.classList.remove(`button-focus`)}handleMouseOver(e){Sn(e.target)?.classList.add(`button-hover`)}handleMouseOut(e){Sn(e.target)?.classList.remove(`button-hover`)}render(){return E`
+`,A=class extends f{constructor(){super(...arguments),this.disableRole=!1,this.hasOutlined=!1,this.label=``,this.orientation=`horizontal`}updated(e){super.updated(e),e.has(`orientation`)&&this.setAttribute(`aria-orientation`,this.orientation)}handleFocus(e){ue(e.target)?.classList.add(`button-focus`)}handleBlur(e){ue(e.target)?.classList.remove(`button-focus`)}handleMouseOver(e){ue(e.target)?.classList.add(`button-hover`)}handleMouseOut(e){ue(e.target)?.classList.remove(`button-hover`)}render(){return i`
       <slot
         part="base"
         class="button-group"
@@ -1661,7 +228,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
         @mouseover=${this.handleMouseOver}
         @mouseout=${this.handleMouseOut}
       ></slot>
-    `}};xn.css=[bn],k([N(`slot`)],xn.prototype,`defaultSlot`,2),k([M()],xn.prototype,`disableRole`,2),k([M()],xn.prototype,`hasOutlined`,2),k([j()],xn.prototype,`label`,2),k([j({reflect:!0})],xn.prototype,`orientation`,2),xn=k([A(`wa-button-group`)],xn);function Sn(e){let t=`wa-button, wa-radio-button`;return e.closest(t)??e.querySelector(t)}var Cn=c`
+    `}};A.css=[le],e([r(`slot`)],A.prototype,`defaultSlot`,2),e([n()],A.prototype,`disableRole`,2),e([n()],A.prototype,`hasOutlined`,2),e([c()],A.prototype,`label`,2),e([c({reflect:!0})],A.prototype,`orientation`,2),A=e([C(`wa-button-group`)],A);function ue(e){let t=`wa-button, wa-radio-button`;return e.closest(t)??e.querySelector(t)}var de=a`
   :host {
     display: flex;
     position: relative;
@@ -1722,7 +289,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
     display: block;
     overflow: hidden;
   }
-`,wn=class extends P{constructor(){super(...arguments),this.variant=`brand`,this.size=`m`}handleSizeChange(){pt(this.localName,this.size)}render(){return E`
+`,j=class extends f{constructor(){super(...arguments),this.variant=`brand`,this.size=`m`}handleSizeChange(){se(this.localName,this.size)}render(){return i`
       <div part="icon">
         <slot name="icon"></slot>
       </div>
@@ -1730,235 +297,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       <div part="message">
         <slot></slot>
       </div>
-    `}};wn.css=[Cn,He,mt],k([j({reflect:!0})],wn.prototype,`variant`,2),k([j({reflect:!0})],wn.prototype,`appearance`,2),k([j({reflect:!0})],wn.prototype,`size`,2),k([I(`size`)],wn.prototype,`handleSizeChange`,1),wn=k([A(`wa-callout`)],wn);var Tn=class{constructor(e,t){this.element=e,this.callback=t}start(...e){this.observer??=new ResizeObserver(()=>this.check()),this.observer.observe(this.element);for(let t of e)this.observer.observe(t);this.initialCheckHandle??=requestAnimationFrame(()=>{this.initialCheckHandle=void 0,this.check()})}stop(){this.initialCheckHandle!==void 0&&(cancelAnimationFrame(this.initialCheckHandle),this.initialCheckHandle=void 0),this.observer?.disconnect()}check(){this.callback(this.element.getClientRects().length>0)}},En=new Set;function Dn(){let e=document.documentElement.clientWidth;return Math.abs(window.innerWidth-e)}function On(){let e=Number(getComputedStyle(document.body).paddingRight.replace(/px/,``));return isNaN(e)||!e?0:e}function kn(e){if(En.add(e),!document.documentElement.classList.contains(`wa-scroll-lock`)){let e=Dn()+On(),t=getComputedStyle(document.documentElement).scrollbarGutter;(!t||t===`auto`)&&(t=`stable`),e<2&&(t=``),document.documentElement.style.setProperty(`--wa-scroll-lock-gutter`,t),document.documentElement.classList.add(`wa-scroll-lock`),document.documentElement.style.setProperty(`--wa-scroll-lock-size`,`${e}px`)}}function An(e){En.delete(e),En.size===0&&(document.documentElement.classList.remove(`wa-scroll-lock`),document.documentElement.style.removeProperty(`--wa-scroll-lock-size`))}function jn(e){return e.split(` `).map(e=>e.trim()).filter(e=>e!==``)}var Mn=class extends Event{constructor(){super(`wa-show`,{bubbles:!0,cancelable:!0,composed:!0})}},Nn=class extends Event{constructor(e){super(`wa-hide`,{bubbles:!0,cancelable:!0,composed:!0}),this.detail=e}},Pn=class extends Event{constructor(){super(`wa-after-hide`,{bubbles:!0,cancelable:!1,composed:!0})}},Fn=class extends Event{constructor(){super(`wa-after-show`,{bubbles:!0,cancelable:!1,composed:!0})}},In=c`
-  :host {
-    --width: 31rem;
-    --spacing: var(--wa-space-l);
-    --backdrop-filter: none;
-    --show-duration: var(--wa-transition-normal);
-    --hide-duration: var(--wa-transition-normal);
-
-    display: none;
-  }
-
-  :host([open]) {
-    display: block;
-  }
-
-  .dialog {
-    display: flex;
-    flex-direction: column;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--width);
-    max-width: calc(100% - var(--wa-space-2xl));
-    max-height: calc(100% - var(--wa-space-2xl));
-    color: inherit;
-    background-color: var(--wa-color-surface-raised);
-    border-radius: var(--wa-panel-border-radius);
-    border: none;
-    box-shadow: var(--wa-shadow-l);
-    padding: 0;
-    margin: auto;
-
-    &.show {
-      animation: show-dialog var(--show-duration) ease;
-
-      &::backdrop {
-        animation: show-backdrop var(--show-duration, 200ms) ease;
-      }
-    }
-
-    &.hide {
-      animation: show-dialog var(--hide-duration) ease reverse;
-
-      &::backdrop {
-        animation: show-backdrop var(--hide-duration, 200ms) ease reverse;
-      }
-    }
-
-    &.pulse {
-      animation: pulse 250ms ease;
-    }
-  }
-
-  .dialog:focus {
-    outline: none;
-  }
-
-  /* Ensure there's enough vertical padding for phones that don't update vh when chrome appears (e.g. iPhone) */
-  @media screen and (max-width: 420px) {
-    .dialog {
-      max-height: 80vh;
-    }
-  }
-
-  .open {
-    display: flex;
-    opacity: 1;
-  }
-
-  .header {
-    flex: 0 0 auto;
-    display: flex;
-    flex-wrap: nowrap;
-
-    padding-inline-start: var(--spacing);
-    padding-block-end: 0;
-
-    /* Subtract the close button's padding so that the X is visually aligned with the edges of the dialog content */
-    padding-inline-end: calc(var(--spacing) - var(--wa-form-control-padding-block));
-    padding-block-start: calc(var(--spacing) - var(--wa-form-control-padding-block));
-  }
-
-  .title {
-    align-self: center;
-    flex: 1 1 auto;
-    font-family: inherit;
-    font-size: var(--wa-font-size-l);
-    font-weight: var(--wa-font-weight-heading);
-    line-height: var(--wa-line-height-condensed);
-    margin: 0;
-  }
-
-  .header-actions {
-    align-self: start;
-    display: flex;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-    justify-content: end;
-    gap: var(--wa-space-2xs);
-    padding-inline-start: var(--spacing);
-  }
-
-  .header-actions wa-button,
-  .header-actions ::slotted(wa-button) {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-  }
-
-  .body {
-    flex: 1 1 auto;
-    display: block;
-    padding: var(--spacing);
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-
-    &:focus {
-      outline: none;
-    }
-
-    &:focus-visible {
-      outline: var(--wa-focus-ring);
-      outline-offset: var(--wa-focus-ring-offset);
-    }
-  }
-
-  .footer {
-    flex: 0 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--wa-space-xs);
-    justify-content: end;
-    padding: var(--spacing);
-    padding-block-start: 0;
-  }
-
-  .footer ::slotted(wa-button:not(:first-of-type)) {
-    margin-inline-start: var(--wa-spacing-xs);
-  }
-
-  .dialog::backdrop {
-    /*
-      NOTE: the ::backdrop element doesn't inherit properly in Safari yet, but it will in 17.4! At that time, we can
-      remove the fallback values here.
-    */
-    background-color: var(--wa-color-overlay-modal, rgb(0 0 0 / 0.25));
-    backdrop-filter: var(--backdrop-filter);
-  }
-
-  @keyframes pulse {
-    0% {
-      scale: 1;
-    }
-    50% {
-      scale: 1.02;
-    }
-    100% {
-      scale: 1;
-    }
-  }
-
-  @keyframes show-dialog {
-    from {
-      opacity: 0;
-      scale: 0.8;
-    }
-    to {
-      opacity: 1;
-      scale: 1;
-    }
-  }
-
-  @keyframes show-backdrop {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .dialog {
-      border: solid 1px white;
-    }
-  }
-`,Ln=[];function Rn(e){zn(e),Ln.push(e)}function zn(e){for(let t=Ln.length-1;t>=0;t--)if(Ln[t]===e){Ln.splice(t,1);break}}function Bn(e){return Ln.length>0&&Ln[Ln.length-1]===e}function Vn(e,t){return new Promise(n=>{let r=new AbortController,{signal:i}=r;if(e.classList.contains(t))return;e.classList.add(t);let a=!1,o=()=>{a||(a=!0,e.classList.remove(t),n(),r.abort())};e.addEventListener(`animationend`,o,{once:!0,signal:i}),e.addEventListener(`animationcancel`,o,{once:!0,signal:i}),requestAnimationFrame(()=>{!a&&e.getAnimations().length===0&&o()})})}var V=class extends P{constructor(){super(...arguments),this.localize=new Et(this),this.hasSlotController=new lt(this,`footer`,`header-actions`,`label`),this.renderedWatcher=new Tn(this,e=>this.handleRenderedChange(e)),this.open=!1,this.label=``,this.withoutHeader=!1,this.lightDismiss=!1,this.withFooter=!1,this.handleDocumentKeyDown=e=>{e.key===`Escape`&&this.open&&Bn(this)&&(e.preventDefault(),e.stopPropagation(),this.requestClose(this.dialog))}}firstUpdated(e){super.firstUpdated(e),this.open&&(this.addOpenListeners(),this.dialog.showModal(),kn(this),this.renderedWatcher.start(this.dialog))}disconnectedCallback(){super.disconnectedCallback(),this.renderedWatcher.stop(),An(this),this.removeOpenListeners()}async requestClose(e){let t=new Nn({source:e});if(this.dispatchEvent(t),t.defaultPrevented){this.open=!0,Vn(this.dialog,`pulse`);return}this.removeOpenListeners(),await Vn(this.dialog,`hide`),this.open=!1,this.dialog.close(),An(this),this.renderedWatcher.stop();let n=this.originalTrigger;typeof n?.focus==`function`&&setTimeout(()=>n.focus()),this.dispatchEvent(new Pn)}addOpenListeners(){document.addEventListener(`keydown`,this.handleDocumentKeyDown),Rn(this)}removeOpenListeners(){document.removeEventListener(`keydown`,this.handleDocumentKeyDown),zn(this)}handleDialogCancel(e){e.preventDefault(),!this.dialog.classList.contains(`hide`)&&e.target===this.dialog&&Bn(this)&&this.requestClose(this.dialog)}handleDialogClick(e){let t=e.target.closest(`[data-dialog="close"]`);t&&(e.stopPropagation(),this.requestClose(t))}async handleDialogPointerDown(e){e.target===this.dialog&&(this.lightDismiss?this.requestClose(this.dialog):await Vn(this.dialog,`pulse`))}handleRenderedChange(e){if(!this.open){this.renderedWatcher.stop();return}!e&&this.dialog.open?(this.removeOpenListeners(),this.dialog.close(),An(this)):e&&!this.dialog.open&&(this.addOpenListeners(),this.dialog.showModal(),kn(this))}handleOpenChange(){this.open&&!this.dialog.open?this.show():!this.open&&this.dialog.open?(this.open=!0,this.requestClose(this.dialog)):this.open||this.renderedWatcher.stop()}async show(){let e=new Mn;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!1;return}this.addOpenListeners(),this.originalTrigger=document.activeElement,this.open=!0,this.dialog.showModal(),kn(this),this.renderedWatcher.start(this.dialog),requestAnimationFrame(()=>{let e=this.querySelector(`[autofocus]`);e&&typeof e.focus==`function`?e.focus():this.dialog.focus()}),await Vn(this.dialog,`show`),this.dispatchEvent(new Fn)}render(){let e=!this.withoutHeader,t=this.hasSlotController.test(`footer`,`withFooter`);return E`
-      <dialog
-        part="dialog"
-        class=${L({dialog:!0,open:this.open})}
-        @cancel=${this.handleDialogCancel}
-        @click=${this.handleDialogClick}
-        @pointerdown=${this.handleDialogPointerDown}
-      >
-        ${e?E`
-              <div part="header" class="header">
-                <h2 part="title" class="title" id="title">
-                  <!-- If there's no label, use an invisible character to prevent the header from collapsing -->
-                  <slot name="label"> ${this.label.length>0?this.label:`​`} </slot>
-                </h2>
-                <div part="header-actions" class="header-actions">
-                  <slot name="header-actions"></slot>
-                  <wa-button
-                    part="close-button"
-                    exportparts="base:close-button__base"
-                    class="close"
-                    appearance="plain"
-                    @click="${e=>this.requestClose(e.target)}"
-                  >
-                    <wa-icon
-                      name="xmark"
-                      label=${this.localize.term(`close`)}
-                      library="system"
-                      variant="solid"
-                    ></wa-icon>
-                  </wa-button>
-                </div>
-              </div>
-            `:``}
-
-        <div part="body" class="body"><slot></slot></div>
-
-        <!-- Use a hidden element so we still get "slotchange" events. -->
-        <div part="footer" class="footer" ?hidden=${!t}>
-          <slot name="footer"></slot>
-        </div>
-      </dialog>
-    `}};V.css=In,k([N(`.dialog`)],V.prototype,`dialog`,2),k([j({type:Boolean,reflect:!0})],V.prototype,`open`,2),k([j({reflect:!0})],V.prototype,`label`,2),k([j({attribute:`without-header`,type:Boolean,reflect:!0})],V.prototype,`withoutHeader`,2),k([j({attribute:`light-dismiss`,type:Boolean})],V.prototype,`lightDismiss`,2),k([j({attribute:`with-footer`,type:Boolean})],V.prototype,`withFooter`,2),k([I(`open`,{waitUntilFirstUpdate:!0})],V.prototype,`handleOpenChange`,1),V=k([A(`wa-dialog`)],V),document.addEventListener(`click`,e=>{let t=e.target.closest(`[data-dialog]`);if(t instanceof Element){let[e,n]=jn(t.getAttribute(`data-dialog`)||``);if(e===`open`&&n?.length){let e=t.getRootNode().getElementById(n);e?.localName===`wa-dialog`?e.open=!0:console.warn(`A dialog with an ID of "${n}" could not be found in this document.`)}}}),document.addEventListener(`pointerdown`,()=>{});var Hn=c`
+    `}};j.css=[de,S,h],e([c({reflect:!0})],j.prototype,`variant`,2),e([c({reflect:!0})],j.prototype,`appearance`,2),e([c({reflect:!0})],j.prototype,`size`,2),e([O(`size`)],j.prototype,`handleSizeChange`,1),j=e([C(`wa-callout`)],j);var fe=a`
   :host {
     --height: var(--wa-form-control-toggle-size);
     --width: calc(var(--height) * 1.75);
@@ -2069,7 +408,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       background-color: ButtonText;
     }
   }
-`,Un=c`
+`,pe=a`
   :host {
     display: flex;
     flex-direction: column;
@@ -2109,18 +448,18 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       display: none;
     }
   }
-`,Wn=Ot(class extends kt{constructor(e){if(super(e),e.type!==Dt.PROPERTY&&e.type!==Dt.ATTRIBUTE&&e.type!==Dt.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!pn(e))throw Error("`live` bindings can only contain a single expression")}render(e){return e}update(e,[t]){if(t===D||t===O)return t;let n=e.element,r=e.name;if(e.type===Dt.PROPERTY){if(t===n[r])return D}else if(e.type===Dt.BOOLEAN_ATTRIBUTE){if(!!t===n.hasAttribute(r))return D}else if(e.type===Dt.ATTRIBUTE&&n.getAttribute(r)===t+``)return D;return hn(e),t}}),H=class extends F{constructor(){super(...arguments),this.hasSlotController=new lt(this,`hint`),this.localize=new Et(this),this.title=``,this.name=null,this._value=this.getAttribute(`value`)??null,this.size=`m`,this.disabled=!1,this._checked=null,this.defaultChecked=this.hasAttribute(`checked`),this.required=!1,this.hint=``,this.withHint=!1}static get validators(){return[...super.validators,ot()]}get value(){return this._value??`on`}set value(e){this._value=e}handleSizeChange(){pt(this.localName,this.size)}get checked(){return this.valueHasChanged?!!this._checked:this._checked??this.defaultChecked}set checked(e){this._checked=!!e,this.valueHasChanged=!0}handleClick(){this.hasInteracted=!0,this.checked=!this.checked,this.updateComplete.then(()=>{this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0}))})}handleKeyDown(e){let t=this.localize.dir()===`rtl`;e.key===`ArrowLeft`&&(e.preventDefault(),this.checked=t,this.updateComplete.then(()=>{this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0})),this.dispatchEvent(new InputEvent(`input`,{bubbles:!0,composed:!0}))})),e.key===`ArrowRight`&&(e.preventDefault(),this.checked=!t,this.updateComplete.then(()=>{this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0})),this.dispatchEvent(new InputEvent(`input`,{bubbles:!0,composed:!0}))}))}willUpdate(e){super.willUpdate(e),(e.has(`value`)||e.has(`checked`)||e.has(`defaultChecked`)||e.has(`disabled`))&&this.handleValueOrCheckedChange()}handleValueOrCheckedChange(){if(this.didSSR&&!this.hasUpdated){this.updateComplete.then(()=>{this.handleValueOrCheckedChange()});return}this.setValue(this.checked?this.value:null,this._value),this.updateValidity()}handleStateChange(){this.hasUpdated&&(this.input.checked=this.checked),this.customStates.set(`checked`,this.checked),this.updateValidity()}handleDisabledChange(){this.updateValidity()}click(){this.input.click()}focus(e){this.input.focus(e)}blur(){this.input.blur()}setValue(e,t){if(!this.checked){this.internals.setFormValue(null,null);return}this.internals.setFormValue(e??`on`,t)}formResetCallback(){this._checked=null,super.formResetCallback(),this.handleValueOrCheckedChange()}render(){let e=this.hasSlotController.test(`hint`,`withHint`),t=this.hint?!0:!!e,n=this.didSSR&&!this.hasUpdated?this.checked:this.defaultChecked,r=this.didSSR&&!this.hasUpdated?null:Wn(this.checked);return E`
+`,me=b(class extends y{constructor(e){if(super(e),e.type!==p.PROPERTY&&e.type!==p.ATTRIBUTE&&e.type!==p.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!ie(e))throw Error("`live` bindings can only contain a single expression")}render(e){return e}update(e,[t]){if(t===l||t===s)return t;let n=e.element,r=e.name;if(e.type===p.PROPERTY){if(t===n[r])return l}else if(e.type===p.BOOLEAN_ATTRIBUTE){if(!!t===n.hasAttribute(r))return l}else if(e.type===p.ATTRIBUTE&&n.getAttribute(r)===t+``)return l;return w(e),t}}),M=class extends t{constructor(){super(...arguments),this.hasSlotController=new d(this,`hint`),this.localize=new ae(this),this.title=``,this.name=null,this._value=this.getAttribute(`value`)??null,this.size=`m`,this.disabled=!1,this._checked=null,this.defaultChecked=this.hasAttribute(`checked`),this.required=!1,this.hint=``,this.withHint=!1}static get validators(){return[...super.validators,oe()]}get value(){return this._value??`on`}set value(e){this._value=e}handleSizeChange(){se(this.localName,this.size)}get checked(){return this.valueHasChanged?!!this._checked:this._checked??this.defaultChecked}set checked(e){this._checked=!!e,this.valueHasChanged=!0}handleClick(){this.hasInteracted=!0,this.checked=!this.checked,this.updateComplete.then(()=>{this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0}))})}handleKeyDown(e){let t=this.localize.dir()===`rtl`;e.key===`ArrowLeft`&&(e.preventDefault(),this.checked=t,this.updateComplete.then(()=>{this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0})),this.dispatchEvent(new InputEvent(`input`,{bubbles:!0,composed:!0}))})),e.key===`ArrowRight`&&(e.preventDefault(),this.checked=!t,this.updateComplete.then(()=>{this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0})),this.dispatchEvent(new InputEvent(`input`,{bubbles:!0,composed:!0}))}))}willUpdate(e){super.willUpdate(e),(e.has(`value`)||e.has(`checked`)||e.has(`defaultChecked`)||e.has(`disabled`))&&this.handleValueOrCheckedChange()}handleValueOrCheckedChange(){if(this.didSSR&&!this.hasUpdated){this.updateComplete.then(()=>{this.handleValueOrCheckedChange()});return}this.setValue(this.checked?this.value:null,this._value),this.updateValidity()}handleStateChange(){this.hasUpdated&&(this.input.checked=this.checked),this.customStates.set(`checked`,this.checked),this.updateValidity()}handleDisabledChange(){this.updateValidity()}click(){this.input.click()}focus(e){this.input.focus(e)}blur(){this.input.blur()}setValue(e,t){if(!this.checked){this.internals.setFormValue(null,null);return}this.internals.setFormValue(e??`on`,t)}formResetCallback(){this._checked=null,super.formResetCallback(),this.handleValueOrCheckedChange()}render(){let e=this.hasSlotController.test(`hint`,`withHint`),t=this.hint?!0:!!e,n=this.didSSR&&!this.hasUpdated?this.checked:this.defaultChecked,r=this.didSSR&&!this.hasUpdated?null:me(this.checked);return i`
       <label
         part="base switch"
-        class=${L({checked:this.checked,disabled:this.disabled})}
+        class=${T({checked:this.checked,disabled:this.disabled})}
       >
         <input
           class="input"
           type="checkbox"
           title=${this.title}
-          name=${R(this.name)}
-          value=${R(this.value)}
-          .checked=${R(r)}
+          name=${E(this.name)}
+          value=${E(this.value)}
+          .checked=${E(r)}
           ?checked=${n}
           ?disabled=${this.disabled}
           ?required=${this.required}
@@ -2142,11 +481,11 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
         id="hint"
         name="hint"
         part="hint"
-        class=${L({"has-slotted":t})}
+        class=${T({"has-slotted":t})}
         aria-hidden=${t?`false`:`true`}
         >${this.hint}</slot
       >
-    `}};H.shadowRootOptions={...F.shadowRootOptions,delegatesFocus:!0},H.css=[Un,mt,Hn],k([N(`input[type="checkbox"]`)],H.prototype,`input`,2),k([j()],H.prototype,`title`,2),k([j({reflect:!0})],H.prototype,`name`,2),k([j({reflect:!0})],H.prototype,`value`,1),k([j({reflect:!0})],H.prototype,`size`,2),k([I(`size`)],H.prototype,`handleSizeChange`,1),k([j({type:Boolean})],H.prototype,`disabled`,2),k([j({type:Boolean,attribute:!1})],H.prototype,`checked`,1),k([j({type:Boolean,attribute:`checked`,reflect:!0})],H.prototype,`defaultChecked`,2),k([j({type:Boolean,reflect:!0})],H.prototype,`required`,2),k([j({attribute:`hint`})],H.prototype,`hint`,2),k([j({attribute:`with-hint`,type:Boolean})],H.prototype,`withHint`,2),k([I([`checked`,`defaultChecked`])],H.prototype,`handleStateChange`,1),k([I(`disabled`,{waitUntilFirstUpdate:!0})],H.prototype,`handleDisabledChange`,1),H=k([A(`wa-switch`)],H),H.disableWarning?.(`change-in-update`);var Gn=class extends Event{constructor(){super(`wa-remove`,{bubbles:!0,cancelable:!1,composed:!0})}},Kn=c`
+    `}};M.shadowRootOptions={...t.shadowRootOptions,delegatesFocus:!0},M.css=[pe,h,fe],e([r(`input[type="checkbox"]`)],M.prototype,`input`,2),e([c()],M.prototype,`title`,2),e([c({reflect:!0})],M.prototype,`name`,2),e([c({reflect:!0})],M.prototype,`value`,1),e([c({reflect:!0})],M.prototype,`size`,2),e([O(`size`)],M.prototype,`handleSizeChange`,1),e([c({type:Boolean})],M.prototype,`disabled`,2),e([c({type:Boolean,attribute:!1})],M.prototype,`checked`,1),e([c({type:Boolean,attribute:`checked`,reflect:!0})],M.prototype,`defaultChecked`,2),e([c({type:Boolean,reflect:!0})],M.prototype,`required`,2),e([c({attribute:`hint`})],M.prototype,`hint`,2),e([c({attribute:`with-hint`,type:Boolean})],M.prototype,`withHint`,2),e([O([`checked`,`defaultChecked`])],M.prototype,`handleStateChange`,1),e([O(`disabled`,{waitUntilFirstUpdate:!0})],M.prototype,`handleDisabledChange`,1),M=e([C(`wa-switch`)],M),M.disableWarning?.(`change-in-update`);var he=class extends Event{constructor(){super(`wa-remove`,{bubbles:!0,cancelable:!1,composed:!0})}},ge=a`
   @layer wa-component {
     :host {
       display: inline-flex;
@@ -2227,10 +566,10 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
   :host([pill]) {
     border-radius: var(--wa-border-radius-pill);
   }
-`,qn=class extends P{constructor(){super(...arguments),this.localize=new Et(this),this.variant=`neutral`,this.appearance=`filled-outlined`,this.size=`m`,this.pill=!1,this.withRemove=!1}handleSizeChange(){pt(this.localName,this.size)}handleRemoveClick(){this.dispatchEvent(new Gn)}render(){return E`
+`,N=class extends f{constructor(){super(...arguments),this.localize=new ae(this),this.variant=`neutral`,this.appearance=`filled-outlined`,this.size=`m`,this.pill=!1,this.withRemove=!1}handleSizeChange(){se(this.localName,this.size)}handleRemoveClick(){this.dispatchEvent(new he)}render(){return i`
       <slot part="content" class="content"></slot>
 
-      ${this.withRemove?E`
+      ${this.withRemove?i`
             <wa-button
               part="remove-button"
               exportparts="base:remove-button__base"
@@ -2243,7 +582,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
               <wa-icon name="xmark" library="system" variant="solid" label=${this.localize.term(`remove`)}></wa-icon>
             </wa-button>
           `:``}
-    `}};qn.css=[Kn,He,mt],k([j({reflect:!0})],qn.prototype,`variant`,2),k([j({reflect:!0})],qn.prototype,`appearance`,2),k([j({reflect:!0})],qn.prototype,`size`,2),k([I(`size`)],qn.prototype,`handleSizeChange`,1),k([j({type:Boolean,reflect:!0})],qn.prototype,`pill`,2),k([j({attribute:`with-remove`,type:Boolean})],qn.prototype,`withRemove`,2),qn=k([A(`wa-tag`)],qn);var Jn=c`
+    `}};N.css=[ge,S,h],e([c({reflect:!0})],N.prototype,`variant`,2),e([c({reflect:!0})],N.prototype,`appearance`,2),e([c({reflect:!0})],N.prototype,`size`,2),e([O(`size`)],N.prototype,`handleSizeChange`,1),e([c({type:Boolean,reflect:!0})],N.prototype,`pill`,2),e([c({attribute:`with-remove`,type:Boolean})],N.prototype,`withRemove`,2),N=e([C(`wa-tag`)],N);var _e=a`
   :host {
     border-width: 0;
   }
@@ -2405,7 +744,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
     font-size: var(--wa-font-size-smaller);
     margin-inline-start: auto;
   }
-`,Yn=c`
+`,ve=a`
   .wa-visually-hidden:not(:focus-within),
   .wa-visually-hidden-force,
   .wa-visually-hidden-hint::part(hint),
@@ -2421,10 +760,10 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
     white-space: nowrap !important;
     padding: 0 !important;
   }
-`,U=class extends F{constructor(){super(...arguments),this.assumeInteractionOn=[`blur`,`input`],this.hasSlotController=new lt(this,`hint`,`label`),this.localize=new Et(this),this.announcedCountText=``,this.title=``,this.name=null,this._value=null,this.defaultValue=this.getAttribute(`value`)??``,this.size=`m`,this.appearance=`outlined`,this.label=``,this.hint=``,this.placeholder=``,this.rows=4,this.resize=`vertical`,this.disabled=!1,this.readonly=!1,this.required=!1,this.spellcheck=!0,this.withLabel=!1,this.withHint=!1,this.withCount=!1,this.lastObservedWidth=0}static get validators(){return[...super.validators,ot()]}get value(){return this.valueHasChanged?this._value:this._value??this.defaultValue}set value(e){this._value!==e&&(this.valueHasChanged=!0,this._value=e)}handleSizeChange(){pt(this.localName,this.size)}connectedCallback(){super.connectedCallback(),this.updateComplete.then(()=>{if(this.setTextareaDimensions(),this.updateResizeObserver(),this.didSSR&&this.input&&this.value!==this.input.value){let e=this.input.value;this.value=e}})}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this.countAnnounceTimeout),this.resizeObserver?.disconnect(),this.resizeObserver=void 0}updateFormValue(e){if(e==null){this.setValue(``,null);return}super.updateFormValue(e)}updateResizeObserver(){let e=this.resize!==`none`;this.resizeObserver&&=(this.resizeObserver.disconnect(),void 0),e&&this.input&&(this.resize===`auto`?(this.resizeObserver=new ResizeObserver(e=>{let t=e[0]?.contentRect.width??0;t!==this.lastObservedWidth&&(this.lastObservedWidth=t,requestAnimationFrame(()=>this.setTextareaDimensions()))}),this.resizeObserver.observe(this)):(this.resizeObserver=new ResizeObserver(()=>this.setTextareaDimensions()),this.resizeObserver.observe(this.input)))}handleBlur(){this.checkValidity()}handleChange(e){this.valueHasChanged=!0,this.value=this.input.value,this.setTextareaDimensions(),this.checkValidity(),this.relayNativeEvent(e,{bubbles:!0,composed:!0})}handleInput(e){this.valueHasChanged=!0,this.value=this.input.value,this.relayNativeEvent(e,{bubbles:!0,composed:!0}),this.scheduleCountAnnouncement()}scheduleCountAnnouncement(){clearTimeout(this.countAnnounceTimeout),this.countAnnounceTimeout=setTimeout(()=>{let e=(this.value??``).length;this.announcedCountText=this.maxlength==null?this.localize.term(`numCharacters`,e):this.localize.term(`numCharactersRemaining`,this.maxlength-e)},1e3)}setTextareaDimensions(){if(this.resize===`none`){this.base.style.width=``,this.base.style.height=``;return}if(this.resize===`auto`){this.sizeAdjuster.style.height=`${this.input.clientHeight}px`,this.input.style.height=`auto`;let e=this.input.scrollHeight;this.input.style.height=`${e}px`,this.sizeAdjuster.style.height=`${e}px`,this.base.style.width=``,this.base.style.height=``;return}if(this.input.style.width){let e=Number(this.input.style.width.split(/px/)[0])+2;this.base.style.width=`${e}px`}if(this.input.style.height){let e=Number(this.input.style.height.split(/px/)[0])+2;this.base.style.height=`${e}px`}}handleRowsChange(){this.setTextareaDimensions()}async handleValueChange(){await this.updateComplete,this.checkValidity(),this.setTextareaDimensions()}updated(e){e.has(`resize`)&&(this.setTextareaDimensions(),this.updateResizeObserver()),super.updated(e),e.has(`value`)&&this.customStates.set(`blank`,!this.value)}focus(e){this.input.focus(e)}blur(){this.input.blur()}select(){this.input.select()}scrollPosition(e){if(e){typeof e.top==`number`&&(this.input.scrollTop=e.top),typeof e.left==`number`&&(this.input.scrollLeft=e.left);return}return{top:this.input.scrollTop,left:this.input.scrollTop}}setSelectionRange(e,t,n=`none`){this.input.setSelectionRange(e,t,n)}setRangeText(e,t,n,r=`preserve`){let i=t??this.input.selectionStart,a=n??this.input.selectionEnd;this.input.setRangeText(e,i,a,r),this.value!==this.input.value&&(this.value=this.input.value,this.setTextareaDimensions())}formResetCallback(){this._value=null,this.input&&(this.input.value=this.value||``),super.formResetCallback()}render(){let e=this.hasSlotController.test(`label`,`withLabel`),t=this.hasSlotController.test(`hint`,`withHint`),n=this.label?!0:!!e,r=this.hint?!0:!!t,i=(this.value??``).length,a=this.maxlength==null?this.localize.term(`numCharacters`,i):this.localize.term(`numCharactersRemaining`,this.maxlength-i);return E`
+`,P=class extends t{constructor(){super(...arguments),this.assumeInteractionOn=[`blur`,`input`],this.hasSlotController=new d(this,`hint`,`label`),this.localize=new ae(this),this.announcedCountText=``,this.title=``,this.name=null,this._value=null,this.defaultValue=this.getAttribute(`value`)??``,this.size=`m`,this.appearance=`outlined`,this.label=``,this.hint=``,this.placeholder=``,this.rows=4,this.resize=`vertical`,this.disabled=!1,this.readonly=!1,this.required=!1,this.spellcheck=!0,this.withLabel=!1,this.withHint=!1,this.withCount=!1,this.lastObservedWidth=0}static get validators(){return[...super.validators,oe()]}get value(){return this.valueHasChanged?this._value:this._value??this.defaultValue}set value(e){this._value!==e&&(this.valueHasChanged=!0,this._value=e)}handleSizeChange(){se(this.localName,this.size)}connectedCallback(){super.connectedCallback(),this.updateComplete.then(()=>{if(this.setTextareaDimensions(),this.updateResizeObserver(),this.didSSR&&this.input&&this.value!==this.input.value){let e=this.input.value;this.value=e}})}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this.countAnnounceTimeout),this.resizeObserver?.disconnect(),this.resizeObserver=void 0}updateFormValue(e){if(e==null){this.setValue(``,null);return}super.updateFormValue(e)}updateResizeObserver(){let e=this.resize!==`none`;this.resizeObserver&&=(this.resizeObserver.disconnect(),void 0),e&&this.input&&(this.resize===`auto`?(this.resizeObserver=new ResizeObserver(e=>{let t=e[0]?.contentRect.width??0;t!==this.lastObservedWidth&&(this.lastObservedWidth=t,requestAnimationFrame(()=>this.setTextareaDimensions()))}),this.resizeObserver.observe(this)):(this.resizeObserver=new ResizeObserver(()=>this.setTextareaDimensions()),this.resizeObserver.observe(this.input)))}handleBlur(){this.checkValidity()}handleChange(e){this.valueHasChanged=!0,this.value=this.input.value,this.setTextareaDimensions(),this.checkValidity(),this.relayNativeEvent(e,{bubbles:!0,composed:!0})}handleInput(e){this.valueHasChanged=!0,this.value=this.input.value,this.relayNativeEvent(e,{bubbles:!0,composed:!0}),this.scheduleCountAnnouncement()}scheduleCountAnnouncement(){clearTimeout(this.countAnnounceTimeout),this.countAnnounceTimeout=setTimeout(()=>{let e=(this.value??``).length;this.announcedCountText=this.maxlength==null?this.localize.term(`numCharacters`,e):this.localize.term(`numCharactersRemaining`,this.maxlength-e)},1e3)}setTextareaDimensions(){if(this.resize===`none`){this.base.style.width=``,this.base.style.height=``;return}if(this.resize===`auto`){this.sizeAdjuster.style.height=`${this.input.clientHeight}px`,this.input.style.height=`auto`;let e=this.input.scrollHeight;this.input.style.height=`${e}px`,this.sizeAdjuster.style.height=`${e}px`,this.base.style.width=``,this.base.style.height=``;return}if(this.input.style.width){let e=Number(this.input.style.width.split(/px/)[0])+2;this.base.style.width=`${e}px`}if(this.input.style.height){let e=Number(this.input.style.height.split(/px/)[0])+2;this.base.style.height=`${e}px`}}handleRowsChange(){this.setTextareaDimensions()}async handleValueChange(){await this.updateComplete,this.checkValidity(),this.setTextareaDimensions()}updated(e){e.has(`resize`)&&(this.setTextareaDimensions(),this.updateResizeObserver()),super.updated(e),e.has(`value`)&&this.customStates.set(`blank`,!this.value)}focus(e){this.input.focus(e)}blur(){this.input.blur()}select(){this.input.select()}scrollPosition(e){if(e){typeof e.top==`number`&&(this.input.scrollTop=e.top),typeof e.left==`number`&&(this.input.scrollLeft=e.left);return}return{top:this.input.scrollTop,left:this.input.scrollTop}}setSelectionRange(e,t,n=`none`){this.input.setSelectionRange(e,t,n)}setRangeText(e,t,n,r=`preserve`){let i=t??this.input.selectionStart,a=n??this.input.selectionEnd;this.input.setRangeText(e,i,a,r),this.value!==this.input.value&&(this.value=this.input.value,this.setTextareaDimensions())}formResetCallback(){this._value=null,this.input&&(this.input.value=this.value||``),super.formResetCallback()}render(){let e=this.hasSlotController.test(`label`,`withLabel`),t=this.hasSlotController.test(`hint`,`withHint`),n=this.label?!0:!!e,r=this.hint?!0:!!t,a=(this.value??``).length,o=this.maxlength==null?this.localize.term(`numCharacters`,a):this.localize.term(`numCharactersRemaining`,this.maxlength-a);return i`
       <label
         part="form-control-label label"
-        class=${L({label:!0,"has-label":n})}
+        class=${T({label:!0,"has-label":n})}
         for="input"
         aria-hidden=${n?`false`:`true`}
       >
@@ -2437,21 +776,21 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
           id="input"
           class="control"
           title=${this.title}
-          name=${R(this.name)}
-          .value=${Wn(this.value)}
+          name=${E(this.name)}
+          .value=${me(this.value)}
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
           ?required=${this.required}
-          placeholder=${R(this.placeholder)}
-          rows=${R(this.rows)}
-          minlength=${R(this.minlength)}
-          maxlength=${R(this.maxlength)}
-          autocapitalize=${R(this.autocapitalize)}
-          autocorrect=${R(this.autocorrect)}
+          placeholder=${E(this.placeholder)}
+          rows=${E(this.rows)}
+          minlength=${E(this.minlength)}
+          maxlength=${E(this.maxlength)}
+          autocapitalize=${E(this.autocapitalize)}
+          autocorrect=${E(this.autocorrect)}
           ?autofocus=${this.autofocus}
-          spellcheck=${R(this.spellcheck)}
-          enterkeyhint=${R(this.enterkeyhint)}
-          inputmode=${R(this.inputmode)}
+          spellcheck=${E(this.spellcheck)}
+          enterkeyhint=${E(this.enterkeyhint)}
+          inputmode=${E(this.inputmode)}
           aria-describedby="hint"
           @change=${this.handleChange}
           @input=${this.handleInput}
@@ -2464,16 +803,16 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
 
       <div
         part="hint"
-        class=${L({footer:!0,"has-count":this.withCount,"has-slotted":r})}
+        class=${T({footer:!0,"has-count":this.withCount,"has-slotted":r})}
       >
         <slot id="hint" name="hint" class="hint" aria-hidden=${r?`false`:`true`}>${this.hint}</slot>
 
-        ${this.withCount?E`
-              <div part="count" class="count" aria-hidden="true">${a}</div>
+        ${this.withCount?i`
+              <div part="count" class="count" aria-hidden="true">${o}</div>
               <div class="wa-visually-hidden-force" aria-live="polite">${this.announcedCountText}</div>
             `:``}
       </div>
-    `}};U.css=[Jn,Un,mt,Yn],k([M()],U.prototype,`announcedCountText`,2),k([N(`.control`)],U.prototype,`input`,2),k([N(`[part~="base"]`)],U.prototype,`base`,2),k([N(`.size-adjuster`)],U.prototype,`sizeAdjuster`,2),k([j()],U.prototype,`title`,2),k([j({reflect:!0})],U.prototype,`name`,2),k([M()],U.prototype,`value`,1),k([j({attribute:`value`,reflect:!0})],U.prototype,`defaultValue`,2),k([j({reflect:!0})],U.prototype,`size`,2),k([I(`size`)],U.prototype,`handleSizeChange`,1),k([j({reflect:!0})],U.prototype,`appearance`,2),k([j()],U.prototype,`label`,2),k([j({attribute:`hint`})],U.prototype,`hint`,2),k([j()],U.prototype,`placeholder`,2),k([j({type:Number})],U.prototype,`rows`,2),k([j({reflect:!0})],U.prototype,`resize`,2),k([j({type:Boolean})],U.prototype,`disabled`,2),k([j({type:Boolean,reflect:!0})],U.prototype,`readonly`,2),k([j({type:Boolean,reflect:!0})],U.prototype,`required`,2),k([j({type:Number})],U.prototype,`minlength`,2),k([j({type:Number})],U.prototype,`maxlength`,2),k([j()],U.prototype,`autocapitalize`,2),k([j({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`off`),toAttribute:e=>e?`on`:`off`}})],U.prototype,`autocorrect`,2),k([j()],U.prototype,`autocomplete`,2),k([j({type:Boolean})],U.prototype,`autofocus`,2),k([j()],U.prototype,`enterkeyhint`,2),k([j({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`false`),toAttribute:e=>e?`true`:`false`}})],U.prototype,`spellcheck`,2),k([j()],U.prototype,`inputmode`,2),k([j({attribute:`with-label`,type:Boolean})],U.prototype,`withLabel`,2),k([j({attribute:`with-hint`,type:Boolean})],U.prototype,`withHint`,2),k([j({attribute:`with-count`,type:Boolean,reflect:!0})],U.prototype,`withCount`,2),k([I(`rows`,{waitUntilFirstUpdate:!0})],U.prototype,`handleRowsChange`,1),k([I(`value`,{waitUntilFirstUpdate:!0})],U.prototype,`handleValueChange`,1),U=k([A(`wa-textarea`)],U),U.disableWarning?.(`change-in-update`);var Xn=c`
+    `}};P.css=[_e,pe,h,ve],e([n()],P.prototype,`announcedCountText`,2),e([r(`.control`)],P.prototype,`input`,2),e([r(`[part~="base"]`)],P.prototype,`base`,2),e([r(`.size-adjuster`)],P.prototype,`sizeAdjuster`,2),e([c()],P.prototype,`title`,2),e([c({reflect:!0})],P.prototype,`name`,2),e([n()],P.prototype,`value`,1),e([c({attribute:`value`,reflect:!0})],P.prototype,`defaultValue`,2),e([c({reflect:!0})],P.prototype,`size`,2),e([O(`size`)],P.prototype,`handleSizeChange`,1),e([c({reflect:!0})],P.prototype,`appearance`,2),e([c()],P.prototype,`label`,2),e([c({attribute:`hint`})],P.prototype,`hint`,2),e([c()],P.prototype,`placeholder`,2),e([c({type:Number})],P.prototype,`rows`,2),e([c({reflect:!0})],P.prototype,`resize`,2),e([c({type:Boolean})],P.prototype,`disabled`,2),e([c({type:Boolean,reflect:!0})],P.prototype,`readonly`,2),e([c({type:Boolean,reflect:!0})],P.prototype,`required`,2),e([c({type:Number})],P.prototype,`minlength`,2),e([c({type:Number})],P.prototype,`maxlength`,2),e([c()],P.prototype,`autocapitalize`,2),e([c({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`off`),toAttribute:e=>e?`on`:`off`}})],P.prototype,`autocorrect`,2),e([c()],P.prototype,`autocomplete`,2),e([c({type:Boolean})],P.prototype,`autofocus`,2),e([c()],P.prototype,`enterkeyhint`,2),e([c({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`false`),toAttribute:e=>e?`true`:`false`}})],P.prototype,`spellcheck`,2),e([c()],P.prototype,`inputmode`,2),e([c({attribute:`with-label`,type:Boolean})],P.prototype,`withLabel`,2),e([c({attribute:`with-hint`,type:Boolean})],P.prototype,`withHint`,2),e([c({attribute:`with-count`,type:Boolean,reflect:!0})],P.prototype,`withCount`,2),e([O(`rows`,{waitUntilFirstUpdate:!0})],P.prototype,`handleRowsChange`,1),e([O(`value`,{waitUntilFirstUpdate:!0})],P.prototype,`handleValueChange`,1),P=e([C(`wa-textarea`)],P),P.disableWarning?.(`change-in-update`);var ye=a`
   :host {
     --max-width: 30ch;
 
@@ -2535,7 +874,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
         var(--wa-tooltip-border-color);
     }
   }
-`,Zn=class extends Event{constructor(){super(`wa-reposition`,{bubbles:!0,cancelable:!1,composed:!0})}},Qn=c`
+`,be=class extends Event{constructor(){super(`wa-reposition`,{bubbles:!0,cancelable:!1,composed:!0})}},xe=a`
   :host {
     --arrow-color: black;
     --arrow-size: var(--wa-tooltip-arrow-size);
@@ -2679,30 +1018,30 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       scale: 1;
     }
   }
-`,$n=Math.min,er=Math.max,tr=Math.round,nr=Math.floor,rr=e=>({x:e,y:e}),ir={left:`right`,right:`left`,bottom:`top`,top:`bottom`};function ar(e,t,n){return er(e,$n(t,n))}function or(e,t){return typeof e==`function`?e(t):e}function sr(e){return e.split(`-`)[0]}function cr(e){return e.split(`-`)[1]}function lr(e){return e===`x`?`y`:`x`}function ur(e){return e===`y`?`height`:`width`}function dr(e){let t=e[0];return t===`t`||t===`b`?`y`:`x`}function fr(e){return lr(dr(e))}function pr(e,t,n){n===void 0&&(n=!1);let r=cr(e),i=fr(e),a=ur(i),o=i===`x`?r===(n?`end`:`start`)?`right`:`left`:r===`start`?`bottom`:`top`;return t.reference[a]>t.floating[a]&&(o=Sr(o)),[o,Sr(o)]}function mr(e){let t=Sr(e);return[hr(e),t,hr(t)]}function hr(e){return e.includes(`start`)?e.replace(`start`,`end`):e.replace(`end`,`start`)}var gr=[`left`,`right`],_r=[`right`,`left`],vr=[`top`,`bottom`],yr=[`bottom`,`top`];function br(e,t,n){switch(e){case`top`:case`bottom`:return n?t?_r:gr:t?gr:_r;case`left`:case`right`:return t?vr:yr;default:return[]}}function xr(e,t,n,r){let i=cr(e),a=br(sr(e),n===`start`,r);return i&&(a=a.map(e=>e+`-`+i),t&&(a=a.concat(a.map(hr)))),a}function Sr(e){let t=sr(e);return ir[t]+e.slice(t.length)}function Cr(e){return{top:e.top??0,right:e.right??0,bottom:e.bottom??0,left:e.left??0}}function wr(e){return typeof e==`number`?{top:e,right:e,bottom:e,left:e}:Cr(e)}function Tr(e){let{x:t,y:n,width:r,height:i}=e;return{width:r,height:i,top:n,left:t,right:t+r,bottom:n+i,x:t,y:n}}function Er(e,t,n){let{reference:r,floating:i}=e,a=dr(t),o=fr(t),s=ur(o),c=sr(t),l=a===`y`,u=r.x+r.width/2-i.width/2,d=r.y+r.height/2-i.height/2,f=r[s]/2-i[s]/2,p;switch(c){case`top`:p={x:u,y:r.y-i.height};break;case`bottom`:p={x:u,y:r.y+r.height};break;case`right`:p={x:r.x+r.width,y:d};break;case`left`:p={x:r.x-i.width,y:d};break;default:p={x:r.x,y:r.y}}let m=cr(t);return m&&(p[o]+=f*(m===`end`?1:-1)*(n&&l?-1:1)),p}async function Dr(e,t){t===void 0&&(t={});let{x:n,y:r,platform:i,rects:a,elements:o,strategy:s}=e,{boundary:c=`clippingAncestors`,rootBoundary:l=`viewport`,elementContext:u=`floating`,altBoundary:d=!1,padding:f=0}=or(t,e),p=wr(f),m=o[d?u===`floating`?`reference`:`floating`:u],h=Tr(await i.getClippingRect({element:await(i.isElement==null?void 0:i.isElement(m))??!0?m:m.contextElement||await(i.getDocumentElement==null?void 0:i.getDocumentElement(o.floating)),boundary:c,rootBoundary:l,strategy:s})),g=u===`floating`?{x:n,y:r,width:a.floating.width,height:a.floating.height}:a.reference,_=await(i.getOffsetParent==null?void 0:i.getOffsetParent(o.floating)),v=await(i.isElement==null?void 0:i.isElement(_))&&await(i.getScale==null?void 0:i.getScale(_))||{x:1,y:1},y=Tr(i.convertOffsetParentRelativeRectToViewportRelativeRect?await i.convertOffsetParentRelativeRectToViewportRelativeRect({elements:o,rect:g,offsetParent:_,strategy:s}):g);return{top:(h.top-y.top+p.top)/v.y,bottom:(y.bottom-h.bottom+p.bottom)/v.y,left:(h.left-y.left+p.left)/v.x,right:(y.right-h.right+p.right)/v.x}}var Or=50,kr=async(e,t,n)=>{let{placement:r=`bottom`,strategy:i=`absolute`,middleware:a=[],platform:o}=n,s=o.detectOverflow?o:{...o,detectOverflow:Dr},c=await(o.isRTL==null?void 0:o.isRTL(t)),l=await o.getElementRects({reference:e,floating:t,strategy:i}),{x:u,y:d}=Er(l,r,c),f=r,p=0,m={};for(let n=0;n<a.length;n++){let h=a[n];if(!h)continue;let{name:g,fn:_}=h,{x:v,y,data:b,reset:x}=await _({x:u,y:d,initialPlacement:r,placement:f,strategy:i,middlewareData:m,rects:l,platform:s,elements:{reference:e,floating:t}});u=v??u,d=y??d,m[g]={...m[g],...b},x&&p<Or&&(p++,typeof x==`object`&&(x.placement&&(f=x.placement),x.rects&&(l=x.rects===!0?await o.getElementRects({reference:e,floating:t,strategy:i}):x.rects),{x:u,y:d}=Er(l,f,c)),n=-1)}return{x:u,y:d,placement:f,strategy:i,middlewareData:m}},Ar=e=>({name:`arrow`,options:e,async fn(t){let{x:n,y:r,placement:i,rects:a,platform:o,elements:s,middlewareData:c}=t,{element:l,padding:u=0}=or(e,t)||{};if(l==null)return{};let d=wr(u),f={x:n,y:r},p=fr(i),m=ur(p),h=await o.getDimensions(l),g=p===`y`,_=g?`top`:`left`,v=g?`bottom`:`right`,y=g?`clientHeight`:`clientWidth`,b=a.reference[m]+a.reference[p]-f[p]-a.floating[m],x=f[p]-a.reference[p],S=await(o.getOffsetParent==null?void 0:o.getOffsetParent(l)),C=S?S[y]:0;(!C||!await(o.isElement==null?void 0:o.isElement(S)))&&(C=s.floating[y]||a.floating[m]);let ee=b/2-x/2,w=C/2-h[m]/2-1,te=$n(d[_],w),ne=$n(d[v],w),re=C-h[m]-ne,ie=C/2-h[m]/2+ee,ae=ar(te,ie,re),T=!c.arrow&&cr(i)!=null&&ie!==ae&&a.reference[m]/2-(ie<te?te:ne)-h[m]/2<0,oe=T?ie<te?ie-te:ie-re:0;return{[p]:f[p]+oe,data:{[p]:ae,centerOffset:ie-ae-oe,...T&&{alignmentOffset:oe}},reset:T}}}),jr=function(e){return e===void 0&&(e={}),{name:`flip`,options:e,async fn(t){var n;let{placement:r,middlewareData:i,rects:a,initialPlacement:o,platform:s,elements:c}=t,{mainAxis:l=!0,crossAxis:u=!0,fallbackPlacements:d,fallbackStrategy:f=`bestFit`,fallbackAxisSideDirection:p=`none`,flipAlignment:m=!0,...h}=or(e,t);if((n=i.arrow)!=null&&n.alignmentOffset)return{};let g=sr(r),_=dr(o),v=sr(o)===o,y=await(s.isRTL==null?void 0:s.isRTL(c.floating)),b=d||(v||!m?[Sr(o)]:mr(o)),x=p!==`none`;!d&&x&&b.push(...xr(o,m,p,y));let S=[o,...b],C=await s.detectOverflow(t,h),ee=[],w=i.flip?.overflows||[];if(l&&ee.push(C[g]),u){let e=pr(r,a,y);ee.push(C[e[0]],C[e[1]])}if(w=[...w,{placement:r,overflows:ee}],!ee.every(e=>e<=0)){let e=(i.flip?.index||0)+1,t=S[e];if(t&&(u!==`alignment`||_===dr(t)||w.every(e=>dr(e.placement)!==_||e.overflows[0]>0)))return{data:{index:e,overflows:w},reset:{placement:t}};let n=w.filter(e=>e.overflows[0]<=0).sort((e,t)=>e.overflows[1]-t.overflows[1])[0]?.placement;if(!n)switch(f){case`bestFit`:{let e=w.filter(e=>{if(x){let t=dr(e.placement);return t===_||t===`y`}return!0}).map(e=>[e.placement,e.overflows.filter(e=>e>0).reduce((e,t)=>e+t,0)]).sort((e,t)=>e[1]-t[1])[0]?.[0];e&&(n=e);break}case`initialPlacement`:n=o}if(r!==n)return{reset:{placement:n}}}return{}}}},Mr=new Set([`left`,`top`]);async function Nr(e,t){let{placement:n,platform:r,elements:i}=e,a=await(r.isRTL==null?void 0:r.isRTL(i.floating)),o=sr(n),s=cr(n),c=dr(n)===`y`,l=Mr.has(o)?-1:1,u=a&&c?-1:1,d=or(t,e),{mainAxis:f,crossAxis:p,alignmentAxis:m}=typeof d==`number`?{mainAxis:d,crossAxis:0,alignmentAxis:null}:{mainAxis:d.mainAxis||0,crossAxis:d.crossAxis||0,alignmentAxis:d.alignmentAxis};return s&&typeof m==`number`&&(p=s===`end`?m*-1:m),c?{x:p*u,y:f*l}:{x:f*l,y:p*u}}var Pr=function(e){return e===void 0&&(e=0),{name:`offset`,options:e,async fn(t){var n;let{x:r,y:i,placement:a,middlewareData:o}=t,s=await Nr(t,e);return a===o.offset?.placement&&(n=o.arrow)!=null&&n.alignmentOffset?{}:{x:r+s.x,y:i+s.y,data:{...s,placement:a}}}}},Fr=function(e){return e===void 0&&(e={}),{name:`shift`,options:e,async fn(t){let{x:n,y:r,placement:i,platform:a}=t,{mainAxis:o=!0,crossAxis:s=!1,limiter:c={fn:e=>{let{x:t,y:n}=e;return{x:t,y:n}}},...l}=or(e,t),u={x:n,y:r},d=await a.detectOverflow(t,l),f=dr(i),p=lr(f),m=u[p],h=u[f],g=(e,t)=>ar(t+d[e===`y`?`top`:`left`],t,t-d[e===`y`?`bottom`:`right`]);o&&(m=g(p,m)),s&&(h=g(f,h));let _=c.fn({...t,[p]:m,[f]:h});return{..._,data:{x:_.x-n,y:_.y-r,enabled:{[p]:o,[f]:s}}}}}},Ir=function(e){return e===void 0&&(e={}),{name:`size`,options:e,async fn(t){let{placement:n,rects:r,platform:i,elements:a}=t,{apply:o=()=>{},...s}=or(e,t),c=await i.detectOverflow(t,s),l=sr(n),u=cr(n),d=dr(n)===`y`,{width:f,height:p}=r.floating,m,h;l===`top`||l===`bottom`?(m=l,h=u===(await(i.isRTL==null?void 0:i.isRTL(a.floating))?`start`:`end`)?`left`:`right`):(h=l,m=u===`end`?`top`:`bottom`);let g=p-c.top-c.bottom,_=f-c.left-c.right,v=$n(p-c[m],g),y=$n(f-c[h],_),b=t.middlewareData.shift,x=!b,S=v,C=y;b!=null&&b.enabled.x&&(C=_),b!=null&&b.enabled.y&&(S=g),x&&!u&&(d?C=f-2*er(c.left,c.right):S=p-2*er(c.top,c.bottom)),await o({...t,availableWidth:C,availableHeight:S});let ee=await i.getDimensions(a.floating);return f!==ee.width||p!==ee.height?{reset:{rects:!0}}:{}}}};function Lr(){return typeof window<`u`}function Rr(e){return Br(e)?(e.nodeName||``).toLowerCase():`#document`}function W(e){var t;return(e==null||(t=e.ownerDocument)==null?void 0:t.defaultView)||window}function zr(e){return((Br(e)?e.ownerDocument:e.document)||window.document)?.documentElement}function Br(e){return Lr()?e instanceof Node||e instanceof W(e).Node:!1}function G(e){return Lr()?e instanceof Element||e instanceof W(e).Element:!1}function Vr(e){return Lr()?e instanceof HTMLElement||e instanceof W(e).HTMLElement:!1}function Hr(e){return!Lr()||typeof ShadowRoot>`u`?!1:e instanceof ShadowRoot||e instanceof W(e).ShadowRoot}function Ur(e){let{overflow:t,overflowX:n,overflowY:r,display:i}=K(e);return/auto|scroll|overlay|hidden|clip/.test(t+r+n)&&i!==`inline`&&i!==`contents`}function Wr(e){return/^(table|td|th)$/.test(Rr(e))}function Gr(e){try{if(e.matches(`:popover-open`))return!0}catch{}try{return e.matches(`:modal`)}catch{return!1}}var Kr=/transform|translate|scale|rotate|perspective|filter/,qr=/paint|layout|strict|content/,Jr=e=>!!e&&e!==`none`,Yr;function Xr(e){let t=G(e)?K(e):e;return Jr(t.transform)||Jr(t.translate)||Jr(t.scale)||Jr(t.rotate)||Jr(t.perspective)||!Qr()&&(Jr(t.backdropFilter)||Jr(t.filter))||Kr.test(t.willChange||``)||qr.test(t.contain||``)}function Zr(e){let t=ti(e);for(;Vr(t)&&!$r(t);){if(Xr(t))return t;if(Gr(t))return null;t=ti(t)}return null}function Qr(){return Yr??=typeof CSS<`u`&&CSS.supports&&CSS.supports(`-webkit-backdrop-filter`,`none`),Yr}function $r(e){return/^(html|body|#document)$/.test(Rr(e))}function K(e){return W(e).getComputedStyle(e)}function ei(e){return G(e)?{scrollLeft:e.scrollLeft,scrollTop:e.scrollTop}:{scrollLeft:e.scrollX,scrollTop:e.scrollY}}function ti(e){if(Rr(e)===`html`)return e;let t=e.assignedSlot||e.parentNode||Hr(e)&&e.host||zr(e);return Hr(t)?t.host:t}function ni(e){let t=ti(e);return $r(t)?(e.ownerDocument||e).body:Vr(t)&&Ur(t)?t:ni(t)}function ri(e,t,n){t===void 0&&(t=[]),n===void 0&&(n=!0);let r=ni(e),i=r===e.ownerDocument?.body,a=W(r);if(i){let e=ii(a);return t.concat(a,a.visualViewport||[],Ur(r)?r:[],e&&n?ri(e):[])}return t.concat(r,ri(r,[],n))}function ii(e){return e.parent&&Object.getPrototypeOf(e.parent)?e.frameElement:null}function ai(e){let t=K(e),n=parseFloat(t.width)||0,r=parseFloat(t.height)||0,i=Vr(e),a=i?e.offsetWidth:n,o=i?e.offsetHeight:r,s=tr(n)!==a||tr(r)!==o;return s&&(n=a,r=o),{width:n,height:r,$:s}}function oi(e){return G(e)?e:e.contextElement}function si(e){let t=oi(e);if(!Vr(t))return rr(1);let n=t.getBoundingClientRect(),{width:r,height:i,$:a}=ai(t),o=(a?tr(n.width):n.width)/r,s=(a?tr(n.height):n.height)/i;return(!o||!Number.isFinite(o))&&(o=1),(!s||!Number.isFinite(s))&&(s=1),{x:o,y:s}}var ci=rr(0);function li(e){let t=W(e);return!Qr()||!t.visualViewport?ci:{x:t.visualViewport.offsetLeft,y:t.visualViewport.offsetTop}}function ui(e,t,n){return t===void 0&&(t=!1),!!n&&t&&n===W(e)}function di(e,t,n,r){t===void 0&&(t=!1),n===void 0&&(n=!1);let i=e.getBoundingClientRect(),a=oi(e),o=rr(1);t&&(r?G(r)&&(o=si(r)):o=si(e));let s=ui(a,n,r)?li(a):rr(0),c=(i.left+s.x)/o.x,l=(i.top+s.y)/o.y,u=i.width/o.x,d=i.height/o.y;if(a&&r){let e=W(a),t=G(r)?W(r):r,n=e,i=ii(n);for(;i&&t!==n;){let e=si(i),t=i.getBoundingClientRect(),r=K(i),a=t.left+(i.clientLeft+parseFloat(r.paddingLeft))*e.x,o=t.top+(i.clientTop+parseFloat(r.paddingTop))*e.y;c*=e.x,l*=e.y,u*=e.x,d*=e.y,c+=a,l+=o,n=W(i),i=ii(n)}}return Tr({width:u,height:d,x:c,y:l})}function fi(e,t){let n=ei(e).scrollLeft;return t?t.left+n:di(zr(e)).left+n}function pi(e,t){let n=e.getBoundingClientRect();return{x:n.left+t.scrollLeft-fi(e,n),y:n.top+t.scrollTop}}function mi(e){let{elements:t,rect:n,offsetParent:r,strategy:i}=e,a=i===`fixed`,o=zr(r),s=t?Gr(t.floating):!1;if(r===o||s&&a)return n;let c={scrollLeft:0,scrollTop:0},l=rr(1),u=rr(0),d=Vr(r);if((d||!a)&&((Rr(r)!==`body`||Ur(o))&&(c=ei(r)),d)){let e=di(r);l=si(r),u.x=e.x+r.clientLeft,u.y=e.y+r.clientTop}let f=o&&!d&&!a?pi(o,c):rr(0);return{width:n.width*l.x,height:n.height*l.y,x:n.x*l.x-c.scrollLeft*l.x+u.x+f.x,y:n.y*l.y-c.scrollTop*l.y+u.y+f.y}}function hi(e){return e.getClientRects?Array.from(e.getClientRects()):[]}function gi(e){let t=ei(e),n=e.ownerDocument.body,r=er(e.scrollWidth,e.clientWidth,n.scrollWidth,n.clientWidth),i=er(e.scrollHeight,e.clientHeight,n.scrollHeight,n.clientHeight),a=-t.scrollLeft+fi(e),o=-t.scrollTop;return K(n).direction===`rtl`&&(a+=er(e.clientWidth,n.clientWidth)-r),{width:r,height:i,x:a,y:o}}var _i=25;function vi(e,t,n){n===void 0&&(n=`viewport`);let r=n===`layoutViewport`,i=W(e),a=zr(e),o=i.visualViewport,s=a.clientWidth,c=a.clientHeight,l=0,u=0;if(o){let e=!Qr()||t===`fixed`;r?e||(l=-o.offsetLeft,u=-o.offsetTop):(s=o.width,c=o.height,e&&(l=o.offsetLeft,u=o.offsetTop))}if(fi(a)<=0){let e=a.ownerDocument,t=e.body,n=getComputedStyle(t),r=e.compatMode===`CSS1Compat`&&parseFloat(n.marginLeft)+parseFloat(n.marginRight)||0,i=Math.abs(a.clientWidth-t.clientWidth-r),o=getComputedStyle(a).scrollbarGutter===`stable both-edges`?i/2:i;o<=_i&&(s-=o)}return{width:s,height:c,x:l,y:u}}function yi(e,t){let n=di(e,!0,t===`fixed`),r=n.top+e.clientTop,i=n.left+e.clientLeft,a=si(e);return{width:e.clientWidth*a.x,height:e.clientHeight*a.y,x:i*a.x,y:r*a.y}}function bi(e,t,n){let r;if(t===`viewport`||t===`layoutViewport`)r=vi(e,n,t);else if(t===`document`)r=gi(zr(e));else if(G(t))r=yi(t,n);else{let n=li(e);r={x:t.x-n.x,y:t.y-n.y,width:t.width,height:t.height}}return Tr(r)}function xi(e,t){let n=t.get(e);if(n)return n;let r=ri(e,[],!1).filter(e=>G(e)&&Rr(e)!==`body`),i=null,a=K(e).position===`fixed`,o=a?ti(e):e;for(;G(o)&&!$r(o);){let e=K(o),t=Xr(o),n=i?i.position:a?`fixed`:``;!t&&(n===`fixed`||n===`absolute`&&e.position===`static`)?r=r.filter(e=>e!==o):i=e,o=ti(o)}return t.set(e,r),r}function Si(e){let{element:t,boundary:n,rootBoundary:r,strategy:i}=e,a=[...n===`clippingAncestors`?Gr(t)?[]:xi(t,this._c):[].concat(n),r],o=bi(t,a[0],i),s=o.top,c=o.right,l=o.bottom,u=o.left;for(let e=1;e<a.length;e++){let n=bi(t,a[e],i);s=er(n.top,s),c=$n(n.right,c),l=$n(n.bottom,l),u=er(n.left,u)}return{width:c-u,height:l-s,x:u,y:s}}function Ci(e){let{width:t,height:n}=ai(e);return{width:t,height:n}}function wi(e,t,n){let r=Vr(t),i=zr(t),a=n===`fixed`,o=di(e,!0,a,t),s={scrollLeft:0,scrollTop:0},c=rr(0);if((r||!a)&&((Rr(t)!==`body`||Ur(i))&&(s=ei(t)),r)){let e=di(t,!0,a,t);c.x=e.x+t.clientLeft,c.y=e.y+t.clientTop}!r&&i&&(c.x=fi(i));let l=i&&!r&&!a?pi(i,s):rr(0);return{x:o.left+s.scrollLeft-c.x-l.x,y:o.top+s.scrollTop-c.y-l.y,width:o.width,height:o.height}}function Ti(e){return K(e).position===`static`}function Ei(e,t){if(!Vr(e)||K(e).position===`fixed`)return null;if(t)return t(e);let n=e.offsetParent;return zr(e)===n&&(n=n.ownerDocument.body),n}function Di(e,t){let n=W(e);if(Gr(e))return n;if(!Vr(e)){let t=ti(e);for(;t&&!$r(t);){if(G(t)&&!Ti(t))return t;t=ti(t)}return n}let r=Ei(e,t);for(;r&&Wr(r)&&Ti(r);)r=Ei(r,t);return r&&$r(r)&&Ti(r)&&!Xr(r)?n:r||Zr(e)||n}var Oi=async function(e){let t=this.getOffsetParent||Di,n=this.getDimensions,r=await n(e.floating);return{reference:wi(e.reference,await t(e.floating),e.strategy),floating:{x:0,y:0,width:r.width,height:r.height}}};function ki(e){return K(e).direction===`rtl`}var Ai={convertOffsetParentRelativeRectToViewportRelativeRect:mi,getDocumentElement:zr,getClippingRect:Si,getOffsetParent:Di,getElementRects:Oi,getClientRects:hi,getDimensions:Ci,getScale:si,isElement:G,isRTL:ki};function ji(e,t){return e.x===t.x&&e.y===t.y&&e.width===t.width&&e.height===t.height}function Mi(e,t,n){let r=null,i,a=zr(e);function o(){var e;clearTimeout(i),(e=r)==null||e.disconnect(),r=null}function s(n,c){n===void 0&&(n=!1),c===void 0&&(c=1),o();let l=e.getBoundingClientRect(),{left:u,top:d,width:f,height:p}=l;if(n||t(),!f||!p)return;let m=nr(d),h=nr(a.clientWidth-(u+f)),g=nr(a.clientHeight-(d+p)),_=nr(u),v={rootMargin:-m+`px `+-h+`px `+-g+`px `+-_+`px`,threshold:er(0,$n(1,c))||1},y=!0;function b(t){let n=t[0].intersectionRatio;if(!ji(l,e.getBoundingClientRect()))return s();if(n!==c){if(!y)return s();n?s(!1,n):i=setTimeout(()=>{s(!1,1e-7)},1e3)}y=!1}try{r=new IntersectionObserver(b,{...v,root:a.ownerDocument})}catch{r=new IntersectionObserver(b,v)}r.observe(e)}let c=W(e),l=()=>s(n);return c.addEventListener(`resize`,l),s(!0),()=>{c.removeEventListener(`resize`,l),o()}}function Ni(e,t,n,r){r===void 0&&(r={});let{ancestorScroll:i=!0,ancestorResize:a=!0,elementResize:o=typeof ResizeObserver==`function`,layoutShift:s=typeof IntersectionObserver==`function`,animationFrame:c=!1}=r,l=oi(e),u=i||a?[...l?ri(l):[],...t?ri(t):[]]:[];u.forEach(e=>{i&&e.addEventListener(`scroll`,n),a&&e.addEventListener(`resize`,n)});let d=l&&s?Mi(l,n,a):null,f=-1,p=null;o&&(p=new ResizeObserver(e=>{let[r]=e;r&&r.target===l&&p&&t&&(p.unobserve(t),cancelAnimationFrame(f),f=requestAnimationFrame(()=>{var e;(e=p)==null||e.observe(t)})),n()}),l&&!c&&p.observe(l),t&&p.observe(t));let m,h=c?di(e):null;c&&g();function g(){let t=di(e);h&&!ji(h,t)&&n(),h=t,m=requestAnimationFrame(g)}return n(),()=>{var e;u.forEach(e=>{i&&e.removeEventListener(`scroll`,n),a&&e.removeEventListener(`resize`,n)}),d?.(),(e=p)==null||e.disconnect(),p=null,c&&cancelAnimationFrame(m)}}var Pi=Pr,Fi=Fr,Ii=jr,Li=Ir,Ri=Ar,zi=(e,t,n)=>{let r=new Map,i=n??{},a={...Ai,...i.platform,_c:r};return kr(e,t,{...i,platform:a})};function Bi(e){return Hi(e)}function Vi(e){return e.assignedSlot?e.assignedSlot:e.parentNode instanceof ShadowRoot?e.parentNode.host:e.parentNode}function Hi(e){for(let t=e;t;t=Vi(t))if(t instanceof Element&&getComputedStyle(t).display===`none`)return null;for(let t=Vi(e);t;t=Vi(t)){if(!(t instanceof Element))continue;let e=getComputedStyle(t);if(e.display!==`contents`&&(e.position!==`static`||Xr(e)||t.tagName===`BODY`))return t}return null}function Ui(e){return typeof e==`object`&&!!e&&`getBoundingClientRect`in e&&(`contextElement`in e?e instanceof Element:!0)}var Wi=!!globalThis?.HTMLElement?.prototype.hasOwnProperty(`popover`),q=class extends P{constructor(){super(...arguments),this.localize=new Et(this),this.SUPPORTS_POPOVER=!1,this.active=!1,this.placement=`top`,this.boundary=`viewport`,this.distance=0,this.skidding=0,this.arrow=!1,this.arrowPlacement=`anchor`,this.arrowPadding=10,this.flip=!1,this.flipFallbackPlacements=``,this.flipFallbackStrategy=`best-fit`,this.flipPadding=0,this.shift=!1,this.shiftPadding=0,this.autoSizePadding=0,this.hoverBridge=!1,this.updateHoverBridge=()=>{if(this.hoverBridge&&this.anchorEl&&this.popup){let e=this.anchorEl.getBoundingClientRect(),t=this.popup.getBoundingClientRect(),n=this.placement.includes(`top`)||this.placement.includes(`bottom`),r=0,i=0,a=0,o=0,s=0,c=0,l=0,u=0;n?e.top<t.top?(r=e.left,i=e.bottom,a=e.right,o=e.bottom,s=t.left,c=t.top,l=t.right,u=t.top):(r=t.left,i=t.bottom,a=t.right,o=t.bottom,s=e.left,c=e.top,l=e.right,u=e.top):e.left<t.left?(r=e.right,i=e.top,a=t.left,o=t.top,s=e.right,c=e.bottom,l=t.left,u=t.bottom):(r=t.right,i=t.top,a=e.left,o=e.top,s=t.right,c=t.bottom,l=e.left,u=e.bottom),this.style.setProperty(`--hover-bridge-top-left-x`,`${r}px`),this.style.setProperty(`--hover-bridge-top-left-y`,`${i}px`),this.style.setProperty(`--hover-bridge-top-right-x`,`${a}px`),this.style.setProperty(`--hover-bridge-top-right-y`,`${o}px`),this.style.setProperty(`--hover-bridge-bottom-left-x`,`${s}px`),this.style.setProperty(`--hover-bridge-bottom-left-y`,`${c}px`),this.style.setProperty(`--hover-bridge-bottom-right-x`,`${l}px`),this.style.setProperty(`--hover-bridge-bottom-right-y`,`${u}px`)}}}async connectedCallback(){super.connectedCallback(),await this.updateComplete,this.SUPPORTS_POPOVER=Wi,this.start()}disconnectedCallback(){super.disconnectedCallback(),this.stop()}async updated(e){super.updated(e),e.has(`active`)&&(this.active?this.start():this.stop()),e.has(`anchor`)&&this.handleAnchorChange(),this.active&&(await this.updateComplete,this.reposition())}async handleAnchorChange(){if(await this.stop(),this.anchor&&typeof this.anchor==`string`){let e=this.getRootNode();this.anchorEl=e.getElementById(this.anchor)}else this.anchorEl=this.anchor instanceof Element||Ui(this.anchor)?this.anchor:this.querySelector(`[slot="anchor"]`);this.anchorEl instanceof HTMLSlotElement&&(this.anchorEl=this.anchorEl.assignedElements({flatten:!0})[0]),this.anchorEl&&this.start()}start(){this.anchorEl&&this.active&&this.isConnected&&(this.popup?.showPopover?.(),this.cleanup=Ni(this.anchorEl,this.popup,()=>{this.reposition()}))}async stop(){return new Promise(e=>{this.popup?.hidePopover?.(),this.cleanup?(this.cleanup(),this.cleanup=void 0,this.removeAttribute(`data-current-placement`),this.style.removeProperty(`--auto-size-available-width`),this.style.removeProperty(`--auto-size-available-height`),requestAnimationFrame(()=>e())):e()})}reposition(){if(!this.active||!this.anchorEl||!this.popup)return;let e=[Pi({mainAxis:this.distance,crossAxis:this.skidding})];this.sync?e.push(Li({apply:({rects:e})=>{let t=this.sync===`width`||this.sync===`both`,n=this.sync===`height`||this.sync===`both`;this.popup.style.width=t?`${e.reference.width}px`:``,this.popup.style.height=n?`${e.reference.height}px`:``}})):(this.popup.style.width=``,this.popup.style.height=``);let t;this.SUPPORTS_POPOVER&&!Ui(this.anchor)&&this.boundary===`scroll`&&(t=ri(this.anchorEl).filter(e=>e instanceof Element)),this.flip&&e.push(Ii({boundary:this.flipBoundary||t,fallbackPlacements:this.flipFallbackPlacements,fallbackStrategy:this.flipFallbackStrategy===`best-fit`?`bestFit`:`initialPlacement`,padding:this.flipPadding})),this.shift&&e.push(Fi({boundary:this.shiftBoundary||t,padding:this.shiftPadding})),this.autoSize?e.push(Li({boundary:this.autoSizeBoundary||t,padding:this.autoSizePadding,apply:({availableWidth:e,availableHeight:t})=>{this.autoSize===`vertical`||this.autoSize===`both`?this.style.setProperty(`--auto-size-available-height`,`${t}px`):this.style.removeProperty(`--auto-size-available-height`),this.autoSize===`horizontal`||this.autoSize===`both`?this.style.setProperty(`--auto-size-available-width`,`${e}px`):this.style.removeProperty(`--auto-size-available-width`)}})):(this.style.removeProperty(`--auto-size-available-width`),this.style.removeProperty(`--auto-size-available-height`)),this.arrow&&e.push(Ri({element:this.arrowEl,padding:this.arrowPadding}));let n=this.SUPPORTS_POPOVER?e=>Ai.getOffsetParent(e,Bi):Ai.getOffsetParent;zi(this.anchorEl,this.popup,{placement:this.placement,middleware:e,strategy:this.SUPPORTS_POPOVER?`absolute`:`fixed`,platform:{...Ai,getOffsetParent:n}}).then(({x:e,y:t,middlewareData:n,placement:r})=>{let i=this.localize.dir()===`rtl`,a={top:`bottom`,right:`left`,bottom:`top`,left:`right`}[r.split(`-`)[0]];if(this.setAttribute(`data-current-placement`,r),Object.assign(this.popup.style,{left:`${e}px`,top:`${t}px`}),this.arrow){let e=n.arrow.x,t=n.arrow.y,r=``,o=``,s=``,c=``;if(this.arrowPlacement===`start`){let n=typeof e==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``;r=typeof t==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``,o=i?n:``,c=i?``:n}else if(this.arrowPlacement===`end`){let n=typeof e==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``;o=i?``:n,c=i?n:``,s=typeof t==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``}else this.arrowPlacement===`center`?(c=typeof e==`number`?`calc(50% - var(--arrow-size-diagonal))`:``,r=typeof t==`number`?`calc(50% - var(--arrow-size-diagonal))`:``):(c=typeof e==`number`?`${e}px`:``,r=typeof t==`number`?`${t}px`:``);Object.assign(this.arrowEl.style,{top:r,right:o,bottom:s,left:c,[a]:`calc(var(--arrow-base-offset) - var(--arrow-size-diagonal))`})}}),requestAnimationFrame(()=>this.updateHoverBridge()),this.dispatchEvent(new Zn)}render(){return E`
+`,F=Math.min,I=Math.max,Se=Math.round,Ce=Math.floor,L=e=>({x:e,y:e}),we={left:`right`,right:`left`,bottom:`top`,top:`bottom`};function Te(e,t,n){return I(e,F(t,n))}function R(e,t){return typeof e==`function`?e(t):e}function z(e){return e.split(`-`)[0]}function Ee(e){return e.split(`-`)[1]}function De(e){return e===`x`?`y`:`x`}function Oe(e){return e===`y`?`height`:`width`}function B(e){let t=e[0];return t===`t`||t===`b`?`y`:`x`}function ke(e){return De(B(e))}function Ae(e,t,n){n===void 0&&(n=!1);let r=Ee(e),i=ke(e),a=Oe(i),o=i===`x`?r===(n?`end`:`start`)?`right`:`left`:r===`start`?`bottom`:`top`;return t.reference[a]>t.floating[a]&&(o=ze(o)),[o,ze(o)]}function je(e){let t=ze(e);return[Me(e),t,Me(t)]}function Me(e){return e.includes(`start`)?e.replace(`start`,`end`):e.replace(`end`,`start`)}var Ne=[`left`,`right`],Pe=[`right`,`left`],Fe=[`top`,`bottom`],Ie=[`bottom`,`top`];function Le(e,t,n){switch(e){case`top`:case`bottom`:return n?t?Pe:Ne:t?Ne:Pe;case`left`:case`right`:return t?Fe:Ie;default:return[]}}function Re(e,t,n,r){let i=Ee(e),a=Le(z(e),n===`start`,r);return i&&(a=a.map(e=>e+`-`+i),t&&(a=a.concat(a.map(Me)))),a}function ze(e){let t=z(e);return we[t]+e.slice(t.length)}function Be(e){return{top:e.top??0,right:e.right??0,bottom:e.bottom??0,left:e.left??0}}function Ve(e){return typeof e==`number`?{top:e,right:e,bottom:e,left:e}:Be(e)}function He(e){let{x:t,y:n,width:r,height:i}=e;return{width:r,height:i,top:n,left:t,right:t+r,bottom:n+i,x:t,y:n}}function Ue(e,t,n){let{reference:r,floating:i}=e,a=B(t),o=ke(t),s=Oe(o),c=z(t),l=a===`y`,u=r.x+r.width/2-i.width/2,d=r.y+r.height/2-i.height/2,f=r[s]/2-i[s]/2,p;switch(c){case`top`:p={x:u,y:r.y-i.height};break;case`bottom`:p={x:u,y:r.y+r.height};break;case`right`:p={x:r.x+r.width,y:d};break;case`left`:p={x:r.x-i.width,y:d};break;default:p={x:r.x,y:r.y}}let m=Ee(t);return m&&(p[o]+=f*(m===`end`?1:-1)*(n&&l?-1:1)),p}async function We(e,t){t===void 0&&(t={});let{x:n,y:r,platform:i,rects:a,elements:o,strategy:s}=e,{boundary:c=`clippingAncestors`,rootBoundary:l=`viewport`,elementContext:u=`floating`,altBoundary:d=!1,padding:f=0}=R(t,e),p=Ve(f),m=o[d?u===`floating`?`reference`:`floating`:u],h=He(await i.getClippingRect({element:await(i.isElement==null?void 0:i.isElement(m))??!0?m:m.contextElement||await(i.getDocumentElement==null?void 0:i.getDocumentElement(o.floating)),boundary:c,rootBoundary:l,strategy:s})),g=u===`floating`?{x:n,y:r,width:a.floating.width,height:a.floating.height}:a.reference,_=await(i.getOffsetParent==null?void 0:i.getOffsetParent(o.floating)),v=await(i.isElement==null?void 0:i.isElement(_))&&await(i.getScale==null?void 0:i.getScale(_))||{x:1,y:1},y=He(i.convertOffsetParentRelativeRectToViewportRelativeRect?await i.convertOffsetParentRelativeRectToViewportRelativeRect({elements:o,rect:g,offsetParent:_,strategy:s}):g);return{top:(h.top-y.top+p.top)/v.y,bottom:(y.bottom-h.bottom+p.bottom)/v.y,left:(h.left-y.left+p.left)/v.x,right:(y.right-h.right+p.right)/v.x}}var Ge=50,Ke=async(e,t,n)=>{let{placement:r=`bottom`,strategy:i=`absolute`,middleware:a=[],platform:o}=n,s=o.detectOverflow?o:{...o,detectOverflow:We},c=await(o.isRTL==null?void 0:o.isRTL(t)),l=await o.getElementRects({reference:e,floating:t,strategy:i}),{x:u,y:d}=Ue(l,r,c),f=r,p=0,m={};for(let n=0;n<a.length;n++){let h=a[n];if(!h)continue;let{name:g,fn:_}=h,{x:v,y,data:b,reset:x}=await _({x:u,y:d,initialPlacement:r,placement:f,strategy:i,middlewareData:m,rects:l,platform:s,elements:{reference:e,floating:t}});u=v??u,d=y??d,m[g]={...m[g],...b},x&&p<Ge&&(p++,typeof x==`object`&&(x.placement&&(f=x.placement),x.rects&&(l=x.rects===!0?await o.getElementRects({reference:e,floating:t,strategy:i}):x.rects),{x:u,y:d}=Ue(l,f,c)),n=-1)}return{x:u,y:d,placement:f,strategy:i,middlewareData:m}},qe=e=>({name:`arrow`,options:e,async fn(t){let{x:n,y:r,placement:i,rects:a,platform:o,elements:s,middlewareData:c}=t,{element:l,padding:u=0}=R(e,t)||{};if(l==null)return{};let d=Ve(u),f={x:n,y:r},p=ke(i),m=Oe(p),h=await o.getDimensions(l),g=p===`y`,_=g?`top`:`left`,v=g?`bottom`:`right`,y=g?`clientHeight`:`clientWidth`,b=a.reference[m]+a.reference[p]-f[p]-a.floating[m],x=f[p]-a.reference[p],S=await(o.getOffsetParent==null?void 0:o.getOffsetParent(l)),C=S?S[y]:0;(!C||!await(o.isElement==null?void 0:o.isElement(S)))&&(C=s.floating[y]||a.floating[m]);let w=b/2-x/2,T=C/2-h[m]/2-1,ee=F(d[_],T),te=F(d[v],T),E=C-h[m]-te,D=C/2-h[m]/2+w,ne=Te(ee,D,E),re=!c.arrow&&Ee(i)!=null&&D!==ne&&a.reference[m]/2-(D<ee?ee:te)-h[m]/2<0,ie=re?D<ee?D-ee:D-E:0;return{[p]:f[p]+ie,data:{[p]:ne,centerOffset:D-ne-ie,...re&&{alignmentOffset:ie}},reset:re}}}),Je=function(e){return e===void 0&&(e={}),{name:`flip`,options:e,async fn(t){var n;let{placement:r,middlewareData:i,rects:a,initialPlacement:o,platform:s,elements:c}=t,{mainAxis:l=!0,crossAxis:u=!0,fallbackPlacements:d,fallbackStrategy:f=`bestFit`,fallbackAxisSideDirection:p=`none`,flipAlignment:m=!0,...h}=R(e,t);if((n=i.arrow)!=null&&n.alignmentOffset)return{};let g=z(r),_=B(o),v=z(o)===o,y=await(s.isRTL==null?void 0:s.isRTL(c.floating)),b=d||(v||!m?[ze(o)]:je(o)),x=p!==`none`;!d&&x&&b.push(...Re(o,m,p,y));let S=[o,...b],C=await s.detectOverflow(t,h),w=[],T=i.flip?.overflows||[];if(l&&w.push(C[g]),u){let e=Ae(r,a,y);w.push(C[e[0]],C[e[1]])}if(T=[...T,{placement:r,overflows:w}],!w.every(e=>e<=0)){let e=(i.flip?.index||0)+1,t=S[e];if(t&&(u!==`alignment`||_===B(t)||T.every(e=>B(e.placement)!==_||e.overflows[0]>0)))return{data:{index:e,overflows:T},reset:{placement:t}};let n=T.filter(e=>e.overflows[0]<=0).sort((e,t)=>e.overflows[1]-t.overflows[1])[0]?.placement;if(!n)switch(f){case`bestFit`:{let e=T.filter(e=>{if(x){let t=B(e.placement);return t===_||t===`y`}return!0}).map(e=>[e.placement,e.overflows.filter(e=>e>0).reduce((e,t)=>e+t,0)]).sort((e,t)=>e[1]-t[1])[0]?.[0];e&&(n=e);break}case`initialPlacement`:n=o}if(r!==n)return{reset:{placement:n}}}return{}}}},Ye=new Set([`left`,`top`]);async function Xe(e,t){let{placement:n,platform:r,elements:i}=e,a=await(r.isRTL==null?void 0:r.isRTL(i.floating)),o=z(n),s=Ee(n),c=B(n)===`y`,l=Ye.has(o)?-1:1,u=a&&c?-1:1,d=R(t,e),{mainAxis:f,crossAxis:p,alignmentAxis:m}=typeof d==`number`?{mainAxis:d,crossAxis:0,alignmentAxis:null}:{mainAxis:d.mainAxis||0,crossAxis:d.crossAxis||0,alignmentAxis:d.alignmentAxis};return s&&typeof m==`number`&&(p=s===`end`?m*-1:m),c?{x:p*u,y:f*l}:{x:f*l,y:p*u}}var Ze=function(e){return e===void 0&&(e=0),{name:`offset`,options:e,async fn(t){var n;let{x:r,y:i,placement:a,middlewareData:o}=t,s=await Xe(t,e);return a===o.offset?.placement&&(n=o.arrow)!=null&&n.alignmentOffset?{}:{x:r+s.x,y:i+s.y,data:{...s,placement:a}}}}},Qe=function(e){return e===void 0&&(e={}),{name:`shift`,options:e,async fn(t){let{x:n,y:r,placement:i,platform:a}=t,{mainAxis:o=!0,crossAxis:s=!1,limiter:c={fn:e=>{let{x:t,y:n}=e;return{x:t,y:n}}},...l}=R(e,t),u={x:n,y:r},d=await a.detectOverflow(t,l),f=B(i),p=De(f),m=u[p],h=u[f],g=(e,t)=>Te(t+d[e===`y`?`top`:`left`],t,t-d[e===`y`?`bottom`:`right`]);o&&(m=g(p,m)),s&&(h=g(f,h));let _=c.fn({...t,[p]:m,[f]:h});return{..._,data:{x:_.x-n,y:_.y-r,enabled:{[p]:o,[f]:s}}}}}},$e=function(e){return e===void 0&&(e={}),{name:`size`,options:e,async fn(t){let{placement:n,rects:r,platform:i,elements:a}=t,{apply:o=()=>{},...s}=R(e,t),c=await i.detectOverflow(t,s),l=z(n),u=Ee(n),d=B(n)===`y`,{width:f,height:p}=r.floating,m,h;l===`top`||l===`bottom`?(m=l,h=u===(await(i.isRTL==null?void 0:i.isRTL(a.floating))?`start`:`end`)?`left`:`right`):(h=l,m=u===`end`?`top`:`bottom`);let g=p-c.top-c.bottom,_=f-c.left-c.right,v=F(p-c[m],g),y=F(f-c[h],_),b=t.middlewareData.shift,x=!b,S=v,C=y;b!=null&&b.enabled.x&&(C=_),b!=null&&b.enabled.y&&(S=g),x&&!u&&(d?C=f-2*I(c.left,c.right):S=p-2*I(c.top,c.bottom)),await o({...t,availableWidth:C,availableHeight:S});let w=await i.getDimensions(a.floating);return f!==w.width||p!==w.height?{reset:{rects:!0}}:{}}}};function et(){return typeof window<`u`}function tt(e){return nt(e)?(e.nodeName||``).toLowerCase():`#document`}function V(e){var t;return(e==null||(t=e.ownerDocument)==null?void 0:t.defaultView)||window}function H(e){return((nt(e)?e.ownerDocument:e.document)||window.document)?.documentElement}function nt(e){return et()?e instanceof Node||e instanceof V(e).Node:!1}function U(e){return et()?e instanceof Element||e instanceof V(e).Element:!1}function W(e){return et()?e instanceof HTMLElement||e instanceof V(e).HTMLElement:!1}function rt(e){return!et()||typeof ShadowRoot>`u`?!1:e instanceof ShadowRoot||e instanceof V(e).ShadowRoot}function it(e){let{overflow:t,overflowX:n,overflowY:r,display:i}=K(e);return/auto|scroll|overlay|hidden|clip/.test(t+r+n)&&i!==`inline`&&i!==`contents`}function at(e){return/^(table|td|th)$/.test(tt(e))}function ot(e){try{if(e.matches(`:popover-open`))return!0}catch{}try{return e.matches(`:modal`)}catch{return!1}}var st=/transform|translate|scale|rotate|perspective|filter/,ct=/paint|layout|strict|content/,G=e=>!!e&&e!==`none`,lt;function ut(e){let t=U(e)?K(e):e;return G(t.transform)||G(t.translate)||G(t.scale)||G(t.rotate)||G(t.perspective)||!ft()&&(G(t.backdropFilter)||G(t.filter))||st.test(t.willChange||``)||ct.test(t.contain||``)}function dt(e){let t=q(e);for(;W(t)&&!pt(t);){if(ut(t))return t;if(ot(t))return null;t=q(t)}return null}function ft(){return lt??=typeof CSS<`u`&&CSS.supports&&CSS.supports(`-webkit-backdrop-filter`,`none`),lt}function pt(e){return/^(html|body|#document)$/.test(tt(e))}function K(e){return V(e).getComputedStyle(e)}function mt(e){return U(e)?{scrollLeft:e.scrollLeft,scrollTop:e.scrollTop}:{scrollLeft:e.scrollX,scrollTop:e.scrollY}}function q(e){if(tt(e)===`html`)return e;let t=e.assignedSlot||e.parentNode||rt(e)&&e.host||H(e);return rt(t)?t.host:t}function ht(e){let t=q(e);return pt(t)?(e.ownerDocument||e).body:W(t)&&it(t)?t:ht(t)}function gt(e,t,n){t===void 0&&(t=[]),n===void 0&&(n=!0);let r=ht(e),i=r===e.ownerDocument?.body,a=V(r);if(i){let e=_t(a);return t.concat(a,a.visualViewport||[],it(r)?r:[],e&&n?gt(e):[])}return t.concat(r,gt(r,[],n))}function _t(e){return e.parent&&Object.getPrototypeOf(e.parent)?e.frameElement:null}function vt(e){let t=K(e),n=parseFloat(t.width)||0,r=parseFloat(t.height)||0,i=W(e),a=i?e.offsetWidth:n,o=i?e.offsetHeight:r,s=Se(n)!==a||Se(r)!==o;return s&&(n=a,r=o),{width:n,height:r,$:s}}function yt(e){return U(e)?e:e.contextElement}function bt(e){let t=yt(e);if(!W(t))return L(1);let n=t.getBoundingClientRect(),{width:r,height:i,$:a}=vt(t),o=(a?Se(n.width):n.width)/r,s=(a?Se(n.height):n.height)/i;return(!o||!Number.isFinite(o))&&(o=1),(!s||!Number.isFinite(s))&&(s=1),{x:o,y:s}}var xt=L(0);function St(e){let t=V(e);return!ft()||!t.visualViewport?xt:{x:t.visualViewport.offsetLeft,y:t.visualViewport.offsetTop}}function Ct(e,t,n){return t===void 0&&(t=!1),!!n&&t&&n===V(e)}function J(e,t,n,r){t===void 0&&(t=!1),n===void 0&&(n=!1);let i=e.getBoundingClientRect(),a=yt(e),o=L(1);t&&(r?U(r)&&(o=bt(r)):o=bt(e));let s=Ct(a,n,r)?St(a):L(0),c=(i.left+s.x)/o.x,l=(i.top+s.y)/o.y,u=i.width/o.x,d=i.height/o.y;if(a&&r){let e=V(a),t=U(r)?V(r):r,n=e,i=_t(n);for(;i&&t!==n;){let e=bt(i),t=i.getBoundingClientRect(),r=K(i),a=t.left+(i.clientLeft+parseFloat(r.paddingLeft))*e.x,o=t.top+(i.clientTop+parseFloat(r.paddingTop))*e.y;c*=e.x,l*=e.y,u*=e.x,d*=e.y,c+=a,l+=o,n=V(i),i=_t(n)}}return He({width:u,height:d,x:c,y:l})}function wt(e,t){let n=mt(e).scrollLeft;return t?t.left+n:J(H(e)).left+n}function Tt(e,t){let n=e.getBoundingClientRect();return{x:n.left+t.scrollLeft-wt(e,n),y:n.top+t.scrollTop}}function Et(e){let{elements:t,rect:n,offsetParent:r,strategy:i}=e,a=i===`fixed`,o=H(r),s=t?ot(t.floating):!1;if(r===o||s&&a)return n;let c={scrollLeft:0,scrollTop:0},l=L(1),u=L(0),d=W(r);if((d||!a)&&((tt(r)!==`body`||it(o))&&(c=mt(r)),d)){let e=J(r);l=bt(r),u.x=e.x+r.clientLeft,u.y=e.y+r.clientTop}let f=o&&!d&&!a?Tt(o,c):L(0);return{width:n.width*l.x,height:n.height*l.y,x:n.x*l.x-c.scrollLeft*l.x+u.x+f.x,y:n.y*l.y-c.scrollTop*l.y+u.y+f.y}}function Dt(e){return e.getClientRects?Array.from(e.getClientRects()):[]}function Ot(e){let t=mt(e),n=e.ownerDocument.body,r=I(e.scrollWidth,e.clientWidth,n.scrollWidth,n.clientWidth),i=I(e.scrollHeight,e.clientHeight,n.scrollHeight,n.clientHeight),a=-t.scrollLeft+wt(e),o=-t.scrollTop;return K(n).direction===`rtl`&&(a+=I(e.clientWidth,n.clientWidth)-r),{width:r,height:i,x:a,y:o}}var kt=25;function At(e,t,n){n===void 0&&(n=`viewport`);let r=n===`layoutViewport`,i=V(e),a=H(e),o=i.visualViewport,s=a.clientWidth,c=a.clientHeight,l=0,u=0;if(o){let e=!ft()||t===`fixed`;r?e||(l=-o.offsetLeft,u=-o.offsetTop):(s=o.width,c=o.height,e&&(l=o.offsetLeft,u=o.offsetTop))}if(wt(a)<=0){let e=a.ownerDocument,t=e.body,n=getComputedStyle(t),r=e.compatMode===`CSS1Compat`&&parseFloat(n.marginLeft)+parseFloat(n.marginRight)||0,i=Math.abs(a.clientWidth-t.clientWidth-r),o=getComputedStyle(a).scrollbarGutter===`stable both-edges`?i/2:i;o<=kt&&(s-=o)}return{width:s,height:c,x:l,y:u}}function jt(e,t){let n=J(e,!0,t===`fixed`),r=n.top+e.clientTop,i=n.left+e.clientLeft,a=bt(e);return{width:e.clientWidth*a.x,height:e.clientHeight*a.y,x:i*a.x,y:r*a.y}}function Mt(e,t,n){let r;if(t===`viewport`||t===`layoutViewport`)r=At(e,n,t);else if(t===`document`)r=Ot(H(e));else if(U(t))r=jt(t,n);else{let n=St(e);r={x:t.x-n.x,y:t.y-n.y,width:t.width,height:t.height}}return He(r)}function Nt(e,t){let n=t.get(e);if(n)return n;let r=gt(e,[],!1).filter(e=>U(e)&&tt(e)!==`body`),i=null,a=K(e).position===`fixed`,o=a?q(e):e;for(;U(o)&&!pt(o);){let e=K(o),t=ut(o),n=i?i.position:a?`fixed`:``;!t&&(n===`fixed`||n===`absolute`&&e.position===`static`)?r=r.filter(e=>e!==o):i=e,o=q(o)}return t.set(e,r),r}function Pt(e){let{element:t,boundary:n,rootBoundary:r,strategy:i}=e,a=[...n===`clippingAncestors`?ot(t)?[]:Nt(t,this._c):[].concat(n),r],o=Mt(t,a[0],i),s=o.top,c=o.right,l=o.bottom,u=o.left;for(let e=1;e<a.length;e++){let n=Mt(t,a[e],i);s=I(n.top,s),c=F(n.right,c),l=F(n.bottom,l),u=I(n.left,u)}return{width:c-u,height:l-s,x:u,y:s}}function Ft(e){let{width:t,height:n}=vt(e);return{width:t,height:n}}function It(e,t,n){let r=W(t),i=H(t),a=n===`fixed`,o=J(e,!0,a,t),s={scrollLeft:0,scrollTop:0},c=L(0);if((r||!a)&&((tt(t)!==`body`||it(i))&&(s=mt(t)),r)){let e=J(t,!0,a,t);c.x=e.x+t.clientLeft,c.y=e.y+t.clientTop}!r&&i&&(c.x=wt(i));let l=i&&!r&&!a?Tt(i,s):L(0);return{x:o.left+s.scrollLeft-c.x-l.x,y:o.top+s.scrollTop-c.y-l.y,width:o.width,height:o.height}}function Lt(e){return K(e).position===`static`}function Rt(e,t){if(!W(e)||K(e).position===`fixed`)return null;if(t)return t(e);let n=e.offsetParent;return H(e)===n&&(n=n.ownerDocument.body),n}function zt(e,t){let n=V(e);if(ot(e))return n;if(!W(e)){let t=q(e);for(;t&&!pt(t);){if(U(t)&&!Lt(t))return t;t=q(t)}return n}let r=Rt(e,t);for(;r&&at(r)&&Lt(r);)r=Rt(r,t);return r&&pt(r)&&Lt(r)&&!ut(r)?n:r||dt(e)||n}var Bt=async function(e){let t=this.getOffsetParent||zt,n=this.getDimensions,r=await n(e.floating);return{reference:It(e.reference,await t(e.floating),e.strategy),floating:{x:0,y:0,width:r.width,height:r.height}}};function Vt(e){return K(e).direction===`rtl`}var Ht={convertOffsetParentRelativeRectToViewportRelativeRect:Et,getDocumentElement:H,getClippingRect:Pt,getOffsetParent:zt,getElementRects:Bt,getClientRects:Dt,getDimensions:Ft,getScale:bt,isElement:U,isRTL:Vt};function Ut(e,t){return e.x===t.x&&e.y===t.y&&e.width===t.width&&e.height===t.height}function Wt(e,t,n){let r=null,i,a=H(e);function o(){var e;clearTimeout(i),(e=r)==null||e.disconnect(),r=null}function s(n,c){n===void 0&&(n=!1),c===void 0&&(c=1),o();let l=e.getBoundingClientRect(),{left:u,top:d,width:f,height:p}=l;if(n||t(),!f||!p)return;let m=Ce(d),h=Ce(a.clientWidth-(u+f)),g=Ce(a.clientHeight-(d+p)),_=Ce(u),v={rootMargin:-m+`px `+-h+`px `+-g+`px `+-_+`px`,threshold:I(0,F(1,c))||1},y=!0;function b(t){let n=t[0].intersectionRatio;if(!Ut(l,e.getBoundingClientRect()))return s();if(n!==c){if(!y)return s();n?s(!1,n):i=setTimeout(()=>{s(!1,1e-7)},1e3)}y=!1}try{r=new IntersectionObserver(b,{...v,root:a.ownerDocument})}catch{r=new IntersectionObserver(b,v)}r.observe(e)}let c=V(e),l=()=>s(n);return c.addEventListener(`resize`,l),s(!0),()=>{c.removeEventListener(`resize`,l),o()}}function Gt(e,t,n,r){r===void 0&&(r={});let{ancestorScroll:i=!0,ancestorResize:a=!0,elementResize:o=typeof ResizeObserver==`function`,layoutShift:s=typeof IntersectionObserver==`function`,animationFrame:c=!1}=r,l=yt(e),u=i||a?[...l?gt(l):[],...t?gt(t):[]]:[];u.forEach(e=>{i&&e.addEventListener(`scroll`,n),a&&e.addEventListener(`resize`,n)});let d=l&&s?Wt(l,n,a):null,f=-1,p=null;o&&(p=new ResizeObserver(e=>{let[r]=e;r&&r.target===l&&p&&t&&(p.unobserve(t),cancelAnimationFrame(f),f=requestAnimationFrame(()=>{var e;(e=p)==null||e.observe(t)})),n()}),l&&!c&&p.observe(l),t&&p.observe(t));let m,h=c?J(e):null;c&&g();function g(){let t=J(e);h&&!Ut(h,t)&&n(),h=t,m=requestAnimationFrame(g)}return n(),()=>{var e;u.forEach(e=>{i&&e.removeEventListener(`scroll`,n),a&&e.removeEventListener(`resize`,n)}),d?.(),(e=p)==null||e.disconnect(),p=null,c&&cancelAnimationFrame(m)}}var Kt=Ze,qt=Qe,Jt=Je,Yt=$e,Xt=qe,Zt=(e,t,n)=>{let r=new Map,i=n??{},a={...Ht,...i.platform,_c:r};return Ke(e,t,{...i,platform:a})};function Qt(e){return en(e)}function $t(e){return e.assignedSlot?e.assignedSlot:e.parentNode instanceof ShadowRoot?e.parentNode.host:e.parentNode}function en(e){for(let t=e;t;t=$t(t))if(t instanceof Element&&getComputedStyle(t).display===`none`)return null;for(let t=$t(e);t;t=$t(t)){if(!(t instanceof Element))continue;let e=getComputedStyle(t);if(e.display!==`contents`&&(e.position!==`static`||ut(e)||t.tagName===`BODY`))return t}return null}function tn(e){return typeof e==`object`&&!!e&&`getBoundingClientRect`in e&&(`contextElement`in e?e instanceof Element:!0)}var nn=!!globalThis?.HTMLElement?.prototype.hasOwnProperty(`popover`),Y=class extends f{constructor(){super(...arguments),this.localize=new ae(this),this.SUPPORTS_POPOVER=!1,this.active=!1,this.placement=`top`,this.boundary=`viewport`,this.distance=0,this.skidding=0,this.arrow=!1,this.arrowPlacement=`anchor`,this.arrowPadding=10,this.flip=!1,this.flipFallbackPlacements=``,this.flipFallbackStrategy=`best-fit`,this.flipPadding=0,this.shift=!1,this.shiftPadding=0,this.autoSizePadding=0,this.hoverBridge=!1,this.updateHoverBridge=()=>{if(this.hoverBridge&&this.anchorEl&&this.popup){let e=this.anchorEl.getBoundingClientRect(),t=this.popup.getBoundingClientRect(),n=this.placement.includes(`top`)||this.placement.includes(`bottom`),r=0,i=0,a=0,o=0,s=0,c=0,l=0,u=0;n?e.top<t.top?(r=e.left,i=e.bottom,a=e.right,o=e.bottom,s=t.left,c=t.top,l=t.right,u=t.top):(r=t.left,i=t.bottom,a=t.right,o=t.bottom,s=e.left,c=e.top,l=e.right,u=e.top):e.left<t.left?(r=e.right,i=e.top,a=t.left,o=t.top,s=e.right,c=e.bottom,l=t.left,u=t.bottom):(r=t.right,i=t.top,a=e.left,o=e.top,s=t.right,c=t.bottom,l=e.left,u=e.bottom),this.style.setProperty(`--hover-bridge-top-left-x`,`${r}px`),this.style.setProperty(`--hover-bridge-top-left-y`,`${i}px`),this.style.setProperty(`--hover-bridge-top-right-x`,`${a}px`),this.style.setProperty(`--hover-bridge-top-right-y`,`${o}px`),this.style.setProperty(`--hover-bridge-bottom-left-x`,`${s}px`),this.style.setProperty(`--hover-bridge-bottom-left-y`,`${c}px`),this.style.setProperty(`--hover-bridge-bottom-right-x`,`${l}px`),this.style.setProperty(`--hover-bridge-bottom-right-y`,`${u}px`)}}}async connectedCallback(){super.connectedCallback(),await this.updateComplete,this.SUPPORTS_POPOVER=nn,this.start()}disconnectedCallback(){super.disconnectedCallback(),this.stop()}async updated(e){super.updated(e),e.has(`active`)&&(this.active?this.start():this.stop()),e.has(`anchor`)&&this.handleAnchorChange(),this.active&&(await this.updateComplete,this.reposition())}async handleAnchorChange(){if(await this.stop(),this.anchor&&typeof this.anchor==`string`){let e=this.getRootNode();this.anchorEl=e.getElementById(this.anchor)}else this.anchorEl=this.anchor instanceof Element||tn(this.anchor)?this.anchor:this.querySelector(`[slot="anchor"]`);this.anchorEl instanceof HTMLSlotElement&&(this.anchorEl=this.anchorEl.assignedElements({flatten:!0})[0]),this.anchorEl&&this.start()}start(){this.anchorEl&&this.active&&this.isConnected&&(this.popup?.showPopover?.(),this.cleanup=Gt(this.anchorEl,this.popup,()=>{this.reposition()}))}async stop(){return new Promise(e=>{this.popup?.hidePopover?.(),this.cleanup?(this.cleanup(),this.cleanup=void 0,this.removeAttribute(`data-current-placement`),this.style.removeProperty(`--auto-size-available-width`),this.style.removeProperty(`--auto-size-available-height`),requestAnimationFrame(()=>e())):e()})}reposition(){if(!this.active||!this.anchorEl||!this.popup)return;let e=[Kt({mainAxis:this.distance,crossAxis:this.skidding})];this.sync?e.push(Yt({apply:({rects:e})=>{let t=this.sync===`width`||this.sync===`both`,n=this.sync===`height`||this.sync===`both`;this.popup.style.width=t?`${e.reference.width}px`:``,this.popup.style.height=n?`${e.reference.height}px`:``}})):(this.popup.style.width=``,this.popup.style.height=``);let t;this.SUPPORTS_POPOVER&&!tn(this.anchor)&&this.boundary===`scroll`&&(t=gt(this.anchorEl).filter(e=>e instanceof Element)),this.flip&&e.push(Jt({boundary:this.flipBoundary||t,fallbackPlacements:this.flipFallbackPlacements,fallbackStrategy:this.flipFallbackStrategy===`best-fit`?`bestFit`:`initialPlacement`,padding:this.flipPadding})),this.shift&&e.push(qt({boundary:this.shiftBoundary||t,padding:this.shiftPadding})),this.autoSize?e.push(Yt({boundary:this.autoSizeBoundary||t,padding:this.autoSizePadding,apply:({availableWidth:e,availableHeight:t})=>{this.autoSize===`vertical`||this.autoSize===`both`?this.style.setProperty(`--auto-size-available-height`,`${t}px`):this.style.removeProperty(`--auto-size-available-height`),this.autoSize===`horizontal`||this.autoSize===`both`?this.style.setProperty(`--auto-size-available-width`,`${e}px`):this.style.removeProperty(`--auto-size-available-width`)}})):(this.style.removeProperty(`--auto-size-available-width`),this.style.removeProperty(`--auto-size-available-height`)),this.arrow&&e.push(Xt({element:this.arrowEl,padding:this.arrowPadding}));let n=this.SUPPORTS_POPOVER?e=>Ht.getOffsetParent(e,Qt):Ht.getOffsetParent;Zt(this.anchorEl,this.popup,{placement:this.placement,middleware:e,strategy:this.SUPPORTS_POPOVER?`absolute`:`fixed`,platform:{...Ht,getOffsetParent:n}}).then(({x:e,y:t,middlewareData:n,placement:r})=>{let i=this.localize.dir()===`rtl`,a={top:`bottom`,right:`left`,bottom:`top`,left:`right`}[r.split(`-`)[0]];if(this.setAttribute(`data-current-placement`,r),Object.assign(this.popup.style,{left:`${e}px`,top:`${t}px`}),this.arrow){let e=n.arrow.x,t=n.arrow.y,r=``,o=``,s=``,c=``;if(this.arrowPlacement===`start`){let n=typeof e==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``;r=typeof t==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``,o=i?n:``,c=i?``:n}else if(this.arrowPlacement===`end`){let n=typeof e==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``;o=i?``:n,c=i?n:``,s=typeof t==`number`?`calc(${this.arrowPadding}px - var(--arrow-padding-offset))`:``}else this.arrowPlacement===`center`?(c=typeof e==`number`?`calc(50% - var(--arrow-size-diagonal))`:``,r=typeof t==`number`?`calc(50% - var(--arrow-size-diagonal))`:``):(c=typeof e==`number`?`${e}px`:``,r=typeof t==`number`?`${t}px`:``);Object.assign(this.arrowEl.style,{top:r,right:o,bottom:s,left:c,[a]:`calc(var(--arrow-base-offset) - var(--arrow-size-diagonal))`})}}),requestAnimationFrame(()=>this.updateHoverBridge()),this.dispatchEvent(new be)}render(){return i`
       <slot name="anchor" @slotchange=${this.handleAnchorChange}></slot>
 
       <span
         part="hover-bridge"
-        class=${L({"popup-hover-bridge":!0,"popup-hover-bridge-visible":this.hoverBridge&&this.active})}
+        class=${T({"popup-hover-bridge":!0,"popup-hover-bridge-visible":this.hoverBridge&&this.active})}
       ></span>
 
       <div
         popover="manual"
         part="popup"
-        class=${L({popup:!0,"popup-active":this.active,"popup-fixed":!this.SUPPORTS_POPOVER,"popup-has-arrow":this.arrow})}
+        class=${T({popup:!0,"popup-active":this.active,"popup-fixed":!this.SUPPORTS_POPOVER,"popup-has-arrow":this.arrow})}
       >
         <slot></slot>
-        ${this.arrow?E`<div part="arrow" class="arrow" role="presentation"></div>`:``}
+        ${this.arrow?i`<div part="arrow" class="arrow" role="presentation"></div>`:``}
       </div>
-    `}};q.css=Qn,k([N(`.popup`)],q.prototype,`popup`,2),k([N(`.arrow`)],q.prototype,`arrowEl`,2),k([j({attribute:!1,type:Boolean})],q.prototype,`SUPPORTS_POPOVER`,2),k([j()],q.prototype,`anchor`,2),k([j({type:Boolean,reflect:!0})],q.prototype,`active`,2),k([j({reflect:!0})],q.prototype,`placement`,2),k([j()],q.prototype,`boundary`,2),k([j({type:Number})],q.prototype,`distance`,2),k([j({type:Number})],q.prototype,`skidding`,2),k([j({type:Boolean})],q.prototype,`arrow`,2),k([j({attribute:`arrow-placement`})],q.prototype,`arrowPlacement`,2),k([j({attribute:`arrow-padding`,type:Number})],q.prototype,`arrowPadding`,2),k([j({type:Boolean})],q.prototype,`flip`,2),k([j({attribute:`flip-fallback-placements`,converter:{fromAttribute:e=>e.split(` `).map(e=>e.trim()).filter(e=>e!==``),toAttribute:e=>e.join(` `)}})],q.prototype,`flipFallbackPlacements`,2),k([j({attribute:`flip-fallback-strategy`})],q.prototype,`flipFallbackStrategy`,2),k([j({type:Object})],q.prototype,`flipBoundary`,2),k([j({attribute:`flip-padding`,type:Number})],q.prototype,`flipPadding`,2),k([j({type:Boolean})],q.prototype,`shift`,2),k([j({type:Object})],q.prototype,`shiftBoundary`,2),k([j({attribute:`shift-padding`,type:Number})],q.prototype,`shiftPadding`,2),k([j({attribute:`auto-size`})],q.prototype,`autoSize`,2),k([j()],q.prototype,`sync`,2),k([j({type:Object})],q.prototype,`autoSizeBoundary`,2),k([j({attribute:`auto-size-padding`,type:Number})],q.prototype,`autoSizePadding`,2),k([j({attribute:`hover-bridge`,type:Boolean})],q.prototype,`hoverBridge`,2),q=k([A(`wa-popup`)],q);var Gi=`useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict`,Ki=(e=21)=>{let t=``,n=crypto.getRandomValues(new Uint8Array(e|=0));for(;e--;)t+=Gi[n[e]&63];return t};function qi(e=``){return`${e}${Ki()}`}function Ji(e,t){return new Promise(n=>{function r(i){i.target===e&&(e.removeEventListener(t,r),n())}e.addEventListener(t,r)})}function Yi(e,t){for(;t;){if(t===e)return!0;t=t instanceof Element&&t.assignedSlot?t.assignedSlot:t.parentNode?t.parentNode:t instanceof ShadowRoot?t.host:null}return!1}var J=class extends P{constructor(){super(...arguments),this.dismissedByPress=!1,this.placement=`top`,this.disabled=!1,this.distance=8,this.open=!1,this.skidding=0,this.showDelay=150,this.hideDelay=0,this.trigger=`hover focus`,this.withoutArrow=!1,this.for=null,this.anchor=null,this.eventController=new AbortController,this.handleBlur=()=>{this.dismissedByPress=!1,this.hasTrigger(`focus`)&&this.hide()},this.handleClick=()=>{if(this.hasTrigger(`click`)){this.open?this.hide():this.show();return}this.hasTrigger(`manual`)||this.lightDismiss()},this.handleFocus=()=>{this.dismissedByPress||this.hasTrigger(`focus`)&&this.show()},this.handleMouseDown=()=>{this.hasTrigger(`click`)||this.hasTrigger(`manual`)||this.lightDismiss()},this.handleDocumentKeyDown=e=>{this.hasTrigger(`manual`)||e.key===`Escape`&&this.open&&Bn(this)&&(e.preventDefault(),e.stopPropagation(),this.hide())},this.handleDocumentClick=e=>{this.hasTrigger(`manual`)||this.anchor&&e.composedPath().includes(this.anchor)||this.hide()},this.handleMouseOver=()=>{this.dismissedByPress||this.hasTrigger(`hover`)&&(clearTimeout(this.hoverTimeout),this.hoverTimeout=window.setTimeout(()=>this.show(),this.showDelay))},this.handleMouseOut=e=>{let t=e.relatedTarget,n=!!(t&&this.anchor&&Yi(this.anchor,t)),r=!!(t&&Yi(this,t));n||r||(this.dismissedByPress=!1,this.hasTrigger(`hover`)&&(clearTimeout(this.hoverTimeout),this.hoverTimeout=window.setTimeout(()=>{this.hide()},this.hideDelay)))}}connectedCallback(){super.connectedCallback(),typeof document<`u`&&(this.eventController.signal.aborted&&(this.eventController=new AbortController),this.addEventListener(`mouseout`,this.handleMouseOut),this.dismissedByPress=!1,this.open&&(this.open=!1,this.updateComplete.then(()=>{this.open=!0})),this.id||=qi(`wa-tooltip-`),this.for&&this.anchor?(this.anchor=null,this.handleForChange()):this.for&&this.handleForChange())}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`click`,this.handleDocumentClick),zn(this),this.eventController.abort(),this.anchor&&this.removeFromAriaLabelledBy(this.anchor,this.id)}firstUpdated(e){this.body.hidden=!this.open,this.open&&(this.popup.active=!0,this.popup.reposition()),super.firstUpdated(e)}lightDismiss(){clearTimeout(this.hoverTimeout),this.dismissedByPress=!0,this.hide()}hasTrigger(e){return this.trigger.split(` `).includes(e)}addToAriaLabelledBy(e,t){let n=(e.getAttribute(`aria-labelledby`)||``).split(/\s+/).filter(Boolean);n.includes(t)||(n.push(t),e.setAttribute(`aria-labelledby`,n.join(` `)))}removeFromAriaLabelledBy(e,t){let n=(e.getAttribute(`aria-labelledby`)||``).split(/\s+/).filter(Boolean).filter(e=>e!==t);n.length>0?e.setAttribute(`aria-labelledby`,n.join(` `)):e.removeAttribute(`aria-labelledby`)}async handleOpenChange(){if(this.open){if(this.disabled)return;let e=new Mn;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!1;return}this.hasTrigger(`manual`)||(document.addEventListener(`keydown`,this.handleDocumentKeyDown,{signal:this.eventController.signal}),document.addEventListener(`click`,this.handleDocumentClick,{signal:this.eventController.signal}),Rn(this)),this.body.hidden=!1,this.popup.active=!0,await Vn(this.popup.popup,`show-with-scale`),this.popup.reposition(),this.dispatchEvent(new Fn)}else{let e=new Nn;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!0;return}document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`click`,this.handleDocumentClick),zn(this),await Vn(this.popup.popup,`hide-with-scale`),this.popup.active=!1,this.body.hidden=!0,this.dispatchEvent(new Pn)}}handleForChange(){let e=this.getRootNode?.();if(!e)return;let t=this.for?e.getElementById?.(this.for):null,n=this.anchor;if(t===n)return;this.dismissedByPress=!1;let{signal:r}=this.eventController;t&&(this.addToAriaLabelledBy(t,this.id),t.addEventListener(`blur`,this.handleBlur,{capture:!0,signal:r}),t.addEventListener(`focus`,this.handleFocus,{capture:!0,signal:r}),t.addEventListener(`click`,this.handleClick,{signal:r}),t.addEventListener(`mousedown`,this.handleMouseDown,{signal:r}),t.addEventListener(`mouseover`,this.handleMouseOver,{signal:r}),t.addEventListener(`mouseout`,this.handleMouseOut,{signal:r})),n&&(this.removeFromAriaLabelledBy(n,this.id),n.removeEventListener(`blur`,this.handleBlur,{capture:!0}),n.removeEventListener(`focus`,this.handleFocus,{capture:!0}),n.removeEventListener(`click`,this.handleClick),n.removeEventListener(`mousedown`,this.handleMouseDown),n.removeEventListener(`mouseover`,this.handleMouseOver),n.removeEventListener(`mouseout`,this.handleMouseOut)),this.anchor=t}async handleOptionsChange(){this.hasUpdated&&(await this.updateComplete,this.popup.reposition())}handleDisabledChange(){this.disabled&&this.open&&this.hide()}async show(){if(!this.open)return this.open=!0,Ji(this,`wa-after-show`)}async hide(){if(this.open)return this.open=!1,Ji(this,`wa-after-hide`)}render(){return E`
+    `}};Y.css=xe,e([r(`.popup`)],Y.prototype,`popup`,2),e([r(`.arrow`)],Y.prototype,`arrowEl`,2),e([c({attribute:!1,type:Boolean})],Y.prototype,`SUPPORTS_POPOVER`,2),e([c()],Y.prototype,`anchor`,2),e([c({type:Boolean,reflect:!0})],Y.prototype,`active`,2),e([c({reflect:!0})],Y.prototype,`placement`,2),e([c()],Y.prototype,`boundary`,2),e([c({type:Number})],Y.prototype,`distance`,2),e([c({type:Number})],Y.prototype,`skidding`,2),e([c({type:Boolean})],Y.prototype,`arrow`,2),e([c({attribute:`arrow-placement`})],Y.prototype,`arrowPlacement`,2),e([c({attribute:`arrow-padding`,type:Number})],Y.prototype,`arrowPadding`,2),e([c({type:Boolean})],Y.prototype,`flip`,2),e([c({attribute:`flip-fallback-placements`,converter:{fromAttribute:e=>e.split(` `).map(e=>e.trim()).filter(e=>e!==``),toAttribute:e=>e.join(` `)}})],Y.prototype,`flipFallbackPlacements`,2),e([c({attribute:`flip-fallback-strategy`})],Y.prototype,`flipFallbackStrategy`,2),e([c({type:Object})],Y.prototype,`flipBoundary`,2),e([c({attribute:`flip-padding`,type:Number})],Y.prototype,`flipPadding`,2),e([c({type:Boolean})],Y.prototype,`shift`,2),e([c({type:Object})],Y.prototype,`shiftBoundary`,2),e([c({attribute:`shift-padding`,type:Number})],Y.prototype,`shiftPadding`,2),e([c({attribute:`auto-size`})],Y.prototype,`autoSize`,2),e([c()],Y.prototype,`sync`,2),e([c({type:Object})],Y.prototype,`autoSizeBoundary`,2),e([c({attribute:`auto-size-padding`,type:Number})],Y.prototype,`autoSizePadding`,2),e([c({attribute:`hover-bridge`,type:Boolean})],Y.prototype,`hoverBridge`,2),Y=e([C(`wa-popup`)],Y);var rn=`useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict`,an=(e=21)=>{let t=``,n=crypto.getRandomValues(new Uint8Array(e|=0));for(;e--;)t+=rn[n[e]&63];return t};function on(e=``){return`${e}${an()}`}function sn(e,t){return new Promise(n=>{function r(i){i.target===e&&(e.removeEventListener(t,r),n())}e.addEventListener(t,r)})}function cn(e,t){for(;t;){if(t===e)return!0;t=t instanceof Element&&t.assignedSlot?t.assignedSlot:t.parentNode?t.parentNode:t instanceof ShadowRoot?t.host:null}return!1}var X=class extends f{constructor(){super(...arguments),this.dismissedByPress=!1,this.placement=`top`,this.disabled=!1,this.distance=8,this.open=!1,this.skidding=0,this.showDelay=150,this.hideDelay=0,this.trigger=`hover focus`,this.withoutArrow=!1,this.for=null,this.anchor=null,this.eventController=new AbortController,this.handleBlur=()=>{this.dismissedByPress=!1,this.hasTrigger(`focus`)&&this.hide()},this.handleClick=()=>{if(this.hasTrigger(`click`)){this.open?this.hide():this.show();return}this.hasTrigger(`manual`)||this.lightDismiss()},this.handleFocus=()=>{this.dismissedByPress||this.hasTrigger(`focus`)&&this.show()},this.handleMouseDown=()=>{this.hasTrigger(`click`)||this.hasTrigger(`manual`)||this.lightDismiss()},this.handleDocumentKeyDown=e=>{this.hasTrigger(`manual`)||e.key===`Escape`&&this.open&&ee(this)&&(e.preventDefault(),e.stopPropagation(),this.hide())},this.handleDocumentClick=e=>{this.hasTrigger(`manual`)||this.anchor&&e.composedPath().includes(this.anchor)||this.hide()},this.handleMouseOver=()=>{this.dismissedByPress||this.hasTrigger(`hover`)&&(clearTimeout(this.hoverTimeout),this.hoverTimeout=window.setTimeout(()=>this.show(),this.showDelay))},this.handleMouseOut=e=>{let t=e.relatedTarget,n=!!(t&&this.anchor&&cn(this.anchor,t)),r=!!(t&&cn(this,t));n||r||(this.dismissedByPress=!1,this.hasTrigger(`hover`)&&(clearTimeout(this.hoverTimeout),this.hoverTimeout=window.setTimeout(()=>{this.hide()},this.hideDelay)))}}connectedCallback(){super.connectedCallback(),typeof document<`u`&&(this.eventController.signal.aborted&&(this.eventController=new AbortController),this.addEventListener(`mouseout`,this.handleMouseOut),this.dismissedByPress=!1,this.open&&(this.open=!1,this.updateComplete.then(()=>{this.open=!0})),this.id||=on(`wa-tooltip-`),this.for&&this.anchor?(this.anchor=null,this.handleForChange()):this.for&&this.handleForChange())}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`click`,this.handleDocumentClick),x(this),this.eventController.abort(),this.anchor&&this.removeFromAriaLabelledBy(this.anchor,this.id)}firstUpdated(e){this.body.hidden=!this.open,this.open&&(this.popup.active=!0,this.popup.reposition()),super.firstUpdated(e)}lightDismiss(){clearTimeout(this.hoverTimeout),this.dismissedByPress=!0,this.hide()}hasTrigger(e){return this.trigger.split(` `).includes(e)}addToAriaLabelledBy(e,t){let n=(e.getAttribute(`aria-labelledby`)||``).split(/\s+/).filter(Boolean);n.includes(t)||(n.push(t),e.setAttribute(`aria-labelledby`,n.join(` `)))}removeFromAriaLabelledBy(e,t){let n=(e.getAttribute(`aria-labelledby`)||``).split(/\s+/).filter(Boolean).filter(e=>e!==t);n.length>0?e.setAttribute(`aria-labelledby`,n.join(` `)):e.removeAttribute(`aria-labelledby`)}async handleOpenChange(){if(this.open){if(this.disabled)return;let e=new g;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!1;return}this.hasTrigger(`manual`)||(document.addEventListener(`keydown`,this.handleDocumentKeyDown,{signal:this.eventController.signal}),document.addEventListener(`click`,this.handleDocumentClick,{signal:this.eventController.signal}),D(this)),this.body.hidden=!1,this.popup.active=!0,await re(this.popup.popup,`show-with-scale`),this.popup.reposition(),this.dispatchEvent(new m)}else{let e=new ne;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!0;return}document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`click`,this.handleDocumentClick),x(this),await re(this.popup.popup,`hide-with-scale`),this.popup.active=!1,this.body.hidden=!0,this.dispatchEvent(new te)}}handleForChange(){let e=this.getRootNode?.();if(!e)return;let t=this.for?e.getElementById?.(this.for):null,n=this.anchor;if(t===n)return;this.dismissedByPress=!1;let{signal:r}=this.eventController;t&&(this.addToAriaLabelledBy(t,this.id),t.addEventListener(`blur`,this.handleBlur,{capture:!0,signal:r}),t.addEventListener(`focus`,this.handleFocus,{capture:!0,signal:r}),t.addEventListener(`click`,this.handleClick,{signal:r}),t.addEventListener(`mousedown`,this.handleMouseDown,{signal:r}),t.addEventListener(`mouseover`,this.handleMouseOver,{signal:r}),t.addEventListener(`mouseout`,this.handleMouseOut,{signal:r})),n&&(this.removeFromAriaLabelledBy(n,this.id),n.removeEventListener(`blur`,this.handleBlur,{capture:!0}),n.removeEventListener(`focus`,this.handleFocus,{capture:!0}),n.removeEventListener(`click`,this.handleClick),n.removeEventListener(`mousedown`,this.handleMouseDown),n.removeEventListener(`mouseover`,this.handleMouseOver),n.removeEventListener(`mouseout`,this.handleMouseOut)),this.anchor=t}async handleOptionsChange(){this.hasUpdated&&(await this.updateComplete,this.popup.reposition())}handleDisabledChange(){this.disabled&&this.open&&this.hide()}async show(){if(!this.open)return this.open=!0,sn(this,`wa-after-show`)}async hide(){if(this.open)return this.open=!1,sn(this,`wa-after-hide`)}render(){return i`
       <wa-popup
         part="base tooltip"
         exportparts="
           popup:base__popup,
           arrow:base__arrow
         "
-        class=${L({tooltip:!0,"tooltip-open":this.open})}
+        class=${T({tooltip:!0,"tooltip-open":this.open})}
         placement=${this.placement}
         distance=${this.distance}
         skidding=${this.skidding}
@@ -2716,7 +1055,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
           <slot></slot>
         </div>
       </wa-popup>
-    `}};J.css=Xn,J.dependencies={"wa-popup":q},k([N(`slot:not([name])`)],J.prototype,`defaultSlot`,2),k([N(`.body`)],J.prototype,`body`,2),k([N(`wa-popup`)],J.prototype,`popup`,2),k([j()],J.prototype,`placement`,2),k([j({type:Boolean,reflect:!0})],J.prototype,`disabled`,2),k([j({type:Number})],J.prototype,`distance`,2),k([j({type:Boolean,reflect:!0})],J.prototype,`open`,2),k([j({type:Number})],J.prototype,`skidding`,2),k([j({attribute:`show-delay`,type:Number})],J.prototype,`showDelay`,2),k([j({attribute:`hide-delay`,type:Number})],J.prototype,`hideDelay`,2),k([j()],J.prototype,`trigger`,2),k([j({attribute:`without-arrow`,type:Boolean,reflect:!0})],J.prototype,`withoutArrow`,2),k([j()],J.prototype,`for`,2),k([M()],J.prototype,`anchor`,2),k([I(`open`,{waitUntilFirstUpdate:!0})],J.prototype,`handleOpenChange`,1),k([I(`for`)],J.prototype,`handleForChange`,1),k([I([`distance`,`placement`,`skidding`])],J.prototype,`handleOptionsChange`,1),k([I(`disabled`)],J.prototype,`handleDisabledChange`,1),J=k([A(`wa-tooltip`)],J);var Xi=class extends Event{constructor(){super(`wa-clear`,{bubbles:!0,cancelable:!1,composed:!0})}};function Zi(e,t){let n=e.metaKey||e.ctrlKey||e.shiftKey||e.altKey;e.key===`Enter`&&!n&&setTimeout(()=>{!e.defaultPrevented&&!e.isComposing&&Qi(t)})}function Qi(e){let t=null;if(`form`in e&&(t=e.form),!t&&`getForm`in e&&(t=e.getForm()),!t)return;let n=[...t.elements];if(n.length===1){t.requestSubmit(null);return}let r=n.find(e=>e.type===`submit`&&!e.matches(`:disabled`));r&&([`input`,`button`].includes(r.localName)?t.requestSubmit(r):r.click())}var $i=c`
+    `}};X.css=ye,X.dependencies={"wa-popup":Y},e([r(`slot:not([name])`)],X.prototype,`defaultSlot`,2),e([r(`.body`)],X.prototype,`body`,2),e([r(`wa-popup`)],X.prototype,`popup`,2),e([c()],X.prototype,`placement`,2),e([c({type:Boolean,reflect:!0})],X.prototype,`disabled`,2),e([c({type:Number})],X.prototype,`distance`,2),e([c({type:Boolean,reflect:!0})],X.prototype,`open`,2),e([c({type:Number})],X.prototype,`skidding`,2),e([c({attribute:`show-delay`,type:Number})],X.prototype,`showDelay`,2),e([c({attribute:`hide-delay`,type:Number})],X.prototype,`hideDelay`,2),e([c()],X.prototype,`trigger`,2),e([c({attribute:`without-arrow`,type:Boolean,reflect:!0})],X.prototype,`withoutArrow`,2),e([c()],X.prototype,`for`,2),e([n()],X.prototype,`anchor`,2),e([O(`open`,{waitUntilFirstUpdate:!0})],X.prototype,`handleOpenChange`,1),e([O(`for`)],X.prototype,`handleForChange`,1),e([O([`distance`,`placement`,`skidding`])],X.prototype,`handleOptionsChange`,1),e([O(`disabled`)],X.prototype,`handleDisabledChange`,1),X=e([C(`wa-tooltip`)],X);var ln=class extends Event{constructor(){super(`wa-clear`,{bubbles:!0,cancelable:!1,composed:!0})}};function un(e,t){let n=e.metaKey||e.ctrlKey||e.shiftKey||e.altKey;e.key===`Enter`&&!n&&setTimeout(()=>{!e.defaultPrevented&&!e.isComposing&&dn(t)})}function dn(e){let t=null;if(`form`in e&&(t=e.form),!t&&`getForm`in e&&(t=e.getForm()),!t)return;let n=[...t.elements];if(n.length===1){t.requestSubmit(null);return}let r=n.find(e=>e.type===`submit`&&!e.matches(`:disabled`));r&&([`input`,`button`].includes(r.localName)?t.requestSubmit(r):r.click())}var fn=a`
   :host {
     border-width: 0;
   }
@@ -2969,10 +1308,10 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
       display: none;
     }
   }
-`,Y=class extends F{constructor(){super(...arguments),this.assumeInteractionOn=[`blur`,`input`],this.hasSlotController=new lt(this,`hint`,`label`),this.localize=new Et(this),this.title=``,this.type=`text`,this._value=null,this.defaultValue=this.getAttribute(`value`)||null,this.size=`m`,this.appearance=`outlined`,this.pill=!1,this.label=``,this.hint=``,this.withClear=!1,this.placeholder=``,this.readonly=!1,this.passwordToggle=!1,this.passwordVisible=!1,this.withoutSpinButtons=!1,this.required=!1,this.spellcheck=!0,this.withLabel=!1,this.withHint=!1}static get validators(){return[...super.validators,ot()]}get value(){return this.valueHasChanged?this._value:this._value??this.defaultValue}set value(e){this._value!==e&&(this.valueHasChanged=!0,this._value=e)}updateFormValue(e){if(e==null){this.setValue(``,null);return}super.updateFormValue(e)}handleSizeChange(){pt(this.localName,this.size)}handleChange(e){this.value=this.input.value,this.relayNativeEvent(e,{bubbles:!0,composed:!0})}handleClearClick(e){e.preventDefault(),this.value!==``&&(this.value=``,this.updateComplete.then(()=>{this.dispatchEvent(new Xi),this.dispatchEvent(new InputEvent(`input`,{bubbles:!0,composed:!0})),this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0}))})),this.input.focus()}handleInput(){this.value=this.input.value}handleKeyDown(e){Zi(e,this)}handlePasswordToggle(){this.passwordVisible=!this.passwordVisible}updated(e){super.updated(e),(e.has(`value`)||e.has(`defaultValue`)||e.has(`type`))&&(this.input&&[`number`,`date`,`time`,`datetime-local`].includes(this.type)&&this.value&&this.input.value!==this.value&&(this._value=this.input.value),this.customStates.set(`blank`,!this.value),this.updateValidity())}handleStepChange(){this.input.step=String(this.step),this.updateValidity()}focus(e){this.input.focus(e)}blur(){this.input.blur()}select(){this.input.select()}setSelectionRange(e,t,n=`none`){this.input.setSelectionRange(e,t,n)}setRangeText(e,t,n,r=`preserve`){let i=t??this.input.selectionStart,a=n??this.input.selectionEnd;this.input.setRangeText(e,i,a,r),this.value!==this.input.value&&(this.value=this.input.value)}showPicker(){`showPicker`in HTMLInputElement.prototype&&this.input.showPicker()}stepUp(){this.input.stepUp(),this.value!==this.input.value&&(this.value=this.input.value)}stepDown(){this.input.stepDown(),this.value!==this.input.value&&(this.value=this.input.value)}formResetCallback(){this.value=null,this.input&&(this.input.value=this.value),super.formResetCallback()}render(){let e=this.hasSlotController.test(`label`,`withLabel`),t=this.hasSlotController.test(`hint`,`withHint`),n=this.label?!0:!!e,r=this.hint?!0:!!t,i=this.withClear&&!this.disabled&&!this.readonly,a=(!this.didSSR||this.hasUpdated)&&i&&(typeof this.value==`number`||this.value&&this.value.length>0);return E`
+`,Z=class extends t{constructor(){super(...arguments),this.assumeInteractionOn=[`blur`,`input`],this.hasSlotController=new d(this,`hint`,`label`),this.localize=new ae(this),this.title=``,this.type=`text`,this._value=null,this.defaultValue=this.getAttribute(`value`)||null,this.size=`m`,this.appearance=`outlined`,this.pill=!1,this.label=``,this.hint=``,this.withClear=!1,this.placeholder=``,this.readonly=!1,this.passwordToggle=!1,this.passwordVisible=!1,this.withoutSpinButtons=!1,this.required=!1,this.spellcheck=!0,this.withLabel=!1,this.withHint=!1}static get validators(){return[...super.validators,oe()]}get value(){return this.valueHasChanged?this._value:this._value??this.defaultValue}set value(e){this._value!==e&&(this.valueHasChanged=!0,this._value=e)}updateFormValue(e){if(e==null){this.setValue(``,null);return}super.updateFormValue(e)}handleSizeChange(){se(this.localName,this.size)}handleChange(e){this.value=this.input.value,this.relayNativeEvent(e,{bubbles:!0,composed:!0})}handleClearClick(e){e.preventDefault(),this.value!==``&&(this.value=``,this.updateComplete.then(()=>{this.dispatchEvent(new ln),this.dispatchEvent(new InputEvent(`input`,{bubbles:!0,composed:!0})),this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0}))})),this.input.focus()}handleInput(){this.value=this.input.value}handleKeyDown(e){un(e,this)}handlePasswordToggle(){this.passwordVisible=!this.passwordVisible}updated(e){super.updated(e),(e.has(`value`)||e.has(`defaultValue`)||e.has(`type`))&&(this.input&&[`number`,`date`,`time`,`datetime-local`].includes(this.type)&&this.value&&this.input.value!==this.value&&(this._value=this.input.value),this.customStates.set(`blank`,!this.value),this.updateValidity())}handleStepChange(){this.input.step=String(this.step),this.updateValidity()}focus(e){this.input.focus(e)}blur(){this.input.blur()}select(){this.input.select()}setSelectionRange(e,t,n=`none`){this.input.setSelectionRange(e,t,n)}setRangeText(e,t,n,r=`preserve`){let i=t??this.input.selectionStart,a=n??this.input.selectionEnd;this.input.setRangeText(e,i,a,r),this.value!==this.input.value&&(this.value=this.input.value)}showPicker(){`showPicker`in HTMLInputElement.prototype&&this.input.showPicker()}stepUp(){this.input.stepUp(),this.value!==this.input.value&&(this.value=this.input.value)}stepDown(){this.input.stepDown(),this.value!==this.input.value&&(this.value=this.input.value)}formResetCallback(){this.value=null,this.input&&(this.input.value=this.value),super.formResetCallback()}render(){let e=this.hasSlotController.test(`label`,`withLabel`),t=this.hasSlotController.test(`hint`,`withHint`),n=this.label?!0:!!e,r=this.hint?!0:!!t,a=this.withClear&&!this.disabled&&!this.readonly,o=(!this.didSSR||this.hasUpdated)&&a&&(typeof this.value==`number`||this.value&&this.value.length>0);return i`
       <label
         part="form-control-label label"
-        class=${L({label:!0,"has-label":n})}
+        class=${T({label:!0,"has-label":n})}
         for="input"
         aria-hidden=${n?`false`:`true`}
       >
@@ -2988,32 +1327,32 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
           class="control"
           type=${this.type===`password`&&this.passwordVisible?`text`:this.type}
           title=${this.title}
-          name=${R(this.name)}
+          name=${E(this.name)}
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
           ?required=${this.required}
-          placeholder=${R(this.placeholder)}
-          minlength=${R(this.minlength)}
-          maxlength=${R(this.maxlength)}
-          min=${R(this.min)}
-          max=${R(this.max)}
-          step=${R(this.step)}
-          .value=${Wn(this.value??``)}
-          autocapitalize=${R(this.autocapitalize)}
-          autocomplete=${R(this.autocomplete)}
+          placeholder=${E(this.placeholder)}
+          minlength=${E(this.minlength)}
+          maxlength=${E(this.maxlength)}
+          min=${E(this.min)}
+          max=${E(this.max)}
+          step=${E(this.step)}
+          .value=${me(this.value??``)}
+          autocapitalize=${E(this.autocapitalize)}
+          autocomplete=${E(this.autocomplete)}
           autocorrect=${this.autocorrect?`on`:`off`}
           ?autofocus=${this.autofocus}
           spellcheck=${this.spellcheck}
-          pattern=${R(this.pattern)}
-          enterkeyhint=${R(this.enterkeyhint)}
-          inputmode=${R(this.inputmode)}
+          pattern=${E(this.pattern)}
+          enterkeyhint=${E(this.enterkeyhint)}
+          inputmode=${E(this.inputmode)}
           aria-describedby="hint"
           @change=${this.handleChange}
           @input=${this.handleInput}
           @keydown=${this.handleKeyDown}
         />
 
-        ${a?E`
+        ${o?i`
               <button
                 part="clear-button"
                 class="clear"
@@ -3027,7 +1366,7 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
                 </slot>
               </button>
             `:``}
-        ${this.passwordToggle&&!this.disabled?E`
+        ${this.passwordToggle&&!this.disabled?i`
               <button
                 part="password-toggle-button"
                 class="password-toggle"
@@ -3035,11 +1374,11 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
                 aria-label=${this.localize.term(this.passwordVisible?`hidePassword`:`showPassword`)}
                 @click=${this.handlePasswordToggle}
               >
-                ${this.passwordVisible?E`
+                ${this.passwordVisible?i`
                       <slot name="hide-password-icon">
                         <wa-icon name="eye-slash" library="system" variant="regular"></wa-icon>
                       </slot>
-                    `:E`
+                    `:i`
                       <slot name="show-password-icon">
                         <wa-icon name="eye" library="system" variant="regular"></wa-icon>
                       </slot>
@@ -3054,14 +1393,14 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
         id="hint"
         part="hint"
         name="hint"
-        class=${L({"has-slotted":r})}
+        class=${T({"has-slotted":r})}
         aria-hidden=${r?`false`:`true`}
         >${this.hint}</slot
       >
-    `}};Y.css=[mt,Un,$i],Y.shadowRootOptions={...F.shadowRootOptions,delegatesFocus:!0},k([N(`input`)],Y.prototype,`input`,2),k([j()],Y.prototype,`title`,2),k([j({reflect:!0})],Y.prototype,`type`,2),k([M()],Y.prototype,`value`,1),k([j({attribute:`value`,reflect:!0})],Y.prototype,`defaultValue`,2),k([j({reflect:!0})],Y.prototype,`size`,2),k([I(`size`)],Y.prototype,`handleSizeChange`,1),k([j({reflect:!0})],Y.prototype,`appearance`,2),k([j({type:Boolean,reflect:!0})],Y.prototype,`pill`,2),k([j()],Y.prototype,`label`,2),k([j({attribute:`hint`})],Y.prototype,`hint`,2),k([j({attribute:`with-clear`,type:Boolean})],Y.prototype,`withClear`,2),k([j()],Y.prototype,`placeholder`,2),k([j({type:Boolean,reflect:!0})],Y.prototype,`readonly`,2),k([j({attribute:`password-toggle`,type:Boolean})],Y.prototype,`passwordToggle`,2),k([j({attribute:`password-visible`,type:Boolean})],Y.prototype,`passwordVisible`,2),k([j({attribute:`without-spin-buttons`,type:Boolean,reflect:!0})],Y.prototype,`withoutSpinButtons`,2),k([j({type:Boolean,reflect:!0})],Y.prototype,`required`,2),k([j()],Y.prototype,`pattern`,2),k([j({type:Number})],Y.prototype,`minlength`,2),k([j({type:Number})],Y.prototype,`maxlength`,2),k([j()],Y.prototype,`min`,2),k([j()],Y.prototype,`max`,2),k([j()],Y.prototype,`step`,2),k([j()],Y.prototype,`autocapitalize`,2),k([j({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`off`),toAttribute:e=>e?`on`:`off`}})],Y.prototype,`autocorrect`,2),k([j()],Y.prototype,`autocomplete`,2),k([j({type:Boolean})],Y.prototype,`autofocus`,2),k([j()],Y.prototype,`enterkeyhint`,2),k([j({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`false`),toAttribute:e=>e?`true`:`false`}})],Y.prototype,`spellcheck`,2),k([j()],Y.prototype,`inputmode`,2),k([j({attribute:`with-label`,type:Boolean})],Y.prototype,`withLabel`,2),k([j({attribute:`with-hint`,type:Boolean})],Y.prototype,`withHint`,2),k([I(`step`,{waitUntilFirstUpdate:!0})],Y.prototype,`handleStepChange`,1),Y=k([A(`wa-input`)],Y),Y.disableWarning?.(`change-in-update`);function ea(e,t){let n=null,r=null,i=((...i)=>{r=i,n&&clearTimeout(n),n=setTimeout(()=>{r&&=(e(...r),null),n=null},t)});return i.cancel=()=>{n&&=(clearTimeout(n),null),r=null},i.flush=()=>{if(n&&=(clearTimeout(n),null),r){let t=r;r=null,e(...t)}},i}function ta(e,t={}){let{detail:n,bubbles:r=!0,composed:i=!0,cancelable:a=!0}=t;return new CustomEvent(e,{detail:n,bubbles:r,composed:i,cancelable:a})}function na(e,t,n={}){let r=ta(t,n);return e.dispatchEvent(r)}function ra(e){if(e)return e;let t=globalThis.chrome?.storage?.local;if(t)return t;if(globalThis.localStorage!==void 0)return{get:async e=>{let t=globalThis.localStorage.getItem(e);return t?{[e]:JSON.parse(t)}:{}},set:async e=>{for(let[t,n]of Object.entries(e))globalThis.localStorage.setItem(t,JSON.stringify(n))}}}function ia(e){return e===`light`||e===`dark`||e===`system`}function aa(e){return{loadTheme:async t=>{let n=ra(t);if(!n)return`system`;try{let t=(await n.get(e))[e];return ia(t)?t:`system`}catch{return`system`}},saveTheme:async(t,n)=>{let r=ra(n);r&&await r.set({[e]:t})}}}function oa(e,t){return e===`system`?t?`dark`:`light`:e}function sa(){return globalThis.window===void 0||typeof globalThis.window.matchMedia!=`function`?!1:globalThis.window.matchMedia(`(prefers-color-scheme: dark)`).matches}function ca(e,t=typeof document<`u`?document.documentElement:void 0,n=sa()){if(t){if(oa(e,n)===`dark`){t.classList.remove(`wa-light`),t.classList.add(`wa-dark`),t.setAttribute(`data-theme`,`dark`);return}t.classList.remove(`wa-dark`),t.classList.add(`wa-light`),t.setAttribute(`data-theme`,`light`)}}var la=`:host{width:100%;display:block}.search-input{width:100%}.search-input__icon{color:var(--wa-color-text-quiet,#8b949e);justify-content:center;align-items:center;font-size:.9em;display:inline-flex}.search-input__spinner{justify-content:center;align-items:center;font-size:.9em;display:inline-flex}`;function ua(e){switch(e){case`small`:return`s`;case`medium`:return`m`;case`large`:return`l`;default:return e}}function X(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var Z=class extends Be{static{this.styles=s(la)}constructor(){super(),this.placeholder=``,this.value=``,this.debounceWait=250,this.minLoadingDuration=300,this.loading=!1,this.size=`s`,this._isComposing=!1,this._isDebounceLoading=!1,this._isWaitingDebounce=!1,this._loadingStartTime=null,this._minDurationTimer=null,this._debouncedSearch=null,this._currentWait=0,this._skipNextEmptyInput=!1,this.handleClear=()=>{this._skipNextEmptyInput=!0,this.value=``,this._emitEmptyImmediately()},this.handleCompositionStart=()=>{this._isComposing=!0},this.handleCompositionEnd=e=>{this._isComposing=!1;let t=this._extractInputValue(e);if(this.value=t,t===``){this._emitEmptyImmediately();return}this._startLoading(),this._initDebounce(),this._debouncedSearch?.(t)},this.handleInput=e=>{let t=this._extractInputValue(e);if(this.value=t,t===``){if(this._skipNextEmptyInput){this._skipNextEmptyInput=!1;return}this._emitEmptyImmediately();return}this._skipNextEmptyInput=!1,!this._isComposing&&(this._startLoading(),this._initDebounce(),this._debouncedSearch?.(t))},this._initDebounce()}disconnectedCallback(){super.disconnectedCallback(),this._debouncedSearch?.cancel(),this._skipNextEmptyInput=!1,this._stopLoading()}_startLoading(){this._isDebounceLoading=!0,this._isWaitingDebounce=!0,this._loadingStartTime===null&&(this._loadingStartTime=Date.now())}_clearMinDurationTimer(){this._minDurationTimer&&=(clearTimeout(this._minDurationTimer),null)}_scheduleLoadingEnd(){if(this._isWaitingDebounce)return;this._clearMinDurationTimer();let e=this._loadingStartTime===null?0:Date.now()-this._loadingStartTime,t=Math.max(0,this.minLoadingDuration-e);t>0?this._minDurationTimer=setTimeout(()=>{this._stopLoading()},t):this._stopLoading()}_stopLoading(){this._clearMinDurationTimer(),this._isDebounceLoading=!1,this._isWaitingDebounce=!1,this._loadingStartTime=null}_isClearedBeforeDebounce(e){if(e===``)return!1;if(this.value===``)return!0;let t=this.renderRoot?.querySelector(`wa-input`);return t!=null&&(t.value??``)===``}_initDebounce(){this._debouncedSearch&&this._currentWait===this.debounceWait||(this._debouncedSearch?.cancel(),this._currentWait=this.debounceWait,this._debouncedSearch=ea(e=>{if(this._isWaitingDebounce=!1,this._isClearedBeforeDebounce(e)){this._stopLoading();return}this._emitSearch(e),this._scheduleLoadingEnd()},this.debounceWait))}_emitEmptyImmediately(){this._debouncedSearch?.cancel(),this._stopLoading(),this._emitSearch(``)}_extractInputValue(e){let t=typeof e.composedPath==`function`?e.composedPath()[0]:void 0;return t&&typeof t.value==`string`?t.value:e.target?.value??``}_emitSearch(e){na(this,`search-input`,{detail:{value:e,keyword:e.trim()},bubbles:!0,composed:!0,cancelable:!0})}render(){let e=this.placeholder||`Search...`,t=this.loading||this._isDebounceLoading;return E`
+    `}};Z.css=[h,pe,fn],Z.shadowRootOptions={...t.shadowRootOptions,delegatesFocus:!0},e([r(`input`)],Z.prototype,`input`,2),e([c()],Z.prototype,`title`,2),e([c({reflect:!0})],Z.prototype,`type`,2),e([n()],Z.prototype,`value`,1),e([c({attribute:`value`,reflect:!0})],Z.prototype,`defaultValue`,2),e([c({reflect:!0})],Z.prototype,`size`,2),e([O(`size`)],Z.prototype,`handleSizeChange`,1),e([c({reflect:!0})],Z.prototype,`appearance`,2),e([c({type:Boolean,reflect:!0})],Z.prototype,`pill`,2),e([c()],Z.prototype,`label`,2),e([c({attribute:`hint`})],Z.prototype,`hint`,2),e([c({attribute:`with-clear`,type:Boolean})],Z.prototype,`withClear`,2),e([c()],Z.prototype,`placeholder`,2),e([c({type:Boolean,reflect:!0})],Z.prototype,`readonly`,2),e([c({attribute:`password-toggle`,type:Boolean})],Z.prototype,`passwordToggle`,2),e([c({attribute:`password-visible`,type:Boolean})],Z.prototype,`passwordVisible`,2),e([c({attribute:`without-spin-buttons`,type:Boolean,reflect:!0})],Z.prototype,`withoutSpinButtons`,2),e([c({type:Boolean,reflect:!0})],Z.prototype,`required`,2),e([c()],Z.prototype,`pattern`,2),e([c({type:Number})],Z.prototype,`minlength`,2),e([c({type:Number})],Z.prototype,`maxlength`,2),e([c()],Z.prototype,`min`,2),e([c()],Z.prototype,`max`,2),e([c()],Z.prototype,`step`,2),e([c()],Z.prototype,`autocapitalize`,2),e([c({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`off`),toAttribute:e=>e?`on`:`off`}})],Z.prototype,`autocorrect`,2),e([c()],Z.prototype,`autocomplete`,2),e([c({type:Boolean})],Z.prototype,`autofocus`,2),e([c()],Z.prototype,`enterkeyhint`,2),e([c({type:Boolean,converter:{fromAttribute:e=>!(!e||e===`false`),toAttribute:e=>e?`true`:`false`}})],Z.prototype,`spellcheck`,2),e([c()],Z.prototype,`inputmode`,2),e([c({attribute:`with-label`,type:Boolean})],Z.prototype,`withLabel`,2),e([c({attribute:`with-hint`,type:Boolean})],Z.prototype,`withHint`,2),e([O(`step`,{waitUntilFirstUpdate:!0})],Z.prototype,`handleStepChange`,1),Z=e([C(`wa-input`)],Z),Z.disableWarning?.(`change-in-update`);function pn(e,t){let n=null,r=null,i=((...i)=>{r=i,n&&clearTimeout(n),n=setTimeout(()=>{r&&=(e(...r),null),n=null},t)});return i.cancel=()=>{n&&=(clearTimeout(n),null),r=null},i.flush=()=>{if(n&&=(clearTimeout(n),null),r){let t=r;r=null,e(...t)}},i}function mn(e,t={}){let{detail:n,bubbles:r=!0,composed:i=!0,cancelable:a=!0}=t;return new CustomEvent(e,{detail:n,bubbles:r,composed:i,cancelable:a})}function hn(e,t,n={}){let r=mn(t,n);return e.dispatchEvent(r)}function gn(e){return`${e}:sync`}function _n(){try{return globalThis.localStorage===void 0?void 0:globalThis.localStorage}catch{return}}function vn(e,t,n=_n()){if(n)try{n.setItem(gn(e),t)}catch{}}function yn(e){if(e)return e;let t=globalThis.chrome?.storage?.local;if(t)return t;if(globalThis.localStorage!==void 0)return{get:async e=>{let t=globalThis.localStorage.getItem(e);return t?{[e]:JSON.parse(t)}:{}},set:async e=>{for(let[t,n]of Object.entries(e))globalThis.localStorage.setItem(t,JSON.stringify(n))}}}function bn(e){return e===`light`||e===`dark`||e===`system`}function xn(e,t){return{loadTheme:async n=>{let r=yn(n);if(!r)return`system`;try{let n=(await r.get(e))[e],i=bn(n)?n:`system`;return vn(e,i,t?.syncStorage),i}catch{return`system`}},saveTheme:async(n,r)=>{vn(e,n,t?.syncStorage);let i=yn(r);i&&await i.set({[e]:n})}}}function Sn(e,t){return e===`system`?t?`dark`:`light`:e}function Cn(){return globalThis.window===void 0||typeof globalThis.window.matchMedia!=`function`?!1:globalThis.window.matchMedia(`(prefers-color-scheme: dark)`).matches}function wn(e,t=typeof document<`u`?document.documentElement:void 0,n=Cn()){if(t){if(Sn(e,n)===`dark`){t.classList.remove(`wa-light`),t.classList.add(`wa-dark`),t.setAttribute(`data-theme`,`dark`);return}t.classList.remove(`wa-dark`),t.classList.add(`wa-light`),t.setAttribute(`data-theme`,`light`)}}var Tn=`:host{width:100%;display:block}.search-input{width:100%}.search-input__icon{color:var(--wa-color-text-quiet,#8b949e);justify-content:center;align-items:center;font-size:.9em;display:inline-flex}.search-input__spinner{justify-content:center;align-items:center;font-size:.9em;display:inline-flex}`;function En(e){switch(e){case`small`:return`s`;case`medium`:return`m`;case`large`:return`l`;default:return e}}function Q(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var $=class extends o{static{this.styles=u(Tn)}constructor(){super(),this.placeholder=``,this.value=``,this.debounceWait=250,this.minLoadingDuration=300,this.loading=!1,this.size=`s`,this._isComposing=!1,this._isDebounceLoading=!1,this._isWaitingDebounce=!1,this._loadingStartTime=null,this._minDurationTimer=null,this._debouncedSearch=null,this._currentWait=0,this._skipNextEmptyInput=!1,this.handleClear=()=>{this._skipNextEmptyInput=!0,this.value=``,this._emitEmptyImmediately()},this.handleCompositionStart=()=>{this._isComposing=!0},this.handleCompositionEnd=e=>{this._isComposing=!1;let t=this._extractInputValue(e);if(this.value=t,t===``){this._emitEmptyImmediately();return}this._startLoading(),this._initDebounce(),this._debouncedSearch?.(t)},this.handleInput=e=>{let t=this._extractInputValue(e);if(this.value=t,t===``){if(this._skipNextEmptyInput){this._skipNextEmptyInput=!1;return}this._emitEmptyImmediately();return}this._skipNextEmptyInput=!1,!this._isComposing&&(this._startLoading(),this._initDebounce(),this._debouncedSearch?.(t))},this._initDebounce()}disconnectedCallback(){super.disconnectedCallback(),this._debouncedSearch?.cancel(),this._skipNextEmptyInput=!1,this._stopLoading()}_startLoading(){this._isDebounceLoading=!0,this._isWaitingDebounce=!0,this._loadingStartTime===null&&(this._loadingStartTime=Date.now())}_clearMinDurationTimer(){this._minDurationTimer&&=(clearTimeout(this._minDurationTimer),null)}_scheduleLoadingEnd(){if(this._isWaitingDebounce)return;this._clearMinDurationTimer();let e=this._loadingStartTime===null?0:Date.now()-this._loadingStartTime,t=Math.max(0,this.minLoadingDuration-e);t>0?this._minDurationTimer=setTimeout(()=>{this._stopLoading()},t):this._stopLoading()}_stopLoading(){this._clearMinDurationTimer(),this._isDebounceLoading=!1,this._isWaitingDebounce=!1,this._loadingStartTime=null}_isClearedBeforeDebounce(e){if(e===``)return!1;if(this.value===``)return!0;let t=this.renderRoot?.querySelector(`wa-input`);return t!=null&&(t.value??``)===``}_initDebounce(){this._debouncedSearch&&this._currentWait===this.debounceWait||(this._debouncedSearch?.cancel(),this._currentWait=this.debounceWait,this._debouncedSearch=pn(e=>{if(this._isWaitingDebounce=!1,this._isClearedBeforeDebounce(e)){this._stopLoading();return}this._emitSearch(e),this._scheduleLoadingEnd()},this.debounceWait))}_emitEmptyImmediately(){this._debouncedSearch?.cancel(),this._stopLoading(),this._emitSearch(``)}_extractInputValue(e){let t=typeof e.composedPath==`function`?e.composedPath()[0]:void 0;return t&&typeof t.value==`string`?t.value:e.target?.value??``}_emitSearch(e){hn(this,`search-input`,{detail:{value:e,keyword:e.trim()},bubbles:!0,composed:!0,cancelable:!0})}render(){let e=this.placeholder||`Search...`,t=this.loading||this._isDebounceLoading;return i`
       <wa-input
         class="search-input"
-        size=${ua(this.size)}
+        size=${En(this.size)}
         placeholder=${e}
         .value=${this.value}
         with-clear
@@ -3070,543 +1409,45 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
         @compositionstart=${this.handleCompositionStart}
         @compositionend=${this.handleCompositionEnd}
       >
-        ${t?E`<wa-spinner
+        ${t?i`<wa-spinner
                 slot="start"
                 class="search-input__spinner"
-              ></wa-spinner>`:E`<wa-icon
+              ></wa-spinner>`:i`<wa-icon
                 slot="start"
                 class="search-input__icon"
                 library="my-icons"
                 name="magnifying-glass-solid-full"
               ></wa-icon>`}
       </wa-input>
-    `}};X([j({type:String})],Z.prototype,`placeholder`,void 0),X([j({type:String})],Z.prototype,`value`,void 0),X([j({type:Number})],Z.prototype,`debounceWait`,void 0),X([j({type:Number})],Z.prototype,`minLoadingDuration`,void 0),X([j({type:Boolean})],Z.prototype,`loading`,void 0),X([j({type:String})],Z.prototype,`size`,void 0),X([M()],Z.prototype,`_isComposing`,void 0),X([M()],Z.prototype,`_isDebounceLoading`,void 0),Z=X([A(`search-input`)],Z);var da=c`
-  :host {
-    --arrow-size: 0.375rem;
-    --max-width: 25rem;
-    --show-duration: var(--wa-transition-fast);
-    --hide-duration: var(--wa-transition-fast);
-
-    display: contents;
-
-    /** Defaults for inherited CSS properties */
-    font-size: var(--wa-font-size-m);
-    line-height: var(--wa-line-height-normal);
-    text-align: start;
-    white-space: normal;
-  }
-
-  /* The native dialog element */
-  .dialog {
-    display: none;
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-    overflow: visible;
-    pointer-events: none;
-
-    &:focus {
-      outline: none;
-    }
-
-    &[open] {
-      display: block;
-    }
-  }
-
-  /* The <wa-popup> element */
-  .popover {
-    --arrow-size: inherit;
-    --popup-border-width: var(--wa-panel-border-width);
-    --show-duration: inherit;
-    --hide-duration: inherit;
-
-    pointer-events: auto;
-
-    /* Inset box-shadow, not a border: Safari seams a clip-path edge that runs along a border. */
-    &::part(arrow) {
-      background-color: var(--wa-color-surface-default);
-      border: none;
-      box-shadow: inset calc(-1 * var(--wa-panel-border-width)) calc(-1 * var(--wa-panel-border-width)) 0 0
-        var(--wa-color-surface-border);
-    }
-  }
-
-  .popover[placement^='top']::part(popup) {
-    transform-origin: bottom;
-  }
-
-  .popover[placement^='bottom']::part(popup) {
-    transform-origin: top;
-  }
-
-  .popover[placement^='left']::part(popup) {
-    transform-origin: right;
-  }
-
-  .popover[placement^='right']::part(popup) {
-    transform-origin: left;
-  }
-
-  /* Body */
-  .body {
-    display: flex;
-    flex-direction: column;
-    width: auto;
-    max-width: min(var(--max-width), 100vw);
-    padding: var(--wa-space-l);
-    background-color: var(--wa-color-surface-default);
-    border: var(--wa-panel-border-width) solid var(--wa-color-surface-border);
-    border-radius: var(--wa-panel-border-radius);
-    border-style: var(--wa-panel-border-style);
-    box-shadow: var(--wa-shadow-l);
-    color: var(--wa-color-text-normal);
-    user-select: none;
-    -webkit-user-select: none;
-  }
-`,fa=new Set,Q=class extends P{constructor(){super(...arguments),this.anchor=null,this.placement=`top`,this.open=!1,this.distance=8,this.skidding=0,this.for=null,this.withoutArrow=!1,this.eventController=new AbortController,this.pressStartedInside=!1,this.handleAnchorClick=()=>{this.open=!this.open},this.handleBodyClick=e=>{e.target.closest(`[data-popover="close"]`)&&(e.stopPropagation(),this.open=!1)},this.handleDocumentKeyDown=e=>{e.key===`Escape`&&this.open&&Bn(this)&&(e.preventDefault(),e.stopPropagation(),this.open=!1,this.anchor&&typeof this.anchor.focus==`function`&&this.anchor.focus({preventScroll:!0}))},this.handleDocumentPointerDown=e=>{this.pressStartedInside=e.composedPath().includes(this)},this.handleDocumentClick=e=>{let t=this.pressStartedInside;this.pressStartedInside=!1,!t&&(this.anchor&&e.composedPath().includes(this.anchor)||e.composedPath().includes(this)||(this.open=!1))}}connectedCallback(){super.connectedCallback(),this.id||=qi(`wa-popover-`),this.eventController.signal.aborted&&(this.eventController=new AbortController),this.for&&this.anchor&&(this.anchor=null,this.handleForChange())}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`pointerdown`,this.handleDocumentPointerDown,{capture:!0}),zn(this),this.eventController.abort()}firstUpdated(e){super.firstUpdated(e),this.open&&(this.dialog.show(),this.popup.active=!0,this.popup.reposition())}updated(e){e.has(`open`)&&this.customStates.set(`open`,this.open)}async handleOpenChange(){if(this.open){let e=new Mn;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!1;return}fa.forEach(e=>e.open=!1),document.addEventListener(`keydown`,this.handleDocumentKeyDown,{signal:this.eventController.signal}),document.addEventListener(`pointerdown`,this.handleDocumentPointerDown,{capture:!0,signal:this.eventController.signal}),document.addEventListener(`click`,this.handleDocumentClick,{signal:this.eventController.signal}),this.dialog.setAttribute(`open`,``),this.popup.active=!0,fa.add(this),Rn(this),requestAnimationFrame(()=>{let e=this.querySelector(`[autofocus]`);e&&typeof e.focus==`function`?e.focus({preventScroll:!0}):this.dialog.focus({preventScroll:!0})}),await Vn(this.popup.popup,`show-with-scale`),this.popup.reposition(),this.dispatchEvent(new Fn)}else{let e=new Nn;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!0;return}document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`pointerdown`,this.handleDocumentPointerDown,{capture:!0}),document.removeEventListener(`click`,this.handleDocumentClick),this.pressStartedInside=!1,fa.delete(this),zn(this),await Vn(this.popup.popup,`hide-with-scale`),this.popup.active=!1,this.dialog.close(),this.dispatchEvent(new Pn)}}handleForChange(){let e=this.getRootNode();if(!e)return;let t=this.for?e.getElementById(this.for):null,n=this.anchor;if(t===n)return;let{signal:r}=this.eventController;t&&t.addEventListener(`click`,this.handleAnchorClick,{signal:r}),n&&n.removeEventListener(`click`,this.handleAnchorClick),this.anchor=t,this.for&&!t&&console.warn(`A popover was assigned to an element with an ID of "${this.for}" but the element could not be found.`,this)}async handleOptionsChange(){this.hasUpdated&&(await this.updateComplete,this.popup.reposition())}async show(){if(!this.open)return this.open=!0,Ji(this,`wa-after-show`)}async hide(){if(this.open)return this.open=!1,Ji(this,`wa-after-hide`)}render(){return E`
-      <dialog part="dialog" class="dialog">
-        <wa-popup
-          part="popup"
-          exportparts="
-            popup:popup__popup,
-            arrow:popup__arrow
-          "
-          class=${L({popover:!0,"popover-open":this.open})}
-          placement=${this.placement}
-          distance=${this.distance}
-          skidding=${this.skidding}
-          flip
-          shift
-          shift-padding="8"
-          ?arrow=${!this.withoutArrow}
-          .anchor=${this.anchor}
-        >
-          <div part="body" class="body" @click=${this.handleBodyClick}>
-            <slot></slot>
-          </div>
-        </wa-popup>
-      </dialog>
-    `}};Q.css=da,Q.dependencies={"wa-popup":q},k([N(`dialog`)],Q.prototype,`dialog`,2),k([N(`.body`)],Q.prototype,`body`,2),k([N(`wa-popup`)],Q.prototype,`popup`,2),k([M()],Q.prototype,`anchor`,2),k([j()],Q.prototype,`placement`,2),k([j({type:Boolean,reflect:!0})],Q.prototype,`open`,2),k([j({type:Number})],Q.prototype,`distance`,2),k([j({type:Number})],Q.prototype,`skidding`,2),k([j()],Q.prototype,`for`,2),k([j({attribute:`without-arrow`,type:Boolean,reflect:!0})],Q.prototype,`withoutArrow`,2),k([I(`open`,{waitUntilFirstUpdate:!0})],Q.prototype,`handleOpenChange`,1),k([I(`for`)],Q.prototype,`handleForChange`,1),k([I([`distance`,`placement`,`skidding`])],Q.prototype,`handleOptionsChange`,1),Q=k([A(`wa-popover`)],Q);var pa=c`
-  :host {
-    --color: var(--wa-color-surface-border);
-    --width: var(--wa-border-width-s);
-    --spacing: var(--wa-space-m);
-  }
-
-  :host(:not([orientation='vertical'])) {
-    display: block;
-    border-top: solid var(--width) var(--color);
-    margin: var(--spacing) 0;
-  }
-
-  :host([orientation='vertical']) {
-    display: inline-block;
-    height: 100%;
-    border-inline-start: solid var(--width) var(--color);
-    margin: 0 var(--spacing);
-    min-block-size: 1lh;
-  }
-`,ma=class extends P{constructor(){super(...arguments),this.orientation=`horizontal`}connectedCallback(){super.connectedCallback(),this.setAttribute(`role`,`separator`)}handleVerticalChange(){this.setAttribute(`aria-orientation`,this.orientation)}};ma.css=pa,k([j({reflect:!0})],ma.prototype,`orientation`,2),k([I(`orientation`)],ma.prototype,`handleVerticalChange`,1),ma=k([A(`wa-divider`)],ma);var ha=`*,:before,:after{box-sizing:border-box}:host{--datepicker-weekend-color:var(--wa-color-pink-50,#c84382);width:100%;display:block}:host([borderless]){--wa-form-control-border-color:transparent;--wa-form-control-background-color:transparent}:host(.wa-dark),:host([data-theme=dark]){--datepicker-weekend-color:var(--wa-color-pink-60,#da6e74)}@media (prefers-color-scheme:dark){:host(:not([data-theme=light])){--datepicker-weekend-color:var(--wa-color-pink-60,#da6e74)}}.datepicker-input{width:100%;display:block}.datepicker-input__icon{font-size:var(--wa-font-size-m);color:var(--datepicker-icon-color,var(--wa-color-text-quiet))}.datepicker-popover::part(body){padding:var(--wa-space-xs)}.datepicker-calendar{width:min(320px, 100vw - 2 * var(--wa-space-m));color:var(--wa-color-text-normal,#1f2328);-webkit-user-select:none;user-select:none;padding:0;font-family:inherit}.datepicker-calendar__header{justify-content:space-between;align-items:center;gap:var(--wa-space-3xs);margin-block-end:var(--wa-space-2xs,4px);display:flex}.datepicker-calendar__title{align-items:center;gap:var(--wa-space-3xs);padding:var(--wa-space-3xs);border-radius:var(--wa-border-radius-s);font-family:inherit;font-weight:700;font-size:var(--wa-font-size-s);color:var(--wa-color-text-normal);white-space:nowrap;cursor:pointer;background:0 0;border:none;transition:background-color .15s,color .15s;display:inline-flex}.datepicker-calendar__title:hover{background-color:var(--wa-color-surface-hover);color:var(--wa-color-brand-default)}.datepicker-calendar__title:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__title-caret{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);flex-shrink:0}.datepicker-calendar__era{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet,#57606a);font-weight:400}.datepicker-calendar__actions{align-items:center;gap:var(--wa-space-3xs,2px);flex-shrink:0;display:flex}.datepicker-calendar__btn{border-radius:var(--wa-border-radius-s,4px);width:24px;height:24px;color:var(--wa-color-text-normal,#1f2328);cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;padding:0;transition:background-color .15s,color .15s;display:inline-flex}.datepicker-calendar__btn:hover{background-color:var(--wa-color-surface-hover,#80808026);color:var(--wa-color-brand-default,#1f6feb)}.datepicker-calendar__btn:focus-visible{outline:2px solid var(--wa-color-brand-border,#1f6feb);outline-offset:1px}.datepicker-calendar__btn-icon{font-size:var(--wa-font-size-s);color:currentColor;justify-content:center;align-items:center;display:inline-flex}.datepicker-calendar__divider{margin:var(--wa-space-2xs,4px) 0}.datepicker-calendar__weekdays{font-size:var(--wa-font-size-s,14px);text-align:center;grid-template-columns:repeat(7,1fr);margin-block-end:var(--wa-space-3xs,2px);display:grid}.datepicker-calendar__weekday{height:28px;color:var(--wa-color-text-quiet);justify-content:center;align-items:center;font-weight:600;display:flex}.datepicker-calendar__weekday--weekend{color:var(--datepicker-weekend-color,var(--wa-color-pink-50,#c84382))}.datepicker-calendar__grid{font-size:var(--wa-font-size-m);grid-template-columns:repeat(7,1fr);gap:2px;display:grid}.datepicker-calendar__cell{aspect-ratio:1;min-width:26px;min-height:26px;color:var(--wa-color-text-normal);font-size:var(--wa-font-size-s,14px);cursor:pointer;background:0 0;border:none;border-radius:50%;justify-content:center;align-items:center;transition:background-color .15s,color .15s;display:flex}.datepicker-calendar__cell:hover{background-color:var(--wa-color-surface-hover,#80808033)}.datepicker-calendar__cell:focus-visible{outline:2px solid var(--wa-color-brand-border,#1f6feb);outline-offset:1px}.datepicker-calendar__cell--other-month{color:var(--wa-color-text-quiet);opacity:.45}.datepicker-calendar__cell--weekend{color:var(--datepicker-weekend-color,var(--wa-color-pink-50,#c84382))}.datepicker-calendar__cell--today{border:1px solid var(--wa-color-brand-border,#1f6feb);font-weight:700}.datepicker-calendar__cell--current{background-color:var(--wa-color-brand-fill-loud,#1f6feb);color:var(--wa-color-brand-on-loud,#fff);font-weight:700}.datepicker-calendar__cell--current:hover{background-color:var(--wa-color-brand-fill-loud,#1f6feb);color:var(--wa-color-brand-on-loud,#fff)}.datepicker-calendar__months{gap:var(--wa-space-2xs);padding:var(--wa-space-2xs) 0;grid-template-columns:repeat(3,1fr);display:grid}.datepicker-calendar__month-cell{border-radius:var(--wa-border-radius-s);height:44px;color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-s);cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;font-weight:500;transition:background-color .15s,color .15s;display:flex}.datepicker-calendar__month-cell:hover{background-color:var(--wa-color-surface-hover)}.datepicker-calendar__month-cell:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__month-cell--today{border:1px solid var(--wa-color-brand-border);font-weight:700}.datepicker-calendar__month-cell--current,.datepicker-calendar__month-cell--current:hover{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-weight:700}.datepicker-calendar__years-panel{gap:var(--wa-space-2xs);flex-direction:column;padding-block-start:var(--wa-space-3xs);display:flex}.datepicker-calendar__eras{gap:var(--wa-space-3xs);grid-template-columns:repeat(5,1fr);display:grid}.datepicker-calendar__era-btn{height:26px;padding:0 var(--wa-space-3xs);border:1px solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-xs);cursor:pointer;justify-content:center;align-items:center;font-weight:500;transition:background-color .15s,border-color .15s,color .15s;display:inline-flex}.datepicker-calendar__era-btn:hover{background-color:var(--wa-color-surface-hover);border-color:var(--wa-color-brand-border);color:var(--wa-color-brand-default)}.datepicker-calendar__era-btn:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__era-btn--active{border-color:var(--wa-color-brand-border);background-color:var(--wa-color-brand-fill-quiet);color:var(--wa-color-brand-on-quiet);font-weight:700}.datepicker-calendar__year-jump{align-items:center;gap:var(--wa-space-2xs);display:flex}.datepicker-calendar__year-input{min-width:0;height:28px;padding:0 var(--wa-space-xs);border:1px solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-default);color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-xs);flex:1}.datepicker-calendar__year-input:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__year-submit{height:28px;padding:0 var(--wa-space-s);border:1px solid var(--wa-color-brand-border);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-family:inherit;font-size:var(--wa-font-size-xs);cursor:pointer;justify-content:center;align-items:center;font-weight:600;transition:opacity .15s;display:inline-flex}.datepicker-calendar__year-submit:hover{opacity:.9}.datepicker-calendar__year-submit:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__year-error{color:var(--wa-color-danger-text);font-size:var(--wa-font-size-2xs);line-height:1.3}.datepicker-calendar__years{gap:var(--wa-space-2xs);grid-template-columns:repeat(3,1fr);display:grid}.datepicker-calendar__year-cell{min-height:44px;padding:var(--wa-space-3xs);border-radius:var(--wa-border-radius-s);color:var(--wa-color-text-normal);cursor:pointer;background:0 0;border:none;flex-direction:column;justify-content:center;align-items:center;gap:1px;font-family:inherit;transition:background-color .15s,color .15s;display:flex}.datepicker-calendar__year-cell:hover{background-color:var(--wa-color-surface-hover)}.datepicker-calendar__year-cell:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__year-cell--today{border:1px solid var(--wa-color-brand-border)}.datepicker-calendar__year-cell--current,.datepicker-calendar__year-cell--current:hover{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-weight:700}.datepicker-calendar__year-number{font-size:var(--wa-font-size-s);font-weight:600;line-height:1.2}.datepicker-calendar__year-era{font-size:var(--wa-font-size-2xs);color:var(--wa-color-text-quiet);line-height:1.1}.datepicker-calendar__year-cell--current .datepicker-calendar__year-era{color:var(--wa-color-brand-on-loud)}.datepicker-calendar__time{align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-xs);flex-direction:column;display:flex}.datepicker-calendar__time-date{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);white-space:nowrap;font-weight:600}.datepicker-calendar__time-display{justify-content:center;align-items:center;gap:var(--wa-space-2xs);display:flex}.datepicker-calendar__time-digit{border:1px solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);width:60px;height:46px;color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-xl);text-align:center;font-variant-numeric:tabular-nums;cursor:pointer;padding:0;font-weight:700;transition:background-color .15s,border-color .15s,color .15s}.datepicker-calendar__time-digit:hover{border-color:var(--wa-color-brand-border-loud);background-color:var(--wa-color-neutral-fill-normal)}.datepicker-calendar__time-digit:focus-visible{outline:2px solid var(--wa-color-brand-border-loud);outline-offset:1px}.datepicker-calendar__time-digit--active{border-color:var(--wa-color-brand-border-loud);background-color:var(--wa-color-brand-fill-quiet);color:var(--wa-color-brand-on-quiet)}.datepicker-calendar__time-digit--active:hover{background-color:var(--wa-color-brand-fill-normal)}.datepicker-calendar__time-digit--dragging{box-shadow:0 0 0 2px var(--wa-color-brand-fill-normal)}.datepicker-calendar__time-colon{font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet);font-weight:700;line-height:1}.datepicker-calendar__clock{justify-content:center;align-items:center;width:100%;display:flex}.datepicker-calendar__clock-face{background-color:var(--wa-color-surface-lowered);border:1px solid var(--wa-color-surface-border);touch-action:none;cursor:pointer;border-radius:50%;width:220px;height:220px;position:relative}.datepicker-calendar__clock-face--dragging{cursor:grabbing;border-color:var(--wa-color-brand-border-loud)}.datepicker-calendar__clock-svg{pointer-events:none;width:100%;height:100%;position:absolute;inset:0}.datepicker-calendar__clock-hand{stroke:var(--wa-color-brand-fill-loud);stroke-width:1.4px;stroke-linecap:round}.datepicker-calendar__clock-center,.datepicker-calendar__clock-tip{fill:var(--wa-color-brand-fill-loud)}.datepicker-calendar__clock-drag-halo{fill:var(--wa-color-brand-fill-normal);stroke:var(--wa-color-brand-border-loud);stroke-width:.8px}.datepicker-calendar__clock-tip-dot{fill:var(--wa-color-brand-on-loud)}.datepicker-calendar__clock-hover-hand{stroke:var(--wa-color-brand-border-loud);stroke-width:1.1px;stroke-dasharray:2 2;stroke-linecap:round}.datepicker-calendar__clock-hover-tip{fill:var(--wa-color-brand-fill-normal);stroke:var(--wa-color-brand-border-loud);stroke-width:.7px}.datepicker-calendar__clock-hover-tip-dot{fill:var(--wa-color-brand-fill-loud)}.datepicker-calendar__clock-number{z-index:1;width:30px;height:30px;color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-s);font-variant-numeric:tabular-nums;cursor:pointer;background:0 0;border:none;border-radius:50%;justify-content:center;align-items:center;padding:0;font-weight:500;transition:background-color .15s,color .15s;display:inline-flex;position:absolute;transform:translate(-50%,-50%)}.datepicker-calendar__clock-number:hover{background-color:var(--wa-color-brand-fill-normal);color:var(--wa-color-brand-on-normal);font-weight:600}.datepicker-calendar__clock-number:focus-visible{outline:2px solid var(--wa-color-brand-border-loud);outline-offset:1px}.datepicker-calendar__clock-number--inner{width:26px;height:26px;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}.datepicker-calendar__clock-number--hovered{background-color:var(--wa-color-brand-fill-normal);color:var(--wa-color-brand-on-normal);font-weight:600}.datepicker-calendar__clock-number--dragging{pointer-events:none;cursor:grabbing}.datepicker-calendar__clock-number--selected{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-weight:700}.datepicker-calendar__clock-number--selected:hover{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud)}.datepicker-calendar__time-actions{width:100%;padding:var(--wa-space-2xs) var(--wa-space-s);justify-content:space-between;align-items:center;display:flex}.datepicker-calendar__time-clear,.datepicker-calendar__time-confirm{flex-shrink:0}`;function ga(e){let t=e.getAttribute(`data-theme`);if(t===`dark`)return!0;if(t===`light`)return!1;if(e.classList.contains(`wa-dark`))return!0;if(e.classList.contains(`wa-light`))return!1}function _a(e){if(!e)return null;if(e.parentElement)return e.parentElement;let t=e.getRootNode?.();return t&&t!==e&&`host`in t?t.host:null}function va(e){let t=_a(e);for(;t;){let e=ga(t);if(e!==void 0)return e;t=_a(t)}}function ya(){if(typeof document>`u`)return;let e=ga(document.documentElement);if(e!==void 0)return e;if(document.body)return ga(document.body)}function ba(e){if(e){let t=va(e);if(t!==void 0)return t}let t=ya();return t===void 0?typeof window<`u`&&window.matchMedia?window.matchMedia(`(prefers-color-scheme: dark)`).matches:!1:t}function xa(e){if(typeof document>`u`||typeof MutationObserver>`u`)return()=>{};let t=new MutationObserver(()=>{e(ba())});return t.observe(document.documentElement,{attributes:!0,attributeFilter:[`data-theme`,`class`]}),()=>t.disconnect()}function Sa(e,t){let n=t?`dark`:`light`;typeof e.getAttribute==`function`&&e.getAttribute(`data-theme`)!==n&&e.setAttribute(`data-theme`,n),e.classList&&(t?(e.classList.add(`wa-dark`),e.classList.remove(`wa-light`)):(e.classList.remove(`wa-dark`),e.classList.add(`wa-light`)))}var Ca=9988,wa=1868,Ta=[{id:`reiwa`,label:`令和`,startYear:2019},{id:`heisei`,label:`平成`,startYear:1989},{id:`showa`,label:`昭和`,startYear:1926},{id:`taisho`,label:`大正`,startYear:1912},{id:`meiji`,label:`明治`,startYear:1868}];function Ea(e){let t=Math.trunc(e);return t<1?1:t>9988?Ca:t}function Da(e){return Ea(Math.floor(e/10)*10)}function Oa(e,t){return Ea(e+t*12)}function ka(t){return t<wa?``:e(new Date(t,11,31))}function Aa(e,t,n){let r=Ea(e),i=[];for(let e=0;e<12;e++){let a=r+e;i.push({year:a,eraLabel:ka(a),isCurrent:a===t,isToday:a===n})}return i}function ja(e,t,n,r){let i=[];for(let a=1;a<=12;a++)i.push({month:a,label:`${a}月`,isCurrent:a===t,isToday:e===n&&a===r});return i}function Ma(e){let t=e.trim().replace(/[０-９]/g,e=>String.fromCharCode(e.charCodeAt(0)-65248));if(!/^\d{1,4}$/.test(t))return null;let n=Number.parseInt(t,10);return n<1||n>9999?null:n}var Na=e=>String(e).padStart(2,`0`),Pa=(e,t,n)=>{let r=Number.isFinite(e)?Math.trunc(e):t;return r<t?t:r>n?n:r};function Fa(e){let t=e.trim();if(!t)return null;let n=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?$/);if(!n)return null;let r=Number.parseInt(n[1],10),i=Number.parseInt(n[2],10),a=Number.parseInt(n[3],10),o=n[4]===void 0?0:Number.parseInt(n[4],10),s=n[5]===void 0?0:Number.parseInt(n[5],10);if(o<0||o>23||s<0||s>59)return null;let c=new Date(r,i-1,a);return c.setFullYear(r),c.getFullYear()!==r||c.getMonth()!==i-1||c.getDate()!==a?null:{dateStr:`${String(r).padStart(4,`0`)}-${Na(i)}-${Na(a)}`,year:r,month:i,day:a,hour:o,minute:s}}function Ia(e,t,n){let r=e.trim();if(!r)return``;let i=Pa(t,0,23),a=Pa(n,0,59);return`${r} ${Na(i)}:${Na(a)}`}function La(e,n){if(!e)return``;let r=Fa(e);if(!r)return e;let i=new Date(r.year,r.month-1,r.day);if(i.setFullYear(r.year),Number.isNaN(i.getTime()))return e;let a=t(i,`yyyy-MM-dd (EEE)`);return n?`${a} ${Na(r.hour)}:${Na(r.minute)}`:a}var Ra=39,za=24,Ba=.63;function Va(e,t){let n=e*Math.PI/180;return{xPercent:50+t*Math.sin(n),yPercent:50-t*Math.cos(n)}}function Ha(){let e=[];for(let t=0;t<24;t++){let n=t>=12,r=t%12*30,{xPercent:i,yPercent:a}=Va(r,n?za:Ra);e.push({value:t,label:t===0?`00`:String(t),angleDeg:r,isInner:n,xPercent:i,yPercent:a})}return e}function Ua(){let e=[];for(let t=0;t<60;t+=5){let n=t*6,{xPercent:r,yPercent:i}=Va(n,Ra);e.push({value:t,label:Na(t),angleDeg:n,isInner:!1,xPercent:r,yPercent:i})}return e}function Wa(e,t,n){if(e===`hour`){let e=Pa(t,0,23),n=e>=12,r=e%12*30,i=n?za:Ra,{xPercent:a,yPercent:o}=Va(r,i);return{angleDeg:r,lengthPercent:i,tipXPercent:a,tipYPercent:o,isInner:n,isNonFiveMinute:!1}}let r=Pa(n,0,59),i=r*6,{xPercent:a,yPercent:o}=Va(i,Ra);return{angleDeg:i,lengthPercent:Ra,tipXPercent:a,tipYPercent:o,isInner:!1,isNonFiveMinute:r%5!=0}}function Ga(e,t,n,r){if(r<=0)return 0;let i=r/2,a=t-i,o=n-i,s=Math.atan2(a,-o)*180/Math.PI,c=s<0?s+360:s;if(e===`minute`)return Math.round(c/6)%60;let l=Math.round(c/30)%12;return Math.hypot(a,o)/i<Ba?12+l:l}function Ka(e,t,n){let r=e.replace(/[０-９]/g,e=>String.fromCharCode(e.charCodeAt(0)-65248)).replace(/\D/g,``).slice(0,2);if(!r)return{value:null,buffer:``,shouldAdvance:!1};let i=Pa(Number.parseInt(r,10),0,t),a=r.length>=2||i>=n;return{value:i,buffer:a?null:r,shouldAdvance:a}}var qa=[`日`,`月`,`火`,`水`,`木`,`金`,`土`];function Ja(e){let{id:t,label:n,icon:r,onClick:i,extraClass:a}=e;return E`
-    <button
-      type="button"
-      id=${t}
-      class="datepicker-calendar__btn ${a}"
-      aria-label=${n}
-      @click=${i}
-    >
-      <wa-tooltip for=${t} trigger="hover">${n}</wa-tooltip>
-      <wa-icon
-        class="datepicker-calendar__btn-icon"
-        library="my-icons"
-        name=${r}
-      ></wa-icon>
-    </button>
-  `}function Ya(e,t,n,r){return e===`months`?{text:`${t}年`,era:ka(t),tooltip:`年を選択`,caretIcon:`angle-down-solid-full`}:e===`years`?{text:`${n}年 - ${n+12-1}年`,era:``,tooltip:`月選択に戻る`,caretIcon:`angle-up-solid-full`}:{text:r.western,era:r.japanese,tooltip:`月・年を選択`,caretIcon:`angle-down-solid-full`}}function Xa(e,t){let{text:n,era:r,tooltip:i,caretIcon:a}=e;return E`
-    <button
-      type="button"
-      id="btn-view-title"
-      class="datepicker-calendar__title"
-      aria-label=${i}
-      @click=${t}
-    >
-      <wa-tooltip for="btn-view-title" trigger="hover">${i}</wa-tooltip>
-      <span>${n}</span>
-      ${r?E`<span class="datepicker-calendar__era">(${r})</span>`:``}
-      <wa-icon
-        class="datepicker-calendar__title-caret"
-        library="my-icons"
-        name=${a}
-      ></wa-icon>
-    </button>
-  `}function Za(e,t,n,r,i){return{id:e,label:t,icon:n,onClick:r,extraClass:i}}function Qa(e){return{prevYear:Za(`btn-prev-year`,`前年`,`angles-left-solid-full`,e.onPrevYear,`datepicker-calendar__btn-prev-year`),today:Za(`btn-today`,`当日`,`location-dot-solid-full`,e.onToday,`datepicker-calendar__btn-today`),nextYear:Za(`btn-next-year`,`翌年`,`angles-right-solid-full`,e.onNextYear,`datepicker-calendar__btn-next-year`)}}function $a(e,t){let{prevYear:n,today:r,nextYear:i}=Qa(t);return e===`months`?[n,r,i]:e===`years`?[Za(`btn-prev-year-range`,`前の12年`,`angles-left-solid-full`,t.onPrevYearRange,`datepicker-calendar__btn-prev-year-range`),r,Za(`btn-next-year-range`,`次の12年`,`angles-right-solid-full`,t.onNextYearRange,`datepicker-calendar__btn-next-year-range`)]:[n,Za(`btn-prev-month`,`前月`,`angle-left-solid-full`,t.onPrevMonth,`datepicker-calendar__btn-prev-month`),r,Za(`btn-next-month`,`翌月`,`angle-right-solid-full`,t.onNextMonth,`datepicker-calendar__btn-next-month`),i]}function eo(){return E`
-    <div class="datepicker-calendar__weekdays">
-      ${qa.map((e,t)=>E`
-          <div
-            class="datepicker-calendar__weekday ${t===0||t===6?`datepicker-calendar__weekday--weekend`:``}"
-          >
-            ${e}
-          </div>
-        `)}
-    </div>
-  `}function to(e,t,n){let r=[`datepicker-calendar__cell`,e.isCurrent?`datepicker-calendar__cell--current`:``,e.isToday?`datepicker-calendar__cell--today`:``,e.isOtherMonth?`datepicker-calendar__cell--other-month`:``,e.isWeekend?`datepicker-calendar__cell--weekend`:``].filter(Boolean).join(` `),i=t?`${e.dateStr} (クリックして日付をクリア)`:e.dateStr;return E`
-    <button
-      type="button"
-      id=${t?`datepicker-cell-current`:void 0}
-      class=${r}
-      data-date=${e.dateStr}
-      aria-label=${i}
-      aria-selected=${e.isCurrent?`true`:`false`}
-      @click=${()=>n(e.dateStr)}
-    >
-      ${t?E`<wa-tooltip for="datepicker-cell-current" trigger="hover"
-              >クリックして日付をクリア</wa-tooltip
-            >`:``}
-      ${e.day}
-    </button>
-  `}function no(e,t,n){return E`
-    <div class="datepicker-calendar__grid">
-      ${e.map(e=>to(e,!t.enableTime&&e.isCurrent&&!t.required&&t.clearable,n))}
-    </div>
-  `}function ro(e,t,n){let r=new Date;return E`
-    <div class="datepicker-calendar__months">
-      ${ja(e,t,r.getFullYear(),r.getMonth()+1).map(e=>E`
-          <button
-            type="button"
-            class="datepicker-calendar__month-cell ${e.isCurrent?`datepicker-calendar__month-cell--current`:``} ${e.isToday?`datepicker-calendar__month-cell--today`:``}"
-            data-month=${e.month}
-            aria-selected=${e.isCurrent?`true`:`false`}
-            @click=${()=>n(e.month)}
-          >
-            ${e.label}
-          </button>
-        `)}
-    </div>
-  `}function io(e,t){let n=e+12-1;return E`
-    <div class="datepicker-calendar__eras" aria-label="元号クイックジャンプ">
-      ${Ta.map(r=>{let i=`btn-era-${r.id}`;return E`
-          <button
-            type="button"
-            id=${i}
-            class="datepicker-calendar__era-btn ${r.startYear>=e&&r.startYear<=n?`datepicker-calendar__era-btn--active`:``}"
-            aria-label="${r.label}（${r.startYear}年〜）へ移動"
-            @click=${()=>t(r.startYear)}
-          >
-            <wa-tooltip for=${i} trigger="hover"
-              >${r.label}（${r.startYear}年〜）</wa-tooltip
-            >
-            ${r.label}
-          </button>
-        `})}
-    </div>
-  `}function ao(e,t,n,r){return E`
-    <div class="datepicker-calendar__year-jump">
-      <input
-        type="text"
-        inputmode="numeric"
-        maxlength="4"
-        class="datepicker-calendar__year-input"
-        placeholder="西暦年 (例: 1985)"
-        aria-label="西暦年を直接入力"
-        .value=${e}
-        @input=${e=>n(e.target.value)}
-        @keydown=${e=>{e.key===`Enter`&&(e.preventDefault(),r())}}
-      />
-      <button
-        type="button"
-        class="datepicker-calendar__year-submit"
-        @click=${r}
-      >
-        移動
-      </button>
-    </div>
-    ${t?E`<div class="datepicker-calendar__year-error" role="alert">
-            ${t}
-          </div>`:``}
-  `}function oo(e,t){return E`
-    <button
-      type="button"
-      class="datepicker-calendar__year-cell ${e.isCurrent?`datepicker-calendar__year-cell--current`:``} ${e.isToday?`datepicker-calendar__year-cell--today`:``}"
-      data-year=${e.year}
-      aria-selected=${e.isCurrent?`true`:`false`}
-      @click=${()=>t(e.year)}
-    >
-      <span class="datepicker-calendar__year-number">${e.year}</span>
-      ${e.eraLabel?E`<span class="datepicker-calendar__year-era"
-              >${e.eraLabel}</span
-            >`:``}
-    </button>
-  `}function so(e){let t=Aa(e.yearRangeStart,e.currentYear,new Date().getFullYear());return E`
-    <div class="datepicker-calendar__years-panel">
-      ${io(e.yearRangeStart,e.onEraJump)}
-      ${ao(e.yearJumpInput,e.yearJumpError,e.onYearJumpInput,e.onYearJumpSubmit)}
-      <div class="datepicker-calendar__years">
-        ${t.map(t=>oo(t,e.onYearSelect))}
-      </div>
-    </div>
-  `}function co(e,n){return E`
-    <div class="datepicker-calendar__header">
-      <wa-button
-        id="btn-time-back"
-        class="datepicker-calendar__time-back"
-        size="s"
-        appearance="plain"
-        variant="neutral"
-        aria-label="日付選択へ戻る"
-        @click=${n}
-      >
-        <wa-icon
-          slot="start"
-          library="my-icons"
-          name="angle-left-solid-full"
-        ></wa-icon>
-        日付選択へ
-      </wa-button>
-      <span class="datepicker-calendar__time-date">${La(e||t(new Date,`yyyy-MM-dd`),!1)}</span>
-    </div>
-  `}function lo(e,t,n,r,i){let a=e===`hour`?r:i;if(a!==null)return a;let o=e===`hour`?t:n;return o===null?``:String(o).padStart(2,`0`)}function uo(e){let t=e.unit===`hour`,n=[`datepicker-calendar__time-digit`,e.isActive?`datepicker-calendar__time-digit--active`:``,e.isDraggingActive?`datepicker-calendar__time-digit--dragging`:``].filter(Boolean).join(` `);return E`
-    <input
-      id=${t?`input-time-hour`:`input-time-minute`}
-      type="text"
-      inputmode="numeric"
-      maxlength="2"
-      aria-label=${t?`時`:`分`}
-      placeholder="--"
-      class=${n}
-      .value=${e.displayText}
-      ?disabled=${e.disabled}
-      @focus=${t=>e.onFocusSelect(e.unit,t.target)}
-      @input=${t=>e.onInput(t.target.value)}
-      @blur=${e.onBlur}
-      @keydown=${e.onKeyDown}
-    />
-  `}function fo(e,t,n,r){let i=Wa(e,t,n);return Se`
-    <line
-      class="datepicker-calendar__clock-hand"
-      x1="50"
-      y1="50"
-      x2=${i.tipXPercent}
-      y2=${i.tipYPercent}
-    />
-    <circle class="datepicker-calendar__clock-center" cx="50" cy="50" r="2" />
-    ${r?Se`<circle
-          class="datepicker-calendar__clock-drag-halo"
-          cx=${i.tipXPercent}
-          cy=${i.tipYPercent}
-          r="10.5"
-        />`:``}
-    <circle
-      class="datepicker-calendar__clock-tip"
-      cx=${i.tipXPercent}
-      cy=${i.tipYPercent}
-      r="7.5"
-    />
-    ${i.isNonFiveMinute?Se`<circle
-          class="datepicker-calendar__clock-tip-dot"
-          cx=${i.tipXPercent}
-          cy=${i.tipYPercent}
-          r="1.5"
-        />`:``}
-  `}function po(e,t,n){if(t===null||t===n)return``;let r=Wa(e,e===`hour`?t:0,e===`minute`?t:0);return Se`
-    <line
-      class="datepicker-calendar__clock-hover-hand"
-      x1="50"
-      y1="50"
-      x2=${r.tipXPercent}
-      y2=${r.tipYPercent}
-    />
-    <circle
-      class="datepicker-calendar__clock-hover-tip"
-      cx=${r.tipXPercent}
-      cy=${r.tipYPercent}
-      r="7.5"
-    />
-    ${r.isNonFiveMinute?Se`<circle
-          class="datepicker-calendar__clock-hover-tip-dot"
-          cx=${r.tipXPercent}
-          cy=${r.tipYPercent}
-          r="1.5"
-        />`:``}
-  `}function mo(e,t){let n=e.draftHour!==null&&e.draftMinute!==null;return E`
-    <svg
-      class="datepicker-calendar__clock-svg"
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-    >
-      ${po(e.clockMode,e.hoverClockValue,t)}
-      ${n?fo(e.clockMode,e.draftHour,e.draftMinute,e.isDraggingClock):``}
-    </svg>
-  `}function ho(e,t,n){let r=n.clockMode===`hour`,i=t===e.value,a=!i&&n.hoverClockValue===e.value;return E`
-    <button
-      type="button"
-      class=${[`datepicker-calendar__clock-number`,e.isInner?`datepicker-calendar__clock-number--inner`:``,a?`datepicker-calendar__clock-number--hovered`:``,n.isDraggingClock?`datepicker-calendar__clock-number--dragging`:``,i?`datepicker-calendar__clock-number--selected`:``].filter(Boolean).join(` `)}
-      style=${`left: ${e.xPercent}%; top: ${e.yPercent}%;`}
-      data-value=${e.value}
-      aria-label=${`${e.label}${r?`時`:`分`}`}
-      aria-selected=${i?`true`:`false`}
-      @click=${t=>{t.detail===0&&n.onClockSelect(e.value)}}
-    >
-      ${e.label}
-    </button>
-  `}function go(e){let t=e.clockMode===`hour`,n=t?Ha():Ua(),r=t?e.draftHour:e.draftMinute;return E`
-    <div class="datepicker-calendar__clock">
-      <div
-        class="datepicker-calendar__clock-face ${e.isDraggingClock?`datepicker-calendar__clock-face--dragging`:``}"
-        role="listbox"
-        aria-label=${t?`時を選択`:`分を選択`}
-        @pointerdown=${e.onPointerDown}
-        @pointermove=${e.onPointerMove}
-        @pointerleave=${e.onPointerLeave}
-        @pointerup=${e.onPointerUp}
-        @pointercancel=${e.onPointerCancel}
-      >
-        ${mo(e,r)}
-        ${n.map(t=>ho(t,r,e))}
-      </div>
-    </div>
-  `}function _o(e){return E`
-    <div class="datepicker-calendar__time-actions">
-      ${e.canClear?E`
-              <wa-button
-                id="btn-time-clear"
-                class="datepicker-calendar__time-clear"
-                size="s"
-                variant="danger"
-                aria-label="クリア"
-                ?disabled=${e.disabled}
-                @click=${e.onClear}
-              >
-                <wa-icon library="my-icons" name="xmark-solid-full"></wa-icon>
-              </wa-button>
-              <wa-tooltip for="btn-time-clear" trigger="hover"
-                >クリア</wa-tooltip
-              >
-            `:E`<span></span>`}
-      <wa-button
-        id="btn-time-confirm"
-        class="datepicker-calendar__time-confirm"
-        size="s"
-        variant="brand"
-        aria-label="決定"
-        ?disabled=${e.confirmDisabled}
-        @click=${e.onConfirm}
-      >
-        <wa-icon library="my-icons" name="check-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="btn-time-confirm" trigger="hover">決定</wa-tooltip>
-    </div>
-  `}function vo(e,t,n,r,i,a){let o=e=>String(e).padStart(2,`0`),s=`${e}-${o(t)}-${o(n)}`,c=new Date(e,t-1,n).getDay();return{year:e,month:t,day:n,dateStr:s,isCurrent:s===i,isToday:s===a,isOtherMonth:r,isWeekend:c===0||c===6}}var $=class extends Be{static{this.formAssociated=!0}static{this.styles=s(ha)}constructor(){if(super(),this._internals=null,this._value=``,this.enableTime=!1,this.defaultNow=!1,this.required=!1,this.clearable=!0,this.size=`m`,this.placeholder=`日付を選択...`,this.disabled=!1,this.name=``,this.borderless=!1,this.icon=`calendar-solid-full`,this._currentYear=new Date().getFullYear(),this._currentMonth=new Date().getMonth()+1,this._viewMode=`days`,this._yearRangeStart=Da(new Date().getFullYear()),this._yearJumpInput=``,this._yearJumpError=``,this._draftDate=``,this._draftHour=0,this._draftMinute=0,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null,this._isDraggingClock=!1,this.handlePrevMonth=()=>{if(this._currentMonth===1){if(this._currentYear<=1)return;this._currentMonth=12,this._currentYear--}else this._currentMonth--},this.handleNextMonth=()=>{if(this._currentMonth===12){if(this._currentYear>=9999)return;this._currentMonth=1,this._currentYear++}else this._currentMonth++},this.handlePrevYear=()=>{this._currentYear>1&&this._currentYear--},this.handleNextYear=()=>{this._currentYear<9999&&this._currentYear++},this.handleTitleClick=()=>{if(this._viewMode===`days`){this._viewMode=`months`;return}if(this._viewMode===`months`){this._yearRangeStart=Da(this._currentYear),this._yearJumpInput=``,this._yearJumpError=``,this._viewMode=`years`;return}this._viewMode=`months`},this.handleMonthSelect=e=>{this._currentMonth=e,this.resetViewToDays()},this.handleYearSelect=e=>{this._currentYear=e,this._yearRangeStart=Da(e),this._yearJumpError=``,this._viewMode=`months`},this.handlePrevYearRange=()=>{this._yearRangeStart=Oa(this._yearRangeStart,-1)},this.handleNextYearRange=()=>{this._yearRangeStart=Oa(this._yearRangeStart,1)},this.handleEraJump=e=>{this._yearRangeStart=Ea(e),this._yearJumpError=``},this.handleYearJumpInput=e=>{this._yearJumpInput=e,this._yearJumpError=``},this.handleYearJumpSubmit=()=>{let e=Ma(this._yearJumpInput);if(e===null){this._yearJumpError=`1〜9999の西暦年を入力してください`;return}this._currentYear=e,this._yearRangeStart=Da(e),this._yearJumpInput=``,this._yearJumpError=``,this._viewMode=`months`},this.handlePopoverAfterHide=e=>{e&&e.target!==e.currentTarget||(this.resetViewToDays(),this.syncStateFromValue(this._value))},this.handleToday=()=>{this.resetToCurrentYearMonth(),this.resetViewToDays()},this.handleClear=()=>{this.disabled||this.required||!this.clearable||this.commitValue(``,null)},this.handleDateClick=e=>{if(this.disabled)return;if(this.enableTime){if(this._draftDate=e,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,!Fa(this._value)){let e=this.getDefaultDraftTime();this._draftHour=e.hour,this._draftMinute=e.minute}this._viewMode=`time`;return}if(this.value===e&&this.clearable&&!this.required){this.handleClear();return}let[t,n,r]=e.split(`-`).map(Number),i=new Date(t,n-1,r);this.commitValue(e,i)},this.handleBackToDays=()=>{this._viewMode=`days`,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null},this.handleTimeHourChange=e=>{if(this.disabled)return;let t=Number.isFinite(e)?Math.trunc(e):0;this._draftHour=Math.max(0,Math.min(23,t)),this._draftMinute===null&&(this._draftMinute=0)},this.handleTimeMinuteChange=e=>{if(this.disabled)return;let t=Number.isFinite(e)?Math.trunc(e):0;this._draftMinute=Math.max(0,Math.min(59,t)),this._draftHour===null&&(this._draftHour=0)},this.handleTimeClear=()=>{this.disabled||(this._draftHour=null,this._draftMinute=null,this._hourInputBuffer=null,this._minuteInputBuffer=null)},this.handleClockModeChange=e=>{this.disabled||(this._clockMode=e,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null)},this.handleClockSelect=e=>{this.disabled||(this._hoverClockValue=null,this.applyClockDraftValue(e),this._clockMode===`hour`&&(this._clockMode=`minute`))},this.handleClockPointerDown=e=>{this.disabled||(typeof e.button!=`number`||e.button===0)&&(e.preventDefault?.(),e.currentTarget?.setPointerCapture?.(e.pointerId),this._isDraggingClock=!0,this._hoverClockValue=null,this.updateClockFromPointer(e))},this.handleClockPointerMove=e=>{if(!this.disabled){if(this._isDraggingClock){if(typeof e.buttons==`number`&&!(e.buttons&1)){this._isDraggingClock=!1,this._hoverClockValue=this.resolvePointerClockValue(e);return}this._hoverClockValue=null,this.updateClockFromPointer(e);return}this._hoverClockValue=this.resolvePointerClockValue(e)}},this.handleClockPointerLeave=()=>{this._hoverClockValue=null},this.handleClockPointerUp=e=>{this._isDraggingClock&&!this.disabled&&(this._isDraggingClock=!1,this._hoverClockValue=null,this.updateClockFromPointer(e),this._clockMode===`hour`&&(this._clockMode=`minute`))},this.handleClockPointerCancel=()=>{this._isDraggingClock=!1,this._hoverClockValue=null},this.handleDigitalHourInput=e=>{if(this.disabled)return;let t=Ka(e,23,3);if(t.value===null){this._hourInputBuffer=``,this._draftHour=null;return}this._hourInputBuffer=t.buffer,this.handleTimeHourChange(t.value),t.shouldAdvance&&(this._clockMode=`minute`,(this.shadowRoot?.querySelector(`#input-time-minute`))?.focus())},this.handleDigitalMinuteInput=e=>{if(this.disabled)return;let t=Ka(e,59,6);if(t.value===null){this._minuteInputBuffer=``,this._draftMinute=null;return}this._minuteInputBuffer=t.buffer,this.handleTimeMinuteChange(t.value)},this.handleDigitalHourKeyDown=e=>{this.handleDigitalSegmentKeyDown(`hour`,e)},this.handleDigitalMinuteKeyDown=e=>{this.handleDigitalSegmentKeyDown(`minute`,e)},this.handleTimeConfirm=()=>{if(this.disabled)return;if(this._draftHour===null||this._draftMinute===null){this.handleClear();return}let e=Ia(this._draftDate||t(new Date,`yyyy-MM-dd`),this._draftHour,this._draftMinute),n=Fa(e);if(!n)return;let r=new Date(n.year,n.month-1,n.day,n.hour,n.minute);r.setFullYear(n.year),this.commitValue(e,r)},typeof this.attachInternals==`function`)try{this._internals=this.attachInternals()}catch{this._internals=null}}connectedCallback(){super.connectedCallback(),Sa(this,ba(this)),this.disconnectThemeObserver=xa(()=>{Sa(this,ba(this))})}disconnectedCallback(){super.disconnectedCallback(),this.disconnectThemeObserver?.(),this.disconnectThemeObserver=void 0}get value(){return this._value}set value(e){let t=this._value;this._value=e,this.syncStateFromValue(e),this.requestUpdate(`value`,t)}getDefaultDraftTime(){if(this.defaultNow){let e=new Date;return{hour:e.getHours(),minute:e.getMinutes()}}return{hour:0,minute:0}}syncStateFromValue(e){let t=Fa(e);if(this._hourInputBuffer=null,this._minuteInputBuffer=null,!t){this._draftDate=``;let e=this.getDefaultDraftTime();this._draftHour=e.hour,this._draftMinute=e.minute;return}this._currentYear=t.year,this._currentMonth=t.month,this._yearRangeStart=Da(t.year),this._draftDate=t.dateStr,this._draftHour=t.hour,this._draftMinute=t.minute}resetViewToDays(){this._viewMode=`days`,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null,this._isDraggingClock=!1,this._yearJumpInput=``,this._yearJumpError=``}resetToCurrentYearMonth(){let e=new Date;this._currentYear=e.getFullYear(),this._currentMonth=e.getMonth()+1,this._yearRangeStart=Da(this._currentYear)}emitDatePickerChange(e,t){na(this,`datepicker-change`,{detail:{value:e,date:t},bubbles:!0,composed:!0,cancelable:!0})}commitValue(e,t){this.value=e,this.resetViewToDays(),this._internals?.setFormValue&&this._internals.setFormValue(e),this._calendarPopover&&(this._calendarPopover.open=!1),this.emitDatePickerChange(e,t)}applyClockDraftValue(e){if(this._clockMode===`hour`){this.handleTimeHourChange(e),this._hourInputBuffer=null;return}this.handleTimeMinuteChange(e),this._minuteInputBuffer=null}resolvePointerClockValue(e){let t=e.currentTarget;if(!t)return null;let n=t.getBoundingClientRect(),r=Math.min(n.width,n.height);return r<=0?null:Ga(this._clockMode,e.clientX-n.left,e.clientY-n.top,r)}updateClockFromPointer(e){let t=this.resolvePointerClockValue(e);t!==null&&this.applyClockDraftValue(t)}handleDigitalSegmentKeyDown(e,t){if(this.disabled)return;if(t.key===`Enter`){t.preventDefault(),this.handleTimeConfirm();return}if(t.key!==`ArrowUp`&&t.key!==`ArrowDown`)return;t.preventDefault();let n=t.key===`ArrowUp`?1:-1,r=e===`hour`?24:60,i=((e===`hour`?this._draftHour??0:this._draftMinute??0)+n+r)%r;if(e===`hour`){this._hourInputBuffer=null,this.handleTimeHourChange(i);return}this._minuteInputBuffer=null,this.handleTimeMinuteChange(i)}getCalendarCells(){let e=this._currentYear,n=this._currentMonth,r=new Date(e,n-1,1).getDay(),i=new Date(e,n-1,0).getDate(),a=new Date(e,n,0).getDate(),o=t(new Date,`yyyy-MM-dd`),s=this.enableTime?this._draftDate:this.value,c=[],l=n===1?e-1:e,u=n===1?12:n-1;for(let e=r-1;e>=0;e--){let t=i-e;c.push(vo(l,u,t,!0,s,o))}for(let t=1;t<=a;t++)c.push(vo(e,n,t,!1,s,o));let d=n===12?e+1:e,f=n===12?1:n+1,p=42-c.length;for(let e=1;e<=p;e++)c.push(vo(d,f,e,!0,s,o));return c}getDisplayValue(){return La(this.value,this.enableTime)}getYearMonthTitle(){let t=new Date(this._currentYear,this._currentMonth-1,1);return{western:`${this._currentYear}年${this._currentMonth}月`,japanese:e(t)}}renderInput(){let e=E`
-      <wa-icon
-        slot="start"
-        part="icon"
-        class="datepicker-input__icon"
-        library="my-icons"
-        name="${this.icon}"
-      ></wa-icon>
-    `;return this.label?E`
-        <wa-input
-          id="input-date"
-          exportparts="form-control-label, label, input"
-          label=${this.label}
-          ?required=${this.required}
-          size=${ua(this.size)}
-          .value=${this.getDisplayValue()}
-          placeholder=${this.placeholder}
-          ?disabled=${this.disabled}
-          readonly
-        >
-          ${e}
-        </wa-input>
-      `:E`
-      <wa-input
-        id="input-date"
-        exportparts="form-control-label, label, input"
-        ?required=${this.required}
-        size=${ua(this.size)}
-        .value=${this.getDisplayValue()}
-        placeholder=${this.placeholder}
-        ?disabled=${this.disabled}
-        readonly
-      >
-        ${e}
-      </wa-input>
-    `}renderCalendarActions(){return E`
-      <div class="datepicker-calendar__actions">
-        ${$a(this._viewMode,{onPrevYear:this.handlePrevYear,onNextYear:this.handleNextYear,onPrevMonth:this.handlePrevMonth,onNextMonth:this.handleNextMonth,onPrevYearRange:this.handlePrevYearRange,onNextYearRange:this.handleNextYearRange,onToday:this.handleToday}).map(e=>Ja(e))}
-      </div>
-    `}renderCalendarHeader(){return this._viewMode===`time`?co(this._draftDate,this.handleBackToDays):E`
-      <div class="datepicker-calendar__header">
-        ${Xa(Ya(this._viewMode,this._currentYear,this._yearRangeStart,this.getYearMonthTitle()),this.handleTitleClick)}
-        ${this.renderCalendarActions()}
-      </div>
-    `}renderCalendarWeekdays(){return eo()}renderCalendarGrid(e){return no(e,{enableTime:this.enableTime,required:this.required,clearable:this.clearable},e=>this.handleDateClick(e))}renderDigitalTimeDisplay(){let e=e=>uo({unit:e,displayText:lo(e,this._draftHour,this._draftMinute,this._hourInputBuffer,this._minuteInputBuffer),isActive:this._clockMode===e,isDraggingActive:this._clockMode===e&&this._isDraggingClock,disabled:this.disabled,onFocusSelect:(e,t)=>{this.handleClockModeChange(e),t.select()},onInput:t=>e===`hour`?this.handleDigitalHourInput(t):this.handleDigitalMinuteInput(t),onBlur:()=>{e===`hour`?this._hourInputBuffer=null:this._minuteInputBuffer=null},onKeyDown:e===`hour`?this.handleDigitalHourKeyDown:this.handleDigitalMinuteKeyDown});return E`
-      <div class="datepicker-calendar__time-display">
-        ${e(`hour`)}
-        <span class="datepicker-calendar__time-colon" aria-hidden="true"
-          >:</span
-        >
-        ${e(`minute`)}
-      </div>
-    `}renderClockHandElements(e,t){return fo(this._clockMode,e,t,this._isDraggingClock)}renderTimeView(){let e=this.clearable&&!this.required,t=this._draftHour===null||this._draftMinute===null;return E`
-      <div class="datepicker-calendar__time">
-        ${this.renderDigitalTimeDisplay()}
-        ${go({clockMode:this._clockMode,draftHour:this._draftHour,draftMinute:this._draftMinute,hoverClockValue:this._hoverClockValue,isDraggingClock:this._isDraggingClock,onPointerDown:this.handleClockPointerDown,onPointerMove:this.handleClockPointerMove,onPointerLeave:this.handleClockPointerLeave,onPointerUp:this.handleClockPointerUp,onPointerCancel:this.handleClockPointerCancel,onClockSelect:e=>this.handleClockSelect(e)})}
-        ${_o({canClear:e,confirmDisabled:this.disabled||!e&&t,disabled:this.disabled,onClear:this.handleClear,onConfirm:this.handleTimeConfirm})}
-      </div>
-    `}renderCalendarBody(){if(this._viewMode===`months`)return ro(this._currentYear,this._currentMonth,e=>this.handleMonthSelect(e));if(this._viewMode===`years`)return so({yearRangeStart:this._yearRangeStart,currentYear:this._currentYear,yearJumpInput:this._yearJumpInput,yearJumpError:this._yearJumpError,onEraJump:e=>this.handleEraJump(e),onYearJumpInput:e=>this.handleYearJumpInput(e),onYearJumpSubmit:this.handleYearJumpSubmit,onYearSelect:e=>this.handleYearSelect(e)});if(this._viewMode===`time`)return this.renderTimeView();let e=this.getCalendarCells();return E`
-      ${this.renderCalendarWeekdays()} ${this.renderCalendarGrid(e)}
-    `}renderCalendar(){return E`
-      <wa-popover
-        id="calendar-popover"
-        class="datepicker-popover"
-        for="input-date"
-        placement="bottom-start"
-        @wa-after-hide=${this.handlePopoverAfterHide}
-      >
-        <div class="datepicker-calendar">
-          ${this.renderCalendarHeader()}
-          <wa-divider class="datepicker-calendar__divider"></wa-divider>
-          ${this.renderCalendarBody()}
-        </div>
-      </wa-popover>
-    `}render(){return E`
-      <div class="datepicker-input">
-        ${this.renderInput()} ${this.renderCalendar()}
-      </div>
-    `}};X([j({type:String})],$.prototype,`value`,null),X([j({type:Boolean,attribute:`enable-time`})],$.prototype,`enableTime`,void 0),X([j({type:Boolean,attribute:`default-now`})],$.prototype,`defaultNow`,void 0),X([j({type:String})],$.prototype,`label`,void 0),X([j({type:Boolean})],$.prototype,`required`,void 0),X([j({type:Boolean})],$.prototype,`clearable`,void 0),X([j({type:String})],$.prototype,`size`,void 0),X([j({type:String})],$.prototype,`placeholder`,void 0),X([j({type:Boolean})],$.prototype,`disabled`,void 0),X([j({type:String})],$.prototype,`name`,void 0),X([j({type:Boolean,reflect:!0})],$.prototype,`borderless`,void 0),X([j({type:String})],$.prototype,`icon`,void 0),X([M()],$.prototype,`_currentYear`,void 0),X([M()],$.prototype,`_currentMonth`,void 0),X([M()],$.prototype,`_viewMode`,void 0),X([M()],$.prototype,`_yearRangeStart`,void 0),X([M()],$.prototype,`_yearJumpInput`,void 0),X([M()],$.prototype,`_yearJumpError`,void 0),X([M()],$.prototype,`_draftDate`,void 0),X([M()],$.prototype,`_draftHour`,void 0),X([M()],$.prototype,`_draftMinute`,void 0),X([M()],$.prototype,`_clockMode`,void 0),X([M()],$.prototype,`_hourInputBuffer`,void 0),X([M()],$.prototype,`_minuteInputBuffer`,void 0),X([M()],$.prototype,`_hoverClockValue`,void 0),X([M()],$.prototype,`_isDraggingClock`,void 0),X([N(`#calendar-popover`)],$.prototype,`_calendarPopover`,void 0),$=X([A(`datepicker-input`)],$);var yo=`modulepreload`,bo=function(e){return`/`+e},xo={},So=function(e,t,n){let r=Promise.resolve();if(t&&t.length>0){let e=document.getElementsByTagName(`link`),i=document.querySelector(`meta[property=csp-nonce]`),a=i?.nonce||i?.getAttribute(`nonce`);function o(e){return Promise.all(e.map(e=>Promise.resolve(e).then(e=>({status:`fulfilled`,value:e}),e=>({status:`rejected`,reason:e}))))}function s(e){return import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href}r=o(t.map(t=>{if(t=bo(t,n),t=s(t),t in xo)return;xo[t]=!0;let r=t.endsWith(`.css`);for(let n=e.length-1;n>=0;n--){let i=e[n];if(i.href===t&&(!r||i.rel===`stylesheet`))return}let i=document.createElement(`link`);if(i.rel=r?`stylesheet`:yo,r||(i.as=`script`),i.crossOrigin=``,i.href=t,a&&i.setAttribute(`nonce`,a),document.head.appendChild(i),r)return new Promise((e,n)=>{i.addEventListener(`load`,e),i.addEventListener(`error`,()=>n(Error(`Unable to preload CSS for ${t}`)))})}))}function i(e){let t=new Event(`vite:preloadError`,{cancelable:!0});if(t.payload=e,window.dispatchEvent(t),!t.defaultPrevented)throw e}return r.then(t=>{for(let e of t||[])e.status===`rejected`&&i(e.reason);return e().catch(i)})};new MutationObserver(e=>{for(let{addedNodes:t}of e)for(let e of t)e.nodeType===Node.ELEMENT_NODE&&Co(e)});async function Co(e){let t=e instanceof Element?e.tagName.toLowerCase():``,n=t?.startsWith(`wa-`),r=[...e.querySelectorAll(`:not(:defined)`)].map(e=>e.tagName.toLowerCase()).filter(e=>e.startsWith(`wa-`));n&&!customElements.get(t)&&r.push(t);let i=e.querySelectorAll(`[data-wa-preload]`),a=e instanceof Element&&e.hasAttribute(`data-wa-preload`)?[e,...i]:i;for(let e of a)r.push(...e.getAttribute(`data-wa-preload`).split(/\s+/).filter(e=>e.startsWith(`wa-`)));let o=[...new Set(r)],s=await Promise.allSettled(o.map(e=>wo(e)));for(let e of s)e.status===`rejected`&&console.warn(e.reason);await new Promise(requestAnimationFrame),e.dispatchEvent(new CustomEvent(`wa-discovery-complete`,{bubbles:!1,cancelable:!1,composed:!0}))}function wo(e){if(customElements.get(e))return Promise.resolve();let t=e.replace(/^wa-/i,``),n=Wt(`components/${t}/${t}.js`);return new Promise((t,r)=>{So(()=>import(n).then(()=>t()),[]).catch(()=>r(Error(`Unable to autoload <${e}> from ${n}`)))})}var To=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M297.4 438.6C309.9 451.1 330.2 451.1 342.7 438.6L502.7 278.6C515.2 266.1 515.2 245.8 502.7 233.3C490.2 220.8 469.9 220.8 457.4 233.3L320 370.7L182.6 233.4C170.1 220.9 149.8 220.9 137.3 233.4C124.8 245.9 124.8 266.2 137.3 278.7L297.3 438.7z"/></svg>\r
-`,Eo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M201.4 297.4C188.9 309.9 188.9 330.2 201.4 342.7L361.4 502.7C373.9 515.2 394.2 515.2 406.7 502.7C419.2 490.2 419.2 469.9 406.7 457.4L269.3 320L406.6 182.6C419.1 170.1 419.1 149.8 406.6 137.3C394.1 124.8 373.8 124.8 361.3 137.3L201.3 297.3z"/></svg>`,Do=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M439.1 297.4C451.6 309.9 451.6 330.2 439.1 342.7L279.1 502.7C266.6 515.2 246.3 515.2 233.8 502.7C221.3 490.2 221.3 469.9 233.8 457.4L371.2 320L233.9 182.6C221.4 170.1 221.4 149.8 233.9 137.3C246.4 124.8 266.7 124.8 279.2 137.3L439.2 297.3z"/></svg>`,Oo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M297.4 201.4C309.9 188.9 330.2 188.9 342.7 201.4L502.7 361.4C515.2 373.9 515.2 394.2 502.7 406.7C490.2 419.2 469.9 419.2 457.4 406.7L320 269.3L182.6 406.6C170.1 419.1 149.8 419.1 137.3 406.6C124.8 394.1 124.8 373.8 137.3 361.3L297.3 201.3z"/></svg>\r
-`,ko=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M105.4 297.4C92.9 309.9 92.9 330.2 105.4 342.7L265.4 502.7C277.9 515.2 298.2 515.2 310.7 502.7C323.2 490.2 323.2 469.9 310.7 457.4L173.3 320L310.6 182.6C323.1 170.1 323.1 149.8 310.6 137.3C298.1 124.8 277.8 124.8 265.3 137.3L105.3 297.3zM457.4 137.4L297.4 297.4C284.9 309.9 284.9 330.2 297.4 342.7L457.4 502.7C469.9 515.2 490.2 515.2 502.7 502.7C515.2 490.2 515.2 469.9 502.7 457.4L365.3 320L502.6 182.6C515.1 170.1 515.1 149.8 502.6 137.3C490.1 124.8 469.8 124.8 457.3 137.3z"/></svg>`,Ao=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M535.1 342.6C547.6 330.1 547.6 309.8 535.1 297.3L375.1 137.3C362.6 124.8 342.3 124.8 329.8 137.3C317.3 149.8 317.3 170.1 329.8 182.6L467.2 320L329.9 457.4C317.4 469.9 317.4 490.2 329.9 502.7C342.4 515.2 362.7 515.2 375.2 502.7L535.2 342.7zM183.1 502.6L343.1 342.6C355.6 330.1 355.6 309.8 343.1 297.3L183.1 137.3C170.6 124.8 150.3 124.8 137.8 137.3C125.3 149.8 125.3 170.1 137.8 182.6L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7z"/></svg>`,jo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M228 136C228 120.5 215.5 108 200 108C184.5 108 172 120.5 172 136L172 424L139.8 391.8C128.9 380.9 111.1 380.9 100.2 391.8C89.3 402.7 89.3 420.5 100.2 431.4L180.2 511.4C191.1 522.3 208.9 522.3 219.8 511.4L299.8 431.4C310.7 420.5 310.7 402.7 299.8 391.8C288.9 380.9 271.1 380.9 260.2 391.8L228 424L228 136zM404 108C389.6 108 378 119.6 378 134C378 148.4 389.6 160 404 160L414 160L414 244L394 244C379.6 244 368 255.6 368 270C368 284.4 379.6 296 394 296L486 296C500.4 296 512 284.4 512 270C512 255.6 500.4 244 486 244L466 244L466 134C466 119.6 454.4 108 440 108L404 108zM450 468C457.8 468 465.2 466.6 472 464L472 468C472 481.3 461.3 492 448 492L396 492C385 492 376 501 376 512C376 523 385 532 396 532L448 532C483.3 532 512 503.3 512 468L512 406C512 371.8 484.2 344 450 344L430 344C395.8 344 368 371.8 368 406C368 440.2 395.8 468 430 468L450 468zM476 406C476 420.4 464.4 432 450 432L430 432C415.6 432 404 420.4 404 406C404 391.6 415.6 380 430 380L450 380C464.4 380 476 391.6 476 406z"/></svg>`,Mo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M228 136C228 120.5 215.5 108 200 108C184.5 108 172 120.5 172 136L172 424L139.8 391.8C128.9 380.9 111.1 380.9 100.2 391.8C89.3 402.7 89.3 420.5 100.2 431.4L180.2 511.4C191.1 522.3 208.9 522.3 219.8 511.4L299.8 431.4C310.7 420.5 310.7 402.7 299.8 391.8C288.9 380.9 271.1 380.9 260.2 391.8L228 424L228 136zM414.5 123.7C418.9 114.1 428.5 108 440 108C451.5 108 461.1 114.1 465.5 123.7L529.5 263.7C535.9 277.7 529.7 294.3 515.7 300.7C501.7 307.1 485.1 300.9 478.7 286.9L471.9 272L408.1 272L401.3 286.9C394.9 300.9 378.3 307.1 364.3 300.7C350.3 294.3 344.1 277.7 350.5 263.7L414.5 123.7zM418 228L462 228L440 178L418 228zM380 352L500 352C510.7 352 520.4 358.1 525.1 367.7C529.8 377.3 528.6 388.8 522.1 397.2L437 476L500 476C515.5 476 528 488.5 528 504C528 519.5 515.5 532 500 532L380 532C369.3 532 359.6 525.9 354.9 516.3C350.2 506.7 351.4 495.2 357.9 486.8L443 408L380 408C364.5 408 352 395.5 352 380C352 364.5 364.5 352 380 352z"/></svg>`,No=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+    `}};Q([c({type:String})],$.prototype,`placeholder`,void 0),Q([c({type:String})],$.prototype,`value`,void 0),Q([c({type:Number})],$.prototype,`debounceWait`,void 0),Q([c({type:Number})],$.prototype,`minLoadingDuration`,void 0),Q([c({type:Boolean})],$.prototype,`loading`,void 0),Q([c({type:String})],$.prototype,`size`,void 0),Q([n()],$.prototype,`_isComposing`,void 0),Q([n()],$.prototype,`_isDebounceLoading`,void 0),$=Q([C(`search-input`)],$);var Dn=`modulepreload`,On=function(e){return`/`+e},kn={},An=function(e,t,n){let r=Promise.resolve();if(t&&t.length>0){let e=document.getElementsByTagName(`link`),i=document.querySelector(`meta[property=csp-nonce]`),a=i?.nonce||i?.getAttribute(`nonce`);function o(e){return Promise.all(e.map(e=>Promise.resolve(e).then(e=>({status:`fulfilled`,value:e}),e=>({status:`rejected`,reason:e}))))}function s(e){return import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href}r=o(t.map(t=>{if(t=On(t,n),t=s(t),t in kn)return;kn[t]=!0;let r=t.endsWith(`.css`);for(let n=e.length-1;n>=0;n--){let i=e[n];if(i.href===t&&(!r||i.rel===`stylesheet`))return}let i=document.createElement(`link`);if(i.rel=r?`stylesheet`:Dn,r||(i.as=`script`),i.crossOrigin=``,i.href=t,a&&i.setAttribute(`nonce`,a),document.head.appendChild(i),r)return new Promise((e,n)=>{i.addEventListener(`load`,e),i.addEventListener(`error`,()=>n(Error(`Unable to preload CSS for ${t}`)))})}))}function i(e){let t=new Event(`vite:preloadError`,{cancelable:!0});if(t.payload=e,window.dispatchEvent(t),!t.defaultPrevented)throw e}return r.then(t=>{for(let e of t||[])e.status===`rejected`&&i(e.reason);return e().catch(i)})};new MutationObserver(e=>{for(let{addedNodes:t}of e)for(let e of t)e.nodeType===Node.ELEMENT_NODE&&jn(e)});async function jn(e){let t=e instanceof Element?e.tagName.toLowerCase():``,n=t?.startsWith(`wa-`),r=[...e.querySelectorAll(`:not(:defined)`)].map(e=>e.tagName.toLowerCase()).filter(e=>e.startsWith(`wa-`));n&&!customElements.get(t)&&r.push(t);let i=e.querySelectorAll(`[data-wa-preload]`),a=e instanceof Element&&e.hasAttribute(`data-wa-preload`)?[e,...i]:i;for(let e of a)r.push(...e.getAttribute(`data-wa-preload`).split(/\s+/).filter(e=>e.startsWith(`wa-`)));let o=[...new Set(r)],s=await Promise.allSettled(o.map(e=>Mn(e)));for(let e of s)e.status===`rejected`&&console.warn(e.reason);await new Promise(requestAnimationFrame),e.dispatchEvent(new CustomEvent(`wa-discovery-complete`,{bubbles:!1,cancelable:!1,composed:!0}))}function Mn(e){if(customElements.get(e))return Promise.resolve();let t=e.replace(/^wa-/i,``),n=v(`components/${t}/${t}.js`);return new Promise((t,r)=>{An(()=>import(n).then(()=>t()),[]).catch(()=>r(Error(`Unable to autoload <${e}> from ${n}`)))})}var Nn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M297.4 438.6C309.9 451.1 330.2 451.1 342.7 438.6L502.7 278.6C515.2 266.1 515.2 245.8 502.7 233.3C490.2 220.8 469.9 220.8 457.4 233.3L320 370.7L182.6 233.4C170.1 220.9 149.8 220.9 137.3 233.4C124.8 245.9 124.8 266.2 137.3 278.7L297.3 438.7z"/></svg>\r
+`,Pn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M201.4 297.4C188.9 309.9 188.9 330.2 201.4 342.7L361.4 502.7C373.9 515.2 394.2 515.2 406.7 502.7C419.2 490.2 419.2 469.9 406.7 457.4L269.3 320L406.6 182.6C419.1 170.1 419.1 149.8 406.6 137.3C394.1 124.8 373.8 124.8 361.3 137.3L201.3 297.3z"/></svg>`,Fn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M439.1 297.4C451.6 309.9 451.6 330.2 439.1 342.7L279.1 502.7C266.6 515.2 246.3 515.2 233.8 502.7C221.3 490.2 221.3 469.9 233.8 457.4L371.2 320L233.9 182.6C221.4 170.1 221.4 149.8 233.9 137.3C246.4 124.8 266.7 124.8 279.2 137.3L439.2 297.3z"/></svg>`,In=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M297.4 201.4C309.9 188.9 330.2 188.9 342.7 201.4L502.7 361.4C515.2 373.9 515.2 394.2 502.7 406.7C490.2 419.2 469.9 419.2 457.4 406.7L320 269.3L182.6 406.6C170.1 419.1 149.8 419.1 137.3 406.6C124.8 394.1 124.8 373.8 137.3 361.3L297.3 201.3z"/></svg>\r
+`,Ln=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M105.4 297.4C92.9 309.9 92.9 330.2 105.4 342.7L265.4 502.7C277.9 515.2 298.2 515.2 310.7 502.7C323.2 490.2 323.2 469.9 310.7 457.4L173.3 320L310.6 182.6C323.1 170.1 323.1 149.8 310.6 137.3C298.1 124.8 277.8 124.8 265.3 137.3L105.3 297.3zM457.4 137.4L297.4 297.4C284.9 309.9 284.9 330.2 297.4 342.7L457.4 502.7C469.9 515.2 490.2 515.2 502.7 502.7C515.2 490.2 515.2 469.9 502.7 457.4L365.3 320L502.6 182.6C515.1 170.1 515.1 149.8 502.6 137.3C490.1 124.8 469.8 124.8 457.3 137.3z"/></svg>`,Rn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M535.1 342.6C547.6 330.1 547.6 309.8 535.1 297.3L375.1 137.3C362.6 124.8 342.3 124.8 329.8 137.3C317.3 149.8 317.3 170.1 329.8 182.6L467.2 320L329.9 457.4C317.4 469.9 317.4 490.2 329.9 502.7C342.4 515.2 362.7 515.2 375.2 502.7L535.2 342.7zM183.1 502.6L343.1 342.6C355.6 330.1 355.6 309.8 343.1 297.3L183.1 137.3C170.6 124.8 150.3 124.8 137.8 137.3C125.3 149.8 125.3 170.1 137.8 182.6L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7z"/></svg>`,zn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M228 136C228 120.5 215.5 108 200 108C184.5 108 172 120.5 172 136L172 424L139.8 391.8C128.9 380.9 111.1 380.9 100.2 391.8C89.3 402.7 89.3 420.5 100.2 431.4L180.2 511.4C191.1 522.3 208.9 522.3 219.8 511.4L299.8 431.4C310.7 420.5 310.7 402.7 299.8 391.8C288.9 380.9 271.1 380.9 260.2 391.8L228 424L228 136zM404 108C389.6 108 378 119.6 378 134C378 148.4 389.6 160 404 160L414 160L414 244L394 244C379.6 244 368 255.6 368 270C368 284.4 379.6 296 394 296L486 296C500.4 296 512 284.4 512 270C512 255.6 500.4 244 486 244L466 244L466 134C466 119.6 454.4 108 440 108L404 108zM450 468C457.8 468 465.2 466.6 472 464L472 468C472 481.3 461.3 492 448 492L396 492C385 492 376 501 376 512C376 523 385 532 396 532L448 532C483.3 532 512 503.3 512 468L512 406C512 371.8 484.2 344 450 344L430 344C395.8 344 368 371.8 368 406C368 440.2 395.8 468 430 468L450 468zM476 406C476 420.4 464.4 432 450 432L430 432C415.6 432 404 420.4 404 406C404 391.6 415.6 380 430 380L450 380C464.4 380 476 391.6 476 406z"/></svg>`,Bn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M228 136C228 120.5 215.5 108 200 108C184.5 108 172 120.5 172 136L172 424L139.8 391.8C128.9 380.9 111.1 380.9 100.2 391.8C89.3 402.7 89.3 420.5 100.2 431.4L180.2 511.4C191.1 522.3 208.9 522.3 219.8 511.4L299.8 431.4C310.7 420.5 310.7 402.7 299.8 391.8C288.9 380.9 271.1 380.9 260.2 391.8L228 424L228 136zM414.5 123.7C418.9 114.1 428.5 108 440 108C451.5 108 461.1 114.1 465.5 123.7L529.5 263.7C535.9 277.7 529.7 294.3 515.7 300.7C501.7 307.1 485.1 300.9 478.7 286.9L471.9 272L408.1 272L401.3 286.9C394.9 300.9 378.3 307.1 364.3 300.7C350.3 294.3 344.1 277.7 350.5 263.7L414.5 123.7zM418 228L462 228L440 178L418 228zM380 352L500 352C510.7 352 520.4 358.1 525.1 367.7C529.8 377.3 528.6 388.8 522.1 397.2L437 476L500 476C515.5 476 528 488.5 528 504C528 519.5 515.5 532 500 532L380 532C369.3 532 359.6 525.9 354.9 516.3C350.2 506.7 351.4 495.2 357.9 486.8L443 408L380 408C364.5 408 352 395.5 352 380C352 364.5 364.5 352 380 352z"/></svg>`,Vn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
   <path fill="currentColor" d="M151.6 469.6C145.5 476.2 137 480 128 480s-17.5-3.8-23.6-10.4l-88-96c-11.9-13-11.1-33.3 2-45.2s33.3-11.1 45.2 2L96 365.7V64c0-17.7 14.3-32 32-32s32 14.3 32 32v301.7l32.4-35.4c11.9-13 32.2-13.9 45.2-2s13.9 32.2 2 45.2l-88 96zM320 480c-17.7 0-32-14.3-32-32s14.3-32 32-32h32c17.7 0 32 14.3 32 32s-14.3 32-32 32zm0-128c-17.7 0-32-14.3-32-32s14.3-32 32-32h96c17.7 0 32 14.3 32 32s-14.3 32-32 32zm0-128c-17.7 0-32-14.3-32-32s14.3-32 32-32h160c17.7 0 32 14.3 32 32s-14.3 32-32 32zm0-128c-17.7 0-32-14.3-32-32s14.3-32 32-32h224c17.7 0 32 14.3 32 32s-14.3 32-32 32z"/>
 </svg>
-`,Po=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">\r
+`,Hn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">\r
   <path fill="currentColor" d="M214.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-128 128c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 109.3V402.7L86.6 329.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7V109.3l73.4 73.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-128-128z"/>\r
 </svg>\r
-`,Fo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C110.3 128 96 142.3 96 160C96 177.7 110.3 192 128 192L512 192C529.7 192 544 177.7 544 160C544 142.3 529.7 128 512 128zM128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288zM128 448C110.3 448 96 462.3 96 480C96 497.7 110.3 512 128 512L512 512C529.7 512 544 497.7 544 480C544 462.3 529.7 448 512 448z"/></svg>\r
-`,Io=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-blockquote-left" viewBox="0 0 16 16">\r
+`,Un=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 128C110.3 128 96 142.3 96 160C96 177.7 110.3 192 128 192L512 192C529.7 192 544 177.7 544 160C544 142.3 529.7 128 512 128zM128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288zM128 448C110.3 448 96 462.3 96 480C96 497.7 110.3 512 128 512L512 512C529.7 512 544 497.7 544 480C544 462.3 529.7 448 512 448z"/></svg>\r
+`,Wn=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-blockquote-left" viewBox="0 0 16 16">\r
   <path d="M2.5 3a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1zm5 3a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-5 3a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1zm.79-5.373q.168-.117.444-.275L3.524 6q-.183.111-.452.287-.27.176-.51.428a2.4 2.4 0 0 0-.398.562Q2 7.587 2 7.969q0 .54.217.873.217.328.72.328.322 0 .504-.211a.7.7 0 0 0 .188-.463q0-.345-.211-.521-.205-.182-.568-.182h-.282q.036-.305.123-.498a1.4 1.4 0 0 1 .252-.37 2 2 0 0 1 .346-.298zm2.167 0q.17-.117.445-.275L5.692 6q-.183.111-.452.287-.27.176-.51.428a2.4 2.4 0 0 0-.398.562q-.165.31-.164.692 0 .54.217.873.217.328.72.328.322 0 .504-.211a.7.7 0 0 0 .188-.463q0-.345-.211-.521-.205-.182-.568-.182h-.282a1.8 1.8 0 0 1 .118-.492q.087-.194.257-.375a2 2 0 0 1 .346-.3z"/>\r
-</svg>`,Lo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M160 96C142.3 96 128 110.3 128 128C128 145.7 142.3 160 160 160L192 160L192 480L160 480C142.3 480 128 494.3 128 512C128 529.7 142.3 544 160 544L384 544C454.7 544 512 486.7 512 416C512 369.5 487.2 328.7 450 306.3C468.7 284 480 255.3 480 224C480 153.3 422.7 96 352 96L160 96zM416 224C416 259.3 387.3 288 352 288L256 288L256 160L352 160C387.3 160 416 188.7 416 224zM256 480L256 352L384 352C419.3 352 448 380.7 448 416C448 451.3 419.3 480 384 480L256 480z"/></svg>`,Ro=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 216.1C292.6 186.9 252.4 169 208 169c-59.5 0-111.4 32.4-144 80.8l0 279.8C96.6 481.2 148.5 448.8 208 448.8c42.8 0 81.8 16.6 112 43.8l0-276.5zM384 492.6c30.2-27.2 69.2-43.8 112-43.8c59.5 0 111.4 32.4 144 80.8l0-279.8C607.4 201.4 555.5 169 496 169c-44.4 0-84.6 17.9-112 47.1l0 276.5zm-32-332.6c37.5-37.1 89-60 144-60c106 0 192 86 192 192l0 272c0 17.7-14.3 32-32 32c-4.4 0-8.8-1-12.8-2.8L496 520.9l-96 68.6c-14.4 10.3-33.8 10.3-48.2 0L256 520.9 108.8 593.2C104.8 595 100.4 596 96 596c-17.7 0-32-14.3-32-32l0-272c0-106 86-192 192-192c55 0 106.5 22.9 144 60z"/></svg>\r
-`,zo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M192 64C156.7 64 128 92.7 128 128L128 544C128 555.5 134.2 566.2 144.2 571.8C154.2 577.4 166.5 577.3 176.4 571.4L320 485.3L463.5 571.4C473.4 577.3 485.7 577.5 495.7 571.8C505.7 566.1 512 555.5 512 544L512 128C512 92.7 483.3 64 448 64L192 64z"/></svg>`,Bo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M192 64C156.7 64 128 92.7 128 128L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 128C512 92.7 483.3 64 448 64L192 64zM304 416L336 416C353.7 416 368 430.3 368 448L368 528L272 528L272 448C272 430.3 286.3 416 304 416zM224 176C224 167.2 231.2 160 240 160L272 160C280.8 160 288 167.2 288 176L288 208C288 216.8 280.8 224 272 224L240 224C231.2 224 224 216.8 224 208L224 176zM368 160L400 160C408.8 160 416 167.2 416 176L416 208C416 216.8 408.8 224 400 224L368 224C359.2 224 352 216.8 352 208L352 176C352 167.2 359.2 160 368 160zM224 304C224 295.2 231.2 288 240 288L272 288C280.8 288 288 295.2 288 304L288 336C288 344.8 280.8 352 272 352L240 352C231.2 352 224 344.8 224 336L224 304zM368 288L400 288C408.8 288 416 295.2 416 304L416 336C416 344.8 408.8 352 400 352L368 352C359.2 352 352 344.8 352 336L352 304C352 295.2 359.2 288 368 288z"/></svg>\r
-`,Vo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M416 64C433.7 64 448 78.3 448 96L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 96C192 78.3 206.3 64 224 64C241.7 64 256 78.3 256 96L256 128L384 128L384 96C384 78.3 398.3 64 416 64zM438 225.7C427.3 217.9 412.3 220.3 404.5 231L285.1 395.2L233 343.1C223.6 333.7 208.4 333.7 199.1 343.1C189.8 352.5 189.7 367.7 199.1 377L271.1 449C276.1 454 283 456.5 289.9 456C296.8 455.5 303.3 451.9 307.4 446.2L443.3 259.2C451.1 248.5 448.7 233.5 438 225.7z"/></svg>`,Ho=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M224 64C241.7 64 256 78.3 256 96L256 128L384 128L384 96C384 78.3 398.3 64 416 64C433.7 64 448 78.3 448 96L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 96C192 78.3 206.3 64 224 64zM320 256C306.7 256 296 266.7 296 280L296 328L248 328C234.7 328 224 338.7 224 352C224 365.3 234.7 376 248 376L296 376L296 424C296 437.3 306.7 448 320 448C333.3 448 344 437.3 344 424L344 376L392 376C405.3 376 416 365.3 416 352C416 338.7 405.3 328 392 328L344 328L344 280C344 266.7 333.3 256 320 256z"/></svg>`,Uo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M224 64C206.3 64 192 78.3 192 96L192 128L160 128C124.7 128 96 156.7 96 192L96 240L544 240L544 192C544 156.7 515.3 128 480 128L448 128L448 96C448 78.3 433.7 64 416 64C398.3 64 384 78.3 384 96L384 128L256 128L256 96C256 78.3 241.7 64 224 64zM96 288L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 288L96 288z"/></svg>`,Wo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M441.3 299.8C451.5 312.4 450.8 330.9 439.1 342.6L311.1 470.6C301.9 479.8 288.2 482.5 276.2 477.5C264.2 472.5 256.5 460.9 256.5 448L256.5 192C256.5 179.1 264.3 167.4 276.3 162.4C288.3 157.4 302 160.2 311.2 169.3L439.2 297.3L441.4 299.7z"/></svg>`,Go=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z"/></svg>`,Ko=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg>\r
-`,qo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM438 209.7C427.3 201.9 412.3 204.3 404.5 215L285.1 379.2L233 327.1C223.6 317.7 208.4 317.7 199.1 327.1C189.8 336.5 189.7 351.7 199.1 361L271.1 433C276.1 438 282.9 440.5 289.9 440C296.9 439.5 303.3 435.9 307.4 430.2L443.3 243.2C451.1 232.5 448.7 217.5 438 209.7z"/></svg>`,Jo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 384C302.3 384 288 398.3 288 416C288 433.7 302.3 448 320 448C337.7 448 352 433.7 352 416C352 398.3 337.7 384 320 384zM320 192C301.8 192 287.3 207.5 288.6 225.7L296 329.7C296.9 342.3 307.4 352 319.9 352C332.5 352 342.9 342.3 343.8 329.7L351.2 225.7C352.5 207.5 338.1 192 319.8 192z"/></svg>\r
-`,Yo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM288 224C288 206.3 302.3 192 320 192C337.7 192 352 206.3 352 224C352 241.7 337.7 256 320 256C302.3 256 288 241.7 288 224zM280 288L328 288C341.3 288 352 298.7 352 312L352 400L360 400C373.3 400 384 410.7 384 424C384 437.3 373.3 448 360 448L280 448C266.7 448 256 437.3 256 424C256 410.7 266.7 400 280 400L304 400L304 336L280 336C266.7 336 256 325.3 256 312C256 298.7 266.7 288 280 288z"/></svg>\r
-`,Xo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM252.3 211.1C244.7 215.3 240 223.4 240 232L240 408C240 416.7 244.7 424.7 252.3 428.9C259.9 433.1 269.1 433 276.6 428.4L420.6 340.4C427.7 336 432.1 328.3 432.1 319.9C432.1 311.5 427.7 303.8 420.6 299.4L276.6 211.4C269.2 206.9 259.9 206.7 252.3 210.9z"/></svg>`,Zo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg>\r
-`,Qo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM256 224L384 224C401.7 224 416 238.3 416 256L416 384C416 401.7 401.7 416 384 416L256 416C238.3 416 224 401.7 224 384L224 256C224 238.3 238.3 224 256 224z"/></svg>`,$o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM231 231C240.4 221.6 255.6 221.6 264.9 231L319.9 286L374.9 231C384.3 221.6 399.5 221.6 408.8 231C418.1 240.4 418.2 255.6 408.8 264.9L353.8 319.9L408.8 374.9C418.2 384.3 418.2 399.5 408.8 408.8C399.4 418.1 384.2 418.2 374.9 408.8L319.9 353.8L264.9 408.8C255.5 418.2 240.3 418.2 231 408.8C221.7 399.4 221.6 384.2 231 374.9L286 319.9L231 264.9C221.6 255.5 221.6 240.3 231 231z"/></svg>`,es=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 64 528 512"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 128C426 128 512 214 512 320C512 426 426 512 320 512C254.8 512 197.1 479.5 162.4 429.7C152.3 415.2 132.3 411.7 117.8 421.8C103.3 431.9 99.8 451.9 109.9 466.4C156.1 532.6 233 576 320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C234.3 64 158.5 106.1 112 170.7L112 144C112 126.3 97.7 112 80 112C62.3 112 48 126.3 48 144L48 256C48 273.7 62.3 288 80 288L104.6 288C105.1 288 105.6 288 106.1 288L192.1 288C209.8 288 224.1 273.7 224.1 256C224.1 238.3 209.8 224 192.1 224L153.8 224C186.9 166.6 249 128 320 128zM344 216C344 202.7 333.3 192 320 192C306.7 192 296 202.7 296 216L296 320C296 326.4 298.5 332.5 303 337L375 409C384.4 418.4 399.6 418.4 408.9 409C418.2 399.6 418.3 384.4 408.9 375.1L343.9 310.1L343.9 216z"/></svg>`,ts=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M176 168C189.3 168 200 157.3 200 144C200 130.7 189.3 120 176 120C162.7 120 152 130.7 152 144C152 157.3 162.7 168 176 168zM256 144C256 176.8 236.3 205 208 217.3L208 288L384 288C410.5 288 432 266.5 432 240L432 217.3C403.7 205 384 176.8 384 144C384 99.8 419.8 64 464 64C508.2 64 544 99.8 544 144C544 176.8 524.3 205 496 217.3L496 240C496 301.9 445.9 352 384 352L208 352L208 422.7C236.3 435 256 463.2 256 496C256 540.2 220.2 576 176 576C131.8 576 96 540.2 96 496C96 463.2 115.7 435 144 422.7L144 217.4C115.7 205 96 176.8 96 144C96 99.8 131.8 64 176 64C220.2 64 256 99.8 256 144zM488 144C488 130.7 477.3 120 464 120C450.7 120 440 130.7 440 144C440 157.3 450.7 168 464 168C477.3 168 488 157.3 488 144zM176 520C189.3 520 200 509.3 200 496C200 482.7 189.3 472 176 472C162.7 472 152 482.7 152 496C152 509.3 162.7 520 176 520z"/></svg>`,ns=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M392.8 65.2C375.8 60.3 358.1 70.2 353.2 87.2L225.2 535.2C220.3 552.2 230.2 569.9 247.2 574.8C264.2 579.7 281.9 569.8 286.8 552.8L414.8 104.8C419.7 87.8 409.8 70.1 392.8 65.2zM457.4 201.3C444.9 213.8 444.9 234.1 457.4 246.6L530.8 320L457.4 393.4C444.9 405.9 444.9 426.2 457.4 438.7C469.9 451.2 490.2 451.2 502.7 438.7L598.7 342.7C611.2 330.2 611.2 309.9 598.7 297.4L502.7 201.4C490.2 188.9 469.9 188.9 457.4 201.4zM182.7 201.3C170.2 188.8 149.9 188.8 137.4 201.3L41.4 297.3C28.9 309.8 28.9 330.1 41.4 342.6L137.4 438.6C149.9 451.1 170.2 451.1 182.7 438.6C195.2 426.1 195.2 405.8 182.7 393.3L109.3 320L182.6 246.6C195.1 234.1 195.1 213.8 182.6 201.3z"/></svg>`,rs=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">\r
+</svg>`,Gn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M160 96C142.3 96 128 110.3 128 128C128 145.7 142.3 160 160 160L192 160L192 480L160 480C142.3 480 128 494.3 128 512C128 529.7 142.3 544 160 544L384 544C454.7 544 512 486.7 512 416C512 369.5 487.2 328.7 450 306.3C468.7 284 480 255.3 480 224C480 153.3 422.7 96 352 96L160 96zM416 224C416 259.3 387.3 288 352 288L256 288L256 160L352 160C387.3 160 416 188.7 416 224zM256 480L256 352L384 352C419.3 352 448 380.7 448 416C448 451.3 419.3 480 384 480L256 480z"/></svg>`,Kn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 216.1C292.6 186.9 252.4 169 208 169c-59.5 0-111.4 32.4-144 80.8l0 279.8C96.6 481.2 148.5 448.8 208 448.8c42.8 0 81.8 16.6 112 43.8l0-276.5zM384 492.6c30.2-27.2 69.2-43.8 112-43.8c59.5 0 111.4 32.4 144 80.8l0-279.8C607.4 201.4 555.5 169 496 169c-44.4 0-84.6 17.9-112 47.1l0 276.5zm-32-332.6c37.5-37.1 89-60 144-60c106 0 192 86 192 192l0 272c0 17.7-14.3 32-32 32c-4.4 0-8.8-1-12.8-2.8L496 520.9l-96 68.6c-14.4 10.3-33.8 10.3-48.2 0L256 520.9 108.8 593.2C104.8 595 100.4 596 96 596c-17.7 0-32-14.3-32-32l0-272c0-106 86-192 192-192c55 0 106.5 22.9 144 60z"/></svg>\r
+`,qn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M192 64C156.7 64 128 92.7 128 128L128 544C128 555.5 134.2 566.2 144.2 571.8C154.2 577.4 166.5 577.3 176.4 571.4L320 485.3L463.5 571.4C473.4 577.3 485.7 577.5 495.7 571.8C505.7 566.1 512 555.5 512 544L512 128C512 92.7 483.3 64 448 64L192 64z"/></svg>`,Jn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M192 64C156.7 64 128 92.7 128 128L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 128C512 92.7 483.3 64 448 64L192 64zM304 416L336 416C353.7 416 368 430.3 368 448L368 528L272 528L272 448C272 430.3 286.3 416 304 416zM224 176C224 167.2 231.2 160 240 160L272 160C280.8 160 288 167.2 288 176L288 208C288 216.8 280.8 224 272 224L240 224C231.2 224 224 216.8 224 208L224 176zM368 160L400 160C408.8 160 416 167.2 416 176L416 208C416 216.8 408.8 224 400 224L368 224C359.2 224 352 216.8 352 208L352 176C352 167.2 359.2 160 368 160zM224 304C224 295.2 231.2 288 240 288L272 288C280.8 288 288 295.2 288 304L288 336C288 344.8 280.8 352 272 352L240 352C231.2 352 224 344.8 224 336L224 304zM368 288L400 288C408.8 288 416 295.2 416 304L416 336C416 344.8 408.8 352 400 352L368 352C359.2 352 352 344.8 352 336L352 304C352 295.2 359.2 288 368 288z"/></svg>\r
+`,Yn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M416 64C433.7 64 448 78.3 448 96L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 96C192 78.3 206.3 64 224 64C241.7 64 256 78.3 256 96L256 128L384 128L384 96C384 78.3 398.3 64 416 64zM438 225.7C427.3 217.9 412.3 220.3 404.5 231L285.1 395.2L233 343.1C223.6 333.7 208.4 333.7 199.1 343.1C189.8 352.5 189.7 367.7 199.1 377L271.1 449C276.1 454 283 456.5 289.9 456C296.8 455.5 303.3 451.9 307.4 446.2L443.3 259.2C451.1 248.5 448.7 233.5 438 225.7z"/></svg>`,Xn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M224 64C241.7 64 256 78.3 256 96L256 128L384 128L384 96C384 78.3 398.3 64 416 64C433.7 64 448 78.3 448 96L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 96C192 78.3 206.3 64 224 64zM320 256C306.7 256 296 266.7 296 280L296 328L248 328C234.7 328 224 338.7 224 352C224 365.3 234.7 376 248 376L296 376L296 424C296 437.3 306.7 448 320 448C333.3 448 344 437.3 344 424L344 376L392 376C405.3 376 416 365.3 416 352C416 338.7 405.3 328 392 328L344 328L344 280C344 266.7 333.3 256 320 256z"/></svg>`,Zn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M224 64C206.3 64 192 78.3 192 96L192 128L160 128C124.7 128 96 156.7 96 192L96 240L544 240L544 192C544 156.7 515.3 128 480 128L448 128L448 96C448 78.3 433.7 64 416 64C398.3 64 384 78.3 384 96L384 128L256 128L256 96C256 78.3 241.7 64 224 64zM96 288L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 288L96 288z"/></svg>`,Qn=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M441.3 299.8C451.5 312.4 450.8 330.9 439.1 342.6L311.1 470.6C301.9 479.8 288.2 482.5 276.2 477.5C264.2 472.5 256.5 460.9 256.5 448L256.5 192C256.5 179.1 264.3 167.4 276.3 162.4C288.3 157.4 302 160.2 311.2 169.3L439.2 297.3L441.4 299.7z"/></svg>`,$n=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z"/></svg>`,er=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg>\r
+`,tr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM438 209.7C427.3 201.9 412.3 204.3 404.5 215L285.1 379.2L233 327.1C223.6 317.7 208.4 317.7 199.1 327.1C189.8 336.5 189.7 351.7 199.1 361L271.1 433C276.1 438 282.9 440.5 289.9 440C296.9 439.5 303.3 435.9 307.4 430.2L443.3 243.2C451.1 232.5 448.7 217.5 438 209.7z"/></svg>`,nr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 384C302.3 384 288 398.3 288 416C288 433.7 302.3 448 320 448C337.7 448 352 433.7 352 416C352 398.3 337.7 384 320 384zM320 192C301.8 192 287.3 207.5 288.6 225.7L296 329.7C296.9 342.3 307.4 352 319.9 352C332.5 352 342.9 342.3 343.8 329.7L351.2 225.7C352.5 207.5 338.1 192 319.8 192z"/></svg>\r
+`,rr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM288 224C288 206.3 302.3 192 320 192C337.7 192 352 206.3 352 224C352 241.7 337.7 256 320 256C302.3 256 288 241.7 288 224zM280 288L328 288C341.3 288 352 298.7 352 312L352 400L360 400C373.3 400 384 410.7 384 424C384 437.3 373.3 448 360 448L280 448C266.7 448 256 437.3 256 424C256 410.7 266.7 400 280 400L304 400L304 336L280 336C266.7 336 256 325.3 256 312C256 298.7 266.7 288 280 288z"/></svg>\r
+`,ir=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM252.3 211.1C244.7 215.3 240 223.4 240 232L240 408C240 416.7 244.7 424.7 252.3 428.9C259.9 433.1 269.1 433 276.6 428.4L420.6 340.4C427.7 336 432.1 328.3 432.1 319.9C432.1 311.5 427.7 303.8 420.6 299.4L276.6 211.4C269.2 206.9 259.9 206.7 252.3 210.9z"/></svg>`,ar=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg>\r
+`,or=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM256 224L384 224C401.7 224 416 238.3 416 256L416 384C416 401.7 401.7 416 384 416L256 416C238.3 416 224 401.7 224 384L224 256C224 238.3 238.3 224 256 224z"/></svg>`,sr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM231 231C240.4 221.6 255.6 221.6 264.9 231L319.9 286L374.9 231C384.3 221.6 399.5 221.6 408.8 231C418.1 240.4 418.2 255.6 408.8 264.9L353.8 319.9L408.8 374.9C418.2 384.3 418.2 399.5 408.8 408.8C399.4 418.1 384.2 418.2 374.9 408.8L319.9 353.8L264.9 408.8C255.5 418.2 240.3 418.2 231 408.8C221.7 399.4 221.6 384.2 231 374.9L286 319.9L231 264.9C221.6 255.5 221.6 240.3 231 231z"/></svg>`,cr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 64 528 512"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 128C426 128 512 214 512 320C512 426 426 512 320 512C254.8 512 197.1 479.5 162.4 429.7C152.3 415.2 132.3 411.7 117.8 421.8C103.3 431.9 99.8 451.9 109.9 466.4C156.1 532.6 233 576 320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C234.3 64 158.5 106.1 112 170.7L112 144C112 126.3 97.7 112 80 112C62.3 112 48 126.3 48 144L48 256C48 273.7 62.3 288 80 288L104.6 288C105.1 288 105.6 288 106.1 288L192.1 288C209.8 288 224.1 273.7 224.1 256C224.1 238.3 209.8 224 192.1 224L153.8 224C186.9 166.6 249 128 320 128zM344 216C344 202.7 333.3 192 320 192C306.7 192 296 202.7 296 216L296 320C296 326.4 298.5 332.5 303 337L375 409C384.4 418.4 399.6 418.4 408.9 409C418.2 399.6 418.3 384.4 408.9 375.1L343.9 310.1L343.9 216z"/></svg>`,lr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M176 168C189.3 168 200 157.3 200 144C200 130.7 189.3 120 176 120C162.7 120 152 130.7 152 144C152 157.3 162.7 168 176 168zM256 144C256 176.8 236.3 205 208 217.3L208 288L384 288C410.5 288 432 266.5 432 240L432 217.3C403.7 205 384 176.8 384 144C384 99.8 419.8 64 464 64C508.2 64 544 99.8 544 144C544 176.8 524.3 205 496 217.3L496 240C496 301.9 445.9 352 384 352L208 352L208 422.7C236.3 435 256 463.2 256 496C256 540.2 220.2 576 176 576C131.8 576 96 540.2 96 496C96 463.2 115.7 435 144 422.7L144 217.4C115.7 205 96 176.8 96 144C96 99.8 131.8 64 176 64C220.2 64 256 99.8 256 144zM488 144C488 130.7 477.3 120 464 120C450.7 120 440 130.7 440 144C440 157.3 450.7 168 464 168C477.3 168 488 157.3 488 144zM176 520C189.3 520 200 509.3 200 496C200 482.7 189.3 472 176 472C162.7 472 152 482.7 152 496C152 509.3 162.7 520 176 520z"/></svg>`,ur=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M392.8 65.2C375.8 60.3 358.1 70.2 353.2 87.2L225.2 535.2C220.3 552.2 230.2 569.9 247.2 574.8C264.2 579.7 281.9 569.8 286.8 552.8L414.8 104.8C419.7 87.8 409.8 70.1 392.8 65.2zM457.4 201.3C444.9 213.8 444.9 234.1 457.4 246.6L530.8 320L457.4 393.4C444.9 405.9 444.9 426.2 457.4 438.7C469.9 451.2 490.2 451.2 502.7 438.7L598.7 342.7C611.2 330.2 611.2 309.9 598.7 297.4L502.7 201.4C490.2 188.9 469.9 188.9 457.4 201.4zM182.7 201.3C170.2 188.8 149.9 188.8 137.4 201.3L41.4 297.3C28.9 309.8 28.9 330.1 41.4 342.6L137.4 438.6C149.9 451.1 170.2 451.1 182.7 438.6C195.2 426.1 195.2 405.8 182.7 393.3L109.3 320L182.6 246.6C195.1 234.1 195.1 213.8 182.6 201.3z"/></svg>`,dr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">\r
   <path fill="currentColor" d="M160 64c0-17.7-14.3-32-32-32S96 46.3 96 64l0 64-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32l0-96zM32 320c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0 0 64c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96c0-17.7-14.3-32-32-32l-96 0zM352 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0-64zM320 320c-17.7 0-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-64 64 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0z"/>\r
 </svg>\r
-`,is=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free--><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l140.1 0L384 96.1 384 336zM192 384l192 0c35.3 0 64-28.7 64-64l0-239.9c0-12.7-5.1-24.9-14.1-33.9L365.9 14.1C356.9 5.1 344.7 0 332 0L192 0C156.7 0 128 28.7 128 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-32-48 0 0 32c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l32 0 0-48-32 0z"/></svg>\r
-`,as=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path fill="rgb(177, 151, 252)" d="M256 96C256 78.3 270.3 64 288 64L352 64C369.7 64 384 78.3 384 96L384 160C384 177.7 369.7 192 352 192L288 192C270.3 192 256 177.7 256 160L256 96zM288 448L352 448C369.7 448 384 462.3 384 480L384 544C384 561.7 369.7 576 352 576L288 576C270.3 576 256 561.7 256 544L256 480C256 462.3 270.3 448 288 448zM480 448L544 448C561.7 448 576 462.3 576 480L576 544C576 561.7 561.7 576 544 576L480 576C462.3 576 448 561.7 448 544L448 480C448 462.3 462.3 448 480 448zM384 256L448 256C465.7 256 480 270.3 480 288L480 352C480 369.7 465.7 384 448 384L384 384C366.3 384 352 369.7 352 352L352 288C352 270.3 366.3 256 384 256zM201.4 252.1C213.9 239.6 234.2 239.6 246.7 252.1L292 297.4C304.5 309.9 304.5 330.2 292 342.7L246.7 388C234.2 400.5 213.9 400.5 201.4 388L156.1 342.6C143.6 330.1 143.6 309.8 156.1 297.3L201.4 252zM96 448L160 448C177.7 448 192 462.3 192 480L192 544C192 561.7 177.7 576 160 576L96 576C78.3 576 64 561.7 64 544L64 480C64 462.3 78.3 448 96 448z"/></svg>`,os=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M544 144c0-44.2-100.3-80-224-80S96 99.8 96 144v16c0 17.7 16.1 34.3 44 47.7C177.8 225.7 242.5 240 320 240s142.2-14.3 180-32.3c27.9-13.4 44-30 44-47.7V144zM96 224v64c0 17.7 16.1 34.3 44 47.7C177.8 353.7 242.5 368 320 368s142.2-14.3 180-32.3c27.9-13.4 44-30 44-47.7V224c0 10.3-5.5 20.3-15.6 29.4C467.4 268.6 398.2 280 320 280s-147.4-11.4-184.4-26.6C125.5 244.3 120 234.3 120 224H96zm0 128v64c0 17.7 16.1 34.3 44 47.7C177.8 481.7 242.5 496 320 496s142.2-14.3 180-32.3c27.9-13.4 44-30 44-47.7V352c0 10.3-5.5 20.3-15.6 29.4C467.4 396.6 398.2 408 320 408s-147.4-11.4-184.4-26.6C125.5 372.3 120 362.3 120 352H96zm0 128v16c0 44.2 100.3 80 224 80s224-35.8 224-80V480c0 10.3-5.5 20.3-15.6 29.4C467.4 524.6 398.2 536 320 536s-147.4-11.4-184.4-26.6C125.5 500.3 120 490.3 120 480H96z"/></svg>\r
-`,ss=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M64 0C28.7 0 0 28.7 0 64L0 352c0 35.3 28.7 64 64 64l176 0-10.7 32L160 448c-17.7 0-32 14.3-32 32s14.3 32 32 32l256 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-69.3 0L336 416l176 0c35.3 0 64-28.7 64-64l0-288c0-35.3-28.7-64-64-64L64 0zM512 64l0 288L64 352 64 64l448 0z"/></svg>`,cs=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>\r
-`,ls=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M208 320C208 350.9 182.9 376 152 376C121.1 376 96 350.9 96 320C96 289.1 121.1 264 152 264C182.9 264 208 289.1 208 320zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320zM544 320C544 350.9 518.9 376 488 376C457.1 376 432 350.9 432 320C432 289.1 457.1 264 488 264C518.9 264 544 289.1 544 320z"/></svg>\r
-`,us=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 208C289.1 208 264 182.9 264 152C264 121.1 289.1 96 320 96C350.9 96 376 121.1 376 152C376 182.9 350.9 208 320 208zM320 432C350.9 432 376 457.1 376 488C376 518.9 350.9 544 320 544C289.1 544 264 518.9 264 488C264 457.1 289.1 432 320 432zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320z"/></svg>\r
-`,ds=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M112 128A48 48 0 0 0 64 176L64 198L288 366C306.9 380.2 333.1 380.2 352 366L576 198L576 176A48 48 0 0 0 528 128L112 128zM64 256L64 464A48 48 0 0 0 112 512L528 512A48 48 0 0 0 576 464L576 256L371.2 409.6C340.9 432.3 299.1 432.3 268.8 409.6L64 256z"/></svg>`,fs=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">\r
+`,fr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free--><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l140.1 0L384 96.1 384 336zM192 384l192 0c35.3 0 64-28.7 64-64l0-239.9c0-12.7-5.1-24.9-14.1-33.9L365.9 14.1C356.9 5.1 344.7 0 332 0L192 0C156.7 0 128 28.7 128 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-32-48 0 0 32c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l32 0 0-48-32 0z"/></svg>\r
+`,pr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path fill="rgb(177, 151, 252)" d="M256 96C256 78.3 270.3 64 288 64L352 64C369.7 64 384 78.3 384 96L384 160C384 177.7 369.7 192 352 192L288 192C270.3 192 256 177.7 256 160L256 96zM288 448L352 448C369.7 448 384 462.3 384 480L384 544C384 561.7 369.7 576 352 576L288 576C270.3 576 256 561.7 256 544L256 480C256 462.3 270.3 448 288 448zM480 448L544 448C561.7 448 576 462.3 576 480L576 544C576 561.7 561.7 576 544 576L480 576C462.3 576 448 561.7 448 544L448 480C448 462.3 462.3 448 480 448zM384 256L448 256C465.7 256 480 270.3 480 288L480 352C480 369.7 465.7 384 448 384L384 384C366.3 384 352 369.7 352 352L352 288C352 270.3 366.3 256 384 256zM201.4 252.1C213.9 239.6 234.2 239.6 246.7 252.1L292 297.4C304.5 309.9 304.5 330.2 292 342.7L246.7 388C234.2 400.5 213.9 400.5 201.4 388L156.1 342.6C143.6 330.1 143.6 309.8 156.1 297.3L201.4 252zM96 448L160 448C177.7 448 192 462.3 192 480L192 544C192 561.7 177.7 576 160 576L96 576C78.3 576 64 561.7 64 544L64 480C64 462.3 78.3 448 96 448z"/></svg>`,mr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M544 144c0-44.2-100.3-80-224-80S96 99.8 96 144v16c0 17.7 16.1 34.3 44 47.7C177.8 225.7 242.5 240 320 240s142.2-14.3 180-32.3c27.9-13.4 44-30 44-47.7V144zM96 224v64c0 17.7 16.1 34.3 44 47.7C177.8 353.7 242.5 368 320 368s142.2-14.3 180-32.3c27.9-13.4 44-30 44-47.7V224c0 10.3-5.5 20.3-15.6 29.4C467.4 268.6 398.2 280 320 280s-147.4-11.4-184.4-26.6C125.5 244.3 120 234.3 120 224H96zm0 128v64c0 17.7 16.1 34.3 44 47.7C177.8 481.7 242.5 496 320 496s142.2-14.3 180-32.3c27.9-13.4 44-30 44-47.7V352c0 10.3-5.5 20.3-15.6 29.4C467.4 396.6 398.2 408 320 408s-147.4-11.4-184.4-26.6C125.5 372.3 120 362.3 120 352H96zm0 128v16c0 44.2 100.3 80 224 80s224-35.8 224-80V480c0 10.3-5.5 20.3-15.6 29.4C467.4 524.6 398.2 536 320 536s-147.4-11.4-184.4-26.6C125.5 500.3 120 490.3 120 480H96z"/></svg>\r
+`,hr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M64 0C28.7 0 0 28.7 0 64L0 352c0 35.3 28.7 64 64 64l176 0-10.7 32L160 448c-17.7 0-32 14.3-32 32s14.3 32 32 32l256 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-69.3 0L336 416l176 0c35.3 0 64-28.7 64-64l0-288c0-35.3-28.7-64-64-64L64 0zM512 64l0 288L64 352 64 64l448 0z"/></svg>`,gr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>\r
+`,_r=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M208 320C208 350.9 182.9 376 152 376C121.1 376 96 350.9 96 320C96 289.1 121.1 264 152 264C182.9 264 208 289.1 208 320zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320zM544 320C544 350.9 518.9 376 488 376C457.1 376 432 350.9 432 320C432 289.1 457.1 264 488 264C518.9 264 544 289.1 544 320z"/></svg>\r
+`,vr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 208C289.1 208 264 182.9 264 152C264 121.1 289.1 96 320 96C350.9 96 376 121.1 376 152C376 182.9 350.9 208 320 208zM320 432C350.9 432 376 457.1 376 488C376 518.9 350.9 544 320 544C289.1 544 264 518.9 264 488C264 457.1 289.1 432 320 432zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320z"/></svg>\r
+`,yr=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M112 128A48 48 0 0 0 64 176L64 198L288 366C306.9 380.2 333.1 380.2 352 366L576 198L576 176A48 48 0 0 0 528 128L112 128zM64 256L64 464A48 48 0 0 0 112 512L528 512A48 48 0 0 0 576 464L576 256L371.2 409.6C340.9 432.3 299.1 432.3 268.8 409.6L64 256z"/></svg>`,br=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">\r
   <path fill="currentColor" d="M128 96C110.3 96 96 110.3 96 128L96 224C96 241.7 110.3 256 128 256C145.7 256 160 241.7 160 224L160 160L224 160C241.7 160 256 145.7 256 128C256 110.3 241.7 96 224 96L128 96zM160 416C160 398.3 145.7 384 128 384C110.3 384 96 398.3 96 416L96 512C96 529.7 110.3 544 128 544L224 544C241.7 544 256 529.7 256 512C256 494.3 241.7 480 224 480L160 480L160 416zM416 96C398.3 96 384 110.3 384 128C384 145.7 398.3 160 416 160L480 160L480 224C480 241.7 494.3 256 512 256C529.7 256 544 241.7 544 224L544 128C544 110.3 529.7 96 512 96L416 96zM544 416C544 398.3 529.7 384 512 384C494.3 384 480 398.3 480 416L480 480L416 480C398.3 480 384 494.3 384 512C384 529.7 398.3 544 416 544L512 544C529.7 544 544 529.7 544 512L544 416z"/>\r
 </svg>\r
-`,ps={"angle-down-solid-full":To,"angle-left-solid-full":Eo,"angle-right-solid-full":Do,"angle-up-solid-full":Oo,"angles-left-solid-full":ko,"angles-right-solid-full":Ao,"arrow-down-1-9-solid-full":jo,"arrow-down-a-z-solid-full":Mo,"arrow-down-wide-short-solid-full":No,"arrows-up-down-solid-full":Po,"bars-solid-full":Fo,"blockquote-left":Io,"bold-solid-full":Lo,"book-open-solid-full":Ro,"bookmark-solid-full":zo,"building-solid-full":Bo,"calendar-check-solid-full":Vo,"calendar-plus-solid-full":Ho,"calendar-solid-full":Uo,"caret-right-solid-full":Wo,"check-solid-full":Go,"chevron-right":Ko,"circle-check-solid-full":qo,"circle-exclamation-solid-full":Jo,"circle-info-solid-full":Yo,"circle-play-solid-full":Xo,"circle-plus-solid-full":Zo,"circle-plus":Zo,"circle-stop-solid-full":Qo,"circle-xmark-solid-full":$o,"clock-rotate-left-solid-full":es,"code-branch-solid-full":ts,"code-solid-full":ns,"compress-solid-full":rs,compress:rs,"copy-solid-full":is,"cubes-stacked-solid-full":as,"database-solid-full":os,"display-solid-full":ss,"download-solid-full":cs,"ellipsis-solid-full":ls,"ellipsis-vertical-solid-full":us,"envelope-solid-full":ds,"expand-solid-full":fs,expand:fs,"eye-slash-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M73 39.1C63.6 29.7 48.4 29.7 39.1 39.1C29.8 48.5 29.7 63.7 39 73.1L567 601.1C576.4 610.5 591.6 610.5 600.9 601.1C610.2 591.7 610.3 576.5 600.9 567.2L504.5 470.8C507.2 468.4 509.9 466 512.5 463.6C559.3 420.1 590.6 368.2 605.5 332.5C608.8 324.6 608.8 315.8 605.5 307.9C590.6 272.2 559.3 220.2 512.5 176.8C465.4 133.1 400.7 96.2 319.9 96.2C263.1 96.2 214.3 114.4 173.9 140.4L73 39.1zM236.5 202.7C260 185.9 288.9 176 320 176C399.5 176 464 240.5 464 320C464 351.1 454.1 379.9 437.3 403.5L402.6 368.8C415.3 347.4 419.6 321.1 412.7 295.1C399 243.9 346.3 213.5 295.1 227.2C286.5 229.5 278.4 232.9 271.1 237.2L236.4 202.5zM357.3 459.1C345.4 462.3 332.9 464 320 464C240.5 464 176 399.5 176 320C176 307.1 177.7 294.6 180.9 282.7L101.4 203.2C68.8 240 46.4 279 34.5 307.7C31.2 315.6 31.2 324.4 34.5 332.3C49.4 368 80.7 420 127.5 463.4C174.6 507.1 239.3 544 320.1 544C357.4 544 391.3 536.1 421.6 523.4L357.4 459.2z"/></svg>`,"eye-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 96C239.2 96 174.5 132.8 127.4 176.6C80.6 220.1 49.3 272 34.4 307.7C31.1 315.6 31.1 324.4 34.4 332.3C49.3 368 80.6 420 127.4 463.4C174.5 507.1 239.2 544 320 544C400.8 544 465.5 507.2 512.6 463.4C559.4 419.9 590.7 368 605.6 332.3C608.9 324.4 608.9 315.6 605.6 307.7C590.7 272 559.4 220 512.6 176.6C465.5 132.9 400.8 96 320 96zM176 320C176 240.5 240.5 176 320 176C399.5 176 464 240.5 464 320C464 399.5 399.5 464 320 464C240.5 464 176 399.5 176 320zM320 256C320 291.3 291.3 320 256 320C244.5 320 233.7 317 224.3 311.6C223.3 322.5 224.2 333.7 227.2 344.8C240.9 396 293.6 426.4 344.8 412.7C396 399 426.4 346.3 412.7 295.1C400.5 249.4 357.2 220.3 311.6 224.3C316.9 233.6 320 244.4 320 256z"/></svg>`,"fax-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill-rule="evenodd" d="M128 112C101.5 112 80 133.5 80 160L80 480C80 506.5 101.5 528 128 528L160 528C177.7 528 192 513.7 192 496L192 144C192 126.3 177.7 112 160 112L128 112zM240 96C231.2 96 224 103.2 224 112L224 224L512 224L512 160L448 96L240 96zM224 256L224 528L512 528C538.5 528 560 506.5 560 480L560 304C560 277.5 538.5 256 512 256L224 256zM280 296L488 296C496.8 296 504 303.2 504 312L504 336C504 344.8 496.8 352 488 352L280 352C271.2 352 264 344.8 264 336L264 312C264 303.2 271.2 296 280 296zM280 384L312 384C320.8 384 328 391.2 328 400L328 416C328 424.8 320.8 432 312 432L280 432C271.2 432 264 424.8 264 416L264 400C264 391.2 271.2 384 280 384zM368 384L400 384C408.8 384 416 391.2 416 400L416 416C416 424.8 408.8 432 400 432L368 432C359.2 432 352 424.8 352 416L352 400C352 391.2 359.2 384 368 384zM456 384L488 384C496.8 384 504 391.2 504 400L504 416C504 424.8 496.8 432 488 432L456 432C447.2 432 440 424.8 440 416L440 400C440 391.2 447.2 384 456 384zM280 452L312 452C320.8 452 328 459.2 328 468L328 484C328 492.8 320.8 500 312 500L280 500C271.2 500 264 492.8 264 484L264 468C264 459.2 271.2 452 280 452zM368 452L400 452C408.8 452 416 459.2 416 468L416 484C416 492.8 408.8 500 400 500L368 500C359.2 500 352 492.8 352 484L352 468C352 459.2 359.2 452 368 452zM456 452L488 452C496.8 452 504 459.2 504 468L504 484C504 492.8 496.8 500 488 500L456 500C447.2 500 440 492.8 440 484L440 468C440 459.2 447.2 452 456 452z"/></svg>
+`,xr={"angle-down-solid-full":Nn,"angle-left-solid-full":Pn,"angle-right-solid-full":Fn,"angle-up-solid-full":In,"angles-left-solid-full":Ln,"angles-right-solid-full":Rn,"arrow-down-1-9-solid-full":zn,"arrow-down-a-z-solid-full":Bn,"arrow-down-wide-short-solid-full":Vn,"arrows-up-down-solid-full":Hn,"bars-solid-full":Un,"blockquote-left":Wn,"bold-solid-full":Gn,"book-open-solid-full":Kn,"bookmark-solid-full":qn,"building-solid-full":Jn,"calendar-check-solid-full":Yn,"calendar-plus-solid-full":Xn,"calendar-solid-full":Zn,"caret-right-solid-full":Qn,"check-solid-full":$n,"chevron-right":er,"circle-check-solid-full":tr,"circle-exclamation-solid-full":nr,"circle-info-solid-full":rr,"circle-play-solid-full":ir,"circle-plus-solid-full":ar,"circle-plus":ar,"circle-stop-solid-full":or,"circle-xmark-solid-full":sr,"clock-rotate-left-solid-full":cr,"code-branch-solid-full":lr,"code-solid-full":ur,"compress-solid-full":dr,compress:dr,"copy-solid-full":fr,"cubes-stacked-solid-full":pr,"database-solid-full":mr,"display-solid-full":hr,"download-solid-full":gr,"ellipsis-solid-full":_r,"ellipsis-vertical-solid-full":vr,"envelope-solid-full":yr,"expand-solid-full":br,expand:br,"eye-slash-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M73 39.1C63.6 29.7 48.4 29.7 39.1 39.1C29.8 48.5 29.7 63.7 39 73.1L567 601.1C576.4 610.5 591.6 610.5 600.9 601.1C610.2 591.7 610.3 576.5 600.9 567.2L504.5 470.8C507.2 468.4 509.9 466 512.5 463.6C559.3 420.1 590.6 368.2 605.5 332.5C608.8 324.6 608.8 315.8 605.5 307.9C590.6 272.2 559.3 220.2 512.5 176.8C465.4 133.1 400.7 96.2 319.9 96.2C263.1 96.2 214.3 114.4 173.9 140.4L73 39.1zM236.5 202.7C260 185.9 288.9 176 320 176C399.5 176 464 240.5 464 320C464 351.1 454.1 379.9 437.3 403.5L402.6 368.8C415.3 347.4 419.6 321.1 412.7 295.1C399 243.9 346.3 213.5 295.1 227.2C286.5 229.5 278.4 232.9 271.1 237.2L236.4 202.5zM357.3 459.1C345.4 462.3 332.9 464 320 464C240.5 464 176 399.5 176 320C176 307.1 177.7 294.6 180.9 282.7L101.4 203.2C68.8 240 46.4 279 34.5 307.7C31.2 315.6 31.2 324.4 34.5 332.3C49.4 368 80.7 420 127.5 463.4C174.6 507.1 239.3 544 320.1 544C357.4 544 391.3 536.1 421.6 523.4L357.4 459.2z"/></svg>`,"eye-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 96C239.2 96 174.5 132.8 127.4 176.6C80.6 220.1 49.3 272 34.4 307.7C31.1 315.6 31.1 324.4 34.4 332.3C49.3 368 80.6 420 127.4 463.4C174.5 507.1 239.2 544 320 544C400.8 544 465.5 507.2 512.6 463.4C559.4 419.9 590.7 368 605.6 332.3C608.9 324.4 608.9 315.6 605.6 307.7C590.7 272 559.4 220 512.6 176.6C465.5 132.9 400.8 96 320 96zM176 320C176 240.5 240.5 176 320 176C399.5 176 464 240.5 464 320C464 399.5 399.5 464 320 464C240.5 464 176 399.5 176 320zM320 256C320 291.3 291.3 320 256 320C244.5 320 233.7 317 224.3 311.6C223.3 322.5 224.2 333.7 227.2 344.8C240.9 396 293.6 426.4 344.8 412.7C396 399 426.4 346.3 412.7 295.1C400.5 249.4 357.2 220.3 311.6 224.3C316.9 233.6 320 244.4 320 256z"/></svg>`,"fax-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill-rule="evenodd" d="M128 112C101.5 112 80 133.5 80 160L80 480C80 506.5 101.5 528 128 528L160 528C177.7 528 192 513.7 192 496L192 144C192 126.3 177.7 112 160 112L128 112zM240 96C231.2 96 224 103.2 224 112L224 224L512 224L512 160L448 96L240 96zM224 256L224 528L512 528C538.5 528 560 506.5 560 480L560 304C560 277.5 538.5 256 512 256L224 256zM280 296L488 296C496.8 296 504 303.2 504 312L504 336C504 344.8 496.8 352 488 352L280 352C271.2 352 264 344.8 264 336L264 312C264 303.2 271.2 296 280 296zM280 384L312 384C320.8 384 328 391.2 328 400L328 416C328 424.8 320.8 432 312 432L280 432C271.2 432 264 424.8 264 416L264 400C264 391.2 271.2 384 280 384zM368 384L400 384C408.8 384 416 391.2 416 400L416 416C416 424.8 408.8 432 400 432L368 432C359.2 432 352 424.8 352 416L352 400C352 391.2 359.2 384 368 384zM456 384L488 384C496.8 384 504 391.2 504 400L504 416C504 424.8 496.8 432 488 432L456 432C447.2 432 440 424.8 440 416L440 400C440 391.2 447.2 384 456 384zM280 452L312 452C320.8 452 328 459.2 328 468L328 484C328 492.8 320.8 500 312 500L280 500C271.2 500 264 492.8 264 484L264 468C264 459.2 271.2 452 280 452zM368 452L400 452C408.8 452 416 459.2 416 468L416 484C416 492.8 408.8 500 400 500L368 500C359.2 500 352 492.8 352 484L352 468C352 459.2 359.2 452 368 452zM456 452L488 452C496.8 452 504 459.2 504 468L504 484C504 492.8 496.8 500 488 500L456 500C447.2 500 440 492.8 440 484L440 468C440 459.2 447.2 452 456 452z"/></svg>
 `,"fire-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M256.5 37.6C265.8 29.8 279.5 30.1 288.4 38.5C300.7 50.1 311.7 62.9 322.3 75.9C335.8 92.4 352 114.2 367.6 140.1C372.8 133.3 377.6 127.3 381.8 122.2C382.9 120.9 384 119.5 385.1 118.1C393 108.3 402.8 96 415.9 96C429.3 96 438.7 107.9 446.7 118.1C448 119.8 449.3 121.4 450.6 122.9C460.9 135.3 474.6 153.2 488.3 175.3C515.5 219.2 543.9 281.7 543.9 351.9C543.9 475.6 443.6 575.9 319.9 575.9C196.2 575.9 96 475.7 96 352C96 260.9 137.1 182 176.5 127C196.4 99.3 216.2 77.1 231.1 61.9C239.3 53.5 247.6 45.2 256.6 37.7zM321.7 480C347 480 369.4 473 390.5 459C432.6 429.6 443.9 370.8 418.6 324.6C414.1 315.6 402.6 315 396.1 322.6L370.9 351.9C364.3 359.5 352.4 359.3 346.2 351.4C328.9 329.3 297.1 289 280.9 268.4C275.5 261.5 265.7 260.4 259.4 266.5C241.1 284.3 207.9 323.3 207.9 370.8C207.9 439.4 258.5 480 321.6 480z"/></svg>`,"floppy-disk-regular-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M160 144C151.2 144 144 151.2 144 160L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 237.3C496 233.1 494.3 229 491.3 226L416 150.6L416 240C416 257.7 401.7 272 384 272L224 272C206.3 272 192 257.7 192 240L192 144L160 144zM240 144L240 224L368 224L368 144L240 144zM96 160C96 124.7 124.7 96 160 96L402.7 96C419.7 96 436 102.7 448 114.7L525.3 192C537.3 204 544 220.3 544 237.3L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160zM256 384C256 348.7 284.7 320 320 320C355.3 320 384 348.7 384 384C384 419.3 355.3 448 320 448C284.7 448 256 419.3 256 384z"/></svg>`,"folder-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free--><path d="M64 480H448c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64H288c-10.1 0-19.6-4.7-25.6-12.8L243.2 57.6C231.1 41.5 212.1 32 192 32H64C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64z"/></svg>\r
 `,"gear-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z"/></svg>\r
 `,"hashtag-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M232 104C217 104 205 115 203 130L155 506C153 522 165 536 181 536C196 536 208 525 210 510L258 134C260 118 248 104 232 104zM424 104C409 104 397 115 395 130L347 506C345 522 357 536 373 536C388 536 400 525 402 510L450 134C452 118 440 104 424 104zM120 204C104 204 92 216 92 232C92 248 104 260 120 260L520 260C536 260 548 248 548 232C548 216 536 204 520 204L120 204zM120 380C104 380 92 392 92 408C92 424 104 436 120 436L520 436C536 436 548 424 548 408C548 392 536 380 520 380L120 380z"/></svg>
@@ -3629,4 +1470,4 @@ import{F as e,P as t}from"./reminder-storage.js";(function(){let e=document.crea
 `,"triangle-exclamation-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 64C334.7 64 348.2 72.1 355.2 85L571.2 485C577.9 497.4 577.6 512.4 570.4 524.5C563.2 536.6 550.1 544 536 544L104 544C89.9 544 76.8 536.6 69.6 524.5C62.4 512.4 62.1 497.4 68.8 485L284.8 85C291.8 72.1 305.3 64 320 64zM320 416C302.3 416 288 430.3 288 448C288 465.7 302.3 480 320 480C337.7 480 352 465.7 352 448C352 430.3 337.7 416 320 416zM320 224C301.8 224 287.3 239.5 288.6 257.7L296 361.7C296.9 374.2 307.4 384 319.9 384C332.5 384 342.9 374.3 343.8 361.7L351.2 257.7C352.5 239.5 338.1 224 319.8 224z"/></svg>`,"upload-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M352 173.3L352 384C352 401.7 337.7 416 320 416C302.3 416 288 401.7 288 384L288 173.3L246.6 214.7C234.1 227.2 213.8 227.2 201.3 214.7C188.8 202.2 188.8 181.9 201.3 169.4L297.3 73.4C309.8 60.9 330.1 60.9 342.6 73.4L438.6 169.4C451.1 181.9 451.1 202.2 438.6 214.7C426.1 227.2 405.8 227.2 393.3 214.7L352 173.3zM320 464C364.2 464 400 428.2 400 384L480 384C515.3 384 544 412.7 544 448L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 448C96 412.7 124.7 384 160 384L240 384C240 428.2 275.8 464 320 464zM464 488C477.3 488 488 477.3 488 464C488 450.7 477.3 440 464 440C450.7 440 440 450.7 440 464C440 477.3 450.7 488 464 488z"/></svg>\r
 `,"user-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z"/></svg>\r
 `,"wand-magic-sparkles-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M295.4 37L310.2 73.8L347 88.6C350 89.8 352 92.8 352 96C352 99.2 350 102.2 347 103.4L310.2 118.2L295.4 155C294.2 158 291.2 160 288 160C284.8 160 281.8 158 280.6 155L265.8 118.2L229 103.4C226 102.2 224 99.2 224 96C224 92.8 226 89.8 229 88.6L265.8 73.8L280.6 37C281.8 34 284.8 32 288 32C291.2 32 294.2 34 295.4 37zM142.7 105.7L164.2 155.8L214.3 177.3C220.2 179.8 224 185.6 224 192C224 198.4 220.2 204.2 214.3 206.7L164.2 228.2L142.7 278.3C140.2 284.2 134.4 288 128 288C121.6 288 115.8 284.2 113.3 278.3L91.8 228.2L41.7 206.7C35.8 204.2 32 198.4 32 192C32 185.6 35.8 179.8 41.7 177.3L91.8 155.8L113.3 105.7C115.8 99.8 121.6 96 128 96C134.4 96 140.2 99.8 142.7 105.7zM496 368C502.4 368 508.2 371.8 510.7 377.7L532.2 427.8L582.3 449.3C588.2 451.8 592 457.6 592 464C592 470.4 588.2 476.2 582.3 478.7L532.2 500.2L510.7 550.3C508.2 556.2 502.4 560 496 560C489.6 560 483.8 556.2 481.3 550.3L459.8 500.2L409.7 478.7C403.8 476.2 400 470.4 400 464C400 457.6 403.8 451.8 409.7 449.3L459.8 427.8L481.3 377.7C483.8 371.8 489.6 368 496 368zM492 64C503 64 513.6 68.4 521.5 76.2L563.8 118.5C571.6 126.4 576 137 576 148C576 159 571.6 169.6 563.8 177.5L475.6 265.7L374.3 164.4L462.5 76.2C470.4 68.4 481 64 492 64zM76.2 462.5L340.4 198.3L441.7 299.6L177.5 563.8C169.6 571.6 159 576 148 576C137 576 126.4 571.6 118.5 563.8L76.2 521.5C68.4 513.6 64 503 64 492C64 481 68.4 470.4 76.2 462.5z"/></svg>`,"xmark-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc. --><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"/></svg>\r
-`},ms=`my-icons`;function hs(e){return t=>t in e?`data:image/svg+xml;utf8,${encodeURIComponent(e[t])}`:``}var gs={"bell-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224 0c-17.7 0-32 14.3-32 32l0 19.2C119 66 64 130.6 64 208l0 18.8c0 47-17.3 92.4-48.5 127.6l-7.4 8.3c-8.4 9.4-10.4 22.9-5.3 34.4S19.4 416 32 416l384 0c12.6 0 24-7.4 29.2-18.9s3.1-25-5.3-34.4l-7.4-8.3C401.3 319.2 384 273.9 384 226.8l0-18.8c0-77.4-55-142-128-156.8L256 32c0-17.7-14.3-32-32-32zm45.3 493.3c12-12 18.7-28.3 18.7-45.3l-64 0-64 0c0 17 6.7 33.3 18.7 45.3s28.3 18.7 45.3 18.7s33.3-6.7 45.3-18.7z"/></svg>`,"floppy-disk-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 416c-35.3 0-64-28.7-64-64s28.7-64 64-64s64 28.7 64 64s-28.7 64-64 64z"/></svg>`,"rotate-left-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"/></svg>`},_s={...ps,...gs};function vs(){let e=hs(_s),t=e=>{e.setAttribute(`fill`,`currentColor`)};cn(ms,{resolver:e,mutator:t}),cn(`default`,{resolver:e,mutator:t})}vs();var{loadTheme:ys,saveTheme:bs}=aa(`reminder_theme`);export{ra as a,A as c,E as d,s as f,ca as i,Be as l,bs as n,na as o,X as r,j as s,ys as t,O as u};
+`},Sr=`my-icons`;function Cr(e){return t=>t in e?`data:image/svg+xml;utf8,${encodeURIComponent(e[t])}`:``}var wr={"bell-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224 0c-17.7 0-32 14.3-32 32l0 19.2C119 66 64 130.6 64 208l0 18.8c0 47-17.3 92.4-48.5 127.6l-7.4 8.3c-8.4 9.4-10.4 22.9-5.3 34.4S19.4 416 32 416l384 0c12.6 0 24-7.4 29.2-18.9s3.1-25-5.3-34.4l-7.4-8.3C401.3 319.2 384 273.9 384 226.8l0-18.8c0-77.4-55-142-128-156.8L256 32c0-17.7-14.3-32-32-32zm45.3 493.3c12-12 18.7-28.3 18.7-45.3l-64 0-64 0c0 17 6.7 33.3 18.7 45.3s28.3 18.7 45.3 18.7s33.3-6.7 45.3-18.7z"/></svg>`,"floppy-disk-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 416c-35.3 0-64-28.7-64-64s28.7-64 64-64s64 28.7 64 64s-28.7 64-64 64z"/></svg>`,"rotate-left-solid-full":`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"/></svg>`},Tr={...xr,...wr};function Er(){let e=Cr(Tr),t=e=>{e.setAttribute(`fill`,`currentColor`)};_(Sr,{resolver:e,mutator:t}),_(`default`,{resolver:e,mutator:t})}Er();var{loadTheme:Dr,saveTheme:Or}=xn(`reminder_theme`);export{En as a,hn as c,Y as d,Q as i,sn as l,Or as n,wn as o,An as r,yn as s,Dr as t,on as u};

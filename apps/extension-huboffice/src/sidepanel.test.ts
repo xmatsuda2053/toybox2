@@ -27,6 +27,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様13: .huboffice-shell__body に scrollbar-gutter: stable が指定されておらず、scrollbar-width: thin により右側余白が最小限に保たれていること
  * - 仕様14: HubOffice のブランドカラーが暖色（オレンジ系）に設定され、ライト/ダーク両モードで視認性を保つトークン定義が適用されていること
  * - 仕様16: バレル @shared/components を使用せずサブパス参照のみを用い、未使用の Web Awesome コンポーネントが webawesome.ts から排除されていること
+ * - 仕様17: ツール・設定ビュー・qr-code が動的インポートへ分離され、sidepanel.html に初期テーマスクリプトと初期シェルが備わっていること
  */
 describe("HubOffice Side Panel Shell & Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -421,5 +422,60 @@ describe("HubOffice Side Panel Shell & Compliance Tests", () => {
       expect(webawesomeSource).not.toContain(`"${unused}"`);
       expect(webawesomeSource).not.toContain(`/${unused}.js`);
     }
+  });
+
+  it("ツール・設定画面・qr-code が動的インポート化され、sidepanel.html に theme-init.js と初期シェルが備わっていること", () => {
+    const appSource = readFileSync(
+      resolve(srcRoot, "huboffice-app.ts"),
+      "utf-8",
+    );
+    expect(appSource).not.toMatch(/^\s*import\s+["']\.\/tools\//m);
+    expect(appSource).toContain(
+      'import("./tools/wareki-converter/wareki-converter-tool")',
+    );
+    expect(appSource).toContain(
+      'import("./tools/qr-generator/qr-generator-tool")',
+    );
+    expect(appSource).toContain(
+      'import("./tools/table-converter/table-converter-tool")',
+    );
+    expect(appSource).toContain(
+      'import("./tools/text-editor/text-editor-tool")',
+    );
+
+    const webawesomeSource = readFileSync(
+      resolve(srcRoot, "webawesome.ts"),
+      "utf-8",
+    );
+    expect(webawesomeSource).not.toContain("/qr-code.js");
+
+    const qrSource = readFileSync(
+      resolve(srcRoot, "tools/qr-generator/qr-generator-tool.ts"),
+      "utf-8",
+    );
+    expect(qrSource).toContain(
+      "@awesome.me/webawesome/dist/components/qr-code/qr-code.js",
+    );
+
+    const settingsSource = readFileSync(
+      resolve(srcRoot, "components/settings-view.ts"),
+      "utf-8",
+    );
+    expect(settingsSource).not.toMatch(
+      /^\s*import\s+["']@shared\/components\/extension-settings["']/m,
+    );
+    expect(settingsSource).toContain(
+      'import("@shared/components/extension-settings")',
+    );
+
+    const extRoot = resolve(srcRoot, "..");
+    const htmlSource = readFileSync(
+      resolve(extRoot, "sidepanel.html"),
+      "utf-8",
+    );
+    expect(htmlSource).toContain('data-theme-key="huboffice_theme"');
+    expect(htmlSource).toContain('<script src="/theme-init.js"></script>');
+    expect(htmlSource).toContain("sidepanel-boot");
+    expect(existsSync(resolve(extRoot, "public/theme-init.js"))).toBe(true);
   });
 });

@@ -1,8 +1,18 @@
 import { html, type TemplateResult } from "lit";
-import "@shared/components/extension-settings";
 import type { ExtensionThemeChangeEventDetail } from "@shared/components/extension-settings";
 import type { ThemeMode } from "../models/directory.model";
 import type { ImportKind } from "../utils/import-preview.utils";
+
+let settingsViewLoadPromise: Promise<void> | undefined;
+
+/**
+ * 設定画面の共通カスタム要素を遅延ロードする
+ */
+export function ensureSettingsViewLoaded(): Promise<void> {
+  settingsViewLoadPromise ??=
+    import("@shared/components/extension-settings").then(() => undefined);
+  return settingsViewLoadPromise;
+}
 
 export interface SettingsViewProps {
   staffCount: number;

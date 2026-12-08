@@ -1,9 +1,19 @@
-import { LitElement, html, unsafeCSS, type TemplateResult } from "lit";
+import {
+  LitElement,
+  html,
+  nothing,
+  unsafeCSS,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
 import { customElement } from "lit/decorators.js";
 import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import { ReminderPanelController } from "./controllers/reminder-panel.controller";
 import { renderReminderListView } from "./components/reminder-list-view";
-import { renderSettingsView } from "./components/settings-view";
+import {
+  ensureSettingsViewLoaded,
+  renderSettingsView,
+} from "./components/settings-view";
 import type { ReminderStatus } from "./models/reminder.model";
 import { formatReminderDateTimeValue } from "./utils/reminder.utils";
 import appStyles from "./reminder-app.scss?inline";
@@ -24,6 +34,27 @@ export class ReminderApp extends LitElement {
   static styles = [unsafeCSS(appStyles), unsafeCSS(settingsStyles)];
 
   readonly controller = new ReminderPanelController(this);
+  private editorAssetsLoadPromise: Promise<void> | undefined;
+
+  private ensureEditorAssetsLoaded(): void {
+    if (this.editorAssetsLoadPromise) {
+      return;
+    }
+    this.editorAssetsLoadPromise = Promise.all([
+      import("@awesome.me/webawesome/dist/components/dialog/dialog.js"),
+      import("@shared/components/datepicker-input"),
+    ]).then(() => undefined);
+  }
+
+  protected override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    if (this.controller.activeView === "settings") {
+      void ensureSettingsViewLoaded();
+    }
+    if (this.controller.isEditorOpen) {
+      this.ensureEditorAssetsLoaded();
+    }
+  }
 
   private renderHeaderActions(isSettings: boolean): TemplateResult {
     return html`
@@ -262,7 +293,11 @@ export class ReminderApp extends LitElement {
     `;
   }
 
-  private renderEditorDialog(): TemplateResult {
+  private renderEditorDialog(): TemplateResult | typeof nothing {
+    if (!this.controller.isEditorOpen) {
+      return nothing;
+    }
+
     const isEdit = this.controller.editingId !== null;
 
     return html`

@@ -119,3 +119,8 @@
     display: none;
   }
 }
+
+wa-dialog:not(:defined),
+extension-settings-view:not(:defined) {
+  display: none;
+}

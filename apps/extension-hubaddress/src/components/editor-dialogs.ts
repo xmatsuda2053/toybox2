@@ -3,7 +3,21 @@ import type {
   OrganizationRecord,
   StaffRecord,
 } from "../models/directory.model";
+import { parseEmailsInput } from "../utils/directory-validation.utils";
 import type { ImportPreview } from "../utils/import-preview.utils";
+
+let dialogLoadPromise: Promise<void> | undefined;
+
+/**
+ * ダイアログ（wa-dialog）カスタム要素を遅延ロードする
+ */
+export function ensureEditorDialogsLoaded(): Promise<void> {
+  dialogLoadPromise ??=
+    import("@awesome.me/webawesome/dist/components/dialog/dialog.js").then(
+      () => undefined,
+    );
+  return dialogLoadPromise;
+}
 
 export interface StaffFormState {
   editingId?: number;
@@ -53,6 +67,53 @@ export interface EditorDialogsProps {
   onCancelImport: () => void;
   onConfirmClearAll: () => void;
   onCancelClearAll: () => void;
+}
+
+export function hasActiveEditorDialog(
+  state: Pick<
+    EditorDialogsProps,
+    | "staffForm"
+    | "orgForm"
+    | "deleteTarget"
+    | "pendingImport"
+    | "isClearAllConfirmOpen"
+  >,
+): boolean {
+  return Boolean(
+    state.staffForm ||
+    state.orgForm ||
+    state.deleteTarget ||
+    state.pendingImport ||
+    state.isClearAllConfirmOpen,
+  );
+}
+
+export function toStaffRecordInput(
+  form: StaffFormState,
+): Omit<StaffRecord, "id"> {
+  return {
+    staffId: form.staffId,
+    name: form.name,
+    furigana: form.furigana,
+    department: form.department,
+    title: form.title,
+    emails: parseEmailsInput(form.emailsText),
+  };
+}
+
+export function toOrganizationRecordInput(
+  form: OrganizationFormState,
+): Omit<OrganizationRecord, "id"> {
+  return {
+    department: form.department,
+    extra: form.extra,
+    location: form.location,
+    title: form.title,
+    extensionNumber: form.extensionNumber,
+    phoneNumber: form.phoneNumber,
+    faxNumber: form.faxNumber,
+    notes: form.notes,
+  };
 }
 
 export function createStaffFormState(staff?: StaffRecord): StaffFormState {

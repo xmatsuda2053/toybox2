@@ -5,6 +5,15 @@ export interface StorageAreaLike {
   set: (items: Record<string, unknown>) => Promise<void>;
 }
 
+export interface SyncStorageLike {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+}
+
+export interface CreateThemeStorageOptions {
+  readonly syncStorage?: SyncStorageLike;
+}
+
 export interface ThemeRootLike {
   classList: {
     add: (token: string) => void;
@@ -19,6 +28,53 @@ export interface ExtensionThemeStorage {
     mode: ExtensionThemeMode,
     storageArea?: StorageAreaLike,
   ) => Promise<void>;
+}
+
+/**
+ * 同期テーマキャッシュ用の localStorage キーを生成する
+ */
+export function getSyncThemeCacheKey(storageKey: string): string {
+  return `${storageKey}:sync`;
+}
+
+function resolveDefaultSyncStorage(): SyncStorageLike | undefined {
+  try {
+    return typeof globalThis.localStorage !== "undefined"
+      ? globalThis.localStorage
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeSyncThemeCache(
+  storageKey: string,
+  mode: ExtensionThemeMode,
+  syncStorage: SyncStorageLike | undefined = resolveDefaultSyncStorage(),
+): void {
+  if (!syncStorage) {
+    return;
+  }
+  try {
+    syncStorage.setItem(getSyncThemeCacheKey(storageKey), mode);
+  } catch {
+    // ignore storage quota/access errors
+  }
+}
+
+function readSyncThemeCache(
+  storageKey: string,
+  syncStorage: SyncStorageLike | undefined = resolveDefaultSyncStorage(),
+): ExtensionThemeMode {
+  if (!syncStorage) {
+    return "system";
+  }
+  try {
+    const raw = syncStorage.getItem(getSyncThemeCacheKey(storageKey));
+    return isThemeMode(raw) ? raw : "system";
+  } catch {
+    return "system";
+  }
 }
 
 /**
@@ -65,7 +121,10 @@ function isThemeMode(value: unknown): value is ExtensionThemeMode {
 /**
  * 指定ストレージキーでテーマ設定を読み書きするストレージヘルパーを生成する
  */
-export function createThemeStorage(storageKey: string): ExtensionThemeStorage {
+export function createThemeStorage(
+  storageKey: string,
+  options?: CreateThemeStorageOptions,
+): ExtensionThemeStorage {
   const loadTheme = async (
     storageArea?: StorageAreaLike,
   ): Promise<ExtensionThemeMode> => {
@@ -77,7 +136,9 @@ export function createThemeStorage(storageKey: string): ExtensionThemeStorage {
     try {
       const result = await area.get(storageKey);
       const raw = result[storageKey];
-      return isThemeMode(raw) ? raw : "system";
+      const resolved = isThemeMode(raw) ? raw : "system";
+      writeSyncThemeCache(storageKey, resolved, options?.syncStorage);
+      return resolved;
     } catch {
       return "system";
     }
@@ -87,6 +148,7 @@ export function createThemeStorage(storageKey: string): ExtensionThemeStorage {
     mode: ExtensionThemeMode,
     storageArea?: StorageAreaLike,
   ): Promise<void> => {
+    writeSyncThemeCache(storageKey, mode, options?.syncStorage);
     const area = resolveStorageArea(storageArea);
     if (!area) {
       return;
@@ -149,4 +211,20 @@ export function applyThemeToRoot(
   root.classList.remove("wa-dark");
   root.classList.add("wa-light");
   root.setAttribute("data-theme", "light");
+}
+
+/**
+ * 同期キャッシュからテーマを読み取り、描画前にルート要素へ即時適用する
+ */
+export function applyInitialThemeFromCache(
+  storageKey: string,
+  root: ThemeRootLike | undefined = typeof document !== "undefined"
+    ? document.documentElement
+    : undefined,
+  syncStorage: SyncStorageLike | undefined = resolveDefaultSyncStorage(),
+  prefersDark: boolean = getSystemPrefersDark(),
+): ExtensionThemeMode {
+  const mode = readSyncThemeCache(storageKey, syncStorage);
+  applyThemeToRoot(mode, root, prefersDark);
+  return mode;
 }

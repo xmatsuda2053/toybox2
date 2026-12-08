@@ -4,6 +4,7 @@ import { ReminderPanelController } from "./reminder-panel.controller";
 import {
   loadReminders,
   loadSettings,
+  REMINDER_SETTINGS_STORAGE_KEY,
   type LocalStorageAreaLike,
   type StorageChangeRecord,
   type StorageOnChangedLike,
@@ -26,6 +27,7 @@ import {
  *    - 2-3. プリセット操作（10分後・明日 9:00）で editorDateTimeValue が設定されること
  *    - 2-4. 検索クエリにより一覧表示対象をフィルタリングできること
  *    - 2-5. 設定更新（スヌーズ分数・論理削除日数・完全削除日数）を保存・反映できること
+ *    - 2-6. 初期化時に reminder:settings のストレージ読み込みが 1 回のみで完了し重複取得されないこと
  */
 
 function createHostStub(): ReactiveControllerHost {
@@ -238,6 +240,21 @@ describe("Reminder Controllers", () => {
       });
       expect(controller.settings.osNotification).toBe(false);
       expect(controller.settings.persistentPopup).toBe(false);
+    });
+
+    it("2-6. 初期化時に reminder:settings の読み込みが 1 回のみ実行されること", async () => {
+      const getSpy = vi.spyOn(localStorage, "get");
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+        sessionStorage,
+      });
+
+      await controller.initialize();
+
+      const settingsGetCount = getSpy.mock.calls.filter(
+        ([key]) => key === REMINDER_SETTINGS_STORAGE_KEY,
+      ).length;
+      expect(settingsGetCount).toBe(1);
     });
   });
 });

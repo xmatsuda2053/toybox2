@@ -1,14 +1,19 @@
 <!doctype html>
-<html lang="ja" class="wa-brand-green">
+<html lang="ja" class="wa-brand-green" data-theme-key="hubaddress_theme">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HubAddress</title>
+    <script src="/theme-init.js"></script>
     <style>
       *,
       *::before,
       *::after {
         box-sizing: border-box;
+      }
+
+      :root {
+        color-scheme: light dark;
       }
 
       html,
@@ -19,15 +24,58 @@
         height: 100vh;
         height: 100dvh;
         overflow: hidden;
-        background-color: var(--wa-color-surface-default);
-        color: var(--wa-color-text-normal);
+        background-color: var(--wa-color-surface-default, #ffffff);
+        color: var(--wa-color-text-normal, #1f2328);
         font-family:
           "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
+      }
+
+      html.wa-dark,
+      html.wa-dark body {
+        background-color: var(--wa-color-surface-default, #1b1d20);
+        color: var(--wa-color-text-normal, #e6edf3);
+      }
+
+      .sidepanel-boot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .sidepanel-boot__spinner {
+        width: 24px;
+        height: 24px;
+        border: 2.5px solid rgba(128, 128, 128, 0.25);
+        border-top-color: #036730;
+        border-radius: 50%;
+        animation: sidepanel-boot-spin 0.7s linear infinite;
+      }
+
+      html.wa-dark .sidepanel-boot__spinner {
+        border-top-color: #3fb950;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sidepanel-boot__spinner {
+          animation: none;
+        }
+      }
+
+      @keyframes sidepanel-boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
     </style>
   </head>
   <body>
-    <hubaddress-app></hubaddress-app>
+    <hubaddress-app>
+      <div class="sidepanel-boot" role="status" aria-label="読み込み中">
+        <span class="sidepanel-boot__spinner" aria-hidden="true"></span>
+      </div>
+    </hubaddress-app>
     <script type="module" src="/src/sidepanel.ts"></script>
   </body>
 </html>

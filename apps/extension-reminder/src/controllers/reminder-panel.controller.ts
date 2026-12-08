@@ -113,15 +113,20 @@ export class ReminderPanelController implements ReactiveController {
     this.isInitializing = true;
     try {
       const themeArea = resolveStorageArea(this.deps.localStorage);
-      const [theme, settings, reminders, pendingDraft] = await Promise.all([
-        loadTheme(themeArea),
-        loadSettings(this.storageArea),
-        runLifecycleCleanup({
-          storage: this.storageArea,
-          now: (this.deps.now ?? Date.now)(),
-        }),
-        consumePendingDraftText(this.deps.sessionStorage),
-      ]);
+      const now = (this.deps.now ?? Date.now)();
+      const [theme, settings, currentReminders, pendingDraft] =
+        await Promise.all([
+          loadTheme(themeArea),
+          loadSettings(this.storageArea),
+          loadReminders(this.storageArea),
+          consumePendingDraftText(this.deps.sessionStorage),
+        ]);
+      const reminders = await runLifecycleCleanup({
+        storage: this.storageArea,
+        now,
+        settings,
+        currentReminders,
+      });
 
       this.themeMode = theme;
       applyThemeToRoot(theme);

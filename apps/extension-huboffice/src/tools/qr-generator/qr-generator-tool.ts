@@ -7,6 +7,7 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
+import "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
 import type WaQrCode from "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
 import {
   normalizeQrSelectionText,

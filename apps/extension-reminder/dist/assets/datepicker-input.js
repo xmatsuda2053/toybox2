@@ -1,0 +1,499 @@
+import{a as e,c as t,d as n,i as r,l as i,u as a}from"./theme-storage.js";import{A as o,D as s,E as c,F as l,I as u,L as d,M as f,O as p,R as ee,T as m,a as te,c as ne,i as h,k as g,m as re,n as _,o as v,r as y,s as ie,t as b,y as x}from"./chunk.L6CIKOFQ.js";import{F as S,P as C}from"./reminder-storage.js";var ae=d`
+  :host {
+    --arrow-size: 0.375rem;
+    --max-width: 25rem;
+    --show-duration: var(--wa-transition-fast);
+    --hide-duration: var(--wa-transition-fast);
+
+    display: contents;
+
+    /** Defaults for inherited CSS properties */
+    font-size: var(--wa-font-size-m);
+    line-height: var(--wa-line-height-normal);
+    text-align: start;
+    white-space: normal;
+  }
+
+  /* The native dialog element */
+  .dialog {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+    pointer-events: none;
+
+    &:focus {
+      outline: none;
+    }
+
+    &[open] {
+      display: block;
+    }
+  }
+
+  /* The <wa-popup> element */
+  .popover {
+    --arrow-size: inherit;
+    --popup-border-width: var(--wa-panel-border-width);
+    --show-duration: inherit;
+    --hide-duration: inherit;
+
+    pointer-events: auto;
+
+    /* Inset box-shadow, not a border: Safari seams a clip-path edge that runs along a border. */
+    &::part(arrow) {
+      background-color: var(--wa-color-surface-default);
+      border: none;
+      box-shadow: inset calc(-1 * var(--wa-panel-border-width)) calc(-1 * var(--wa-panel-border-width)) 0 0
+        var(--wa-color-surface-border);
+    }
+  }
+
+  .popover[placement^='top']::part(popup) {
+    transform-origin: bottom;
+  }
+
+  .popover[placement^='bottom']::part(popup) {
+    transform-origin: top;
+  }
+
+  .popover[placement^='left']::part(popup) {
+    transform-origin: right;
+  }
+
+  .popover[placement^='right']::part(popup) {
+    transform-origin: left;
+  }
+
+  /* Body */
+  .body {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-width: min(var(--max-width), 100vw);
+    padding: var(--wa-space-l);
+    background-color: var(--wa-color-surface-default);
+    border: var(--wa-panel-border-width) solid var(--wa-color-surface-border);
+    border-radius: var(--wa-panel-border-radius);
+    border-style: var(--wa-panel-border-style);
+    box-shadow: var(--wa-shadow-l);
+    color: var(--wa-color-text-normal);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+`,w=new Set,T=class extends m{constructor(){super(...arguments),this.anchor=null,this.placement=`top`,this.open=!1,this.distance=8,this.skidding=0,this.for=null,this.withoutArrow=!1,this.eventController=new AbortController,this.pressStartedInside=!1,this.handleAnchorClick=()=>{this.open=!this.open},this.handleBodyClick=e=>{e.target.closest(`[data-popover="close"]`)&&(e.stopPropagation(),this.open=!1)},this.handleDocumentKeyDown=e=>{e.key===`Escape`&&this.open&&_(this)&&(e.preventDefault(),e.stopPropagation(),this.open=!1,this.anchor&&typeof this.anchor.focus==`function`&&this.anchor.focus({preventScroll:!0}))},this.handleDocumentPointerDown=e=>{this.pressStartedInside=e.composedPath().includes(this)},this.handleDocumentClick=e=>{let t=this.pressStartedInside;this.pressStartedInside=!1,!t&&(this.anchor&&e.composedPath().includes(this.anchor)||e.composedPath().includes(this)||(this.open=!1))}}connectedCallback(){super.connectedCallback(),this.id||=a(`wa-popover-`),this.eventController.signal.aborted&&(this.eventController=new AbortController),this.for&&this.anchor&&(this.anchor=null,this.handleForChange())}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`pointerdown`,this.handleDocumentPointerDown,{capture:!0}),h(this),this.eventController.abort()}firstUpdated(e){super.firstUpdated(e),this.open&&(this.dialog.show(),this.popup.active=!0,this.popup.reposition())}updated(e){e.has(`open`)&&this.customStates.set(`open`,this.open)}async handleOpenChange(){if(this.open){let e=new ne;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!1;return}w.forEach(e=>e.open=!1),document.addEventListener(`keydown`,this.handleDocumentKeyDown,{signal:this.eventController.signal}),document.addEventListener(`pointerdown`,this.handleDocumentPointerDown,{capture:!0,signal:this.eventController.signal}),document.addEventListener(`click`,this.handleDocumentClick,{signal:this.eventController.signal}),this.dialog.setAttribute(`open`,``),this.popup.active=!0,w.add(this),y(this),requestAnimationFrame(()=>{let e=this.querySelector(`[autofocus]`);e&&typeof e.focus==`function`?e.focus({preventScroll:!0}):this.dialog.focus({preventScroll:!0})}),await b(this.popup.popup,`show-with-scale`),this.popup.reposition(),this.dispatchEvent(new te)}else{let e=new ie;if(this.dispatchEvent(e),e.defaultPrevented){this.open=!0;return}document.removeEventListener(`keydown`,this.handleDocumentKeyDown),document.removeEventListener(`pointerdown`,this.handleDocumentPointerDown,{capture:!0}),document.removeEventListener(`click`,this.handleDocumentClick),this.pressStartedInside=!1,w.delete(this),h(this),await b(this.popup.popup,`hide-with-scale`),this.popup.active=!1,this.dialog.close(),this.dispatchEvent(new v)}}handleForChange(){let e=this.getRootNode();if(!e)return;let t=this.for?e.getElementById(this.for):null,n=this.anchor;if(t===n)return;let{signal:r}=this.eventController;t&&t.addEventListener(`click`,this.handleAnchorClick,{signal:r}),n&&n.removeEventListener(`click`,this.handleAnchorClick),this.anchor=t,this.for&&!t&&console.warn(`A popover was assigned to an element with an ID of "${this.for}" but the element could not be found.`,this)}async handleOptionsChange(){this.hasUpdated&&(await this.updateComplete,this.popup.reposition())}async show(){if(!this.open)return this.open=!0,i(this,`wa-after-show`)}async hide(){if(this.open)return this.open=!1,i(this,`wa-after-hide`)}render(){return l`
+      <dialog part="dialog" class="dialog">
+        <wa-popup
+          part="popup"
+          exportparts="
+            popup:popup__popup,
+            arrow:popup__arrow
+          "
+          class=${re({popover:!0,"popover-open":this.open})}
+          placement=${this.placement}
+          distance=${this.distance}
+          skidding=${this.skidding}
+          flip
+          shift
+          shift-padding="8"
+          ?arrow=${!this.withoutArrow}
+          .anchor=${this.anchor}
+        >
+          <div part="body" class="body" @click=${this.handleBodyClick}>
+            <slot></slot>
+          </div>
+        </wa-popup>
+      </dialog>
+    `}};T.css=ae,T.dependencies={"wa-popup":n},o([c(`dialog`)],T.prototype,`dialog`,2),o([c(`.body`)],T.prototype,`body`,2),o([c(`wa-popup`)],T.prototype,`popup`,2),o([s()],T.prototype,`anchor`,2),o([p()],T.prototype,`placement`,2),o([p({type:Boolean,reflect:!0})],T.prototype,`open`,2),o([p({type:Number})],T.prototype,`distance`,2),o([p({type:Number})],T.prototype,`skidding`,2),o([p()],T.prototype,`for`,2),o([p({attribute:`without-arrow`,type:Boolean,reflect:!0})],T.prototype,`withoutArrow`,2),o([x(`open`,{waitUntilFirstUpdate:!0})],T.prototype,`handleOpenChange`,1),o([x(`for`)],T.prototype,`handleForChange`,1),o([x([`distance`,`placement`,`skidding`])],T.prototype,`handleOptionsChange`,1),T=o([g(`wa-popover`)],T);var E=d`
+  :host {
+    --color: var(--wa-color-surface-border);
+    --width: var(--wa-border-width-s);
+    --spacing: var(--wa-space-m);
+  }
+
+  :host(:not([orientation='vertical'])) {
+    display: block;
+    border-top: solid var(--width) var(--color);
+    margin: var(--spacing) 0;
+  }
+
+  :host([orientation='vertical']) {
+    display: inline-block;
+    height: 100%;
+    border-inline-start: solid var(--width) var(--color);
+    margin: 0 var(--spacing);
+    min-block-size: 1lh;
+  }
+`,D=class extends m{constructor(){super(...arguments),this.orientation=`horizontal`}connectedCallback(){super.connectedCallback(),this.setAttribute(`role`,`separator`)}handleVerticalChange(){this.setAttribute(`aria-orientation`,this.orientation)}};D.css=E,o([p({reflect:!0})],D.prototype,`orientation`,2),o([x(`orientation`)],D.prototype,`handleVerticalChange`,1),D=o([g(`wa-divider`)],D);var O=`*,:before,:after{box-sizing:border-box}:host{--datepicker-weekend-color:var(--wa-color-pink-50,#c84382);width:100%;display:block}:host([borderless]){--wa-form-control-border-color:transparent;--wa-form-control-background-color:transparent}:host(.wa-dark),:host([data-theme=dark]){--datepicker-weekend-color:var(--wa-color-pink-60,#da6e74)}@media (prefers-color-scheme:dark){:host(:not([data-theme=light])){--datepicker-weekend-color:var(--wa-color-pink-60,#da6e74)}}.datepicker-input{width:100%;display:block}.datepicker-input__icon{font-size:var(--wa-font-size-m);color:var(--datepicker-icon-color,var(--wa-color-text-quiet))}.datepicker-popover::part(body){padding:var(--wa-space-xs)}.datepicker-calendar{width:min(320px, 100vw - 2 * var(--wa-space-m));color:var(--wa-color-text-normal,#1f2328);-webkit-user-select:none;user-select:none;padding:0;font-family:inherit}.datepicker-calendar__header{justify-content:space-between;align-items:center;gap:var(--wa-space-3xs);margin-block-end:var(--wa-space-2xs,4px);display:flex}.datepicker-calendar__title{align-items:center;gap:var(--wa-space-3xs);padding:var(--wa-space-3xs);border-radius:var(--wa-border-radius-s);font-family:inherit;font-weight:700;font-size:var(--wa-font-size-s);color:var(--wa-color-text-normal);white-space:nowrap;cursor:pointer;background:0 0;border:none;transition:background-color .15s,color .15s;display:inline-flex}.datepicker-calendar__title:hover{background-color:var(--wa-color-surface-hover);color:var(--wa-color-brand-default)}.datepicker-calendar__title:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__title-caret{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);flex-shrink:0}.datepicker-calendar__era{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet,#57606a);font-weight:400}.datepicker-calendar__actions{align-items:center;gap:var(--wa-space-3xs,2px);flex-shrink:0;display:flex}.datepicker-calendar__btn{border-radius:var(--wa-border-radius-s,4px);width:24px;height:24px;color:var(--wa-color-text-normal,#1f2328);cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;padding:0;transition:background-color .15s,color .15s;display:inline-flex}.datepicker-calendar__btn:hover{background-color:var(--wa-color-surface-hover,#80808026);color:var(--wa-color-brand-default,#1f6feb)}.datepicker-calendar__btn:focus-visible{outline:2px solid var(--wa-color-brand-border,#1f6feb);outline-offset:1px}.datepicker-calendar__btn-icon{font-size:var(--wa-font-size-s);color:currentColor;justify-content:center;align-items:center;display:inline-flex}.datepicker-calendar__divider{margin:var(--wa-space-2xs,4px) 0}.datepicker-calendar__weekdays{font-size:var(--wa-font-size-s,14px);text-align:center;grid-template-columns:repeat(7,1fr);margin-block-end:var(--wa-space-3xs,2px);display:grid}.datepicker-calendar__weekday{height:28px;color:var(--wa-color-text-quiet);justify-content:center;align-items:center;font-weight:600;display:flex}.datepicker-calendar__weekday--weekend{color:var(--datepicker-weekend-color,var(--wa-color-pink-50,#c84382))}.datepicker-calendar__grid{font-size:var(--wa-font-size-m);grid-template-columns:repeat(7,1fr);gap:2px;display:grid}.datepicker-calendar__cell{aspect-ratio:1;min-width:26px;min-height:26px;color:var(--wa-color-text-normal);font-size:var(--wa-font-size-s,14px);cursor:pointer;background:0 0;border:none;border-radius:50%;justify-content:center;align-items:center;transition:background-color .15s,color .15s;display:flex}.datepicker-calendar__cell:hover{background-color:var(--wa-color-surface-hover,#80808033)}.datepicker-calendar__cell:focus-visible{outline:2px solid var(--wa-color-brand-border,#1f6feb);outline-offset:1px}.datepicker-calendar__cell--other-month{color:var(--wa-color-text-quiet);opacity:.45}.datepicker-calendar__cell--weekend{color:var(--datepicker-weekend-color,var(--wa-color-pink-50,#c84382))}.datepicker-calendar__cell--today{border:1px solid var(--wa-color-brand-border,#1f6feb);font-weight:700}.datepicker-calendar__cell--current{background-color:var(--wa-color-brand-fill-loud,#1f6feb);color:var(--wa-color-brand-on-loud,#fff);font-weight:700}.datepicker-calendar__cell--current:hover{background-color:var(--wa-color-brand-fill-loud,#1f6feb);color:var(--wa-color-brand-on-loud,#fff)}.datepicker-calendar__months{gap:var(--wa-space-2xs);padding:var(--wa-space-2xs) 0;grid-template-columns:repeat(3,1fr);display:grid}.datepicker-calendar__month-cell{border-radius:var(--wa-border-radius-s);height:44px;color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-s);cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;font-weight:500;transition:background-color .15s,color .15s;display:flex}.datepicker-calendar__month-cell:hover{background-color:var(--wa-color-surface-hover)}.datepicker-calendar__month-cell:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__month-cell--today{border:1px solid var(--wa-color-brand-border);font-weight:700}.datepicker-calendar__month-cell--current,.datepicker-calendar__month-cell--current:hover{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-weight:700}.datepicker-calendar__years-panel{gap:var(--wa-space-2xs);flex-direction:column;padding-block-start:var(--wa-space-3xs);display:flex}.datepicker-calendar__eras{gap:var(--wa-space-3xs);grid-template-columns:repeat(5,1fr);display:grid}.datepicker-calendar__era-btn{height:26px;padding:0 var(--wa-space-3xs);border:1px solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-xs);cursor:pointer;justify-content:center;align-items:center;font-weight:500;transition:background-color .15s,border-color .15s,color .15s;display:inline-flex}.datepicker-calendar__era-btn:hover{background-color:var(--wa-color-surface-hover);border-color:var(--wa-color-brand-border);color:var(--wa-color-brand-default)}.datepicker-calendar__era-btn:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__era-btn--active{border-color:var(--wa-color-brand-border);background-color:var(--wa-color-brand-fill-quiet);color:var(--wa-color-brand-on-quiet);font-weight:700}.datepicker-calendar__year-jump{align-items:center;gap:var(--wa-space-2xs);display:flex}.datepicker-calendar__year-input{min-width:0;height:28px;padding:0 var(--wa-space-xs);border:1px solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-default);color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-xs);flex:1}.datepicker-calendar__year-input:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__year-submit{height:28px;padding:0 var(--wa-space-s);border:1px solid var(--wa-color-brand-border);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-family:inherit;font-size:var(--wa-font-size-xs);cursor:pointer;justify-content:center;align-items:center;font-weight:600;transition:opacity .15s;display:inline-flex}.datepicker-calendar__year-submit:hover{opacity:.9}.datepicker-calendar__year-submit:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__year-error{color:var(--wa-color-danger-text);font-size:var(--wa-font-size-2xs);line-height:1.3}.datepicker-calendar__years{gap:var(--wa-space-2xs);grid-template-columns:repeat(3,1fr);display:grid}.datepicker-calendar__year-cell{min-height:44px;padding:var(--wa-space-3xs);border-radius:var(--wa-border-radius-s);color:var(--wa-color-text-normal);cursor:pointer;background:0 0;border:none;flex-direction:column;justify-content:center;align-items:center;gap:1px;font-family:inherit;transition:background-color .15s,color .15s;display:flex}.datepicker-calendar__year-cell:hover{background-color:var(--wa-color-surface-hover)}.datepicker-calendar__year-cell:focus-visible{outline:2px solid var(--wa-color-brand-border);outline-offset:1px}.datepicker-calendar__year-cell--today{border:1px solid var(--wa-color-brand-border)}.datepicker-calendar__year-cell--current,.datepicker-calendar__year-cell--current:hover{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-weight:700}.datepicker-calendar__year-number{font-size:var(--wa-font-size-s);font-weight:600;line-height:1.2}.datepicker-calendar__year-era{font-size:var(--wa-font-size-2xs);color:var(--wa-color-text-quiet);line-height:1.1}.datepicker-calendar__year-cell--current .datepicker-calendar__year-era{color:var(--wa-color-brand-on-loud)}.datepicker-calendar__time{align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-xs);flex-direction:column;display:flex}.datepicker-calendar__time-date{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);white-space:nowrap;font-weight:600}.datepicker-calendar__time-display{justify-content:center;align-items:center;gap:var(--wa-space-2xs);display:flex}.datepicker-calendar__time-digit{border:1px solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);width:60px;height:46px;color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-xl);text-align:center;font-variant-numeric:tabular-nums;cursor:pointer;padding:0;font-weight:700;transition:background-color .15s,border-color .15s,color .15s}.datepicker-calendar__time-digit:hover{border-color:var(--wa-color-brand-border-loud);background-color:var(--wa-color-neutral-fill-normal)}.datepicker-calendar__time-digit:focus-visible{outline:2px solid var(--wa-color-brand-border-loud);outline-offset:1px}.datepicker-calendar__time-digit--active{border-color:var(--wa-color-brand-border-loud);background-color:var(--wa-color-brand-fill-quiet);color:var(--wa-color-brand-on-quiet)}.datepicker-calendar__time-digit--active:hover{background-color:var(--wa-color-brand-fill-normal)}.datepicker-calendar__time-digit--dragging{box-shadow:0 0 0 2px var(--wa-color-brand-fill-normal)}.datepicker-calendar__time-colon{font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet);font-weight:700;line-height:1}.datepicker-calendar__clock{justify-content:center;align-items:center;width:100%;display:flex}.datepicker-calendar__clock-face{background-color:var(--wa-color-surface-lowered);border:1px solid var(--wa-color-surface-border);touch-action:none;cursor:pointer;border-radius:50%;width:220px;height:220px;position:relative}.datepicker-calendar__clock-face--dragging{cursor:grabbing;border-color:var(--wa-color-brand-border-loud)}.datepicker-calendar__clock-svg{pointer-events:none;width:100%;height:100%;position:absolute;inset:0}.datepicker-calendar__clock-hand{stroke:var(--wa-color-brand-fill-loud);stroke-width:1.4px;stroke-linecap:round}.datepicker-calendar__clock-center,.datepicker-calendar__clock-tip{fill:var(--wa-color-brand-fill-loud)}.datepicker-calendar__clock-drag-halo{fill:var(--wa-color-brand-fill-normal);stroke:var(--wa-color-brand-border-loud);stroke-width:.8px}.datepicker-calendar__clock-tip-dot{fill:var(--wa-color-brand-on-loud)}.datepicker-calendar__clock-hover-hand{stroke:var(--wa-color-brand-border-loud);stroke-width:1.1px;stroke-dasharray:2 2;stroke-linecap:round}.datepicker-calendar__clock-hover-tip{fill:var(--wa-color-brand-fill-normal);stroke:var(--wa-color-brand-border-loud);stroke-width:.7px}.datepicker-calendar__clock-hover-tip-dot{fill:var(--wa-color-brand-fill-loud)}.datepicker-calendar__clock-number{z-index:1;width:30px;height:30px;color:var(--wa-color-text-normal);font-family:inherit;font-size:var(--wa-font-size-s);font-variant-numeric:tabular-nums;cursor:pointer;background:0 0;border:none;border-radius:50%;justify-content:center;align-items:center;padding:0;font-weight:500;transition:background-color .15s,color .15s;display:inline-flex;position:absolute;transform:translate(-50%,-50%)}.datepicker-calendar__clock-number:hover{background-color:var(--wa-color-brand-fill-normal);color:var(--wa-color-brand-on-normal);font-weight:600}.datepicker-calendar__clock-number:focus-visible{outline:2px solid var(--wa-color-brand-border-loud);outline-offset:1px}.datepicker-calendar__clock-number--inner{width:26px;height:26px;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}.datepicker-calendar__clock-number--hovered{background-color:var(--wa-color-brand-fill-normal);color:var(--wa-color-brand-on-normal);font-weight:600}.datepicker-calendar__clock-number--dragging{pointer-events:none;cursor:grabbing}.datepicker-calendar__clock-number--selected{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud);font-weight:700}.datepicker-calendar__clock-number--selected:hover{background-color:var(--wa-color-brand-fill-loud);color:var(--wa-color-brand-on-loud)}.datepicker-calendar__time-actions{width:100%;padding:var(--wa-space-2xs) var(--wa-space-s);justify-content:space-between;align-items:center;display:flex}.datepicker-calendar__time-clear,.datepicker-calendar__time-confirm{flex-shrink:0}`;function k(e){let t=e.getAttribute(`data-theme`);if(t===`dark`)return!0;if(t===`light`)return!1;if(e.classList.contains(`wa-dark`))return!0;if(e.classList.contains(`wa-light`))return!1}function A(e){if(!e)return null;if(e.parentElement)return e.parentElement;let t=e.getRootNode?.();return t&&t!==e&&`host`in t?t.host:null}function oe(e){let t=A(e);for(;t;){let e=k(t);if(e!==void 0)return e;t=A(t)}}function se(){if(typeof document>`u`)return;let e=k(document.documentElement);if(e!==void 0)return e;if(document.body)return k(document.body)}function j(e){if(e){let t=oe(e);if(t!==void 0)return t}let t=se();return t===void 0?typeof window<`u`&&window.matchMedia?window.matchMedia(`(prefers-color-scheme: dark)`).matches:!1:t}function ce(e){if(typeof document>`u`||typeof MutationObserver>`u`)return()=>{};let t=new MutationObserver(()=>{e(j())});return t.observe(document.documentElement,{attributes:!0,attributeFilter:[`data-theme`,`class`]}),()=>t.disconnect()}function M(e,t){let n=t?`dark`:`light`;typeof e.getAttribute==`function`&&e.getAttribute(`data-theme`)!==n&&e.setAttribute(`data-theme`,n),e.classList&&(t?(e.classList.add(`wa-dark`),e.classList.remove(`wa-light`)):(e.classList.remove(`wa-dark`),e.classList.add(`wa-light`)))}var le=9988,ue=1868,de=[{id:`reiwa`,label:`令和`,startYear:2019},{id:`heisei`,label:`平成`,startYear:1989},{id:`showa`,label:`昭和`,startYear:1926},{id:`taisho`,label:`大正`,startYear:1912},{id:`meiji`,label:`明治`,startYear:1868}];function N(e){let t=Math.trunc(e);return t<1?1:t>9988?le:t}function P(e){return N(Math.floor(e/10)*10)}function F(e,t){return N(e+t*12)}function I(e){return e<ue?``:S(new Date(e,11,31))}function L(e,t,n){let r=N(e),i=[];for(let e=0;e<12;e++){let a=r+e;i.push({year:a,eraLabel:I(a),isCurrent:a===t,isToday:a===n})}return i}function R(e,t,n,r){let i=[];for(let a=1;a<=12;a++)i.push({month:a,label:`${a}月`,isCurrent:a===t,isToday:e===n&&a===r});return i}function z(e){let t=e.trim().replace(/[０-９]/g,e=>String.fromCharCode(e.charCodeAt(0)-65248));if(!/^\d{1,4}$/.test(t))return null;let n=Number.parseInt(t,10);return n<1||n>9999?null:n}var B=e=>String(e).padStart(2,`0`),V=(e,t,n)=>{let r=Number.isFinite(e)?Math.trunc(e):t;return r<t?t:r>n?n:r};function H(e){let t=e.trim();if(!t)return null;let n=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?$/);if(!n)return null;let r=Number.parseInt(n[1],10),i=Number.parseInt(n[2],10),a=Number.parseInt(n[3],10),o=n[4]===void 0?0:Number.parseInt(n[4],10),s=n[5]===void 0?0:Number.parseInt(n[5],10);if(o<0||o>23||s<0||s>59)return null;let c=new Date(r,i-1,a);return c.setFullYear(r),c.getFullYear()!==r||c.getMonth()!==i-1||c.getDate()!==a?null:{dateStr:`${String(r).padStart(4,`0`)}-${B(i)}-${B(a)}`,year:r,month:i,day:a,hour:o,minute:s}}function fe(e,t,n){let r=e.trim();if(!r)return``;let i=V(t,0,23),a=V(n,0,59);return`${r} ${B(i)}:${B(a)}`}function U(e,t){if(!e)return``;let n=H(e);if(!n)return e;let r=new Date(n.year,n.month-1,n.day);if(r.setFullYear(n.year),Number.isNaN(r.getTime()))return e;let i=C(r,`yyyy-MM-dd (EEE)`);return t?`${i} ${B(n.hour)}:${B(n.minute)}`:i}var W=39,G=24,pe=.63;function K(e,t){let n=e*Math.PI/180;return{xPercent:50+t*Math.sin(n),yPercent:50-t*Math.cos(n)}}function me(){let e=[];for(let t=0;t<24;t++){let n=t>=12,r=t%12*30,{xPercent:i,yPercent:a}=K(r,n?G:W);e.push({value:t,label:t===0?`00`:String(t),angleDeg:r,isInner:n,xPercent:i,yPercent:a})}return e}function he(){let e=[];for(let t=0;t<60;t+=5){let n=t*6,{xPercent:r,yPercent:i}=K(n,W);e.push({value:t,label:B(t),angleDeg:n,isInner:!1,xPercent:r,yPercent:i})}return e}function q(e,t,n){if(e===`hour`){let e=V(t,0,23),n=e>=12,r=e%12*30,i=n?G:W,{xPercent:a,yPercent:o}=K(r,i);return{angleDeg:r,lengthPercent:i,tipXPercent:a,tipYPercent:o,isInner:n,isNonFiveMinute:!1}}let r=V(n,0,59),i=r*6,{xPercent:a,yPercent:o}=K(i,W);return{angleDeg:i,lengthPercent:W,tipXPercent:a,tipYPercent:o,isInner:!1,isNonFiveMinute:r%5!=0}}function ge(e,t,n,r){if(r<=0)return 0;let i=r/2,a=t-i,o=n-i,s=Math.atan2(a,-o)*180/Math.PI,c=s<0?s+360:s;if(e===`minute`)return Math.round(c/6)%60;let l=Math.round(c/30)%12;return Math.hypot(a,o)/i<pe?12+l:l}function J(e,t,n){let r=e.replace(/[０-９]/g,e=>String.fromCharCode(e.charCodeAt(0)-65248)).replace(/\D/g,``).slice(0,2);if(!r)return{value:null,buffer:``,shouldAdvance:!1};let i=V(Number.parseInt(r,10),0,t),a=r.length>=2||i>=n;return{value:i,buffer:a?null:r,shouldAdvance:a}}var _e=[`日`,`月`,`火`,`水`,`木`,`金`,`土`];function ve(e){let{id:t,label:n,icon:r,onClick:i,extraClass:a}=e;return l`
+    <button
+      type="button"
+      id=${t}
+      class="datepicker-calendar__btn ${a}"
+      aria-label=${n}
+      @click=${i}
+    >
+      <wa-tooltip for=${t} trigger="hover">${n}</wa-tooltip>
+      <wa-icon
+        class="datepicker-calendar__btn-icon"
+        library="my-icons"
+        name=${r}
+      ></wa-icon>
+    </button>
+  `}function ye(e,t,n,r){return e===`months`?{text:`${t}年`,era:I(t),tooltip:`年を選択`,caretIcon:`angle-down-solid-full`}:e===`years`?{text:`${n}年 - ${n+12-1}年`,era:``,tooltip:`月選択に戻る`,caretIcon:`angle-up-solid-full`}:{text:r.western,era:r.japanese,tooltip:`月・年を選択`,caretIcon:`angle-down-solid-full`}}function be(e,t){let{text:n,era:r,tooltip:i,caretIcon:a}=e;return l`
+    <button
+      type="button"
+      id="btn-view-title"
+      class="datepicker-calendar__title"
+      aria-label=${i}
+      @click=${t}
+    >
+      <wa-tooltip for="btn-view-title" trigger="hover">${i}</wa-tooltip>
+      <span>${n}</span>
+      ${r?l`<span class="datepicker-calendar__era">(${r})</span>`:``}
+      <wa-icon
+        class="datepicker-calendar__title-caret"
+        library="my-icons"
+        name=${a}
+      ></wa-icon>
+    </button>
+  `}function Y(e,t,n,r,i){return{id:e,label:t,icon:n,onClick:r,extraClass:i}}function xe(e){return{prevYear:Y(`btn-prev-year`,`前年`,`angles-left-solid-full`,e.onPrevYear,`datepicker-calendar__btn-prev-year`),today:Y(`btn-today`,`当日`,`location-dot-solid-full`,e.onToday,`datepicker-calendar__btn-today`),nextYear:Y(`btn-next-year`,`翌年`,`angles-right-solid-full`,e.onNextYear,`datepicker-calendar__btn-next-year`)}}function Se(e,t){let{prevYear:n,today:r,nextYear:i}=xe(t);return e===`months`?[n,r,i]:e===`years`?[Y(`btn-prev-year-range`,`前の12年`,`angles-left-solid-full`,t.onPrevYearRange,`datepicker-calendar__btn-prev-year-range`),r,Y(`btn-next-year-range`,`次の12年`,`angles-right-solid-full`,t.onNextYearRange,`datepicker-calendar__btn-next-year-range`)]:[n,Y(`btn-prev-month`,`前月`,`angle-left-solid-full`,t.onPrevMonth,`datepicker-calendar__btn-prev-month`),r,Y(`btn-next-month`,`翌月`,`angle-right-solid-full`,t.onNextMonth,`datepicker-calendar__btn-next-month`),i]}function Ce(){return l`
+    <div class="datepicker-calendar__weekdays">
+      ${_e.map((e,t)=>l`
+          <div
+            class="datepicker-calendar__weekday ${t===0||t===6?`datepicker-calendar__weekday--weekend`:``}"
+          >
+            ${e}
+          </div>
+        `)}
+    </div>
+  `}function we(e,t,n){let r=[`datepicker-calendar__cell`,e.isCurrent?`datepicker-calendar__cell--current`:``,e.isToday?`datepicker-calendar__cell--today`:``,e.isOtherMonth?`datepicker-calendar__cell--other-month`:``,e.isWeekend?`datepicker-calendar__cell--weekend`:``].filter(Boolean).join(` `),i=t?`${e.dateStr} (クリックして日付をクリア)`:e.dateStr;return l`
+    <button
+      type="button"
+      id=${t?`datepicker-cell-current`:void 0}
+      class=${r}
+      data-date=${e.dateStr}
+      aria-label=${i}
+      aria-selected=${e.isCurrent?`true`:`false`}
+      @click=${()=>n(e.dateStr)}
+    >
+      ${t?l`<wa-tooltip for="datepicker-cell-current" trigger="hover"
+              >クリックして日付をクリア</wa-tooltip
+            >`:``}
+      ${e.day}
+    </button>
+  `}function Te(e,t,n){return l`
+    <div class="datepicker-calendar__grid">
+      ${e.map(e=>we(e,!t.enableTime&&e.isCurrent&&!t.required&&t.clearable,n))}
+    </div>
+  `}function Ee(e,t,n){let r=new Date,i=R(e,t,r.getFullYear(),r.getMonth()+1);return l`
+    <div class="datepicker-calendar__months">
+      ${i.map(e=>l`
+          <button
+            type="button"
+            class="datepicker-calendar__month-cell ${e.isCurrent?`datepicker-calendar__month-cell--current`:``} ${e.isToday?`datepicker-calendar__month-cell--today`:``}"
+            data-month=${e.month}
+            aria-selected=${e.isCurrent?`true`:`false`}
+            @click=${()=>n(e.month)}
+          >
+            ${e.label}
+          </button>
+        `)}
+    </div>
+  `}function De(e,t){let n=e+12-1;return l`
+    <div class="datepicker-calendar__eras" aria-label="元号クイックジャンプ">
+      ${de.map(r=>{let i=`btn-era-${r.id}`,a=r.startYear>=e&&r.startYear<=n;return l`
+          <button
+            type="button"
+            id=${i}
+            class="datepicker-calendar__era-btn ${a?`datepicker-calendar__era-btn--active`:``}"
+            aria-label="${r.label}（${r.startYear}年〜）へ移動"
+            @click=${()=>t(r.startYear)}
+          >
+            <wa-tooltip for=${i} trigger="hover"
+              >${r.label}（${r.startYear}年〜）</wa-tooltip
+            >
+            ${r.label}
+          </button>
+        `})}
+    </div>
+  `}function Oe(e,t,n,r){return l`
+    <div class="datepicker-calendar__year-jump">
+      <input
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        class="datepicker-calendar__year-input"
+        placeholder="西暦年 (例: 1985)"
+        aria-label="西暦年を直接入力"
+        .value=${e}
+        @input=${e=>n(e.target.value)}
+        @keydown=${e=>{e.key===`Enter`&&(e.preventDefault(),r())}}
+      />
+      <button
+        type="button"
+        class="datepicker-calendar__year-submit"
+        @click=${r}
+      >
+        移動
+      </button>
+    </div>
+    ${t?l`<div class="datepicker-calendar__year-error" role="alert">
+            ${t}
+          </div>`:``}
+  `}function ke(e,t){return l`
+    <button
+      type="button"
+      class="datepicker-calendar__year-cell ${e.isCurrent?`datepicker-calendar__year-cell--current`:``} ${e.isToday?`datepicker-calendar__year-cell--today`:``}"
+      data-year=${e.year}
+      aria-selected=${e.isCurrent?`true`:`false`}
+      @click=${()=>t(e.year)}
+    >
+      <span class="datepicker-calendar__year-number">${e.year}</span>
+      ${e.eraLabel?l`<span class="datepicker-calendar__year-era"
+              >${e.eraLabel}</span
+            >`:``}
+    </button>
+  `}function Ae(e){let t=L(e.yearRangeStart,e.currentYear,new Date().getFullYear());return l`
+    <div class="datepicker-calendar__years-panel">
+      ${De(e.yearRangeStart,e.onEraJump)}
+      ${Oe(e.yearJumpInput,e.yearJumpError,e.onYearJumpInput,e.onYearJumpSubmit)}
+      <div class="datepicker-calendar__years">
+        ${t.map(t=>ke(t,e.onYearSelect))}
+      </div>
+    </div>
+  `}function X(e,t){let n=U(e||C(new Date,`yyyy-MM-dd`),!1);return l`
+    <div class="datepicker-calendar__header">
+      <wa-button
+        id="btn-time-back"
+        class="datepicker-calendar__time-back"
+        size="s"
+        appearance="plain"
+        variant="neutral"
+        aria-label="日付選択へ戻る"
+        @click=${t}
+      >
+        <wa-icon
+          slot="start"
+          library="my-icons"
+          name="angle-left-solid-full"
+        ></wa-icon>
+        日付選択へ
+      </wa-button>
+      <span class="datepicker-calendar__time-date">${n}</span>
+    </div>
+  `}function je(e,t,n,r,i){let a=e===`hour`?r:i;if(a!==null)return a;let o=e===`hour`?t:n;return o===null?``:String(o).padStart(2,`0`)}function Me(e){let t=e.unit===`hour`,n=[`datepicker-calendar__time-digit`,e.isActive?`datepicker-calendar__time-digit--active`:``,e.isDraggingActive?`datepicker-calendar__time-digit--dragging`:``].filter(Boolean).join(` `);return l`
+    <input
+      id=${t?`input-time-hour`:`input-time-minute`}
+      type="text"
+      inputmode="numeric"
+      maxlength="2"
+      aria-label=${t?`時`:`分`}
+      placeholder="--"
+      class=${n}
+      .value=${e.displayText}
+      ?disabled=${e.disabled}
+      @focus=${t=>e.onFocusSelect(e.unit,t.target)}
+      @input=${t=>e.onInput(t.target.value)}
+      @blur=${e.onBlur}
+      @keydown=${e.onKeyDown}
+    />
+  `}function Z(e,t,n,r){let i=q(e,t,n);return u`
+    <line
+      class="datepicker-calendar__clock-hand"
+      x1="50"
+      y1="50"
+      x2=${i.tipXPercent}
+      y2=${i.tipYPercent}
+    />
+    <circle class="datepicker-calendar__clock-center" cx="50" cy="50" r="2" />
+    ${r?u`<circle
+          class="datepicker-calendar__clock-drag-halo"
+          cx=${i.tipXPercent}
+          cy=${i.tipYPercent}
+          r="10.5"
+        />`:``}
+    <circle
+      class="datepicker-calendar__clock-tip"
+      cx=${i.tipXPercent}
+      cy=${i.tipYPercent}
+      r="7.5"
+    />
+    ${i.isNonFiveMinute?u`<circle
+          class="datepicker-calendar__clock-tip-dot"
+          cx=${i.tipXPercent}
+          cy=${i.tipYPercent}
+          r="1.5"
+        />`:``}
+  `}function Ne(e,t,n){if(t===null||t===n)return``;let r=q(e,e===`hour`?t:0,e===`minute`?t:0);return u`
+    <line
+      class="datepicker-calendar__clock-hover-hand"
+      x1="50"
+      y1="50"
+      x2=${r.tipXPercent}
+      y2=${r.tipYPercent}
+    />
+    <circle
+      class="datepicker-calendar__clock-hover-tip"
+      cx=${r.tipXPercent}
+      cy=${r.tipYPercent}
+      r="7.5"
+    />
+    ${r.isNonFiveMinute?u`<circle
+          class="datepicker-calendar__clock-hover-tip-dot"
+          cx=${r.tipXPercent}
+          cy=${r.tipYPercent}
+          r="1.5"
+        />`:``}
+  `}function Pe(e,t){let n=e.draftHour!==null&&e.draftMinute!==null;return l`
+    <svg
+      class="datepicker-calendar__clock-svg"
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+    >
+      ${Ne(e.clockMode,e.hoverClockValue,t)}
+      ${n?Z(e.clockMode,e.draftHour,e.draftMinute,e.isDraggingClock):``}
+    </svg>
+  `}function Fe(e,t,n){let r=n.clockMode===`hour`,i=t===e.value,a=!i&&n.hoverClockValue===e.value,o=[`datepicker-calendar__clock-number`,e.isInner?`datepicker-calendar__clock-number--inner`:``,a?`datepicker-calendar__clock-number--hovered`:``,n.isDraggingClock?`datepicker-calendar__clock-number--dragging`:``,i?`datepicker-calendar__clock-number--selected`:``].filter(Boolean).join(` `);return l`
+    <button
+      type="button"
+      class=${o}
+      style=${`left: ${e.xPercent}%; top: ${e.yPercent}%;`}
+      data-value=${e.value}
+      aria-label=${`${e.label}${r?`時`:`分`}`}
+      aria-selected=${i?`true`:`false`}
+      @click=${t=>{t.detail===0&&n.onClockSelect(e.value)}}
+    >
+      ${e.label}
+    </button>
+  `}function Ie(e){let t=e.clockMode===`hour`,n=t?me():he(),r=t?e.draftHour:e.draftMinute;return l`
+    <div class="datepicker-calendar__clock">
+      <div
+        class="datepicker-calendar__clock-face ${e.isDraggingClock?`datepicker-calendar__clock-face--dragging`:``}"
+        role="listbox"
+        aria-label=${t?`時を選択`:`分を選択`}
+        @pointerdown=${e.onPointerDown}
+        @pointermove=${e.onPointerMove}
+        @pointerleave=${e.onPointerLeave}
+        @pointerup=${e.onPointerUp}
+        @pointercancel=${e.onPointerCancel}
+      >
+        ${Pe(e,r)}
+        ${n.map(t=>Fe(t,r,e))}
+      </div>
+    </div>
+  `}function Le(e){return l`
+    <div class="datepicker-calendar__time-actions">
+      ${e.canClear?l`
+              <wa-button
+                id="btn-time-clear"
+                class="datepicker-calendar__time-clear"
+                size="s"
+                variant="danger"
+                aria-label="クリア"
+                ?disabled=${e.disabled}
+                @click=${e.onClear}
+              >
+                <wa-icon library="my-icons" name="xmark-solid-full"></wa-icon>
+              </wa-button>
+              <wa-tooltip for="btn-time-clear" trigger="hover"
+                >クリア</wa-tooltip
+              >
+            `:l`<span></span>`}
+      <wa-button
+        id="btn-time-confirm"
+        class="datepicker-calendar__time-confirm"
+        size="s"
+        variant="brand"
+        aria-label="決定"
+        ?disabled=${e.confirmDisabled}
+        @click=${e.onConfirm}
+      >
+        <wa-icon library="my-icons" name="check-solid-full"></wa-icon>
+      </wa-button>
+      <wa-tooltip for="btn-time-confirm" trigger="hover">決定</wa-tooltip>
+    </div>
+  `}function Q(e,t,n,r,i,a){let o=e=>String(e).padStart(2,`0`),s=`${e}-${o(t)}-${o(n)}`,c=new Date(e,t-1,n).getDay();return{year:e,month:t,day:n,dateStr:s,isCurrent:s===i,isToday:s===a,isOtherMonth:r,isWeekend:c===0||c===6}}var $=class extends f{static{this.formAssociated=!0}static{this.styles=ee(O)}constructor(){if(super(),this._internals=null,this._value=``,this.enableTime=!1,this.defaultNow=!1,this.required=!1,this.clearable=!0,this.size=`m`,this.placeholder=`日付を選択...`,this.disabled=!1,this.name=``,this.borderless=!1,this.icon=`calendar-solid-full`,this._currentYear=new Date().getFullYear(),this._currentMonth=new Date().getMonth()+1,this._viewMode=`days`,this._yearRangeStart=P(new Date().getFullYear()),this._yearJumpInput=``,this._yearJumpError=``,this._draftDate=``,this._draftHour=0,this._draftMinute=0,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null,this._isDraggingClock=!1,this.handlePrevMonth=()=>{if(this._currentMonth===1){if(this._currentYear<=1)return;this._currentMonth=12,this._currentYear--}else this._currentMonth--},this.handleNextMonth=()=>{if(this._currentMonth===12){if(this._currentYear>=9999)return;this._currentMonth=1,this._currentYear++}else this._currentMonth++},this.handlePrevYear=()=>{this._currentYear>1&&this._currentYear--},this.handleNextYear=()=>{this._currentYear<9999&&this._currentYear++},this.handleTitleClick=()=>{if(this._viewMode===`days`){this._viewMode=`months`;return}if(this._viewMode===`months`){this._yearRangeStart=P(this._currentYear),this._yearJumpInput=``,this._yearJumpError=``,this._viewMode=`years`;return}this._viewMode=`months`},this.handleMonthSelect=e=>{this._currentMonth=e,this.resetViewToDays()},this.handleYearSelect=e=>{this._currentYear=e,this._yearRangeStart=P(e),this._yearJumpError=``,this._viewMode=`months`},this.handlePrevYearRange=()=>{this._yearRangeStart=F(this._yearRangeStart,-1)},this.handleNextYearRange=()=>{this._yearRangeStart=F(this._yearRangeStart,1)},this.handleEraJump=e=>{this._yearRangeStart=N(e),this._yearJumpError=``},this.handleYearJumpInput=e=>{this._yearJumpInput=e,this._yearJumpError=``},this.handleYearJumpSubmit=()=>{let e=z(this._yearJumpInput);if(e===null){this._yearJumpError=`1〜9999の西暦年を入力してください`;return}this._currentYear=e,this._yearRangeStart=P(e),this._yearJumpInput=``,this._yearJumpError=``,this._viewMode=`months`},this.handlePopoverAfterHide=e=>{e&&e.target!==e.currentTarget||(this.resetViewToDays(),this.syncStateFromValue(this._value))},this.handleToday=()=>{this.resetToCurrentYearMonth(),this.resetViewToDays()},this.handleClear=()=>{this.disabled||this.required||!this.clearable||this.commitValue(``,null)},this.handleDateClick=e=>{if(this.disabled)return;if(this.enableTime){if(this._draftDate=e,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,!H(this._value)){let e=this.getDefaultDraftTime();this._draftHour=e.hour,this._draftMinute=e.minute}this._viewMode=`time`;return}if(this.value===e&&this.clearable&&!this.required){this.handleClear();return}let[t,n,r]=e.split(`-`).map(Number),i=new Date(t,n-1,r);this.commitValue(e,i)},this.handleBackToDays=()=>{this._viewMode=`days`,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null},this.handleTimeHourChange=e=>{if(this.disabled)return;let t=Number.isFinite(e)?Math.trunc(e):0;this._draftHour=Math.max(0,Math.min(23,t)),this._draftMinute===null&&(this._draftMinute=0)},this.handleTimeMinuteChange=e=>{if(this.disabled)return;let t=Number.isFinite(e)?Math.trunc(e):0;this._draftMinute=Math.max(0,Math.min(59,t)),this._draftHour===null&&(this._draftHour=0)},this.handleTimeClear=()=>{this.disabled||(this._draftHour=null,this._draftMinute=null,this._hourInputBuffer=null,this._minuteInputBuffer=null)},this.handleClockModeChange=e=>{this.disabled||(this._clockMode=e,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null)},this.handleClockSelect=e=>{this.disabled||(this._hoverClockValue=null,this.applyClockDraftValue(e),this._clockMode===`hour`&&(this._clockMode=`minute`))},this.handleClockPointerDown=e=>{this.disabled||(typeof e.button!=`number`||e.button===0)&&(e.preventDefault?.(),e.currentTarget?.setPointerCapture?.(e.pointerId),this._isDraggingClock=!0,this._hoverClockValue=null,this.updateClockFromPointer(e))},this.handleClockPointerMove=e=>{if(!this.disabled){if(this._isDraggingClock){if(typeof e.buttons==`number`&&!(e.buttons&1)){this._isDraggingClock=!1,this._hoverClockValue=this.resolvePointerClockValue(e);return}this._hoverClockValue=null,this.updateClockFromPointer(e);return}this._hoverClockValue=this.resolvePointerClockValue(e)}},this.handleClockPointerLeave=()=>{this._hoverClockValue=null},this.handleClockPointerUp=e=>{this._isDraggingClock&&!this.disabled&&(this._isDraggingClock=!1,this._hoverClockValue=null,this.updateClockFromPointer(e),this._clockMode===`hour`&&(this._clockMode=`minute`))},this.handleClockPointerCancel=()=>{this._isDraggingClock=!1,this._hoverClockValue=null},this.handleDigitalHourInput=e=>{if(this.disabled)return;let t=J(e,23,3);if(t.value===null){this._hourInputBuffer=``,this._draftHour=null;return}this._hourInputBuffer=t.buffer,this.handleTimeHourChange(t.value),t.shouldAdvance&&(this._clockMode=`minute`,(this.shadowRoot?.querySelector(`#input-time-minute`))?.focus())},this.handleDigitalMinuteInput=e=>{if(this.disabled)return;let t=J(e,59,6);if(t.value===null){this._minuteInputBuffer=``,this._draftMinute=null;return}this._minuteInputBuffer=t.buffer,this.handleTimeMinuteChange(t.value)},this.handleDigitalHourKeyDown=e=>{this.handleDigitalSegmentKeyDown(`hour`,e)},this.handleDigitalMinuteKeyDown=e=>{this.handleDigitalSegmentKeyDown(`minute`,e)},this.handleTimeConfirm=()=>{if(this.disabled)return;if(this._draftHour===null||this._draftMinute===null){this.handleClear();return}let e=fe(this._draftDate||C(new Date,`yyyy-MM-dd`),this._draftHour,this._draftMinute),t=H(e);if(!t)return;let n=new Date(t.year,t.month-1,t.day,t.hour,t.minute);n.setFullYear(t.year),this.commitValue(e,n)},typeof this.attachInternals==`function`)try{this._internals=this.attachInternals()}catch{this._internals=null}}connectedCallback(){super.connectedCallback(),M(this,j(this)),this.disconnectThemeObserver=ce(()=>{M(this,j(this))})}disconnectedCallback(){super.disconnectedCallback(),this.disconnectThemeObserver?.(),this.disconnectThemeObserver=void 0}get value(){return this._value}set value(e){let t=this._value;this._value=e,this.syncStateFromValue(e),this.requestUpdate(`value`,t)}getDefaultDraftTime(){if(this.defaultNow){let e=new Date;return{hour:e.getHours(),minute:e.getMinutes()}}return{hour:0,minute:0}}syncStateFromValue(e){let t=H(e);if(this._hourInputBuffer=null,this._minuteInputBuffer=null,!t){this._draftDate=``;let e=this.getDefaultDraftTime();this._draftHour=e.hour,this._draftMinute=e.minute;return}this._currentYear=t.year,this._currentMonth=t.month,this._yearRangeStart=P(t.year),this._draftDate=t.dateStr,this._draftHour=t.hour,this._draftMinute=t.minute}resetViewToDays(){this._viewMode=`days`,this._clockMode=`hour`,this._hourInputBuffer=null,this._minuteInputBuffer=null,this._hoverClockValue=null,this._isDraggingClock=!1,this._yearJumpInput=``,this._yearJumpError=``}resetToCurrentYearMonth(){let e=new Date;this._currentYear=e.getFullYear(),this._currentMonth=e.getMonth()+1,this._yearRangeStart=P(this._currentYear)}emitDatePickerChange(e,n){t(this,`datepicker-change`,{detail:{value:e,date:n},bubbles:!0,composed:!0,cancelable:!0})}commitValue(e,t){this.value=e,this.resetViewToDays(),this._internals?.setFormValue&&this._internals.setFormValue(e),this._calendarPopover&&(this._calendarPopover.open=!1),this.emitDatePickerChange(e,t)}applyClockDraftValue(e){if(this._clockMode===`hour`){this.handleTimeHourChange(e),this._hourInputBuffer=null;return}this.handleTimeMinuteChange(e),this._minuteInputBuffer=null}resolvePointerClockValue(e){let t=e.currentTarget;if(!t)return null;let n=t.getBoundingClientRect(),r=Math.min(n.width,n.height);return r<=0?null:ge(this._clockMode,e.clientX-n.left,e.clientY-n.top,r)}updateClockFromPointer(e){let t=this.resolvePointerClockValue(e);t!==null&&this.applyClockDraftValue(t)}handleDigitalSegmentKeyDown(e,t){if(this.disabled)return;if(t.key===`Enter`){t.preventDefault(),this.handleTimeConfirm();return}if(t.key!==`ArrowUp`&&t.key!==`ArrowDown`)return;t.preventDefault();let n=t.key===`ArrowUp`?1:-1,r=e===`hour`?24:60,i=((e===`hour`?this._draftHour??0:this._draftMinute??0)+n+r)%r;if(e===`hour`){this._hourInputBuffer=null,this.handleTimeHourChange(i);return}this._minuteInputBuffer=null,this.handleTimeMinuteChange(i)}getCalendarCells(){let e=this._currentYear,t=this._currentMonth,n=new Date(e,t-1,1).getDay(),r=new Date(e,t-1,0).getDate(),i=new Date(e,t,0).getDate(),a=C(new Date,`yyyy-MM-dd`),o=this.enableTime?this._draftDate:this.value,s=[],c=t===1?e-1:e,l=t===1?12:t-1;for(let e=n-1;e>=0;e--){let t=r-e;s.push(Q(c,l,t,!0,o,a))}for(let n=1;n<=i;n++)s.push(Q(e,t,n,!1,o,a));let u=t===12?e+1:e,d=t===12?1:t+1,f=42-s.length;for(let e=1;e<=f;e++)s.push(Q(u,d,e,!0,o,a));return s}getDisplayValue(){return U(this.value,this.enableTime)}getYearMonthTitle(){let e=new Date(this._currentYear,this._currentMonth-1,1);return{western:`${this._currentYear}年${this._currentMonth}月`,japanese:S(e)}}renderInput(){let t=l`
+      <wa-icon
+        slot="start"
+        part="icon"
+        class="datepicker-input__icon"
+        library="my-icons"
+        name="${this.icon}"
+      ></wa-icon>
+    `;return this.label?l`
+        <wa-input
+          id="input-date"
+          exportparts="form-control-label, label, input"
+          label=${this.label}
+          ?required=${this.required}
+          size=${e(this.size)}
+          .value=${this.getDisplayValue()}
+          placeholder=${this.placeholder}
+          ?disabled=${this.disabled}
+          readonly
+        >
+          ${t}
+        </wa-input>
+      `:l`
+      <wa-input
+        id="input-date"
+        exportparts="form-control-label, label, input"
+        ?required=${this.required}
+        size=${e(this.size)}
+        .value=${this.getDisplayValue()}
+        placeholder=${this.placeholder}
+        ?disabled=${this.disabled}
+        readonly
+      >
+        ${t}
+      </wa-input>
+    `}renderCalendarActions(){let e=Se(this._viewMode,{onPrevYear:this.handlePrevYear,onNextYear:this.handleNextYear,onPrevMonth:this.handlePrevMonth,onNextMonth:this.handleNextMonth,onPrevYearRange:this.handlePrevYearRange,onNextYearRange:this.handleNextYearRange,onToday:this.handleToday});return l`
+      <div class="datepicker-calendar__actions">
+        ${e.map(e=>ve(e))}
+      </div>
+    `}renderCalendarHeader(){if(this._viewMode===`time`)return X(this._draftDate,this.handleBackToDays);let e=ye(this._viewMode,this._currentYear,this._yearRangeStart,this.getYearMonthTitle());return l`
+      <div class="datepicker-calendar__header">
+        ${be(e,this.handleTitleClick)}
+        ${this.renderCalendarActions()}
+      </div>
+    `}renderCalendarWeekdays(){return Ce()}renderCalendarGrid(e){return Te(e,{enableTime:this.enableTime,required:this.required,clearable:this.clearable},e=>this.handleDateClick(e))}renderDigitalTimeDisplay(){let e=e=>Me({unit:e,displayText:je(e,this._draftHour,this._draftMinute,this._hourInputBuffer,this._minuteInputBuffer),isActive:this._clockMode===e,isDraggingActive:this._clockMode===e&&this._isDraggingClock,disabled:this.disabled,onFocusSelect:(e,t)=>{this.handleClockModeChange(e),t.select()},onInput:t=>e===`hour`?this.handleDigitalHourInput(t):this.handleDigitalMinuteInput(t),onBlur:()=>{e===`hour`?this._hourInputBuffer=null:this._minuteInputBuffer=null},onKeyDown:e===`hour`?this.handleDigitalHourKeyDown:this.handleDigitalMinuteKeyDown});return l`
+      <div class="datepicker-calendar__time-display">
+        ${e(`hour`)}
+        <span class="datepicker-calendar__time-colon" aria-hidden="true"
+          >:</span
+        >
+        ${e(`minute`)}
+      </div>
+    `}renderClockHandElements(e,t){return Z(this._clockMode,e,t,this._isDraggingClock)}renderTimeView(){let e=this.clearable&&!this.required,t=this._draftHour===null||this._draftMinute===null;return l`
+      <div class="datepicker-calendar__time">
+        ${this.renderDigitalTimeDisplay()}
+        ${Ie({clockMode:this._clockMode,draftHour:this._draftHour,draftMinute:this._draftMinute,hoverClockValue:this._hoverClockValue,isDraggingClock:this._isDraggingClock,onPointerDown:this.handleClockPointerDown,onPointerMove:this.handleClockPointerMove,onPointerLeave:this.handleClockPointerLeave,onPointerUp:this.handleClockPointerUp,onPointerCancel:this.handleClockPointerCancel,onClockSelect:e=>this.handleClockSelect(e)})}
+        ${Le({canClear:e,confirmDisabled:this.disabled||!e&&t,disabled:this.disabled,onClear:this.handleClear,onConfirm:this.handleTimeConfirm})}
+      </div>
+    `}renderCalendarBody(){if(this._viewMode===`months`)return Ee(this._currentYear,this._currentMonth,e=>this.handleMonthSelect(e));if(this._viewMode===`years`)return Ae({yearRangeStart:this._yearRangeStart,currentYear:this._currentYear,yearJumpInput:this._yearJumpInput,yearJumpError:this._yearJumpError,onEraJump:e=>this.handleEraJump(e),onYearJumpInput:e=>this.handleYearJumpInput(e),onYearJumpSubmit:this.handleYearJumpSubmit,onYearSelect:e=>this.handleYearSelect(e)});if(this._viewMode===`time`)return this.renderTimeView();let e=this.getCalendarCells();return l`
+      ${this.renderCalendarWeekdays()} ${this.renderCalendarGrid(e)}
+    `}renderCalendar(){return l`
+      <wa-popover
+        id="calendar-popover"
+        class="datepicker-popover"
+        for="input-date"
+        placement="bottom-start"
+        @wa-after-hide=${this.handlePopoverAfterHide}
+      >
+        <div class="datepicker-calendar">
+          ${this.renderCalendarHeader()}
+          <wa-divider class="datepicker-calendar__divider"></wa-divider>
+          ${this.renderCalendarBody()}
+        </div>
+      </wa-popover>
+    `}render(){return l`
+      <div class="datepicker-input">
+        ${this.renderInput()} ${this.renderCalendar()}
+      </div>
+    `}};r([p({type:String})],$.prototype,`value`,null),r([p({type:Boolean,attribute:`enable-time`})],$.prototype,`enableTime`,void 0),r([p({type:Boolean,attribute:`default-now`})],$.prototype,`defaultNow`,void 0),r([p({type:String})],$.prototype,`label`,void 0),r([p({type:Boolean})],$.prototype,`required`,void 0),r([p({type:Boolean})],$.prototype,`clearable`,void 0),r([p({type:String})],$.prototype,`size`,void 0),r([p({type:String})],$.prototype,`placeholder`,void 0),r([p({type:Boolean})],$.prototype,`disabled`,void 0),r([p({type:String})],$.prototype,`name`,void 0),r([p({type:Boolean,reflect:!0})],$.prototype,`borderless`,void 0),r([p({type:String})],$.prototype,`icon`,void 0),r([s()],$.prototype,`_currentYear`,void 0),r([s()],$.prototype,`_currentMonth`,void 0),r([s()],$.prototype,`_viewMode`,void 0),r([s()],$.prototype,`_yearRangeStart`,void 0),r([s()],$.prototype,`_yearJumpInput`,void 0),r([s()],$.prototype,`_yearJumpError`,void 0),r([s()],$.prototype,`_draftDate`,void 0),r([s()],$.prototype,`_draftHour`,void 0),r([s()],$.prototype,`_draftMinute`,void 0),r([s()],$.prototype,`_clockMode`,void 0),r([s()],$.prototype,`_hourInputBuffer`,void 0),r([s()],$.prototype,`_minuteInputBuffer`,void 0),r([s()],$.prototype,`_hoverClockValue`,void 0),r([s()],$.prototype,`_isDraggingClock`,void 0),r([c(`#calendar-popover`)],$.prototype,`_calendarPopover`,void 0),$=r([g(`datepicker-input`)],$);export{$ as DatePickerInput};

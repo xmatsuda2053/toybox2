@@ -49,7 +49,6 @@ describe("Web Awesome 基盤登録テスト (webawesome.ts)", () => {
     const required = [
       "badge",
       "button",
-      "dialog",
       "divider",
       "dropdown",
       "dropdown-item",
@@ -67,6 +66,7 @@ describe("Web Awesome 基盤登録テスト (webawesome.ts)", () => {
     const unused = [
       "button-group",
       "callout",
+      "dialog",
       "option",
       "select",
       "switch",

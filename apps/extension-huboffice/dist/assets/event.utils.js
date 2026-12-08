@@ -1,0 +1,1 @@
+function e(e,t={}){let{detail:n,bubbles:r=!0,composed:i=!0,cancelable:a=!0}=t;return new CustomEvent(e,{detail:n,bubbles:r,composed:i,cancelable:a})}function t(t,n,r={}){let i=e(n,r);return t.dispatchEvent(i)}export{t};

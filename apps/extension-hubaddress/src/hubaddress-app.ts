@@ -1,4 +1,11 @@
-import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit";
+import {
+  LitElement,
+  html,
+  nothing,
+  unsafeCSS,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
 import { customElement, state } from "lit/decorators.js";
 import "@lit-labs/virtualizer";
 import shellStyles from "./hubaddress-app.scss?inline";
@@ -11,10 +18,15 @@ import {
   renderStaffCard,
 } from "./components/directory-cards";
 import { renderSettingsBodyTemplate } from "./hubaddress-app.templates";
+import { ensureSettingsViewLoaded } from "./components/settings-view";
 import {
   createOrganizationFormState,
   createStaffFormState,
+  ensureEditorDialogsLoaded,
+  hasActiveEditorDialog,
   renderEditorDialogs,
+  toOrganizationRecordInput,
+  toStaffRecordInput,
   type DeleteTargetState,
   type OrganizationFormState,
   type StaffFormState,
@@ -23,7 +35,6 @@ import {
   getOrganizationKey,
   getStaffKey,
 } from "./utils/directory-filter.utils";
-import { parseEmailsInput } from "./utils/directory-validation.utils";
 import type { ImportKind } from "./utils/import-preview.utils";
 import type {
   OrganizationRecord,
@@ -65,6 +76,26 @@ export class HubAddressApp extends LitElement {
   private cachedStaffRendererVersion = -1;
   private cachedStaffRenderer:
     ((staff: StaffRecord, index: number) => TemplateResult) | undefined;
+
+  protected override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    if (this.controller.activeTab === "settings") {
+      void ensureSettingsViewLoaded();
+    }
+    if (hasActiveEditorDialog(this.buildDialogState())) {
+      void ensureEditorDialogsLoaded();
+    }
+  }
+
+  private buildDialogState() {
+    return {
+      staffForm: this.staffForm,
+      orgForm: this.orgForm,
+      deleteTarget: this.deleteTarget,
+      pendingImport: this.controller.pendingImport,
+      isClearAllConfirmOpen: this.isClearAllConfirmOpen,
+    };
+  }
 
   private readonly handleWideMediaChange = (
     event: MediaQueryListEvent,
@@ -178,26 +209,26 @@ export class HubAddressApp extends LitElement {
     });
   }
 
-  private openDeleteStaff(staff: StaffRecord): void {
-    if (typeof staff.id !== "number") {
-      return;
+  private openDeleteTarget(
+    kind: "staff" | "organization",
+    id: number | undefined,
+    label: string,
+  ): void {
+    if (typeof id === "number") {
+      this.deleteTarget = { kind, id, label };
     }
-    this.deleteTarget = {
-      kind: "staff",
-      id: staff.id,
-      label: staff.name || staff.staffId || "職員",
-    };
+  }
+
+  private openDeleteStaff(staff: StaffRecord): void {
+    this.openDeleteTarget(
+      "staff",
+      staff.id,
+      staff.name || staff.staffId || "職員",
+    );
   }
 
   private openDeleteOrganization(org: OrganizationRecord): void {
-    if (typeof org.id !== "number") {
-      return;
-    }
-    this.deleteTarget = {
-      kind: "organization",
-      id: org.id,
-      label: org.department || "組織",
-    };
+    this.openDeleteTarget("organization", org.id, org.department || "組織");
   }
 
   private handleStaffSortSelect(
@@ -329,59 +360,40 @@ export class HubAddressApp extends LitElement {
     }
   }
 
-  private async handleSaveStaffForm(): Promise<void> {
-    const form = this.staffForm;
-    if (!form) {
-      return;
-    }
+  private async submitForm<T extends { error: string | null }>(
+    form: T | null,
+    save: (target: T) => Promise<void>,
+    assign: (next: T | null) => void,
+  ): Promise<void> {
+    if (!form) return;
     try {
-      await this.controller.saveStaff(
-        {
-          staffId: form.staffId,
-          name: form.name,
-          furigana: form.furigana,
-          department: form.department,
-          title: form.title,
-          emails: parseEmailsInput(form.emailsText),
-        },
-        form.editingId,
-      );
-      this.staffForm = null;
+      await save(form);
+      assign(null);
     } catch (error) {
-      this.staffForm = {
+      assign({
         ...form,
         error: error instanceof Error ? error.message : "保存に失敗しました。",
-      };
+      });
     }
   }
 
-  private async handleSaveOrgForm(): Promise<void> {
-    const form = this.orgForm;
-    if (!form) {
-      return;
-    }
-    try {
-      await this.controller.saveOrganization(
-        {
-          department: form.department,
-          extra: form.extra,
-          location: form.location,
-          title: form.title,
-          extensionNumber: form.extensionNumber,
-          phoneNumber: form.phoneNumber,
-          faxNumber: form.faxNumber,
-          notes: form.notes,
-        },
-        form.editingId,
-      );
-      this.orgForm = null;
-    } catch (error) {
-      this.orgForm = {
-        ...form,
-        error: error instanceof Error ? error.message : "保存に失敗しました。",
-      };
-    }
-  }
+  private saveStaffForm = () =>
+    this.submitForm(
+      this.staffForm,
+      (f) => this.controller.saveStaff(toStaffRecordInput(f), f.editingId),
+      (next) => (this.staffForm = next),
+    );
+
+  private saveOrgForm = () =>
+    this.submitForm(
+      this.orgForm,
+      (f) =>
+        this.controller.saveOrganization(
+          toOrganizationRecordInput(f),
+          f.editingId,
+        ),
+      (next) => (this.orgForm = next),
+    );
 
   private async handleConfirmDelete(): Promise<void> {
     const target = this.deleteTarget;
@@ -424,42 +436,30 @@ export class HubAddressApp extends LitElement {
 
   private renderDialogs(): TemplateResult {
     return renderEditorDialogs({
-      staffForm: this.staffForm,
-      orgForm: this.orgForm,
-      deleteTarget: this.deleteTarget,
-      pendingImport: this.controller.pendingImport,
-      isClearAllConfirmOpen: this.isClearAllConfirmOpen,
+      ...this.buildDialogState(),
       onUpdateStaffForm: (patch) => {
         if (this.staffForm) {
           this.staffForm = { ...this.staffForm, ...patch };
         }
       },
-      onSaveStaffForm: () => void this.handleSaveStaffForm(),
-      onCloseStaffForm: () => {
-        this.staffForm = null;
-      },
+      onSaveStaffForm: () => void this.saveStaffForm(),
+      onCloseStaffForm: () => (this.staffForm = null),
       onUpdateOrgForm: (patch) => {
         if (this.orgForm) {
           this.orgForm = { ...this.orgForm, ...patch };
         }
       },
-      onSaveOrgForm: () => void this.handleSaveOrgForm(),
-      onCloseOrgForm: () => {
-        this.orgForm = null;
-      },
+      onSaveOrgForm: () => void this.saveOrgForm(),
+      onCloseOrgForm: () => (this.orgForm = null),
       onConfirmDelete: () => void this.handleConfirmDelete(),
-      onCancelDelete: () => {
-        this.deleteTarget = null;
-      },
+      onCancelDelete: () => (this.deleteTarget = null),
       onConfirmImport: () => void this.controller.confirmImport(),
       onCancelImport: () => this.controller.cancelImport(),
       onConfirmClearAll: () => {
         this.isClearAllConfirmOpen = false;
         void this.controller.clearAllDirectoryData();
       },
-      onCancelClearAll: () => {
-        this.isClearAllConfirmOpen = false;
-      },
+      onCancelClearAll: () => (this.isClearAllConfirmOpen = false),
     });
   }
 
