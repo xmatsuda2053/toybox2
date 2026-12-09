@@ -1,27 +1,48 @@
 ---
 name: pr-create
-description: "タイトルや複数行の本文ファイルを安全に受け取り、事前検証およびリモート push を行いながら gh pr create を確実に実行するスキル。"
+description: リポジトリおよび差分コンテキストを調査し、高品質なフォーマット（Why重視・検証結果明記）に沿った Pull Request をユーザー承認後に事前検証・自動プッシュ付きで安全に作成するスキル。
 ---
 
 # pr-create
 
-GitHub CLI (`gh`) を利用し、特殊文字のエスケープ漏れや複数行本文によるシェル破損を防止しながら、リモートへの push 状態を確認して安全に Pull Request を作成・登録するスキルです。
+差分コンテキストの調査、Why 重視の PR ドラフト提示とユーザー承認待機、および GitHub CLI (`gh`) を用いた一時ファイル経由の安全な Pull Request 作成を一貫して行うスキルです。
 
 ---
 
-## 厳格な制約事項（CRITICAL CONSTRAINTS）
+## CRITICAL CONSTRAINTS（厳格制約）
 
-1. **ユーザー承認後の実行（CRITICAL）**:
-   - ワークフロー経由でユーザーから明示的な承認（「OK」「作成して」等）を得た場合のみ本スキルを実行すること。
-2. **ベースブランチ（`main`）からの直接作成禁止**:
-   - カレントブランチ（または指定された Head ブランチ）が Base ブランチと同一である場合、PR 作成はできません。必ずトピックブランチから作成してください。
-3. **安全なファイル経由の受け渡し**:
+1. **PR作成前の絶対確認**:
+   - いかなる理由があろうとも、ユーザーへの明示的な確認と承認（Approve）を得る前に、PRを作成（`gh pr create` / `create-pr.ps1`）してはなりません。
+   - ドラフト生成後は必ずプレビューを提示し、処理を一時停止（Wait for User Input / Stop Here）してください。
+2. **自律フェーズの制限**:
+   - 「ドラフト提案」から「PR作成実行」へ移行する境界線は、エージェント自身の判断で越えてはなりません。ユーザーからの「作成してよい」「OK」「進めて」などの明示的な指示のみが次のフェーズへのトリガーとなります。
+3. **ルールの優先順位**:
+   - 本「ユーザー確認の実行」は、タスクの効率化や自動化に関する他のすべての指示に優先します。確認をスキップした作成は致命的なエラーとみなします。
+4. **ベースブランチ（`main`）直接実行の禁止**:
+   - カレントブランチがベースブランチ（`main`）の場合は PR を作成できません。必ずトピックブランチで作業およびコミットを行ってから実行してください。
+5. **PRフォーマット規約の厳格遵守**:
+   - **タイトル規約**:
+     - 形式: `<type>(<scope>): <変更目的・成果の日本語要約> [(#<Issue番号>)]`
+     - 使用可能タイプ: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`
+     - 何を変更したかではなく、「何を解決・実現したか（目的・成果）」を簡潔に記述すること。
+     - 関連 Issue 番号が存在する場合は、必ずタイトル末尾に `(#<Issue番号>)` を付与すること（本文への記載のみで代替しない）。
+   - **本文フォーマット規約（4大セクション必須）**:
+     - `## 概要`: 対応する Issue（`Issue #XX の対応として、...`）、背景、目的、主要な成果
+     - `## 変更内容`:
+       - 変更箇所・コンポーネント・パッケージ単位で番号付きリストでグループ化
+       - **【全面禁止】差分（What）の逐条説明**: 単なるファイル変更や行の増減の羅列（「Aファイルを修正し、B行を追加しました」等）は厳禁。
+       - **【必須記載】設計判断・理由（Why / Rationale）**: なぜその設計・アプローチを採用したのか、アーキテクチャの要点を記述。
+     - `## 検証結果`:
+       - 単体テスト（`npm test` の件数・成否）、型チェック（`npm run type-check`）、ビルド確認（`npm run build:...`）などの具体的な結果を明記。
+       - ブラウザ実機や画面描画の手動確認結果（どのような挙動を確認したか）。
+     - `## 関連 Issue`: `Closes #XX` または `Fixes #XX`（GitHubのオートクローズキーワード）。
+6. **安全なファイル経由の受け渡し**:
    - 複数行の PR 本文は必ずスクラッチ領域の一時 Markdown ファイル（UTF-8）に保存し、`-BodyFile` で渡してください。
    - タイトルに記号（`"`, `$`, `[]`, `&` など）が含まれる場合は、タイトルも一時ファイルに保存して `-TitleFile` で渡すことを推奨します。
 
 ---
 
-## パラメータ（Parameters）
+## パラメータ（スクリプト `scripts/create-pr.ps1`）
 
 - `Title`: PR のタイトル文字列（`TitleFile` を指定しない場合は必須）
 - `TitleFile`: タイトルが記載された一時ファイルのパス（記号混在時に推奨）
@@ -37,50 +58,95 @@ GitHub CLI (`gh`) を利用し、特殊文字のエスケープ漏れや複数�
 
 ## 実行手順（Execution Steps）
 
-### 1. 一時ファイルの準備
-本文（および必要に応じてタイトル）をスクラッチ領域（UTF-8）に書き出します。
+### 1. リポジトリおよび差分コンテキストの調査
+- スキル `repo-context-inspect` を PR モードで実行し、ブランチ差分、コミット履歴、関連 Issue、プッシュ状態を一括取得する。
 
 ```powershell
-# 本文ファイル: <artifactDir>/scratch/pr_body.md
-# タイトルファイル: <artifactDir>/scratch/pr_title.txt
+pwsh -File .agents/skills/repo-context-inspect/scripts/inspect-context.ps1 -Mode PR -BaseBranch "main"
 ```
 
-### 2. スクリプトの実行
+- 取得結果（JSON）から以下を確認する:
+  - `errorMessage` が存在する場合は、その内容を報告して処理を中断する（例: `main` 上での実行等）。
+  - `prContext.existingPr`: 既にオープンしている同一ブランチの PR が存在する場合は、その URL とタイトルを報告し、新規作成を継続するかユーザーに確認する。
+  - `prContext.hasUncommittedChanges`: 作業ツリーに未コミットの変更が存在する場合は、それらのファイルが PR に含まれない旨を警告し、コミット漏れがないか注意喚起する。
+  - `prContext.commitCount`: Base〜Head 間のコミットが 0 件の場合は、「ベースブランチとの差分コミットが存在しません」と伝えて処理を中断する。
+  - `prContext.relatedIssue`: 自動抽出された Issue の背景・目的・完了条件を確認し、PR 本文の生成に活用する。
+  - `prContext.commits`（対象ブランチのコミット subject 一覧）: ブランチ名や関連 Issue から Issue 番号が特定できる場合、各コミット（特に未プッシュコミット）の subject 末尾に `(#<Issue番号>)` が付与されているか確認する。欠落しているコミットがある場合は、PR 作成前にユーザーへ警告し、修正要否を確認する。
+
+### 2. PR 本文（Markdown）ドラフトの生成
+- ステップ1で収集したコミット履歴、差分統計、関連 Issue 情報を統合し、以下のテンプレートに従ってドラフトを作成する。
+
+```markdown
+## 概要
+
+Issue #<番号> の対応として、<何を解決・実現したかを簡潔に記述>。
+<変更の背景、動機、および達成された主要な成果>
+
+## 変更内容
+
+1. **<コンポーネント/パッケージ名または主要変更領域>** (`<主要パス>`):
+   - <設計判断や変更の要点（Why / Rationale）を箇条書きで記述>
+   - <コードの逐条説明（行番号や単なる構文変更）ではなく、アーキテクチャや責務の意図を明確にする>
+
+2. **<その他変更領域>** (`<主要パス>`):
+   - <要点と設計理由>
+
+## 検証結果
+
+- `npm test`: <テスト実行結果・全テストパス状況>
+- `npm run type-check`: <型チェック結果>
+- `npm run build:...`: <ビルド結果・成果物サイズ等の確認>
+- <実機/ブラウザ確認等の手動検証内容>: <確認した動作や画面挙動>
+
+## 関連 Issue
+
+Closes #<番号>
+```
+
+### 3. ドラフトの提示とユーザー承認待機（Wait for User Input / Stop Here）
+- 提示前に、PR タイトル末尾への `(#<Issue番号>)` 付与漏れ（関連 Issue がある場合）・Type / Scope の整合性・本文4大セクションおよび Why 記述の充足を自己検証する。
+- 生成した PR タイトル案および本文ドラフトを以下のフォーマットでユーザーに提示する。
+
+```markdown
+### Pull Request 提案プレビュー
+
+- **PR タイトル案**: `<生成したタイトル>`
+- **ベースブランチ**: `<prContext.baseBranch>` ← **ヘッドブランチ**: `<prContext.headBranch>`
+- **対象 Issue**: [#<番号>] <Issue タイトル>
+- **未プッシュコミット**: <prContext.unpushedCommitCount> 件（※作成承認時に自動プッシュされます）
+
+#### 本文プレビュー
+---
+<作成した本文Markdown>
+---
+
+この内容で Pull Request を作成してよろしいですか？（修正点や変更希望があればお知らせください）
+```
+
+- **提示後、必ず「この内容で Pull Request を作成してよろしいですか？」と確認を求め、処理を一時停止（Wait for User Input）すること。ユーザーから明示的な承認を得るまでは、絶対に次のステップへ進んではならない。**
+
+### 4. 安全な PR 作成の実行（Only After Explicit Approval）
+- ユーザーから「OK」「進めて」「作成して」などの明示的な承認を得た場合のみ、一時ファイル経由で登録を実行する。
+- 本文・タイトルをスクラッチ領域の一時ファイル（UTF-8）に書き出す:
+  - 本文: `<artifactDir>/scratch/pr_body.md`
+  - タイトル: `<artifactDir>/scratch/pr_title.txt`
+- スクリプトを実行する（未プッシュコミットがある場合に備え `-AutoPush` を付与）:
 
 ```powershell
 pwsh -File .agents/skills/pr-create/scripts/create-pr.ps1 `
   -TitleFile "<タイトルファイルの絶対パス>" `
   -BodyFile "<本文ファイルの絶対パス>" `
-  -Base "main" `
+  -Base "<ベースブランチ名>" `
   -AutoPush
 ```
 
-### 3. 返却 JSON の確認
+### 5. 完了報告
+- スクリプトの返却 JSON を確認し、作成完了結果をユーザーに報告する。
 
-#### 成功時:
-```json
-{
-  "success": true,
-  "prNumber": 35,
-  "url": "https://github.com/xmatsuda2053/toybox2/pull/35",
-  "title": "feat(workflow): PR作成ワークフローの新設 (#34)",
-  "baseBranch": "main",
-  "headBranch": "feature/34-structured-pr-workflow",
-  "isDraft": false,
-  "errorMessage": null
-}
-```
-
-#### 失敗時:
-```json
-{
-  "success": false,
-  "prNumber": null,
-  "url": null,
-  "title": "feat(workflow): PR作成ワークフローの新設 (#34)",
-  "baseBranch": "main",
-  "headBranch": "feature/34-structured-pr-workflow",
-  "isDraft": false,
-  "errorMessage": "エラーの詳細メッセージ"
-}
+```markdown
+### Pull Request 作成結果: 成功
+- **PR**: [#<番号>] <タイトル>
+- **URL**: <PR URL>
+- **ブランチ**: `<headBranch>` -> `<baseBranch>`
+- **ステータス**: 作成完了
 ```

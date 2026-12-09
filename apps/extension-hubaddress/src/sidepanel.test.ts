@@ -516,12 +516,12 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
     ) as { scripts?: Record<string, string> };
     expect(rootPkg.scripts?.["package:ext-hubaddress"]).toBeTruthy();
 
-    const commonRule = readFileSync(
-      resolve(repoRoot, ".agents/rules/code-style-common.md"),
+    const workflowRule = readFileSync(
+      resolve(repoRoot, ".agents/rules/dev-workflow-common.md"),
       "utf-8",
     );
-    expect(commonRule).toContain("dist-zip/hubaddress-extension.zip");
-    expect(commonRule).toContain("package:ext-hubaddress");
+    expect(workflowRule).toContain("dist-zip/hubaddress-extension.zip");
+    expect(workflowRule).toContain("package:ext-hubaddress");
 
     expect(existsSync(resolve(extRoot, "hubaddress-extension.zip"))).toBe(
       false,
