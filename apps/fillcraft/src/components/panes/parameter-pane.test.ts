@@ -16,6 +16,7 @@ import { ParameterPane } from "./parameter-pane";
  * 2. 編集モード（templateMode="edit"）:
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
  *    - date / datetime の属性設定に出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
+ *    - 文字列パラメータ（1行／複数行）の属性設定に文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
  *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
  */
 
@@ -285,5 +286,50 @@ describe("ParameterPane Component", () => {
     const htmlStr = flattenTemplate(pane.render());
     expect(htmlStr).not.toContain("parameter-pane__options-list");
     expect(htmlStr).toContain("parameter-pane__default-input");
+  });
+
+  it("編集モードで文字列パラメータ（1行／複数行）に文字種変換ラジオボタンと整形チェックボックス・桁数入力欄を描画すること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "件名",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "default",
+        commaSeparated: false,
+        autoWrapEnabled: false,
+        leadingSpaceEnabled: false,
+      },
+      {
+        name: "詳細",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        commaSeparated: true,
+        autoWrapEnabled: true,
+        autoWrapLength: 20,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain("デフォルト");
+    expect(htmlStr).toContain("全角変換");
+    expect(htmlStr).toContain("半角変換");
+    expect(htmlStr).toContain("数値をカンマ区切りに変換");
+    expect(htmlStr).toContain("指定文字数で自動改行");
+    expect(htmlStr).toContain("先頭に指定桁数の半角空白設定");
+    expect(htmlStr).toContain('aria-label="件名 の文字種変換"');
+    expect(htmlStr).toContain('aria-label="詳細 の自動改行文字数"');
+    expect(htmlStr).toContain('aria-label="詳細 の先頭半角空白桁数"');
+    expect(htmlStr).not.toContain('aria-label="件名 の自動改行文字数"');
+    expect(htmlStr).not.toContain('aria-label="件名 の先頭半角空白桁数"');
   });
 });

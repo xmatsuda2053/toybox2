@@ -3,8 +3,12 @@ import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-
 import {
   DATE_OUTPUT_FORMATS,
   DATE_OUTPUT_FORMAT_LABELS,
+  DEFAULT_AUTO_WRAP_LENGTH,
+  DEFAULT_LEADING_SPACE_LENGTH,
   PARAMETER_TYPES,
   PARAMETER_TYPE_LABELS,
+  TEXT_CASE_MODES,
+  TEXT_CASE_MODE_LABELS,
 } from "../../constants/template.constants";
 import type { ListSetRecord } from "../../db/models/index";
 import type {
@@ -14,6 +18,7 @@ import type {
   DateParameterDefinition,
   ParameterDefinition,
   ParameterType,
+  TextCaseMode,
   TextParameterDefinition,
 } from "../../types/domain/template.type";
 import { resolveChoiceOptions } from "../../utils/parameter-editor.utils";
@@ -42,6 +47,11 @@ function readInputValue(e: Event): string {
 function readChecked(e: Event): boolean {
   const target = e.target as { checked?: boolean } | null;
   return Boolean(target?.checked);
+}
+
+function readPositiveIntInput(e: Event): number | undefined {
+  const parsed = Number.parseInt(readInputValue(e), 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 function renderTextInputField(
@@ -195,6 +205,144 @@ export function renderParameterInputField(
   }
 }
 
+function renderTextCaseRadioGroup(
+  param: TextParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return html`
+    <wa-radio-group
+      label="文字種変換"
+      aria-label="${param.name} の文字種変換"
+      orientation="horizontal"
+      size="s"
+      .value=${param.textCaseMode ?? "default"}
+      @change=${(e: Event) => {
+        const textCaseMode = readInputValue(e) as TextCaseMode;
+        cb.onUpdateParam(param.name, { ...param, textCaseMode });
+      }}
+    >
+      ${TEXT_CASE_MODES.map(
+        (mode) =>
+          html`<wa-radio value="${mode}"
+            >${TEXT_CASE_MODE_LABELS[mode]}</wa-radio
+          >`,
+      )}
+    </wa-radio-group>
+  `;
+}
+
+interface TextNumberOptionSpec {
+  label: string;
+  inputAriaLabel: string;
+  unitLabel: string;
+  enabled: boolean;
+  value: number;
+  onToggle: (checked: boolean) => void;
+  onChangeValue: (nextValue: number) => void;
+}
+
+function renderTextNumberOptionRow(
+  spec: TextNumberOptionSpec,
+): HTMLTemplateResult {
+  return html`
+    <div class="parameter-pane__checkbox-row">
+      <wa-checkbox
+        size="s"
+        ?checked=${spec.enabled}
+        @change=${(e: Event) => spec.onToggle(readChecked(e))}
+      >
+        ${spec.label}
+      </wa-checkbox>
+      ${
+        spec.enabled
+          ? html`
+              <div class="parameter-pane__number-field">
+                <wa-input
+                  class="parameter-pane__number-input"
+                  type="number"
+                  min="1"
+                  step="1"
+                  size="s"
+                  aria-label="${spec.inputAriaLabel}"
+                  .value=${String(spec.value)}
+                  @input=${(e: Event) => {
+                    const next = readPositiveIntInput(e);
+                    if (next !== undefined) spec.onChangeValue(next);
+                  }}
+                ></wa-input>
+                <span class="parameter-pane__unit">${spec.unitLabel}</span>
+              </div>
+            `
+          : nothing
+      }
+    </div>
+  `;
+}
+
+function buildTextNumberOptionSpecs(
+  param: TextParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): TextNumberOptionSpec[] {
+  const wrapLength = param.autoWrapLength ?? DEFAULT_AUTO_WRAP_LENGTH;
+  const leadLength = param.leadingSpaceLength ?? DEFAULT_LEADING_SPACE_LENGTH;
+  return [
+    {
+      label: "指定文字数で自動改行",
+      inputAriaLabel: `${param.name} の自動改行文字数`,
+      unitLabel: "文字",
+      enabled: Boolean(param.autoWrapEnabled),
+      value: wrapLength,
+      onToggle: (checked) =>
+        cb.onUpdateParam(param.name, {
+          ...param,
+          autoWrapEnabled: checked,
+          autoWrapLength: checked ? wrapLength : param.autoWrapLength,
+        }),
+      onChangeValue: (next) =>
+        cb.onUpdateParam(param.name, { ...param, autoWrapLength: next }),
+    },
+    {
+      label: "先頭に指定桁数の半角空白設定",
+      inputAriaLabel: `${param.name} の先頭半角空白桁数`,
+      unitLabel: "桁",
+      enabled: Boolean(param.leadingSpaceEnabled),
+      value: leadLength,
+      onToggle: (checked) =>
+        cb.onUpdateParam(param.name, {
+          ...param,
+          leadingSpaceEnabled: checked,
+          leadingSpaceLength: checked ? leadLength : param.leadingSpaceLength,
+        }),
+      onChangeValue: (next) =>
+        cb.onUpdateParam(param.name, { ...param, leadingSpaceLength: next }),
+    },
+  ];
+}
+
+function renderTextFormatOptions(
+  param: TextParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const specs = buildTextNumberOptionSpecs(param, cb);
+  return html`
+    <div class="parameter-pane__text-options">
+      <span class="parameter-pane__label">整形オプション</span>
+      <wa-checkbox
+        size="s"
+        ?checked=${Boolean(param.commaSeparated)}
+        @change=${(e: Event) =>
+          cb.onUpdateParam(param.name, {
+            ...param,
+            commaSeparated: readChecked(e),
+          })}
+      >
+        数値をカンマ区切りに変換
+      </wa-checkbox>
+      ${specs.map((spec) => renderTextNumberOptionRow(spec))}
+    </div>
+  `;
+}
+
 function renderTextConfigBody(
   param: TextParameterDefinition,
   cb: ParameterConfigCallbacks,
@@ -223,6 +371,7 @@ function renderTextConfigBody(
         箇条書き
       </wa-switch>
     </div>
+    ${renderTextCaseRadioGroup(param, cb)} ${renderTextFormatOptions(param, cb)}
     <wa-input
       class="parameter-pane__default-input"
       label="初期値"

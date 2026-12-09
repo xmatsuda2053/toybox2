@@ -102,6 +102,36 @@
   padding-block: var(--wa-space-2xs, 4px);
 }
 
+.parameter-pane__text-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__checkbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wa-space-xs, 8px);
+  min-height: 28px;
+}
+
+.parameter-pane__number-field {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 4px);
+  flex-shrink: 0;
+}
+
+.parameter-pane__number-input {
+  width: 72px;
+}
+
+.parameter-pane__unit {
+  font-size: var(--wa-font-size-xs, 12px);
+  color: var(--wa-color-text-quiet);
+}
+
 .parameter-pane__default-input {
   margin-top: var(--wa-space-xs, 8px);
 }
