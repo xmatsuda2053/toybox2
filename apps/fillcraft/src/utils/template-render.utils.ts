@@ -13,6 +13,7 @@ import {
 } from "../constants/template.constants";
 import type {
   DateOutputFormat,
+  DateParameterDefinition,
   OutputMetrics,
   OutputSegment,
   ParameterDefinition,
@@ -132,6 +133,61 @@ export function buildCurrentDateInputValue(
     : format(now, "yyyy-MM-dd HH:mm:ss.SSS");
 }
 
+/**
+ * 複数行日付・日時パラメータの入力文字列を行配列へパースする（空文字時は1行分の空要素）
+ */
+export function parseDateListValues(rawValue: string): string[] {
+  if (rawValue === "") return [""];
+  return rawValue.split("\n");
+}
+
+/**
+ * 日付・日時行配列を改行区切り文字列へシリアライズする
+ */
+export function serializeDateListValues(values: readonly string[]): string {
+  if (values.length === 0) return "";
+  return values.join("\n");
+}
+
+/**
+ * 日付・日時リスト文字列の指定インデックス値を更新する
+ */
+export function updateDateListItemValue(
+  rawValue: string,
+  index: number,
+  nextItemValue: string,
+): string {
+  const items = parseDateListValues(rawValue);
+  if (index < 0 || index >= items.length) return rawValue;
+  items[index] = nextItemValue;
+  return serializeDateListValues(items);
+}
+
+/**
+ * 日付・日時リスト文字列の末尾に新しい行を追加する
+ */
+export function appendDateListItemValue(
+  rawValue: string,
+  initialItemValue: string,
+): string {
+  const items = parseDateListValues(rawValue);
+  return serializeDateListValues([...items, initialItemValue]);
+}
+
+/**
+ * 日付・日時リスト文字列の指定インデックス行を削除する（1行のみのときは削除しない）
+ */
+export function removeDateListItemValue(
+  rawValue: string,
+  index: number,
+): string {
+  const items = parseDateListValues(rawValue);
+  if (items.length <= 1 || index < 0 || index >= items.length) {
+    return rawValue;
+  }
+  return serializeDateListValues(items.filter((_, i) => i !== index));
+}
+
 function resolveInitialParameterValue(
   param: ParameterDefinition,
   now: Date,
@@ -163,6 +219,22 @@ export function getInitialParameterValues(
   return values;
 }
 
+function resolveDateOutputText(
+  param: DateParameterDefinition,
+  rawValue: string,
+): string {
+  const outputFormat = param.dateOutputFormat ?? "western";
+  if (!param.bulleted) {
+    return formatDateParameterValue(rawValue, param.type, outputFormat);
+  }
+  return rawValue
+    .split("\n")
+    .map((line) => formatDateParameterValue(line, param.type, outputFormat))
+    .filter((formatted) => formatted !== "")
+    .map((formatted) => `${DEFAULT_BULLET_PREFIX}${formatted}`)
+    .join("\n");
+}
+
 /**
  * パラメータ属性に応じた最終出力文字列を解決する
  */
@@ -177,11 +249,7 @@ export function resolveParameterOutputText(
     return formatTextParameterValue(rawValue, param);
   }
   if (param.type === "date" || param.type === "datetime") {
-    return formatDateParameterValue(
-      rawValue,
-      param.type,
-      param.dateOutputFormat ?? "western",
-    );
+    return resolveDateOutputText(param, rawValue);
   }
   return rawValue;
 }

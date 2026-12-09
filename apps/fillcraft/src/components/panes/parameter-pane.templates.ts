@@ -22,12 +22,16 @@ import type {
   TextParameterDefinition,
 } from "../../types/domain/template.type";
 import { resolveChoiceOptions } from "../../utils/parameter-editor.utils";
+import { parseDateListValues } from "../../utils/template-render.utils";
 
 export interface ParameterInputCallbacks {
   onChangeValue: (name: string, value: string) => void;
   onFocusParam: (name: string) => void;
   onBlurParam: () => void;
-  onResetDateParam: (name: string) => void;
+  onResetDateParam: (name: string, index?: number) => void;
+  onAddDateItem: (name: string) => void;
+  onRemoveDateItem: (name: string, index: number) => void;
+  onChangeDateItemValue: (name: string, index: number, value: string) => void;
 }
 
 export interface ParameterConfigCallbacks {
@@ -138,14 +142,55 @@ function renderSelectInputField(
   `;
 }
 
-function renderDateInputField(
+interface DatePickerRowOptions {
+  param: DateParameterDefinition;
+  value: string;
+  resetBtnId: string;
+  dataParamName: string;
+  onDateChange: (nextValue: string) => void;
+  onReset: () => void;
+  trailingContent?: HTMLTemplateResult | string;
+}
+
+function renderDatePickerRow(opts: DatePickerRowOptions): HTMLTemplateResult {
+  const isDateTime = opts.param.type === "datetime";
+  const resetLabel = isDateTime ? "現在日時にリセット" : "当日日付にリセット";
+  return html`
+    <div class="parameter-pane__date-row">
+      <datepicker-input
+        class="parameter-pane__date-picker"
+        data-param-name="${opts.dataParamName}"
+        size="s"
+        ?enable-time=${isDateTime}
+        ?default-now=${isDateTime && opts.param.dateDefaultMode === "today"}
+        .value=${opts.value}
+        @datepicker-change=${(e: CustomEvent<DatePickerChangeEventDetail>) => {
+          opts.onDateChange(e.detail?.value ?? "");
+        }}
+      ></datepicker-input>
+      <wa-button
+        id="${opts.resetBtnId}"
+        size="s"
+        variant="neutral"
+        appearance="plain"
+        aria-label="${resetLabel}"
+        @click=${opts.onReset}
+      >
+        <wa-icon name="clock-rotate-left-solid-full"></wa-icon>
+      </wa-button>
+      <wa-tooltip for="${opts.resetBtnId}" trigger="hover">
+        ${resetLabel}
+      </wa-tooltip>
+      ${opts.trailingContent ?? ""}
+    </div>
+  `;
+}
+
+function renderSingleDateInputField(
   param: DateParameterDefinition,
   value: string,
   cb: ParameterInputCallbacks,
 ): HTMLTemplateResult {
-  const isDateTime = param.type === "datetime";
-  const resetBtnId = `btn-reset-date-${param.name}`;
-  const resetLabel = isDateTime ? "現在日時にリセット" : "当日日付にリセット";
   return html`
     <div
       class="parameter-pane__field"
@@ -153,36 +198,94 @@ function renderDateInputField(
       @focusout=${cb.onBlurParam}
     >
       <label class="parameter-pane__label">${param.name}</label>
-      <div class="parameter-pane__date-row">
-        <datepicker-input
-          class="parameter-pane__date-picker"
-          data-param-name="${param.name}"
-          size="s"
-          ?enable-time=${isDateTime}
-          ?default-now=${isDateTime && param.dateDefaultMode === "today"}
-          .value=${value}
-          @datepicker-change=${(
-            e: CustomEvent<DatePickerChangeEventDetail>,
-          ) => {
-            cb.onChangeValue(param.name, e.detail?.value ?? "");
-          }}
-        ></datepicker-input>
-        <wa-button
-          id="${resetBtnId}"
-          size="s"
-          variant="neutral"
-          appearance="plain"
-          aria-label="${resetLabel}"
-          @click=${() => cb.onResetDateParam(param.name)}
-        >
-          <wa-icon name="clock-rotate-left-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="${resetBtnId}" trigger="hover">
-          ${resetLabel}
-        </wa-tooltip>
-      </div>
+      ${renderDatePickerRow({
+        param,
+        value,
+        resetBtnId: `btn-reset-date-${param.name}`,
+        dataParamName: param.name,
+        onDateChange: (next) => cb.onChangeValue(param.name, next),
+        onReset: () => cb.onResetDateParam(param.name),
+      })}
     </div>
   `;
+}
+
+function renderBulletedDateRow(
+  param: DateParameterDefinition,
+  itemValue: string,
+  index: number,
+  total: number,
+  cb: ParameterInputCallbacks,
+): HTMLTemplateResult {
+  const removeBtnId = `btn-remove-date-${param.name}-${index}`;
+  const removeButton = html`
+    <wa-button
+      id="${removeBtnId}"
+      class="parameter-pane__delete-btn"
+      size="s"
+      variant="neutral"
+      appearance="plain"
+      aria-label="行を削除"
+      ?disabled=${total <= 1}
+      @click=${() => cb.onRemoveDateItem(param.name, index)}
+    >
+      <wa-icon name="xmark-solid-full"></wa-icon>
+    </wa-button>
+    <wa-tooltip for="${removeBtnId}" trigger="hover">行を削除</wa-tooltip>
+  `;
+  return renderDatePickerRow({
+    param,
+    value: itemValue,
+    resetBtnId: `btn-reset-date-${param.name}-${index}`,
+    dataParamName: index === 0 ? param.name : "",
+    onDateChange: (next) => cb.onChangeDateItemValue(param.name, index, next),
+    onReset: () => cb.onResetDateParam(param.name, index),
+    trailingContent: removeButton,
+  });
+}
+
+function renderBulletedDateInputField(
+  param: DateParameterDefinition,
+  value: string,
+  cb: ParameterInputCallbacks,
+): HTMLTemplateResult {
+  const items = parseDateListValues(value);
+  return html`
+    <div
+      class="parameter-pane__field"
+      @focusin=${() => cb.onFocusParam(param.name)}
+      @focusout=${cb.onBlurParam}
+    >
+      <label class="parameter-pane__label">${param.name}</label>
+      <div class="parameter-pane__date-list">
+        ${items.map((itemValue, index) =>
+          renderBulletedDateRow(param, itemValue, index, items.length, cb),
+        )}
+      </div>
+      <wa-button
+        id="btn-add-date-row-${param.name}"
+        class="parameter-pane__add-date-btn"
+        size="s"
+        variant="neutral"
+        appearance="outlined"
+        @click=${() => cb.onAddDateItem(param.name)}
+      >
+        <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+        行を追加
+      </wa-button>
+    </div>
+  `;
+}
+
+function renderDateInputField(
+  param: DateParameterDefinition,
+  value: string,
+  cb: ParameterInputCallbacks,
+): HTMLTemplateResult {
+  if (param.bulleted) {
+    return renderBulletedDateInputField(param, value, cb);
+  }
+  return renderSingleDateInputField(param, value, cb);
 }
 
 /** 作成モード用パラメータ入力フォームを描画する */
@@ -645,6 +748,19 @@ function renderDateConfigBody(
   const formatLabels = DATE_OUTPUT_FORMAT_LABELS[param.type];
   const currentFormat = param.dateOutputFormat ?? "western";
   return html`
+    <div class="parameter-pane__row parameter-pane__switches">
+      <wa-switch
+        aria-label="${param.name} の箇条書き"
+        ?checked=${Boolean(param.bulleted)}
+        @change=${(e: Event) =>
+          cb.onUpdateParam(param.name, {
+            ...param,
+            bulleted: readChecked(e),
+          })}
+      >
+        箇条書き
+      </wa-switch>
+    </div>
     <wa-radio-group
       label="作成画面の初期値"
       orientation="horizontal"

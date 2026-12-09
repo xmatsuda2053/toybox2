@@ -50,6 +50,7 @@ export interface DateParameterDefinition {
   type: "date" | "datetime";
   dateDefaultMode: DateDefaultMode;
   dateOutputFormat?: DateOutputFormat;
+  bulleted?: boolean;
 }
 
 /** パラメータ定義ユニオン型 */

@@ -25,6 +25,12 @@ export function changeParameterType(
   }
 
   if (nextType === "date" || nextType === "datetime") {
+    if (param.type === "date" || param.type === "datetime") {
+      return {
+        ...param,
+        type: nextType,
+      };
+    }
     return {
       name: param.name,
       type: nextType,

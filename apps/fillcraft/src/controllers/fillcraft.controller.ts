@@ -14,6 +14,7 @@ import {
   importSingleTemplate,
 } from "../services/transfer.service";
 import type {
+  DateParameterDefinition,
   ParameterDefinition,
   TagColorVariant,
 } from "../types/domain/template.type";
@@ -30,11 +31,14 @@ import {
   parseTransferImportJson,
 } from "../utils/transfer.utils";
 import {
+  appendDateListItemValue,
   buildCurrentDateInputValue,
   buildTemplateOutputSegments,
   countOutputMetrics,
   getInitialParameterValues,
+  removeDateListItemValue,
   renderOutputPlainText,
+  updateDateListItemValue,
 } from "../utils/template-render.utils";
 import { BaseReactiveController } from "./base-reactive.controller";
 
@@ -79,6 +83,26 @@ function hasParameterDefaultChanged(
     return prev.defaultValue !== next.defaultValue;
   }
   return false;
+}
+
+function normalizeMergedParamValue(
+  prev: ParameterDefinition | undefined,
+  param: ParameterDefinition,
+  currentValue: string | undefined,
+  defaultValue: string,
+): string {
+  if (hasParameterDefaultChanged(prev, param)) {
+    return defaultValue;
+  }
+  const value = currentValue ?? defaultValue;
+  if (
+    (param.type === "date" || param.type === "datetime") &&
+    !param.bulleted &&
+    value.includes("\n")
+  ) {
+    return value.split("\n")[0] ?? "";
+  }
+  return value;
 }
 
 /**
@@ -211,12 +235,65 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
   }
 
   /** 指定された日付・日時パラメータを現在のシステム日付／日時にリセットする */
-  public resetDateParamToNow(name: string, now: Date = new Date()): void {
+  public resetDateParamToNow(
+    name: string,
+    now: Date = new Date(),
+    index?: number,
+  ): void {
+    const param = this.findDateParameter(name);
+    if (!param) return;
+    const nextItem = buildCurrentDateInputValue(param.type, now);
+    if (!param.bulleted || index === undefined) {
+      this.setParamValue(name, nextItem);
+      return;
+    }
+    const currentRaw = this._state.paramValues[name] ?? "";
+    this.setParamValue(
+      name,
+      updateDateListItemValue(currentRaw, index, nextItem),
+    );
+  }
+
+  /** 箇条書き有効な日付・日時パラメータの指定行の値を更新する */
+  public setDateListItemValue(
+    name: string,
+    index: number,
+    value: string,
+  ): void {
+    const param = this.findDateParameter(name);
+    if (!param) return;
+    const currentRaw = this._state.paramValues[name] ?? "";
+    this.setParamValue(name, updateDateListItemValue(currentRaw, index, value));
+  }
+
+  /** 箇条書き有効な日付・日時パラメータに新しい行を追加する */
+  public addDateListItem(name: string, now: Date = new Date()): void {
+    const param = this.findDateParameter(name);
+    if (!param) return;
+    const initialItem =
+      param.dateDefaultMode === "today"
+        ? buildCurrentDateInputValue(param.type, now)
+        : "";
+    const currentRaw = this._state.paramValues[name] ?? "";
+    this.setParamValue(name, appendDateListItemValue(currentRaw, initialItem));
+  }
+
+  /** 箇条書き有効な日付・日時パラメータの指定行を削除する */
+  public removeDateListItem(name: string, index: number): void {
+    const param = this.findDateParameter(name);
+    if (!param) return;
+    const currentRaw = this._state.paramValues[name] ?? "";
+    this.setParamValue(name, removeDateListItemValue(currentRaw, index));
+  }
+
+  private findDateParameter(name: string): DateParameterDefinition | undefined {
     const param = this.selectedTemplate?.parameters.find(
       (p) => p.name === name,
     );
-    if (!param || (param.type !== "date" && param.type !== "datetime")) return;
-    this.setParamValue(name, buildCurrentDateInputValue(param.type, now));
+    if (!param || (param.type !== "date" && param.type !== "datetime")) {
+      return undefined;
+    }
+    return param;
   }
 
   /** タグ絞り込み条件を更新して一覧を再検索する */
@@ -459,9 +536,12 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
     const merged: Record<string, string> = {};
     for (const param of nextParameters) {
       const prev = prevMap.get(param.name);
-      merged[param.name] = hasParameterDefaultChanged(prev, param)
-        ? (defaults[param.name] ?? "")
-        : (currentValues[param.name] ?? defaults[param.name] ?? "");
+      merged[param.name] = normalizeMergedParamValue(
+        prev,
+        param,
+        currentValues[param.name],
+        defaults[param.name] ?? "",
+      );
     }
     return merged;
   }

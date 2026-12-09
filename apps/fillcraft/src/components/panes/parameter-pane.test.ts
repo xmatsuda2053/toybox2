@@ -12,10 +12,11 @@ import { ParameterPane } from "./parameter-pane";
  *    - ペインヘッダーにラベルなしの「パラメータ入力値をリセット」アイコンボタン（#btn-reset-params, trigger="hover"）が描画され、押下で resetParamValues が呼ばれること
  *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）に対応する入力 UI を描画すること
  *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用し、右隣に現在日付／現在日時リセットボタン（trigger="hover"ツールチップ付き）を描画すること
+ *    - 箇条書き有効な date / datetime では複数行の入力 UI、各行のリセット・削除ボタン（1行のみ時は削除不可、trigger="hover"ツールチップ付き）、および行追加ボタンを描画し、各操作ハンドラがコントローラーを呼ぶこと
  *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
  * 2. 編集モード（templateMode="edit"）:
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
- *    - date / datetime の属性設定に出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
+ *    - date / datetime の属性設定に「箇条書き」スイッチ（wa-switch）および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
  *    - 文字列パラメータ（1行／複数行）の属性設定に文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
  *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
  */
@@ -80,6 +81,9 @@ describe("ParameterPane Component", () => {
     setActiveParamName: ReturnType<typeof vi.fn>;
     resetParamValues: ReturnType<typeof vi.fn>;
     resetDateParamToNow: ReturnType<typeof vi.fn>;
+    addDateListItem: ReturnType<typeof vi.fn>;
+    removeDateListItem: ReturnType<typeof vi.fn>;
+    setDateListItemValue: ReturnType<typeof vi.fn>;
     updateTemplateDraft: ReturnType<typeof vi.fn>;
     subscribe: ReturnType<typeof vi.fn>;
   };
@@ -127,6 +131,9 @@ describe("ParameterPane Component", () => {
       setActiveParamName: vi.fn(),
       resetParamValues: vi.fn(),
       resetDateParamToNow: vi.fn(),
+      addDateListItem: vi.fn(),
+      removeDateListItem: vi.fn(),
+      setDateListItemValue: vi.fn(),
       updateTemplateDraft: vi.fn().mockResolvedValue(undefined),
       subscribe: vi.fn(() => () => {}),
     };
@@ -331,5 +338,84 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain('aria-label="詳細 の先頭半角空白桁数"');
     expect(htmlStr).not.toContain('aria-label="件名 の自動改行文字数"');
     expect(htmlStr).not.toContain('aria-label="件名 の先頭半角空白桁数"');
+  });
+
+  it("編集モードで date / datetime パラメータに箇条書きスイッチを描画すること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "候補日",
+        type: "date",
+        dateDefaultMode: "today",
+        bulleted: true,
+      },
+      {
+        name: "候補日時",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        bulleted: false,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain('aria-label="候補日 の箇条書き"');
+    expect(htmlStr).toContain('aria-label="候補日時 の箇条書き"');
+    expect(htmlStr).toContain("<wa-switch");
+  });
+
+  it("作成モードで箇条書き有効な date / datetime に複数行入力UI・行追加・個別リセット・行削除を描画し、ハンドラが動作すること", () => {
+    mockLayout.state.templateMode = "create";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "候補日",
+        type: "date",
+        dateDefaultMode: "today",
+        bulleted: true,
+      },
+      {
+        name: "候補日時",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        bulleted: true,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+    mockFillCraft.state.paramValues = {
+      候補日: "2026-12-09\n2026-12-10",
+      候補日時: "2026-12-09 10:00",
+    };
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain('id="btn-add-date-row-候補日"');
+    expect(htmlStr).toContain('id="btn-reset-date-候補日-0"');
+    expect(htmlStr).toContain('for="btn-reset-date-候補日-0" trigger="hover"');
+    expect(htmlStr).toContain('id="btn-remove-date-候補日-0"');
+    expect(htmlStr).toContain('for="btn-remove-date-候補日-0" trigger="hover"');
+    expect(htmlStr).toContain('id="btn-reset-date-候補日-1"');
+    expect(htmlStr).toContain('id="btn-remove-date-候補日-1"');
+    expect(htmlStr).toContain('id="btn-remove-date-候補日時-0"');
+
+    pane.handleAddDateItem("候補日");
+    expect(mockFillCraft.addDateListItem).toHaveBeenCalledWith("候補日");
+
+    pane.handleChangeDateItemValue("候補日", 1, "2026-12-11");
+    expect(mockFillCraft.setDateListItemValue).toHaveBeenCalledWith(
+      "候補日",
+      1,
+      "2026-12-11",
+    );
+
+    pane.handleRemoveDateItem("候補日", 0);
+    expect(mockFillCraft.removeDateListItem).toHaveBeenCalledWith("候補日", 0);
+
+    pane.handleResetDateParam("候補日時", 0);
+    expect(mockFillCraft.resetDateParamToNow).toHaveBeenCalledWith(
+      "候補日時",
+      undefined,
+      0,
+    );
   });
 });

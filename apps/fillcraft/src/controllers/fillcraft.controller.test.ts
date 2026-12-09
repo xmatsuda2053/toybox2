@@ -17,6 +17,8 @@ import { FillCraftController } from "./fillcraft.controller";
  *    - setActiveParamName で出力セグメントの isActive を切り替えること
  *    - resetParamValues で定義済み初期値へ戻すこと
  *    - resetDateParamToNow で初期値設定（today / empty）に関わらず対象の日付・日時パラメータのみ現在日付／現在日時（秒・ミリ秒含む）にリセットすること
+ *    - 箇条書き有効な日付・日時パラメータで、addDateListItem / setDateListItemValue / removeDateListItem / resetDateParamToNow(index指定) が行配列を正しく更新し出力へ反映すること
+ *    - 箇条書きを ON → OFF に変更したとき、複数行入力されていた値が1行目のみへ正規化されること
  * 3. タグフィルタ・キーワード検索:
  *    - setTagFilter / setSearchKeyword で filteredTemplates を更新すること
  * 4. テンプレート作成・更新（パラメータ自動同期）・削除:
@@ -308,6 +310,83 @@ describe("FillCraftController", () => {
     expect(controller.state.outputPlainText).toBe(
       "D:20261209 T:20261209223512078",
     );
+  });
+
+  it("箇条書き有効な日付・日時パラメータで行の追加・更新・個別リセット・削除および OFF 切替時の1行目正規化ができること", async () => {
+    await templateRepo.add({
+      title: "候補日リスト",
+      content: "候補:\n{{候補日}}\n日時:\n{{候補日時}}",
+      tagIds: [],
+      parameters: [
+        {
+          name: "候補日",
+          type: "date",
+          dateDefaultMode: "today",
+          dateOutputFormat: "western",
+          bulleted: true,
+        },
+        {
+          name: "候補日時",
+          type: "datetime",
+          dateDefaultMode: "empty",
+          dateOutputFormat: "western",
+          bulleted: true,
+        },
+      ],
+    });
+
+    await controller.loadAll();
+    const fixedNow = new Date(2026, 11, 9, 10, 20, 30, 123);
+
+    controller.setDateListItemValue("候補日", 0, "2026-12-09");
+    controller.addDateListItem("候補日", fixedNow);
+    expect(controller.state.paramValues["候補日"]).toBe(
+      "2026-12-09\n2026-12-09",
+    );
+
+    controller.setDateListItemValue("候補日", 1, "2026-12-10");
+    expect(controller.state.paramValues["候補日"]).toBe(
+      "2026-12-09\n2026-12-10",
+    );
+    expect(controller.state.outputPlainText).toBe(
+      "候補:\n・2026/12/09 (水)\n・2026/12/10 (木)\n日時:\n{{候補日時}}",
+    );
+
+    controller.addDateListItem("候補日時", fixedNow);
+    expect(controller.state.paramValues["候補日時"]).toBe("\n");
+    controller.resetDateParamToNow("候補日時", fixedNow, 1);
+    expect(controller.state.paramValues["候補日時"]).toBe(
+      "\n2026-12-09 10:20:30.123",
+    );
+
+    controller.removeDateListItem("候補日", 0);
+    expect(controller.state.paramValues["候補日"]).toBe("2026-12-10");
+    controller.removeDateListItem("候補日", 0);
+    expect(controller.state.paramValues["候補日"]).toBe("2026-12-10");
+
+    controller.addDateListItem("候補日", fixedNow);
+    expect(controller.state.paramValues["候補日"]).toBe(
+      "2026-12-10\n2026-12-09",
+    );
+    await controller.updateTemplateDraft({
+      parameters: [
+        {
+          name: "候補日",
+          type: "date",
+          dateDefaultMode: "today",
+          dateOutputFormat: "western",
+          bulleted: false,
+        },
+        {
+          name: "候補日時",
+          type: "datetime",
+          dateDefaultMode: "empty",
+          dateOutputFormat: "western",
+          bulleted: true,
+        },
+      ],
+    });
+    expect(controller.state.paramValues["候補日"]).toBe("2026-12-10");
   });
 
   it("タグ・リストセットの CRUD および JSON エクスポート／インポートを実行できること", async () => {

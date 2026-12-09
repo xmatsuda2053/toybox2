@@ -10,6 +10,7 @@ import type {
 import type {
   DateDefaultMode,
   DateOutputFormat,
+  DateParameterDefinition,
   ParameterDefinition,
   TagColorVariant,
   TextCaseMode,
@@ -131,12 +132,16 @@ function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
     };
   }
   if (type === "date" || type === "datetime") {
-    return {
+    const dateParam: DateParameterDefinition = {
       name,
       type,
       dateDefaultMode: normalizeDateMode(raw.dateDefaultMode),
       dateOutputFormat: normalizeDateOutputFormat(raw.dateOutputFormat),
     };
+    if (raw.bulleted === true) {
+      dateParam.bulleted = true;
+    }
+    return dateParam;
   }
   return parseTextParameter(name, raw);
 }
