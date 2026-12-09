@@ -16,6 +16,7 @@ import { FillCraftController } from "./fillcraft.controller";
  *    - setParamValue で入力値と出力プレビュー・文字数/行数をリアルタイム更新すること
  *    - setActiveParamName で出力セグメントの isActive を切り替えること
  *    - resetParamValues で定義済み初期値へ戻すこと
+ *    - resetDateParamToNow で初期値設定（today / empty）に関わらず対象の日付・日時パラメータのみ現在日付／現在日時（秒・ミリ秒含む）にリセットすること
  * 3. タグフィルタ・キーワード検索:
  *    - setTagFilter / setSearchKeyword で filteredTemplates を更新すること
  * 4. テンプレート作成・更新（パラメータ自動同期）・削除:
@@ -232,7 +233,7 @@ describe("FillCraftController", () => {
     await controller.loadAll();
     expect(controller.state.paramValues["日付"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(controller.state.paramValues["日時"]).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/,
     );
     expect(controller.state.outputPlainText).toMatch(
       /^日付:\d{4}\/\d{2}\/\d{2} \(.\) 日時:\d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
@@ -253,7 +254,7 @@ describe("FillCraftController", () => {
     });
     expect(controller.state.paramValues["日付"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(controller.state.paramValues["日時"]).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/,
     );
     expect(controller.state.outputPlainText).toMatch(
       /^\d{4}\/\d{2}\/\d{2} \(.\) \/ \d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
@@ -268,6 +269,44 @@ describe("FillCraftController", () => {
     expect(controller.state.paramValues["日付"]).toBe("");
     expect(controller.state.outputPlainText).toMatch(
       /^\{\{日付\}\} \/ \d{4}\/\d{2}\/\d{2} \(.\) \d{2}:\d{2}$/,
+    );
+  });
+
+  it("resetDateParamToNow で初期値が空欄設定の日付・日時パラメータにも現在日付・現在日時（ミリ秒含む）をセットすること", async () => {
+    await templateRepo.add({
+      title: "タイムスタンプテスト",
+      content: "D:{{日付}} T:{{日時}}",
+      tagIds: [],
+      parameters: [
+        {
+          name: "日付",
+          type: "date",
+          dateDefaultMode: "empty",
+          dateOutputFormat: "compact",
+        },
+        {
+          name: "日時",
+          type: "datetime",
+          dateDefaultMode: "empty",
+          dateOutputFormat: "compact",
+        },
+      ],
+    });
+
+    await controller.loadAll();
+    expect(controller.state.paramValues).toEqual({ 日付: "", 日時: "" });
+
+    const fixedNow = new Date(2026, 11, 9, 22, 35, 12, 78); // 2026-12-09 22:35:12.078
+    controller.resetDateParamToNow("日付", fixedNow);
+    expect(controller.state.paramValues["日付"]).toBe("2026-12-09");
+    expect(controller.state.paramValues["日時"]).toBe("");
+
+    controller.resetDateParamToNow("日時", fixedNow);
+    expect(controller.state.paramValues["日時"]).toBe(
+      "2026-12-09 22:35:12.078",
+    );
+    expect(controller.state.outputPlainText).toBe(
+      "D:20261209 T:20261209223512078",
     );
   });
 

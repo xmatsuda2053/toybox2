@@ -1,6 +1,7 @@
 import {
   TAG_COLOR_VARIANTS,
   PARAMETER_TYPES,
+  DATE_OUTPUT_FORMATS,
 } from "../../constants/template.constants";
 
 /** タグカラーバリアント */
@@ -11,6 +12,9 @@ export type ParameterType = (typeof PARAMETER_TYPES)[number];
 
 /** 日付・日時パラメータの作成画面初期値モード */
 export type DateDefaultMode = "today" | "empty";
+
+/** 日付・日時パラメータの出力形式 */
+export type DateOutputFormat = (typeof DATE_OUTPUT_FORMATS)[number];
 
 /** 文字列パラメータ定義 */
 export interface TextParameterDefinition {
@@ -35,6 +39,7 @@ export interface DateParameterDefinition {
   name: string;
   type: "date" | "datetime";
   dateDefaultMode: DateDefaultMode;
+  dateOutputFormat?: DateOutputFormat;
 }
 
 /** パラメータ定義ユニオン型 */

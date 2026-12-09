@@ -1,6 +1,8 @@
 import { html, nothing, type HTMLTemplateResult } from "lit";
 import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import {
+  DATE_OUTPUT_FORMATS,
+  DATE_OUTPUT_FORMAT_LABELS,
   PARAMETER_TYPES,
   PARAMETER_TYPE_LABELS,
 } from "../../constants/template.constants";
@@ -8,6 +10,7 @@ import type { ListSetRecord } from "../../db/models/index";
 import type {
   ChoiceParameterDefinition,
   DateDefaultMode,
+  DateOutputFormat,
   DateParameterDefinition,
   ParameterDefinition,
   ParameterType,
@@ -19,6 +22,7 @@ export interface ParameterInputCallbacks {
   onChangeValue: (name: string, value: string) => void;
   onFocusParam: (name: string) => void;
   onBlurParam: () => void;
+  onResetDateParam: (name: string) => void;
 }
 
 export interface ParameterConfigCallbacks {
@@ -130,6 +134,8 @@ function renderDateInputField(
   cb: ParameterInputCallbacks,
 ): HTMLTemplateResult {
   const isDateTime = param.type === "datetime";
+  const resetBtnId = `btn-reset-date-${param.name}`;
+  const resetLabel = isDateTime ? "現在日時にリセット" : "当日日付にリセット";
   return html`
     <div
       class="parameter-pane__field"
@@ -137,16 +143,34 @@ function renderDateInputField(
       @focusout=${cb.onBlurParam}
     >
       <label class="parameter-pane__label">${param.name}</label>
-      <datepicker-input
-        data-param-name="${param.name}"
-        size="s"
-        ?enable-time=${isDateTime}
-        ?default-now=${isDateTime && param.dateDefaultMode === "today"}
-        .value=${value}
-        @datepicker-change=${(e: CustomEvent<DatePickerChangeEventDetail>) => {
-          cb.onChangeValue(param.name, e.detail?.value ?? "");
-        }}
-      ></datepicker-input>
+      <div class="parameter-pane__date-row">
+        <datepicker-input
+          class="parameter-pane__date-picker"
+          data-param-name="${param.name}"
+          size="s"
+          ?enable-time=${isDateTime}
+          ?default-now=${isDateTime && param.dateDefaultMode === "today"}
+          .value=${value}
+          @datepicker-change=${(
+            e: CustomEvent<DatePickerChangeEventDetail>,
+          ) => {
+            cb.onChangeValue(param.name, e.detail?.value ?? "");
+          }}
+        ></datepicker-input>
+        <wa-button
+          id="${resetBtnId}"
+          size="s"
+          variant="neutral"
+          appearance="plain"
+          aria-label="${resetLabel}"
+          @click=${() => cb.onResetDateParam(param.name)}
+        >
+          <wa-icon name="clock-rotate-left-solid-full"></wa-icon>
+        </wa-button>
+        <wa-tooltip for="${resetBtnId}" trigger="hover">
+          ${resetLabel}
+        </wa-tooltip>
+      </div>
     </div>
   `;
 }
@@ -469,6 +493,8 @@ function renderDateConfigBody(
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
   const todayLabel = param.type === "datetime" ? "当日日時" : "当日日付";
+  const formatLabels = DATE_OUTPUT_FORMAT_LABELS[param.type];
+  const currentFormat = param.dateOutputFormat ?? "western";
   return html`
     <wa-radio-group
       label="作成画面の初期値"
@@ -482,6 +508,20 @@ function renderDateConfigBody(
     >
       <wa-radio value="today">${todayLabel}</wa-radio>
       <wa-radio value="empty">空欄</wa-radio>
+    </wa-radio-group>
+    <wa-radio-group
+      label="出力形式"
+      orientation="horizontal"
+      size="s"
+      .value=${currentFormat}
+      @change=${(e: Event) => {
+        const dateOutputFormat = readInputValue(e) as DateOutputFormat;
+        cb.onUpdateParam(param.name, { ...param, dateOutputFormat });
+      }}
+    >
+      ${DATE_OUTPUT_FORMATS.map(
+        (fmt) => html`<wa-radio value="${fmt}">${formatLabels[fmt]}</wa-radio>`,
+      )}
     </wa-radio-group>
   `;
 }

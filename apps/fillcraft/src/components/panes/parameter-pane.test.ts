@@ -11,10 +11,11 @@ import { ParameterPane } from "./parameter-pane";
  * 1. 作成モード（templateMode="create"）:
  *    - ペインヘッダーにラベルなしの「パラメータ入力値をリセット」アイコンボタン（#btn-reset-params, trigger="hover"）が描画され、押下で resetParamValues が呼ばれること
  *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）に対応する入力 UI を描画すること
- *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用すること
+ *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用し、右隣に現在日付／現在日時リセットボタン（trigger="hover"ツールチップ付き）を描画すること
  *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
  * 2. 編集モード（templateMode="edit"）:
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
+ *    - date / datetime の属性設定に出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
  *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
  */
 
@@ -77,6 +78,7 @@ describe("ParameterPane Component", () => {
     setParamValue: ReturnType<typeof vi.fn>;
     setActiveParamName: ReturnType<typeof vi.fn>;
     resetParamValues: ReturnType<typeof vi.fn>;
+    resetDateParamToNow: ReturnType<typeof vi.fn>;
     updateTemplateDraft: ReturnType<typeof vi.fn>;
     subscribe: ReturnType<typeof vi.fn>;
   };
@@ -123,6 +125,7 @@ describe("ParameterPane Component", () => {
       setParamValue: vi.fn(),
       setActiveParamName: vi.fn(),
       resetParamValues: vi.fn(),
+      resetDateParamToNow: vi.fn(),
       updateTemplateDraft: vi.fn().mockResolvedValue(undefined),
       subscribe: vi.fn(() => () => {}),
     };
@@ -161,9 +164,16 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain('data-param-name="件名"');
     expect(htmlStr).toContain('data-param-name="日時"');
     expect(htmlStr).toContain("enable-time");
+    expect(htmlStr).toContain("parameter-pane__date-row");
+    expect(htmlStr).toContain('id="btn-reset-date-日付"');
+    expect(htmlStr).toContain('for="btn-reset-date-日付" trigger="hover"');
+    expect(htmlStr).toContain('id="btn-reset-date-日時"');
+    expect(htmlStr).toContain('for="btn-reset-date-日時" trigger="hover"');
 
     pane.handleResetParams();
     expect(mockFillCraft.resetParamValues).toHaveBeenCalledTimes(1);
+    pane.handleResetDateParam("日時");
+    expect(mockFillCraft.resetDateParamToNow).toHaveBeenCalledWith("日時");
 
     const focusSpy = vi.fn();
     const scrollSpy = vi.fn();
@@ -235,6 +245,11 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).not.toContain("選択肢の定義方法");
     expect(htmlStr).toContain("当日");
     expect(htmlStr).toContain("空欄");
+    expect(htmlStr).toContain('label="出力形式"');
+    expect(htmlStr).toContain("西暦");
+    expect(htmlStr).toContain("和暦");
+    expect(htmlStr).toContain("西暦8桁");
+    expect(htmlStr).toContain("タイムスタンプ");
   });
 
   it("リストセット呼び出しダイアログで複数セットを選択して追加すると重複を除いて選択肢へ追加されること", async () => {

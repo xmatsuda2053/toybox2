@@ -46,6 +46,7 @@ export class ParameterPane extends WithFillCraftController(
       this.fillCraftController?.setParamValue(name, value),
     onFocusParam: (name) => this.fillCraftController?.setActiveParamName(name),
     onBlurParam: () => this.fillCraftController?.setActiveParamName(null),
+    onResetDateParam: (name) => this.handleResetDateParam(name),
   };
 
   private readonly configCallbacks: ParameterConfigCallbacks = {
@@ -153,6 +154,10 @@ export class ParameterPane extends WithFillCraftController(
 
   public handleResetParams = (): void => {
     this.fillCraftController?.resetParamValues();
+  };
+
+  public handleResetDateParam = (name: string): void => {
+    this.fillCraftController?.resetDateParamToNow(name);
   };
 
   /** 指定パラメータ名に対応する入力コントロールへスクロール＆フォーカスする */

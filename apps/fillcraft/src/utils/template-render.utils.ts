@@ -1,18 +1,39 @@
-import { format } from "@shared/utils";
 import {
+  format,
+  formatJapaneseEraDate,
+  getJapaneseWeekday,
+} from "@shared/utils";
+import {
+  DATE_COMPACT_FORMAT,
   DATE_OUTPUT_FORMAT,
+  DATETIME_COMPACT_FORMAT,
   DATETIME_OUTPUT_FORMAT,
   DEFAULT_BULLET_PREFIX,
   PARAMETER_PLACEHOLDER_REGEX,
 } from "../constants/template.constants";
 import type {
+  DateOutputFormat,
   OutputMetrics,
   OutputSegment,
   ParameterDefinition,
 } from "../types/domain/template.type";
 
 const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
-const DATE_TIME_REGEX = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/;
+const DATE_TIME_REGEX =
+  /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/;
+
+function parseTimeParts(
+  match: RegExpExecArray,
+  expectTime: boolean,
+): { hours: number; minutes: number; seconds: number; ms: number } {
+  if (!expectTime) return { hours: 0, minutes: 0, seconds: 0, ms: 0 };
+  return {
+    hours: Number(match[4]),
+    minutes: Number(match[5]),
+    seconds: match[6] ? Number(match[6]) : 0,
+    ms: match[7] ? Number(match[7].padEnd(3, "0")) : 0,
+  };
+}
 
 function parseLocalDateValue(
   rawValue: string,
@@ -25,18 +46,35 @@ function parseLocalDateValue(
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const hours = expectTime ? Number(match[4]) : 0;
-  const minutes = expectTime ? Number(match[5]) : 0;
+  const { hours, minutes, seconds, ms } = parseTimeParts(match, expectTime);
 
-  const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  const date = new Date(year, month - 1, day, hours, minutes, seconds, ms);
   const isValidDate =
     date.getFullYear() === year &&
     date.getMonth() === month - 1 &&
     date.getDate() === day &&
     date.getHours() === hours &&
-    date.getMinutes() === minutes;
+    date.getMinutes() === minutes &&
+    date.getSeconds() === seconds;
 
   return isValidDate ? date : null;
+}
+
+function formatJapaneseDateValue(date: Date, isDateTime: boolean): string {
+  const eraDate = formatJapaneseEraDate(date);
+  if (!eraDate) {
+    return format(
+      date,
+      isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT,
+    );
+  }
+  const weekday = getJapaneseWeekday(date, "short");
+  if (!isDateTime) {
+    return `${eraDate}（${weekday}）`;
+  }
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  const timeText = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  return `${eraDate}（${weekday}）${timeText}`;
 }
 
 /**
@@ -54,19 +92,43 @@ export function formatBulletedText(text: string): string {
 }
 
 /**
- * 日付・日時入力値を曜日付きの固定出力フォーマット文字列へ変換する
+ * 日付・日時入力値を指定フォーマットの出力文字列へ変換する
  */
 export function formatDateParameterValue(
   rawValue: string,
   type: "date" | "datetime",
+  outputFormat: DateOutputFormat = "western",
 ): string {
   if (!rawValue.trim()) return "";
   const isDateTime = type === "datetime";
   const parsed = parseLocalDateValue(rawValue, isDateTime);
   if (!parsed) return "";
 
-  const targetFormat = isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT;
-  return format(parsed, targetFormat);
+  if (outputFormat === "japanese") {
+    return formatJapaneseDateValue(parsed, isDateTime);
+  }
+  if (outputFormat === "compact") {
+    return format(
+      parsed,
+      isDateTime ? DATETIME_COMPACT_FORMAT : DATE_COMPACT_FORMAT,
+    );
+  }
+  return format(
+    parsed,
+    isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT,
+  );
+}
+
+/**
+ * 日付・日時パラメータの現在時刻入力文字列を生成する（datetime はミリ秒まで保持）
+ */
+export function buildCurrentDateInputValue(
+  type: "date" | "datetime",
+  now: Date = new Date(),
+): string {
+  return type === "date"
+    ? format(now, "yyyy-MM-dd")
+    : format(now, "yyyy-MM-dd HH:mm:ss.SSS");
 }
 
 function resolveInitialParameterValue(
@@ -75,10 +137,9 @@ function resolveInitialParameterValue(
 ): string {
   switch (param.type) {
     case "date":
-      return param.dateDefaultMode === "today" ? format(now, "yyyy-MM-dd") : "";
     case "datetime":
       return param.dateDefaultMode === "today"
-        ? format(now, "yyyy-MM-dd HH:mm:ss").slice(0, 16)
+        ? buildCurrentDateInputValue(param.type, now)
         : "";
     case "text":
     case "radio":
@@ -117,7 +178,11 @@ export function resolveParameterOutputText(
       : rawValue;
   }
   if (param.type === "date" || param.type === "datetime") {
-    return formatDateParameterValue(rawValue, param.type);
+    return formatDateParameterValue(
+      rawValue,
+      param.type,
+      param.dateOutputFormat ?? "western",
+    );
   }
   return rawValue;
 }

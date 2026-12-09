@@ -6,6 +6,7 @@ import type {
 } from "../db/models/index";
 import type {
   DateDefaultMode,
+  DateOutputFormat,
   ParameterDefinition,
   TagColorVariant,
 } from "../types/domain/template.type";
@@ -53,6 +54,13 @@ function normalizeDateMode(value: unknown): DateDefaultMode {
   return value === "empty" ? "empty" : "today";
 }
 
+function normalizeDateOutputFormat(value: unknown): DateOutputFormat {
+  if (value === "japanese" || value === "compact") {
+    return value;
+  }
+  return "western";
+}
+
 function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
   if (!isRecord(raw)) return null;
   const name = readString(raw.name).trim();
@@ -76,6 +84,7 @@ function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
       name,
       type,
       dateDefaultMode: normalizeDateMode(raw.dateDefaultMode),
+      dateOutputFormat: normalizeDateOutputFormat(raw.dateOutputFormat),
     };
   }
   return {

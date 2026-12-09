@@ -31,8 +31,25 @@ export const PARAMETER_TYPE_LABELS = {
   datetime: "日時（曜日含む）",
 } as const;
 
+export const DATE_OUTPUT_FORMATS = ["western", "japanese", "compact"] as const;
+
+export const DATE_OUTPUT_FORMAT_LABELS = {
+  date: {
+    western: "西暦",
+    japanese: "和暦",
+    compact: "西暦8桁",
+  },
+  datetime: {
+    western: "西暦",
+    japanese: "和暦",
+    compact: "タイムスタンプ",
+  },
+} as const;
+
 export const DATE_OUTPUT_FORMAT = "yyyy/MM/dd (EEE)" as const;
 export const DATETIME_OUTPUT_FORMAT = "yyyy/MM/dd (EEE) HH:mm" as const;
+export const DATE_COMPACT_FORMAT = "yyyyMMdd" as const;
+export const DATETIME_COMPACT_FORMAT = "yyyyMMddHHmmssSSS" as const;
 
 export const DEFAULT_BULLET_PREFIX = "・" as const;
 export const PARAMETER_PLACEHOLDER_REGEX = /\{\{([^}\r\n]+)\}\}/g;

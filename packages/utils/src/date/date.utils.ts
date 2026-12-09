@@ -1,27 +1,20 @@
-/**
- * 日時を指定されたフォーマットで文字列に変換する。
- * @param date - 変換対象の日時
- * @param format - フォーマット形式 (yyyy/MM/dd HH:mm:ss, yyyy-MM-dd HH:mm:ss, yyyy/MM/dd, yyyyMMdd_HHmmss, HH:mm:ss)
- * @returns フォーマットされた日時文字列
- * @throws Error: formatがサポートされていない場合
- */
-export function format(
-  date: Date,
-  format: string = "yyyy/MM/dd HH:mm:ss",
-): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
+function buildDateFormatters(date: Date): Record<string, () => string> {
+  const pad = (n: number, len: number = 2) => String(n).padStart(len, "0");
   const year = date.getFullYear().toString();
   const month = pad(date.getMonth() + 1);
   const day = pad(date.getDate());
   const hours = pad(date.getHours());
   const minutes = pad(date.getMinutes());
   const seconds = pad(date.getSeconds());
+  const millis = pad(date.getMilliseconds(), 3);
 
-  const formatters: Record<string, () => string> = {
+  return {
     "yyyy/MM/dd HH:mm:ss": () =>
       `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`,
     "yyyy-MM-dd HH:mm:ss": () =>
       `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`,
+    "yyyy-MM-dd HH:mm:ss.SSS": () =>
+      `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${millis}`,
     "yyyy/MM/dd": () => `${year}/${month}/${day}`,
     "yyyy-MM-dd": () => `${year}-${month}-${day}`,
     "yyyy/MM/dd (EEE)": () =>
@@ -31,11 +24,26 @@ export function format(
     "yyyy-MM-dd (EEE)": () =>
       `${year}-${month}-${day} (${getJapaneseWeekday(date, "short")})`,
     yyyy年M月: () => `${year}年${date.getMonth() + 1}月`,
+    yyyyMMdd: () => `${year}${month}${day}`,
     yyyyMMdd_HHmmss: () => `${year}${month}${day}_${hours}${minutes}${seconds}`,
+    yyyyMMddHHmmssSSS: () =>
+      `${year}${month}${day}${hours}${minutes}${seconds}${millis}`,
     "HH:mm:ss": () => `${hours}:${minutes}:${seconds}`,
   };
+}
 
-  const formatter = formatters[format];
+/**
+ * 日時を指定されたフォーマットで文字列に変換する。
+ * @param date - 変換対象の日時
+ * @param format - フォーマット形式 (yyyy/MM/dd HH:mm:ss, yyyy-MM-dd HH:mm:ss, yyyy/MM/dd, yyyyMMdd, yyyyMMdd_HHmmss, yyyyMMddHHmmssSSS, HH:mm:ss 等)
+ * @returns フォーマットされた日時文字列
+ * @throws Error: formatがサポートされていない場合
+ */
+export function format(
+  date: Date,
+  format: string = "yyyy/MM/dd HH:mm:ss",
+): string {
+  const formatter = buildDateFormatters(date)[format];
   if (!formatter) {
     throw new Error(`Unsupported format: ${format}`);
   }
@@ -176,4 +184,33 @@ export function getJapaneseEraYear(date: Date): string {
     era: "long",
     year: "numeric",
   }).format(date);
+}
+
+const MODERN_JAPANESE_ERAS = new Set(["明治", "大正", "昭和", "平成", "令和"]);
+
+/**
+ * 指定された日付の和暦年月日表記（例: "令和8年12月9日", 1年目は "元年"）を取得する。
+ * 明治改元前など対象外の日付の場合は null を返す。
+ */
+export function formatJapaneseEraDate(date: Date): string | null {
+  if (date.getFullYear() < 1868) return null;
+
+  const parts = new Intl.DateTimeFormat("ja-JP-u-ca-japanese", {
+    era: "long",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(date);
+
+  const era = parts.find((p) => p.type === "era")?.value ?? "";
+  const year = parts.find((p) => p.type === "year")?.value ?? "";
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  const day = parts.find((p) => p.type === "day")?.value ?? "";
+
+  if (!MODERN_JAPANESE_ERAS.has(era) || !year || !month || !day) {
+    return null;
+  }
+
+  const yearLabel = year === "1" || year === "元年" ? "元年" : `${year}年`;
+  return `${era}${yearLabel}${month}月${day}日`;
 }
