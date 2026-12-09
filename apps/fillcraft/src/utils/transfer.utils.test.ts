@@ -21,6 +21,7 @@ import {
  *    - fillcraft-full および fillcraft-template JSON を正しく検証・パースすること
  *    - 不正な JSON・未知の kind・必須項目欠落時に日本語エラーをスローすること
  *    - date / datetime の dateOutputFormat を正しく保持し、未指定・不正値時は western へ正規化すること
+ *    - text の文字列編集オプション（textCaseMode / commaSeparated / autoWrap / leadingSpace）をインポート時に保持・正規化すること
  * 4. normalizeImportedParameters:
  *    - 1本単位インポート時に参照先の listSet 選択肢を inlineOptions へ重複なく展開し listSetId を除去すること
  */
@@ -165,6 +166,77 @@ describe("transfer.utils", () => {
           type: "date",
           dateDefaultMode: "today",
           dateOutputFormat: "western",
+        },
+      ]);
+    }
+  });
+
+  it("text の文字列編集オプションをインポート時に保持し、不正値は安全な既定値へ正規化すること", () => {
+    const rawPayload = {
+      kind: "fillcraft-template",
+      version: 1,
+      exportedAt: now.toISOString(),
+      template: {
+        title: "文字列編集オプションテスト",
+        content: "{{t1}} {{t2}}",
+        parameters: [
+          {
+            name: "t1",
+            type: "text",
+            multiline: true,
+            bulleted: true,
+            defaultValue: "",
+            textCaseMode: "fullwidth",
+            commaSeparated: true,
+            autoWrapEnabled: true,
+            autoWrapLength: 20,
+            leadingSpaceEnabled: true,
+            leadingSpaceLength: 2,
+          },
+          {
+            name: "t2",
+            type: "text",
+            multiline: false,
+            bulleted: false,
+            defaultValue: "",
+            textCaseMode: "invalid",
+            commaSeparated: "yes",
+            autoWrapEnabled: true,
+            autoWrapLength: -5,
+            leadingSpaceEnabled: true,
+            leadingSpaceLength: 0,
+          },
+        ],
+      },
+    };
+
+    const parsed = parseTransferImportJson(JSON.stringify(rawPayload));
+    expect(parsed.kind).toBe("fillcraft-template");
+    if (parsed.kind === "fillcraft-template") {
+      expect(parsed.template.parameters).toEqual([
+        {
+          name: "t1",
+          type: "text",
+          multiline: true,
+          bulleted: true,
+          defaultValue: "",
+          textCaseMode: "fullwidth",
+          commaSeparated: true,
+          autoWrapEnabled: true,
+          autoWrapLength: 20,
+          leadingSpaceEnabled: true,
+          leadingSpaceLength: 2,
+        },
+        {
+          name: "t2",
+          type: "text",
+          multiline: false,
+          bulleted: false,
+          defaultValue: "",
+          textCaseMode: "default",
+          commaSeparated: false,
+          autoWrapEnabled: false,
+          leadingSpaceEnabled: false,
         },
       ]);
     }

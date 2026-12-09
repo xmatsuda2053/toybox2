@@ -17,6 +17,7 @@ import type {
   OutputSegment,
   ParameterDefinition,
 } from "../types/domain/template.type";
+import { formatTextParameterValue } from "./text-format.utils";
 
 const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_TIME_REGEX =
@@ -173,9 +174,7 @@ export function resolveParameterOutputText(
   if (!param) return rawValue;
 
   if (param.type === "text") {
-    return param.multiline && param.bulleted
-      ? formatBulletedText(rawValue)
-      : rawValue;
+    return formatTextParameterValue(rawValue, param);
   }
   if (param.type === "date" || param.type === "datetime") {
     return formatDateParameterValue(

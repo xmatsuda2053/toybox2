@@ -1,4 +1,7 @@
-import { TAG_COLOR_VARIANTS } from "../constants/template.constants";
+import {
+  TAG_COLOR_VARIANTS,
+  TEXT_CASE_MODES,
+} from "../constants/template.constants";
 import type {
   ListSetRecord,
   TagRecord,
@@ -9,6 +12,8 @@ import type {
   DateOutputFormat,
   ParameterDefinition,
   TagColorVariant,
+  TextCaseMode,
+  TextParameterDefinition,
 } from "../types/domain/template.type";
 import type {
   ExportFullTemplateItem,
@@ -61,6 +66,52 @@ function normalizeDateOutputFormat(value: unknown): DateOutputFormat {
   return "western";
 }
 
+function normalizeTextCaseMode(value: unknown): TextCaseMode {
+  if (
+    typeof value === "string" &&
+    (TEXT_CASE_MODES as readonly string[]).includes(value)
+  ) {
+    return value as TextCaseMode;
+  }
+  return "default";
+}
+
+function readPositiveInt(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) {
+    return undefined;
+  }
+  return value;
+}
+
+function parseTextParameter(
+  name: string,
+  raw: Record<string, unknown>,
+): TextParameterDefinition {
+  const autoWrapLength = readPositiveInt(raw.autoWrapLength);
+  const leadingSpaceLength = readPositiveInt(raw.leadingSpaceLength);
+  const multiline = Boolean(raw.multiline);
+  const result: TextParameterDefinition = {
+    name,
+    type: "text",
+    multiline,
+    bulleted: multiline && Boolean(raw.bulleted),
+    defaultValue: readString(raw.defaultValue),
+    textCaseMode: normalizeTextCaseMode(raw.textCaseMode),
+    commaSeparated: raw.commaSeparated === true,
+    autoWrapEnabled:
+      raw.autoWrapEnabled === true && autoWrapLength !== undefined,
+    leadingSpaceEnabled:
+      raw.leadingSpaceEnabled === true && leadingSpaceLength !== undefined,
+  };
+  if (autoWrapLength !== undefined) {
+    result.autoWrapLength = autoWrapLength;
+  }
+  if (leadingSpaceLength !== undefined) {
+    result.leadingSpaceLength = leadingSpaceLength;
+  }
+  return result;
+}
+
 function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
   if (!isRecord(raw)) return null;
   const name = readString(raw.name).trim();
@@ -87,13 +138,7 @@ function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
       dateOutputFormat: normalizeDateOutputFormat(raw.dateOutputFormat),
     };
   }
-  return {
-    name,
-    type: "text",
-    multiline: Boolean(raw.multiline),
-    bulleted: Boolean(raw.multiline) && Boolean(raw.bulleted),
-    defaultValue: readString(raw.defaultValue),
-  };
+  return parseTextParameter(name, raw);
 }
 
 function parseParameterArray(raw: unknown): ParameterDefinition[] {

@@ -28,6 +28,14 @@ import type { ParameterDefinition } from "../types/domain/template.type";
  * 4. resolveParameterOutputText:
  *    - 複数行かつ bulleted=true の text は各行頭に「・」を付与した文字列を返すこと
  *    - 単一行かつ bulleted=true の場合は箇条書き変換を行わないこと
+ *    - textCaseMode（default / fullwidth / halfwidth）により英数字・記号・スペース・カタカナを変換すること
+ *    - commaSeparated=true で文字列内の数値部分を3桁カンマ区切りに変換すること（小数部は区切らない）
+ *    - 編集順「カンマ区切り → 先頭半角空白（＋箇条書き） → 自動改行 → 全角/半角変換」に従い処理すること
+ *    - 全角変換時は先頭半角空白を2桁＝全角空白1つ（余り1桁は半角空白）へ換算し、箇条書きの2行目以降は全角空白1つを追加すること
+ *    - デフォルト・半角変換時は箇条書きの「・」を全角のまま維持し、2行目以降は半角空白2つを追加すること
+ *    - 自動改行時は半角カナ濁点・半濁点ペアを1文字として扱い分断しないこと
+ *    - 複数行途中の空行には先頭半角空白や「・」を付与しないこと
+ *    - 入力が空文字の場合はオプションに関わらず空文字を返すこと
  * 5. buildTemplateOutputSegments / renderOutputPlainText / countOutputMetrics:
  *    - 本文を通常テキストとパラメータトークンのセグメントに分割すること
  *    - 入力値が空のパラメータは "{{パラメータ名}}" を保持し isEmpty=true とすること
@@ -198,6 +206,240 @@ describe("template-render.utils", () => {
       expect(
         resolveParameterOutputText(compactDateTime, "2026-12-09 22:17:05.123"),
       ).toBe("20261209221705123");
+    });
+
+    it("textCaseMode に応じて英数字・記号・スペース・カタカナ（濁点・半濁点含む）を全角または半角へ変換すること", () => {
+      const fullwidthParam: ParameterDefinition = {
+        name: "全角項目",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+      };
+      expect(
+        resolveParameterOutputText(
+          fullwidthParam,
+          "ABC 123!ｶﾞｷﾞｸﾞｹﾞｺﾞ ﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ ｳﾞｱｲ",
+        ),
+      ).toBe("ＡＢＣ　１２３！ガギグゲゴ　パピプペポ　ヴアイ");
+
+      const halfwidthParam: ParameterDefinition = {
+        name: "半角項目",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "halfwidth",
+      };
+      expect(
+        resolveParameterOutputText(
+          halfwidthParam,
+          "ＡＢＣ　１２３！ガギグゲゴ　パピプペポ　ヴアイあいう漢字",
+        ),
+      ).toBe("ABC 123!ｶﾞｷﾞｸﾞｹﾞｺﾞ ﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ ｳﾞｱｲあいう漢字");
+    });
+
+    it("commaSeparated=true で文字列内の数値部分を3桁カンマ区切りに変換し、全角変換と併用時はカンマも全角化すること", () => {
+      const commaOnly: ParameterDefinition = {
+        name: "金額",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        commaSeparated: true,
+      };
+      expect(
+        resolveParameterOutputText(commaOnly, "合計10000円、差額-1234.5678円"),
+      ).toBe("合計10,000円、差額-1,234.5678円");
+
+      const commaAndFull: ParameterDefinition = {
+        name: "全角金額",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        commaSeparated: true,
+      };
+      expect(resolveParameterOutputText(commaAndFull, "合計10000円")).toBe(
+        "合計１０，０００円",
+      );
+    });
+
+    it("1行入力でも自動改行・先頭半角空白が有効になり、デフォルト・全角変換それぞれの空白換算と折り返し規則が適用されること", () => {
+      const defaultWrapped: ParameterDefinition = {
+        name: "本文デフォルト",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "default",
+        autoWrapEnabled: true,
+        autoWrapLength: 10,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      expect(
+        resolveParameterOutputText(defaultWrapped, "123456789012345"),
+      ).toBe("  12345678\n  9012345");
+
+      const fullwidthWrapped: ParameterDefinition = {
+        name: "本文全角",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        autoWrapEnabled: true,
+        autoWrapLength: 10,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      expect(
+        resolveParameterOutputText(fullwidthWrapped, "123456789012345"),
+      ).toBe("　１２３４５６７８９\n　０１２３４５");
+
+      const oddSpaceFullwidth: ParameterDefinition = {
+        name: "奇数桁全角",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 3,
+      };
+      expect(resolveParameterOutputText(oddSpaceFullwidth, "ABC")).toBe(
+        "　 ＡＢＣ",
+      );
+    });
+
+    it("全角変換＋箇条書き＋先頭半角空白＋自動改行では、先頭2桁を全角空白1つ・2行目以降を全角空白追加として各行20文字以内で揃えること", () => {
+      const param: ParameterDefinition = {
+        name: "全角箇条書き長文",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        autoWrapEnabled: true,
+        autoWrapLength: 20,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      const input =
+        "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろ1234567890\nabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      expect(resolveParameterOutputText(param, input)).toBe(
+        [
+          "　・あいうえおかきくけこさしすせそたちつ",
+          "　　てとなにぬねのはひふへほまみむめもや",
+          "　　ゆよらりるれろ１２３４５６７８９０",
+          "　・ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒ",
+          "　　ｓｔｕｖｗｘｙｚＡＢＣＤＥＦＧＨＩＪ",
+          "　　ＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ",
+        ].join("\n"),
+      );
+    });
+
+    it("半角変換＋箇条書き＋先頭半角空白＋自動改行では「・」を全角のまま維持し、2行目以降に半角空白2つを追加すること", () => {
+      const param: ParameterDefinition = {
+        name: "半角箇条書き",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        textCaseMode: "halfwidth",
+        autoWrapEnabled: true,
+        autoWrapLength: 10,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      expect(
+        resolveParameterOutputText(param, "ＡＢＣＤＥＦＧＨＩＪＫＬ"),
+      ).toBe("  ・ABCDEFG\n    HIJKL");
+    });
+
+    it("自動改行＋全角変換の併用時に半角カナ濁点・半濁点ペアが改行境界で分断されないこと", () => {
+      const param: ParameterDefinition = {
+        name: "濁点境界テスト",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        autoWrapEnabled: true,
+        autoWrapLength: 3,
+      };
+      expect(resolveParameterOutputText(param, "ｶﾞｷﾞｸﾞｹﾞｺﾞ")).toBe(
+        "ガギグ\nゲゴ",
+      );
+    });
+
+    it("箇条書き有効時に先頭半角空白と自動改行を併用すると、2行目以降は「・」分の半角空白2個を追加して折り返し、空行は無変換とすること", () => {
+      const bulletedOnlySpaces: ParameterDefinition = {
+        name: "一覧",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      expect(
+        resolveParameterOutputText(bulletedOnlySpaces, "項目A\n\n・項目B"),
+      ).toBe("  ・項目A\n\n  ・項目B");
+
+      const bulletedWrappedNoLead: ParameterDefinition = {
+        name: "折り返し一覧",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        autoWrapEnabled: true,
+        autoWrapLength: 6,
+      };
+      expect(
+        resolveParameterOutputText(
+          bulletedWrappedNoLead,
+          "あいうえおかきくけこ",
+        ),
+      ).toBe("・あいうえお\n  かきくけ\n  こ");
+
+      const bulletedWrappedWithLead: ParameterDefinition = {
+        name: "インデント折り返し一覧",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        autoWrapEnabled: true,
+        autoWrapLength: 10,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      expect(
+        resolveParameterOutputText(
+          bulletedWrappedWithLead,
+          "123456789012345\n\n次行",
+        ),
+      ).toBe("  ・1234567\n    890123\n    45\n\n  ・次行");
+    });
+
+    it("入力が空文字の場合は各種編集オプションが有効でも空文字を返すこと", () => {
+      const param: ParameterDefinition = {
+        name: "空テスト",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+        textCaseMode: "fullwidth",
+        commaSeparated: true,
+        autoWrapEnabled: true,
+        autoWrapLength: 10,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      };
+      expect(resolveParameterOutputText(param, "")).toBe("");
     });
   });
 

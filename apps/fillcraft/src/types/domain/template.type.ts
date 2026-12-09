@@ -2,6 +2,7 @@ import {
   TAG_COLOR_VARIANTS,
   PARAMETER_TYPES,
   DATE_OUTPUT_FORMATS,
+  TEXT_CASE_MODES,
 } from "../../constants/template.constants";
 
 /** タグカラーバリアント */
@@ -9,6 +10,9 @@ export type TagColorVariant = (typeof TAG_COLOR_VARIANTS)[number];
 
 /** パラメータ属性種別（5属性） */
 export type ParameterType = (typeof PARAMETER_TYPES)[number];
+
+/** 文字列パラメータの文字種変換モード */
+export type TextCaseMode = (typeof TEXT_CASE_MODES)[number];
 
 /** 日付・日時パラメータの作成画面初期値モード */
 export type DateDefaultMode = "today" | "empty";
@@ -23,6 +27,12 @@ export interface TextParameterDefinition {
   multiline: boolean;
   bulleted: boolean;
   defaultValue: string;
+  textCaseMode?: TextCaseMode;
+  commaSeparated?: boolean;
+  autoWrapEnabled?: boolean;
+  autoWrapLength?: number;
+  leadingSpaceEnabled?: boolean;
+  leadingSpaceLength?: number;
 }
 
 /** ラジオボタン・ドロップダウンリストパラメータ定義 */
