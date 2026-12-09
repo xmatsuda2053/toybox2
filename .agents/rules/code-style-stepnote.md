@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: apps/stepnote/ 配下のアプリケーション設計・実装・調査・コードレビュー時に必ず参照・遵守する Step-Note 固有開発ルール。
 ---
 
 # プロジェクト固有開発ルール（Project Rules: Step-Note）
@@ -7,7 +8,7 @@ trigger: always_on
 ## 適用スコープ（Scope）
 
 - **対象**: 本ルールは `apps/stepnote/` 配下のアプリケーションコード、画面設計、および関連する実装作業に適用する。
-- **共通規約との関係**: モノレポ共通規約（`code-style-common.md`）の設計・品質予防原則（関数長・認知的複雑度の上限、純粋関数の即時分離、`any`禁止、カラー直値禁止、既存Mixinの必須利用、`!important`禁止、簡易BEM・SCSSペア構成、ユーザー許可制TDD、ルール更新フロー、標準作業ワークフロー等）を基盤として継承・前提とする。本ルールでは、Step-Note 固有の画面レイアウト、状態管理、データ層アーキテクチャ、モデル仕様に特化して定義する。
+- **共通規約との関係**: モノレポ共通規約（[`code-style-common.md`](code-style-common.md)）の設計・品質予防原則（関数長・認知的複雑度の上限、純粋関数の即時分離、`any`禁止、カラー直値禁止、既存Mixinの必須利用、`!important`禁止、簡易BEM・SCSSペア構成等）および開発プロセス規約（[`dev-workflow-common.md`](dev-workflow-common.md) のTDD・ルール更新・標準作業ワークフロー等）を基盤として継承・前提とする。本ルールでは、Step-Note 固有の画面レイアウト、状態管理、データ層アーキテクチャ、モデル仕様に特化して定義する。
 - **除外**: モノレポ直下の共通パッケージ（`packages/*`）や、今後追加される他の独立アプリケーション（`apps/other-app/` 等）の個別設計には、本ルールのレイアウト規約や特定モデル仕様を適用しないこと。
 
 ---
@@ -96,7 +97,7 @@ trigger: always_on
 
 ## 6. スタイル・UI実装方針（Step-Note 固有）
 
-※ コンポーネントと SCSS のペア構成、簡易 BEM 記法、セレクタ詳細度設計、同時同期原則、テーマ切替トランジション、TDD フロー、ルール更新フロー、標準作業ワークフローの共通規約は `code-style-common.md` を参照すること。
+※ コンポーネントと SCSS のペア構成、簡易 BEM 記法、セレクタ詳細度設計、同時同期原則、テーマ切替トランジションの共通規約は [`code-style-common.md`](code-style-common.md) を、TDD フロー、ルール更新フロー、標準作業ワークフローは [`dev-workflow-common.md`](dev-workflow-common.md) を参照すること。
 
 - **レイアウトの overflow 制御**:
   - 全体画面（ビューポート）のスクロールは抑止し、各ペイン（またはスクロール領域）内で独立してスクロールバーを表示させる構造（`height: 100vh` / `overflow: hidden` を基底とし、ペイン内部に `overflow-y: auto`）とすること。
