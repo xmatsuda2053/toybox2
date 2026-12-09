@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   formatBulletedText,
   formatDateParameterValue,
+  parseDateListValues,
+  serializeDateListValues,
   getInitialParameterValues,
   resolveParameterOutputText,
   buildTemplateOutputSegments,
@@ -28,6 +30,9 @@ import type { ParameterDefinition } from "../types/domain/template.type";
  * 4. resolveParameterOutputText:
  *    - 複数行かつ bulleted=true の text は各行頭に「・」を付与した文字列を返すこと
  *    - 単一行かつ bulleted=true の場合は箇条書き変換を行わないこと
+ *    - date / datetime で bulleted=true の場合、未入力行を除外し有効な各行を指定形式で変換して行頭「・」を付与し改行連結すること（全行空なら空文字を返すこと）
+ * 5. parseDateListValues / serializeDateListValues:
+ *    - 空文字は 1 要素の空配列 [""] としてパースし、改行区切り文字列を配列へ相互変換すること
  *    - textCaseMode（default / fullwidth / halfwidth）により英数字・記号・スペース・カタカナを変換すること
  *    - commaSeparated=true で文字列内の数値部分を3桁カンマ区切りに変換すること（小数部は区切らない）
  *    - 編集順「カンマ区切り → 先頭半角空白（＋箇条書き） → 自動改行 → 全角/半角変換」に従い処理すること
@@ -440,6 +445,52 @@ describe("template-render.utils", () => {
         leadingSpaceLength: 2,
       };
       expect(resolveParameterOutputText(param, "")).toBe("");
+    });
+
+    it("date / datetime で bulleted=true の場合、未入力行を除外し有効な各行を指定形式で変換して「・」付き改行で出力すること", () => {
+      const bulletDate: ParameterDefinition = {
+        name: "候補日",
+        type: "date",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+        bulleted: true,
+      };
+      expect(
+        resolveParameterOutputText(bulletDate, "2026-12-09\n\n2026-12-10"),
+      ).toBe("・2026/12/09 (水)\n・2026/12/10 (木)");
+      expect(resolveParameterOutputText(bulletDate, "\n")).toBe("");
+
+      const bulletDateTimeJp: ParameterDefinition = {
+        name: "候補日時",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        dateOutputFormat: "japanese",
+        bulleted: true,
+      };
+      expect(
+        resolveParameterOutputText(
+          bulletDateTimeJp,
+          "2026-12-09 10:00\n2026-12-10 15:30",
+        ),
+      ).toBe("・令和8年12月9日（水）10:00\n・令和8年12月10日（木）15:30");
+    });
+  });
+
+  describe("parseDateListValues & serializeDateListValues", () => {
+    it("日付リスト文字列と行配列を相互変換し、空文字時は1行分の空要素配列を返すこと", () => {
+      expect(parseDateListValues("")).toEqual([""]);
+      expect(parseDateListValues("2026-12-09")).toEqual(["2026-12-09"]);
+      expect(parseDateListValues("2026-12-09\n\n2026-12-10")).toEqual([
+        "2026-12-09",
+        "",
+        "2026-12-10",
+      ]);
+
+      expect(serializeDateListValues([])).toBe("");
+      expect(serializeDateListValues([""])).toBe("");
+      expect(serializeDateListValues(["2026-12-09", "2026-12-10"])).toBe(
+        "2026-12-09\n2026-12-10",
+      );
     });
   });
 

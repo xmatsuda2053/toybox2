@@ -18,6 +18,8 @@ import type {
  * 1. changeParameterType:
  *    - パラメータ名を引き継いで、5属性（text/radio/select/date/datetime）の適切な初期構成へ変換すること
  *    - radio <-> select 間の変換では既存の選択肢設定（listSetId, inlineOptions, defaultValue）を保持すること
+ *    - date <-> datetime 間の変換では既存の日付設定（dateDefaultMode, dateOutputFormat, bulleted）を引き継ぐこと
+ *    - text（bulleted=true）等から date / datetime へ変換したときは bulleted をオフにすること
  * 2. addInlineOption / appendInlineOptions / removeInlineOption / moveInlineOption:
  *    - 空文字・重複を除外して単一または複数の選択肢を追加すること
  *    - 指定インデックスの選択肢を削除し、defaultValue が削除された場合は空文字に補正すること
@@ -71,6 +73,34 @@ describe("parameter-editor.utils", () => {
         ...radioParam,
         type: "select",
       });
+    });
+
+    it("date と datetime 間の変換時は dateDefaultMode・dateOutputFormat・bulleted を引き継ぎ、text からの変換時は引き継がないこと", () => {
+      const bulletDateParam: ParameterDefinition = {
+        name: "候補日",
+        type: "date",
+        dateDefaultMode: "empty",
+        dateOutputFormat: "japanese",
+        bulleted: true,
+      };
+      expect(changeParameterType(bulletDateParam, "datetime")).toEqual({
+        name: "候補日",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        dateOutputFormat: "japanese",
+        bulleted: true,
+      });
+
+      const bulletTextParam: ParameterDefinition = {
+        name: "メモ",
+        type: "text",
+        multiline: true,
+        bulleted: true,
+        defaultValue: "",
+      };
+      const converted = changeParameterType(bulletTextParam, "date");
+      expect(converted.type).toBe("date");
+      expect("bulleted" in converted ? converted.bulleted : false).toBeFalsy();
     });
   });
 

@@ -46,6 +46,16 @@
   gap: var(--wa-space-xs, 8px);
 }
 
+.parameter-pane__date-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__add-date-btn {
+  align-self: flex-start;
+}
+
 .parameter-pane__date-picker {
   flex: 1;
   min-width: 0;

@@ -46,7 +46,11 @@ export class ParameterPane extends WithFillCraftController(
       this.fillCraftController?.setParamValue(name, value),
     onFocusParam: (name) => this.fillCraftController?.setActiveParamName(name),
     onBlurParam: () => this.fillCraftController?.setActiveParamName(null),
-    onResetDateParam: (name) => this.handleResetDateParam(name),
+    onResetDateParam: (name, index) => this.handleResetDateParam(name, index),
+    onAddDateItem: (name) => this.handleAddDateItem(name),
+    onRemoveDateItem: (name, index) => this.handleRemoveDateItem(name, index),
+    onChangeDateItemValue: (name, index, value) =>
+      this.handleChangeDateItemValue(name, index, value),
   };
 
   private readonly configCallbacks: ParameterConfigCallbacks = {
@@ -156,8 +160,28 @@ export class ParameterPane extends WithFillCraftController(
     this.fillCraftController?.resetParamValues();
   };
 
-  public handleResetDateParam = (name: string): void => {
-    this.fillCraftController?.resetDateParamToNow(name);
+  public handleResetDateParam = (name: string, index?: number): void => {
+    if (index === undefined) {
+      this.fillCraftController?.resetDateParamToNow(name);
+      return;
+    }
+    this.fillCraftController?.resetDateParamToNow(name, undefined, index);
+  };
+
+  public handleAddDateItem = (name: string): void => {
+    this.fillCraftController?.addDateListItem(name);
+  };
+
+  public handleRemoveDateItem = (name: string, index: number): void => {
+    this.fillCraftController?.removeDateListItem(name, index);
+  };
+
+  public handleChangeDateItemValue = (
+    name: string,
+    index: number,
+    value: string,
+  ): void => {
+    this.fillCraftController?.setDateListItemValue(name, index, value);
   };
 
   /** 指定パラメータ名に対応する入力コントロールへスクロール＆フォーカスする */

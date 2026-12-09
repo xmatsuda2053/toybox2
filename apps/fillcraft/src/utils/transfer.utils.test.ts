@@ -20,7 +20,7 @@ import {
  * 3. parseTransferImportJson:
  *    - fillcraft-full および fillcraft-template JSON を正しく検証・パースすること
  *    - 不正な JSON・未知の kind・必須項目欠落時に日本語エラーをスローすること
- *    - date / datetime の dateOutputFormat を正しく保持し、未指定・不正値時は western へ正規化すること
+ *    - date / datetime の dateOutputFormat・bulleted を正しく保持し、未指定・不正値時は既定値へ正規化すること
  *    - text の文字列編集オプション（textCaseMode / commaSeparated / autoWrap / leadingSpace）をインポート時に保持・正規化すること
  * 4. normalizeImportedParameters:
  *    - 1本単位インポート時に参照先の listSet 選択肢を inlineOptions へ重複なく展開し listSetId を除去すること
@@ -115,7 +115,7 @@ describe("transfer.utils", () => {
     ).toThrow();
   });
 
-  it("date / datetime の dateOutputFormat をインポート時に保持・正規化すること", () => {
+  it("date / datetime の dateOutputFormat および bulleted をインポート時に保持・正規化すること", () => {
     const rawPayload = {
       kind: "fillcraft-template",
       version: 1,
@@ -129,12 +129,14 @@ describe("transfer.utils", () => {
             type: "date",
             dateDefaultMode: "today",
             dateOutputFormat: "japanese",
+            bulleted: true,
           },
           {
             name: "d2",
             type: "datetime",
             dateDefaultMode: "empty",
             dateOutputFormat: "compact",
+            bulleted: "invalid",
           },
           {
             name: "d3",
@@ -154,6 +156,7 @@ describe("transfer.utils", () => {
           type: "date",
           dateDefaultMode: "today",
           dateOutputFormat: "japanese",
+          bulleted: true,
         },
         {
           name: "d2",
