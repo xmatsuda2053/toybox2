@@ -42,11 +42,13 @@ describe("parameter-editor.utils", () => {
         name: "対象日",
         type: "date",
         dateDefaultMode: "today",
+        dateOutputFormat: "western",
       });
       expect(changeParameterType(base, "datetime")).toEqual({
         name: "対象日",
         type: "datetime",
         dateDefaultMode: "today",
+        dateOutputFormat: "western",
       });
       expect(changeParameterType(base, "radio")).toEqual({
         name: "対象日",

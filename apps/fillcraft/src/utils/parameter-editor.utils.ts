@@ -29,6 +29,7 @@ export function changeParameterType(
       name: param.name,
       type: nextType,
       dateDefaultMode: "today",
+      dateOutputFormat: "western",
     };
   }
 

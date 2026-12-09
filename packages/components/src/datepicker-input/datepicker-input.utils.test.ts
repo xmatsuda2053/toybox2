@@ -203,6 +203,14 @@ describe("datepicker-input.utils", () => {
         hour: 0,
         minute: 0,
       });
+      expect(parseDateTimeValue("2026-04-15 09:05:12.345")).toEqual({
+        dateStr: "2026-04-15",
+        year: 2026,
+        month: 4,
+        day: 15,
+        hour: 9,
+        minute: 5,
+      });
       expect(parseDateTimeValue("")).toBeNull();
       expect(parseDateTimeValue("2026-02-30 10:00")).toBeNull();
       expect(parseDateTimeValue("2026-04-15 24:00")).toBeNull();
@@ -226,6 +234,9 @@ describe("datepicker-input.utils", () => {
         "2026-04-15 (水)",
       );
       expect(formatDisplayDateTime("2026-04-15 09:05", true)).toBe(
+        "2026-04-15 (水) 09:05",
+      );
+      expect(formatDisplayDateTime("2026-04-15 09:05:12.345", true)).toBe(
         "2026-04-15 (水) 09:05",
       );
       expect(formatDisplayDateTime("2026-04-15", true)).toBe(

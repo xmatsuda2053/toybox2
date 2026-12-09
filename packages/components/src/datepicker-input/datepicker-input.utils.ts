@@ -223,14 +223,14 @@ export const formatTimeValue = (hour: number, minute: number): string => {
 };
 
 /**
- * 日時文字列（yyyy-MM-dd または yyyy-MM-dd HH:mm）をパース・検証する
+ * 日時文字列（yyyy-MM-dd または yyyy-MM-dd HH:mm[:ss[.SSS]]）をパース・検証する
  */
 export function parseDateTimeValue(raw: string): ParsedDateTimeValue | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
   const match = trimmed.match(
-    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?$/,
+    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,3}))?)?)?$/,
   );
   if (!match) return null;
 
@@ -239,8 +239,18 @@ export function parseDateTimeValue(raw: string): ParsedDateTimeValue | null {
   const day = Number.parseInt(match[3], 10);
   const hour = match[4] !== undefined ? Number.parseInt(match[4], 10) : 0;
   const minute = match[5] !== undefined ? Number.parseInt(match[5], 10) : 0;
+  const second = match[6] !== undefined ? Number.parseInt(match[6], 10) : 0;
 
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  if (
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59 ||
+    second < 0 ||
+    second > 59
+  ) {
+    return null;
+  }
 
   const checkDate = new Date(year, month - 1, day);
   checkDate.setFullYear(year);

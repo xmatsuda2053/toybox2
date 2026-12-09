@@ -10,6 +10,7 @@ import {
   getCurrentFiscalYear,
   getJapaneseWeekday,
   getFiscalYearRange,
+  formatJapaneseEraDate,
 } from "./date.utils";
 
 /**
@@ -24,6 +25,10 @@ import {
  * - [x] 仕様 6: サポート対象外のフォーマット文字列が指定された場合は Error をスローすること。
  * - [ ] 仕様 7: yyyy/MM/dd (EEE) を指定した場合、スラッシュ区切り＋日本語曜日（短縮形）の日付文字列を返すこと。
  * - [ ] 仕様 8: yyyy/MM/dd (EEE) HH:mm を指定した場合、スラッシュ区切り＋日本語曜日＋時分の日時文字列を返すこと。
+ * - [ ] 仕様 9: yyyyMMdd / yyyyMMddHHmmssSSS / yyyy-MM-dd HH:mm:ss.SSS を指定した場合、ミリ秒まで含む各形式で返すこと。
+ *
+ * formatJapaneseEraDate:
+ * - [ ] 仕様 45: 明治改元以降の Date を和暦年月日文字列（例: 令和8年1月5日、1年目は元年）へ変換し、明治以前は null を返すこと。
  *
  * addDays:
  * - [x] 仕様 6: 正の整数を指定した場合、指定した日数後の新しい Date オブジェクトを返すこと。
@@ -124,6 +129,30 @@ describe("date.utils.format", () => {
     expect(format(target, "yyyy/MM/dd (EEE) HH:mm")).toBe(
       "2026/01/05 (月) 09:07",
     );
+  });
+
+  it("yyyyMMdd / yyyyMMddHHmmssSSS / yyyy-MM-dd HH:mm:ss.SSS を指定した場合、ミリ秒まで含めてフォーマットすること", () => {
+    const withMs = new Date(2026, 11, 9, 22, 17, 5, 42); // 2026-12-09 22:17:05.042
+    expect(format(withMs, "yyyyMMdd")).toBe("20261209");
+    expect(format(withMs, "yyyyMMddHHmmssSSS")).toBe("20261209221705042");
+    expect(format(withMs, "yyyy-MM-dd HH:mm:ss.SSS")).toBe(
+      "2026-12-09 22:17:05.042",
+    );
+  });
+});
+
+describe("date.utils.formatJapaneseEraDate", () => {
+  it("明治改元以降の日付を和暦年月日文字列へ変換し、1年目は「元年」と表記すること", () => {
+    expect(formatJapaneseEraDate(new Date(2026, 11, 9))).toBe("令和8年12月9日");
+    expect(formatJapaneseEraDate(new Date(2019, 4, 1))).toBe("令和元年5月1日");
+    expect(formatJapaneseEraDate(new Date(2019, 3, 30))).toBe(
+      "平成31年4月30日",
+    );
+  });
+
+  it("明治より前（1867年以前および明治改元前）の日付は null を返すこと", () => {
+    expect(formatJapaneseEraDate(new Date(1867, 11, 31))).toBeNull();
+    expect(formatJapaneseEraDate(new Date(1868, 0, 1))).toBeNull();
   });
 });
 

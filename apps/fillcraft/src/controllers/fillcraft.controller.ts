@@ -30,6 +30,7 @@ import {
   parseTransferImportJson,
 } from "../utils/transfer.utils";
 import {
+  buildCurrentDateInputValue,
   buildTemplateOutputSegments,
   countOutputMetrics,
   getInitialParameterValues,
@@ -207,6 +208,15 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
     };
     this.recomputeOutput();
     this.notify(this._state);
+  }
+
+  /** 指定された日付・日時パラメータを現在のシステム日付／日時にリセットする */
+  public resetDateParamToNow(name: string, now: Date = new Date()): void {
+    const param = this.selectedTemplate?.parameters.find(
+      (p) => p.name === name,
+    );
+    if (!param || (param.type !== "date" && param.type !== "datetime")) return;
+    this.setParamValue(name, buildCurrentDateInputValue(param.type, now));
   }
 
   /** タグ絞り込み条件を更新して一覧を再検索する */

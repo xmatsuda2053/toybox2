@@ -40,6 +40,17 @@
   gap: var(--wa-space-s, 12px);
 }
 
+.parameter-pane__date-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__date-picker {
+  flex: 1;
+  min-width: 0;
+}
+
 .parameter-pane__card {
   @include surface-card(var(--wa-space-m, 14px), var(--wa-space-s, 12px));
 }
