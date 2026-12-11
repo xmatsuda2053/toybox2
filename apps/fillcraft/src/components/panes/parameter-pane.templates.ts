@@ -358,10 +358,14 @@ interface NumberUnitInputSpec {
   unitLabel: string;
   value: number;
   min: number;
+  fixedUnitWidth?: boolean;
   onInput: (e: Event) => void;
 }
 
 function renderNumberUnitInput(spec: NumberUnitInputSpec): HTMLTemplateResult {
+  const unitClass = spec.fixedUnitWidth
+    ? "parameter-pane__unit parameter-pane__unit--fixed"
+    : "parameter-pane__unit";
   return html`
     <div class="parameter-pane__number-field">
       <wa-input
@@ -374,7 +378,27 @@ function renderNumberUnitInput(spec: NumberUnitInputSpec): HTMLTemplateResult {
         .value=${String(spec.value)}
         @input=${spec.onInput}
       ></wa-input>
-      <span class="parameter-pane__unit">${spec.unitLabel}</span>
+      <span class="${unitClass}">${spec.unitLabel}</span>
+    </div>
+  `;
+}
+
+function renderTextCheckboxRow(
+  label: string,
+  checked: boolean,
+  onChange: (checked: boolean) => void,
+  trailingContent: HTMLTemplateResult | typeof nothing = nothing,
+): HTMLTemplateResult {
+  return html`
+    <div class="parameter-pane__checkbox-row">
+      <wa-checkbox
+        size="s"
+        ?checked=${checked}
+        @change=${(e: Event) => onChange(readChecked(e))}
+      >
+        ${label}
+      </wa-checkbox>
+      ${trailingContent}
     </div>
   `;
 }
@@ -382,31 +406,25 @@ function renderNumberUnitInput(spec: NumberUnitInputSpec): HTMLTemplateResult {
 function renderTextNumberOptionRow(
   spec: TextNumberOptionSpec,
 ): HTMLTemplateResult {
-  return html`
-    <div class="parameter-pane__checkbox-row">
-      <wa-checkbox
-        size="s"
-        ?checked=${spec.enabled}
-        @change=${(e: Event) => spec.onToggle(readChecked(e))}
-      >
-        ${spec.label}
-      </wa-checkbox>
-      ${
-        spec.enabled
-          ? renderNumberUnitInput({
-              inputAriaLabel: spec.inputAriaLabel,
-              unitLabel: spec.unitLabel,
-              value: spec.value,
-              min: 1,
-              onInput: (e: Event) => {
-                const next = readPositiveIntInput(e);
-                if (next !== undefined) spec.onChangeValue(next);
-              },
-            })
-          : nothing
-      }
-    </div>
-  `;
+  const trailingInput = spec.enabled
+    ? renderNumberUnitInput({
+        inputAriaLabel: spec.inputAriaLabel,
+        unitLabel: spec.unitLabel,
+        value: spec.value,
+        min: 1,
+        fixedUnitWidth: true,
+        onInput: (e: Event) => {
+          const next = readPositiveIntInput(e);
+          if (next !== undefined) spec.onChangeValue(next);
+        },
+      })
+    : nothing;
+  return renderTextCheckboxRow(
+    spec.label,
+    spec.enabled,
+    spec.onToggle,
+    trailingInput,
+  );
 }
 
 function buildTextNumberOptionSpecs(
@@ -457,17 +475,15 @@ function renderTextFormatOptions(
   return html`
     <div class="parameter-pane__text-options">
       <span class="parameter-pane__label">整形オプション</span>
-      <wa-checkbox
-        size="s"
-        ?checked=${Boolean(param.commaSeparated)}
-        @change=${(e: Event) =>
+      ${renderTextCheckboxRow(
+        "数値をカンマ区切りに変換",
+        Boolean(param.commaSeparated),
+        (checked) =>
           cb.onUpdateParam(param.name, {
             ...param,
-            commaSeparated: readChecked(e),
-          })}
-      >
-        数値をカンマ区切りに変換
-      </wa-checkbox>
+            commaSeparated: checked,
+          }),
+      )}
       ${specs.map((spec) => renderTextNumberOptionRow(spec))}
     </div>
   `;

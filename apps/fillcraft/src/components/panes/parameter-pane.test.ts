@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import type { FillCraftController } from "../../controllers/fillcraft.controller";
@@ -18,6 +20,8 @@ import { ParameterPane } from "./parameter-pane";
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
  *    - date / datetime の属性設定に「箇条書き」「範囲指定」スイッチ（wa-switch）、範囲指定有効時の日数・時間数値入力欄、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
  *    - 文字列パラメータ（1行／複数行）の属性設定に文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
+ *    - 文字列整形オプションの全選択肢が .parameter-pane__checkbox-row で統一され、parameter-pane.scss で行高と共通数値入力欄（.parameter-pane__number-input）の高さが 28px に統一されていること
+ *    - 文字列整形オプションの数値入力欄の水平位置を揃えるため、単位ラベルに .parameter-pane__unit--fixed が付与され、parameter-pane.scss で固定最小幅が定義されていること
  *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
  */
 
@@ -338,6 +342,80 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain('aria-label="詳細 の先頭半角空白桁数"');
     expect(htmlStr).not.toContain('aria-label="件名 の自動改行文字数"');
     expect(htmlStr).not.toContain('aria-label="件名 の先頭半角空白桁数"');
+  });
+
+  it("編集モードの文字列整形オプション3項目がすべて .parameter-pane__checkbox-row に配置され、共通数値入力欄の高さが28pxに統一されていること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "本文",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "default",
+        commaSeparated: false,
+        autoWrapEnabled: false,
+        leadingSpaceEnabled: false,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    const rowMatches = htmlStr.match(/class="parameter-pane__checkbox-row"/g);
+    expect(rowMatches).toHaveLength(3);
+    expect(htmlStr).toMatch(
+      /class="parameter-pane__checkbox-row"[\s\S]*?数値をカンマ区切りに変換/,
+    );
+
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "parameter-pane.scss"),
+      "utf-8",
+    );
+    expect(scss).toMatch(
+      /\.parameter-pane__checkbox-row\s*\{[^}]*min-height:\s*28px;/,
+    );
+    expect(scss).toMatch(
+      /\.parameter-pane__number-input\s*\{[^}]*--wa-form-control-height:\s*28px;/,
+    );
+  });
+
+  it("編集モードの文字列整形オプションで数値入力欄の単位ラベルに .parameter-pane__unit--fixed が付与され、水平位置が揃うこと", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "本文",
+        type: "text",
+        multiline: false,
+        bulleted: false,
+        defaultValue: "",
+        textCaseMode: "default",
+        commaSeparated: false,
+        autoWrapEnabled: true,
+        autoWrapLength: 20,
+        leadingSpaceEnabled: true,
+        leadingSpaceLength: 2,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain(
+      '<span class="parameter-pane__unit parameter-pane__unit--fixed">文字</span>',
+    );
+    expect(htmlStr).toContain(
+      '<span class="parameter-pane__unit parameter-pane__unit--fixed">桁</span>',
+    );
+
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "parameter-pane.scss"),
+      "utf-8",
+    );
+    expect(scss).toMatch(
+      /\.parameter-pane__unit--fixed\s*\{[^}]*min-width:\s*2\.5em;[^}]*white-space:\s*nowrap;/,
+    );
   });
 
   it("編集モードで date / datetime パラメータに箇条書きスイッチを描画すること", () => {
