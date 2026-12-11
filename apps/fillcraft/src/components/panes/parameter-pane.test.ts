@@ -16,7 +16,7 @@ import { ParameterPane } from "./parameter-pane";
  *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
  * 2. 編集モード（templateMode="edit"）:
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
- *    - date / datetime の属性設定に「箇条書き」スイッチ（wa-switch）および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
+ *    - date / datetime の属性設定に「箇条書き」「範囲指定」スイッチ（wa-switch）、範囲指定有効時の日数・時間数値入力欄、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
  *    - 文字列パラメータ（1行／複数行）の属性設定に文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
  *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
  */
@@ -362,7 +362,48 @@ describe("ParameterPane Component", () => {
     const htmlStr = flattenTemplate(pane.render());
     expect(htmlStr).toContain('aria-label="候補日 の箇条書き"');
     expect(htmlStr).toContain('aria-label="候補日時 の箇条書き"');
+    expect(htmlStr).toContain('aria-label="候補日 の範囲指定"');
+    expect(htmlStr).toContain('aria-label="候補日時 の範囲指定"');
     expect(htmlStr).toContain("<wa-switch");
+  });
+
+  it("編集モードで範囲指定が有効な date には日数入力欄のみ、datetime には日数・時間入力欄を描画し、無効時は描画しないこと", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "作業日",
+        type: "date",
+        dateDefaultMode: "today",
+        rangeEnabled: true,
+        rangeDays: 2,
+      },
+      {
+        name: "作業日時",
+        type: "datetime",
+        dateDefaultMode: "today",
+        rangeEnabled: true,
+        rangeDays: 1,
+        rangeHours: 3,
+      },
+      {
+        name: "単発日時",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        rangeEnabled: false,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain('aria-label="作業日 の範囲指定"');
+    expect(htmlStr).toContain('aria-label="作業日 の範囲日数"');
+    expect(htmlStr).not.toContain('aria-label="作業日 の範囲時間"');
+    expect(htmlStr).toContain('aria-label="作業日時 の範囲指定"');
+    expect(htmlStr).toContain('aria-label="作業日時 の範囲日数"');
+    expect(htmlStr).toContain('aria-label="作業日時 の範囲時間"');
+    expect(htmlStr).not.toContain('aria-label="単発日時 の範囲日数"');
+    expect(htmlStr).not.toContain('aria-label="単発日時 の範囲時間"');
   });
 
   it("作成モードで箇条書き有効な date / datetime に複数行入力UI・行追加・個別リセット・行削除を描画し、ハンドラが動作すること", () => {

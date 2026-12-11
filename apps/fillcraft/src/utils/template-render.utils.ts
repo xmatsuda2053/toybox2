@@ -6,6 +6,7 @@ import {
 import {
   DATE_COMPACT_FORMAT,
   DATE_OUTPUT_FORMAT,
+  DATE_RANGE_SEPARATOR,
   DATETIME_COMPACT_FORMAT,
   DATETIME_OUTPUT_FORMAT,
   DEFAULT_BULLET_PREFIX,
@@ -62,6 +63,11 @@ function parseLocalDateValue(
   return isValidDate ? date : null;
 }
 
+function formatTimeHHmm(date: Date): string {
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
 function formatJapaneseDateValue(date: Date, isDateTime: boolean): string {
   const eraDate = formatJapaneseEraDate(date);
   if (!eraDate) {
@@ -74,9 +80,7 @@ function formatJapaneseDateValue(date: Date, isDateTime: boolean): string {
   if (!isDateTime) {
     return `${eraDate}（${weekday}）`;
   }
-  const pad2 = (n: number) => String(n).padStart(2, "0");
-  const timeText = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
-  return `${eraDate}（${weekday}）${timeText}`;
+  return `${eraDate}（${weekday}）${formatTimeHHmm(date)}`;
 }
 
 /**
@@ -93,6 +97,50 @@ export function formatBulletedText(text: string): string {
     .join("\n");
 }
 
+function formatParsedDateValue(
+  date: Date,
+  isDateTime: boolean,
+  outputFormat: DateOutputFormat,
+): string {
+  if (outputFormat === "japanese") {
+    return formatJapaneseDateValue(date, isDateTime);
+  }
+  if (outputFormat === "compact") {
+    return format(
+      date,
+      isDateTime ? DATETIME_COMPACT_FORMAT : DATE_COMPACT_FORMAT,
+    );
+  }
+  return format(date, isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT);
+}
+
+function toNonNegativeInt(value: number | undefined): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    return 0;
+  }
+  return value;
+}
+
+function addDateRangeOffset(
+  start: Date,
+  type: "date" | "datetime",
+  rangeDays: number | undefined,
+  rangeHours: number | undefined,
+): Date {
+  const end = new Date(start.getTime());
+  const days = toNonNegativeInt(rangeDays);
+  if (days > 0) {
+    end.setDate(end.getDate() + days);
+  }
+  if (type === "datetime") {
+    const hours = toNonNegativeInt(rangeHours);
+    if (hours > 0) {
+      end.setHours(end.getHours() + hours);
+    }
+  }
+  return end;
+}
+
 /**
  * 日付・日時入力値を指定フォーマットの出力文字列へ変換する
  */
@@ -106,19 +154,7 @@ export function formatDateParameterValue(
   const parsed = parseLocalDateValue(rawValue, isDateTime);
   if (!parsed) return "";
 
-  if (outputFormat === "japanese") {
-    return formatJapaneseDateValue(parsed, isDateTime);
-  }
-  if (outputFormat === "compact") {
-    return format(
-      parsed,
-      isDateTime ? DATETIME_COMPACT_FORMAT : DATE_COMPACT_FORMAT,
-    );
-  }
-  return format(
-    parsed,
-    isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT,
-  );
+  return formatParsedDateValue(parsed, isDateTime, outputFormat);
 }
 
 /**
@@ -188,6 +224,41 @@ export function removeDateListItemValue(
   return serializeDateListValues(items.filter((_, i) => i !== index));
 }
 
+function resolveDefaultDateInputValue(
+  param: DateParameterDefinition,
+  now: Date,
+): string {
+  return param.dateDefaultMode === "today"
+    ? buildCurrentDateInputValue(param.type, now)
+    : "";
+}
+
+/**
+ * 箇条書き有効な日付・日時パラメータに新規行を追加する際の初期入力値を解決する
+ * 範囲指定が有効かつ直前行が有効な日付・日時であれば「直前行＋経過量」を返し、それ以外は既定モードに従う
+ */
+export function buildNextDateListItemValue(
+  param: DateParameterDefinition,
+  currentRawValue: string,
+  now: Date = new Date(),
+): string {
+  const fallback = resolveDefaultDateInputValue(param, now);
+  if (!param.rangeEnabled) return fallback;
+
+  const items = parseDateListValues(currentRawValue);
+  const lastItem = items[items.length - 1] ?? "";
+  const lastDate = parseLocalDateValue(lastItem, param.type === "datetime");
+  if (!lastDate) return fallback;
+
+  const nextDate = addDateRangeOffset(
+    lastDate,
+    param.type,
+    param.rangeDays,
+    param.rangeHours,
+  );
+  return buildCurrentDateInputValue(param.type, nextDate);
+}
+
 function resolveInitialParameterValue(
   param: ParameterDefinition,
   now: Date,
@@ -195,9 +266,7 @@ function resolveInitialParameterValue(
   switch (param.type) {
     case "date":
     case "datetime":
-      return param.dateDefaultMode === "today"
-        ? buildCurrentDateInputValue(param.type, now)
-        : "";
+      return resolveDefaultDateInputValue(param, now);
     case "text":
     case "radio":
     case "select":
@@ -219,17 +288,63 @@ export function getInitialParameterValues(
   return values;
 }
 
+function isSameCalendarDate(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+function formatRangeEndValue(
+  start: Date,
+  end: Date,
+  isDateTime: boolean,
+  outputFormat: DateOutputFormat,
+): string {
+  if (
+    isDateTime &&
+    outputFormat !== "compact" &&
+    isSameCalendarDate(start, end)
+  ) {
+    return formatTimeHHmm(end);
+  }
+  return formatParsedDateValue(end, isDateTime, outputFormat);
+}
+
+function formatDateLineOutput(
+  rawLine: string,
+  param: DateParameterDefinition,
+): string {
+  if (!rawLine.trim()) return "";
+  const outputFormat = param.dateOutputFormat ?? "western";
+  const isDateTime = param.type === "datetime";
+  const start = parseLocalDateValue(rawLine, isDateTime);
+  if (!start) return "";
+
+  const startText = formatParsedDateValue(start, isDateTime, outputFormat);
+  if (!param.rangeEnabled) return startText;
+
+  const end = addDateRangeOffset(
+    start,
+    param.type,
+    param.rangeDays,
+    param.rangeHours,
+  );
+  const endText = formatRangeEndValue(start, end, isDateTime, outputFormat);
+  return `${startText}${DATE_RANGE_SEPARATOR}${endText}`;
+}
+
 function resolveDateOutputText(
   param: DateParameterDefinition,
   rawValue: string,
 ): string {
-  const outputFormat = param.dateOutputFormat ?? "western";
   if (!param.bulleted) {
-    return formatDateParameterValue(rawValue, param.type, outputFormat);
+    return formatDateLineOutput(rawValue, param);
   }
   return rawValue
     .split("\n")
-    .map((line) => formatDateParameterValue(line, param.type, outputFormat))
+    .map((line) => formatDateLineOutput(line, param))
     .filter((formatted) => formatted !== "")
     .map((formatted) => `${DEFAULT_BULLET_PREFIX}${formatted}`)
     .join("\n");

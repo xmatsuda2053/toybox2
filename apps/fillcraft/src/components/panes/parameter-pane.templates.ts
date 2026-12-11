@@ -5,6 +5,8 @@ import {
   DATE_OUTPUT_FORMAT_LABELS,
   DEFAULT_AUTO_WRAP_LENGTH,
   DEFAULT_LEADING_SPACE_LENGTH,
+  DEFAULT_RANGE_DAYS,
+  DEFAULT_RANGE_HOURS,
   PARAMETER_TYPES,
   PARAMETER_TYPE_LABELS,
   TEXT_CASE_MODES,
@@ -56,6 +58,13 @@ function readChecked(e: Event): boolean {
 function readPositiveIntInput(e: Event): number | undefined {
   const parsed = Number.parseInt(readInputValue(e), 10);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+function readNonNegativeIntInput(e: Event): number | undefined {
+  const raw = readInputValue(e).trim();
+  if (!/^\d+$/.test(raw)) return undefined;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
 function renderTextInputField(
@@ -344,6 +353,32 @@ interface TextNumberOptionSpec {
   onChangeValue: (nextValue: number) => void;
 }
 
+interface NumberUnitInputSpec {
+  inputAriaLabel: string;
+  unitLabel: string;
+  value: number;
+  min: number;
+  onInput: (e: Event) => void;
+}
+
+function renderNumberUnitInput(spec: NumberUnitInputSpec): HTMLTemplateResult {
+  return html`
+    <div class="parameter-pane__number-field">
+      <wa-input
+        class="parameter-pane__number-input"
+        type="number"
+        min="${spec.min}"
+        step="1"
+        size="s"
+        aria-label="${spec.inputAriaLabel}"
+        .value=${String(spec.value)}
+        @input=${spec.onInput}
+      ></wa-input>
+      <span class="parameter-pane__unit">${spec.unitLabel}</span>
+    </div>
+  `;
+}
+
 function renderTextNumberOptionRow(
   spec: TextNumberOptionSpec,
 ): HTMLTemplateResult {
@@ -358,24 +393,16 @@ function renderTextNumberOptionRow(
       </wa-checkbox>
       ${
         spec.enabled
-          ? html`
-              <div class="parameter-pane__number-field">
-                <wa-input
-                  class="parameter-pane__number-input"
-                  type="number"
-                  min="1"
-                  step="1"
-                  size="s"
-                  aria-label="${spec.inputAriaLabel}"
-                  .value=${String(spec.value)}
-                  @input=${(e: Event) => {
-                    const next = readPositiveIntInput(e);
-                    if (next !== undefined) spec.onChangeValue(next);
-                  }}
-                ></wa-input>
-                <span class="parameter-pane__unit">${spec.unitLabel}</span>
-              </div>
-            `
+          ? renderNumberUnitInput({
+              inputAriaLabel: spec.inputAriaLabel,
+              unitLabel: spec.unitLabel,
+              value: spec.value,
+              min: 1,
+              onInput: (e: Event) => {
+                const next = readPositiveIntInput(e);
+                if (next !== undefined) spec.onChangeValue(next);
+              },
+            })
           : nothing
       }
     </div>
@@ -740,13 +767,52 @@ export function renderListSetPickerDialog(
   `;
 }
 
-function renderDateConfigBody(
+function renderDateRangeConfigRow(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult | typeof nothing {
+  if (!param.rangeEnabled) return nothing;
+  const days = param.rangeDays ?? DEFAULT_RANGE_DAYS;
+  const hours = param.rangeHours ?? DEFAULT_RANGE_HOURS;
+  return html`
+    <div class="parameter-pane__row">
+      ${renderNumberUnitInput({
+        inputAriaLabel: `${param.name} の範囲日数`,
+        unitLabel: "日",
+        value: days,
+        min: 0,
+        onInput: (e: Event) => {
+          const next = readNonNegativeIntInput(e);
+          if (next !== undefined) {
+            cb.onUpdateParam(param.name, { ...param, rangeDays: next });
+          }
+        },
+      })}
+      ${
+        param.type === "datetime"
+          ? renderNumberUnitInput({
+              inputAriaLabel: `${param.name} の範囲時間`,
+              unitLabel: "時間",
+              value: hours,
+              min: 0,
+              onInput: (e: Event) => {
+                const next = readNonNegativeIntInput(e);
+                if (next !== undefined) {
+                  cb.onUpdateParam(param.name, { ...param, rangeHours: next });
+                }
+              },
+            })
+          : nothing
+      }
+      <span class="parameter-pane__unit">後</span>
+    </div>
+  `;
+}
+
+function renderDateSwitchesRow(
   param: DateParameterDefinition,
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
-  const todayLabel = param.type === "datetime" ? "当日日時" : "当日日付";
-  const formatLabels = DATE_OUTPUT_FORMAT_LABELS[param.type];
-  const currentFormat = param.dateOutputFormat ?? "western";
   return html`
     <div class="parameter-pane__row parameter-pane__switches">
       <wa-switch
@@ -760,7 +826,39 @@ function renderDateConfigBody(
       >
         箇条書き
       </wa-switch>
+      <wa-switch
+        aria-label="${param.name} の範囲指定"
+        ?checked=${Boolean(param.rangeEnabled)}
+        @change=${(e: Event) => {
+          const rangeEnabled = readChecked(e);
+          cb.onUpdateParam(param.name, {
+            ...param,
+            rangeEnabled,
+            rangeDays: rangeEnabled
+              ? (param.rangeDays ?? DEFAULT_RANGE_DAYS)
+              : param.rangeDays,
+            rangeHours:
+              rangeEnabled && param.type === "datetime"
+                ? (param.rangeHours ?? DEFAULT_RANGE_HOURS)
+                : param.rangeHours,
+          });
+        }}
+      >
+        範囲指定
+      </wa-switch>
     </div>
+  `;
+}
+
+function renderDateConfigBody(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const todayLabel = param.type === "datetime" ? "当日日時" : "当日日付";
+  const formatLabels = DATE_OUTPUT_FORMAT_LABELS[param.type];
+  const currentFormat = param.dateOutputFormat ?? "western";
+  return html`
+    ${renderDateSwitchesRow(param, cb)} ${renderDateRangeConfigRow(param, cb)}
     <wa-radio-group
       label="作成画面の初期値"
       orientation="horizontal"

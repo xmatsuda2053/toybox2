@@ -66,4 +66,8 @@ export const TEXT_CASE_MODE_LABELS = {
 export const DEFAULT_AUTO_WRAP_LENGTH = 20 as const;
 export const DEFAULT_LEADING_SPACE_LENGTH = 2 as const;
 
+export const DATE_RANGE_SEPARATOR = " ～ " as const;
+export const DEFAULT_RANGE_DAYS = 0 as const;
+export const DEFAULT_RANGE_HOURS = 0 as const;
+
 export const PARAMETER_PLACEHOLDER_REGEX = /\{\{([^}\r\n]+)\}\}/g;

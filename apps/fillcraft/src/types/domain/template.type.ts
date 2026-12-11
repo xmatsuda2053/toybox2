@@ -51,6 +51,9 @@ export interface DateParameterDefinition {
   dateDefaultMode: DateDefaultMode;
   dateOutputFormat?: DateOutputFormat;
   bulleted?: boolean;
+  rangeEnabled?: boolean;
+  rangeDays?: number;
+  rangeHours?: number;
 }
 
 /** パラメータ定義ユニオン型 */

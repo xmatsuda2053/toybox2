@@ -33,6 +33,7 @@ import {
 import {
   appendDateListItemValue,
   buildCurrentDateInputValue,
+  buildNextDateListItemValue,
   buildTemplateOutputSegments,
   countOutputMetrics,
   getInitialParameterValues,
@@ -270,11 +271,8 @@ export class FillCraftController extends BaseReactiveController<FillCraftState> 
   public addDateListItem(name: string, now: Date = new Date()): void {
     const param = this.findDateParameter(name);
     if (!param) return;
-    const initialItem =
-      param.dateDefaultMode === "today"
-        ? buildCurrentDateInputValue(param.type, now)
-        : "";
     const currentRaw = this._state.paramValues[name] ?? "";
+    const initialItem = buildNextDateListItemValue(param, currentRaw, now);
     this.setParamValue(name, appendDateListItemValue(currentRaw, initialItem));
   }
 
