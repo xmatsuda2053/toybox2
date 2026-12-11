@@ -246,6 +246,7 @@ export class ParameterPane extends WithFillCraftController(
     params: readonly ParameterDefinition[],
     listSets: readonly ListSetRecord[],
     paramValues: Readonly<Record<string, string>>,
+    activeParamName: string | null,
   ): HTMLTemplateResult {
     if (params.length === 0) {
       return html`<div class="parameter-pane__empty">
@@ -261,6 +262,7 @@ export class ParameterPane extends WithFillCraftController(
               paramValues[param.name] ?? "",
               listSets,
               this.inputCallbacks,
+              activeParamName === param.name,
             ),
       )}
     `;
@@ -271,6 +273,8 @@ export class ParameterPane extends WithFillCraftController(
     const template = this.fillCraftController?.selectedTemplate;
     const listSets = this.fillCraftController?.state.listSets ?? [];
     const paramValues = this.fillCraftController?.state.paramValues ?? {};
+    const activeParamName =
+      this.fillCraftController?.state.activeParamName ?? null;
 
     if (!template) {
       return html`
@@ -288,7 +292,7 @@ export class ParameterPane extends WithFillCraftController(
       <div class="parameter-pane">
         ${this.renderHeader(mode, true, params.length > 0)}
         <div class="parameter-pane__body">
-          ${this.renderBody(mode, params, listSets, paramValues)}
+          ${this.renderBody(mode, params, listSets, paramValues, activeParamName)}
         </div>
       </div>
       ${renderListSetPickerDialog({
