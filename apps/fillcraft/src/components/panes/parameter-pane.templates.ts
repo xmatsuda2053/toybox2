@@ -317,30 +317,53 @@ export function renderParameterInputField(
   }
 }
 
+interface ConfigGroupSpec {
+  paramName: string;
+  groupKey: string;
+  title: string;
+  content: HTMLTemplateResult;
+}
+
+function renderConfigGroup(spec: ConfigGroupSpec): HTMLTemplateResult {
+  const titleId = `param-group-${spec.groupKey}-${spec.paramName}`;
+  return html`
+    <section class="parameter-pane__group" aria-labelledby="${titleId}">
+      <span id="${titleId}" class="parameter-pane__group-title"
+        >${spec.title}</span
+      >
+      ${spec.content}
+    </section>
+  `;
+}
+
 function renderTextCaseRadioGroup(
   param: TextParameterDefinition,
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
-  return html`
-    <wa-radio-group
-      label="文字種変換"
-      aria-label="${param.name} の文字種変換"
-      orientation="horizontal"
-      size="s"
-      .value=${param.textCaseMode ?? "default"}
-      @change=${(e: Event) => {
-        const textCaseMode = readInputValue(e) as TextCaseMode;
-        cb.onUpdateParam(param.name, { ...param, textCaseMode });
-      }}
-    >
-      ${TEXT_CASE_MODES.map(
-        (mode) =>
-          html`<wa-radio value="${mode}"
-            >${TEXT_CASE_MODE_LABELS[mode]}</wa-radio
-          >`,
-      )}
-    </wa-radio-group>
-  `;
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "text-case",
+    title: "文字種変換",
+    content: html`
+      <wa-radio-group
+        aria-label="${param.name} の文字種変換"
+        orientation="horizontal"
+        size="s"
+        .value=${param.textCaseMode ?? "default"}
+        @change=${(e: Event) => {
+          const textCaseMode = readInputValue(e) as TextCaseMode;
+          cb.onUpdateParam(param.name, { ...param, textCaseMode });
+        }}
+      >
+        ${TEXT_CASE_MODES.map(
+          (mode) =>
+            html`<wa-radio value="${mode}"
+              >${TEXT_CASE_MODE_LABELS[mode]}</wa-radio
+            >`,
+        )}
+      </wa-radio-group>
+    `,
+  });
 }
 
 interface TextNumberOptionSpec {
@@ -472,24 +495,28 @@ function renderTextFormatOptions(
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
   const specs = buildTextNumberOptionSpecs(param, cb);
-  return html`
-    <div class="parameter-pane__text-options">
-      <span class="parameter-pane__label">整形オプション</span>
-      ${renderTextCheckboxRow(
-        "数値をカンマ区切りに変換",
-        Boolean(param.commaSeparated),
-        (checked) =>
-          cb.onUpdateParam(param.name, {
-            ...param,
-            commaSeparated: checked,
-          }),
-      )}
-      ${specs.map((spec) => renderTextNumberOptionRow(spec))}
-    </div>
-  `;
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "text-format",
+    title: "整形オプション",
+    content: html`
+      <div class="parameter-pane__text-options">
+        ${renderTextCheckboxRow(
+          "数値をカンマ区切りに変換",
+          Boolean(param.commaSeparated),
+          (checked) =>
+            cb.onUpdateParam(param.name, {
+              ...param,
+              commaSeparated: checked,
+            }),
+        )}
+        ${specs.map((spec) => renderTextNumberOptionRow(spec))}
+      </div>
+    `,
+  });
 }
 
-function renderTextConfigBody(
+function renderTextSwitchesBlock(
   param: TextParameterDefinition,
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
@@ -512,23 +539,51 @@ function renderTextConfigBody(
         ?checked=${param.bulleted}
         ?disabled=${!param.multiline}
         @change=${(e: Event) =>
-          cb.onUpdateParam(param.name, { ...param, bulleted: readChecked(e) })}
+          cb.onUpdateParam(param.name, {
+            ...param,
+            bulleted: readChecked(e),
+          })}
       >
         箇条書き
       </wa-switch>
     </div>
-    ${renderTextCaseRadioGroup(param, cb)} ${renderTextFormatOptions(param, cb)}
-    <wa-input
-      class="parameter-pane__default-input"
-      label="初期値"
-      size="s"
-      .value=${param.defaultValue}
-      @input=${(e: Event) =>
-        cb.onUpdateParam(param.name, {
-          ...param,
-          defaultValue: readInputValue(e),
-        })}
-    ></wa-input>
+  `;
+}
+
+function renderTextInputGroup(
+  param: TextParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "text-input",
+    title: "入力設定",
+    content: html`
+      <wa-input
+        class="parameter-pane__default-input"
+        label="初期値"
+        size="s"
+        .value=${param.defaultValue}
+        @input=${(e: Event) =>
+          cb.onUpdateParam(param.name, {
+            ...param,
+            defaultValue: readInputValue(e),
+          })}
+      ></wa-input>
+      ${renderTextSwitchesBlock(param, cb)}
+    `,
+  });
+}
+
+function renderTextConfigBody(
+  param: TextParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return html`
+    <div class="parameter-pane__groups">
+      ${renderTextInputGroup(param, cb)} ${renderTextCaseRadioGroup(param, cb)}
+      ${renderTextFormatOptions(param, cb)}
+    </div>
   `;
 }
 
@@ -791,46 +846,108 @@ function renderDateRangeConfigRow(
   const days = param.rangeDays ?? DEFAULT_RANGE_DAYS;
   const hours = param.rangeHours ?? DEFAULT_RANGE_HOURS;
   return html`
-    <div class="parameter-pane__row">
-      ${renderNumberUnitInput({
-        inputAriaLabel: `${param.name} の範囲日数`,
-        unitLabel: "日",
-        value: days,
-        min: 0,
-        onInput: (e: Event) => {
-          const next = readNonNegativeIntInput(e);
-          if (next !== undefined) {
-            cb.onUpdateParam(param.name, { ...param, rangeDays: next });
-          }
-        },
-      })}
-      ${
-        param.type === "datetime"
-          ? renderNumberUnitInput({
-              inputAriaLabel: `${param.name} の範囲時間`,
-              unitLabel: "時間",
-              value: hours,
-              min: 0,
-              onInput: (e: Event) => {
-                const next = readNonNegativeIntInput(e);
-                if (next !== undefined) {
-                  cb.onUpdateParam(param.name, { ...param, rangeHours: next });
-                }
-              },
-            })
-          : nothing
-      }
-      <span class="parameter-pane__unit">後</span>
+    <div class="parameter-pane__sub-option">
+      <div class="parameter-pane__row">
+        ${renderNumberUnitInput({
+          inputAriaLabel: `${param.name} の範囲日数`,
+          unitLabel: "日",
+          value: days,
+          min: 0,
+          onInput: (e: Event) => {
+            const next = readNonNegativeIntInput(e);
+            if (next !== undefined) {
+              cb.onUpdateParam(param.name, { ...param, rangeDays: next });
+            }
+          },
+        })}
+        ${
+          param.type === "datetime"
+            ? renderNumberUnitInput({
+                inputAriaLabel: `${param.name} の範囲時間`,
+                unitLabel: "時間",
+                value: hours,
+                min: 0,
+                onInput: (e: Event) => {
+                  const next = readNonNegativeIntInput(e);
+                  if (next !== undefined) {
+                    cb.onUpdateParam(param.name, {
+                      ...param,
+                      rangeHours: next,
+                    });
+                  }
+                },
+              })
+            : nothing
+        }
+        <span class="parameter-pane__unit">後</span>
+      </div>
     </div>
   `;
 }
 
-function renderDateSwitchesRow(
+function renderDateDefaultGroup(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const todayLabel = param.type === "datetime" ? "当日日時" : "当日日付";
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "date-default",
+    title: "初期値",
+    content: html`
+      <wa-radio-group
+        aria-label="${param.name} の作成画面の初期値"
+        orientation="horizontal"
+        size="s"
+        .value=${param.dateDefaultMode}
+        @change=${(e: Event) => {
+          const dateDefaultMode = readInputValue(e) as DateDefaultMode;
+          cb.onUpdateParam(param.name, { ...param, dateDefaultMode });
+        }}
+      >
+        <wa-radio value="today">${todayLabel}</wa-radio>
+        <wa-radio value="empty">空欄</wa-radio>
+      </wa-radio-group>
+    `,
+  });
+}
+
+function renderDateFormatGroup(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const formatLabels = DATE_OUTPUT_FORMAT_LABELS[param.type];
+  const currentFormat = param.dateOutputFormat ?? "western";
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "date-format",
+    title: "出力形式",
+    content: html`
+      <wa-radio-group
+        aria-label="${param.name} の出力形式"
+        orientation="horizontal"
+        size="s"
+        .value=${currentFormat}
+        @change=${(e: Event) => {
+          const dateOutputFormat = readInputValue(e) as DateOutputFormat;
+          cb.onUpdateParam(param.name, { ...param, dateOutputFormat });
+        }}
+      >
+        ${DATE_OUTPUT_FORMATS.map(
+          (fmt) =>
+            html`<wa-radio value="${fmt}">${formatLabels[fmt]}</wa-radio>`,
+        )}
+      </wa-radio-group>
+    `,
+  });
+}
+
+function renderDateBulletedOptionBlock(
   param: DateParameterDefinition,
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
   return html`
-    <div class="parameter-pane__row parameter-pane__switches">
+    <div class="parameter-pane__switches">
       <wa-switch
         aria-label="${param.name} の箇条書き"
         ?checked=${Boolean(param.bulleted)}
@@ -842,66 +959,67 @@ function renderDateSwitchesRow(
       >
         箇条書き
       </wa-switch>
-      <wa-switch
-        aria-label="${param.name} の範囲指定"
-        ?checked=${Boolean(param.rangeEnabled)}
-        @change=${(e: Event) => {
-          const rangeEnabled = readChecked(e);
-          cb.onUpdateParam(param.name, {
-            ...param,
-            rangeEnabled,
-            rangeDays: rangeEnabled
-              ? (param.rangeDays ?? DEFAULT_RANGE_DAYS)
-              : param.rangeDays,
-            rangeHours:
-              rangeEnabled && param.type === "datetime"
-                ? (param.rangeHours ?? DEFAULT_RANGE_HOURS)
-                : param.rangeHours,
-          });
-        }}
-      >
-        範囲指定
-      </wa-switch>
     </div>
   `;
+}
+
+function renderDateRangeOptionBlock(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return html`
+    <div class="parameter-pane__option-block">
+      <div class="parameter-pane__switches">
+        <wa-switch
+          aria-label="${param.name} の範囲指定"
+          ?checked=${Boolean(param.rangeEnabled)}
+          @change=${(e: Event) => {
+            const rangeEnabled = readChecked(e);
+            cb.onUpdateParam(param.name, {
+              ...param,
+              rangeEnabled,
+              rangeDays: rangeEnabled
+                ? (param.rangeDays ?? DEFAULT_RANGE_DAYS)
+                : param.rangeDays,
+              rangeHours:
+                rangeEnabled && param.type === "datetime"
+                  ? (param.rangeHours ?? DEFAULT_RANGE_HOURS)
+                  : param.rangeHours,
+            });
+          }}
+        >
+          範囲指定
+        </wa-switch>
+      </div>
+      ${renderDateRangeConfigRow(param, cb)}
+    </div>
+  `;
+}
+
+function renderDateOptionsGroup(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "date-options",
+    title: "出力オプション",
+    content: html`
+      ${renderDateBulletedOptionBlock(param, cb)}
+      ${renderDateRangeOptionBlock(param, cb)}
+    `,
+  });
 }
 
 function renderDateConfigBody(
   param: DateParameterDefinition,
   cb: ParameterConfigCallbacks,
 ): HTMLTemplateResult {
-  const todayLabel = param.type === "datetime" ? "当日日時" : "当日日付";
-  const formatLabels = DATE_OUTPUT_FORMAT_LABELS[param.type];
-  const currentFormat = param.dateOutputFormat ?? "western";
   return html`
-    ${renderDateSwitchesRow(param, cb)} ${renderDateRangeConfigRow(param, cb)}
-    <wa-radio-group
-      label="作成画面の初期値"
-      orientation="horizontal"
-      size="s"
-      .value=${param.dateDefaultMode}
-      @change=${(e: Event) => {
-        const dateDefaultMode = readInputValue(e) as DateDefaultMode;
-        cb.onUpdateParam(param.name, { ...param, dateDefaultMode });
-      }}
-    >
-      <wa-radio value="today">${todayLabel}</wa-radio>
-      <wa-radio value="empty">空欄</wa-radio>
-    </wa-radio-group>
-    <wa-radio-group
-      label="出力形式"
-      orientation="horizontal"
-      size="s"
-      .value=${currentFormat}
-      @change=${(e: Event) => {
-        const dateOutputFormat = readInputValue(e) as DateOutputFormat;
-        cb.onUpdateParam(param.name, { ...param, dateOutputFormat });
-      }}
-    >
-      ${DATE_OUTPUT_FORMATS.map(
-        (fmt) => html`<wa-radio value="${fmt}">${formatLabels[fmt]}</wa-radio>`,
-      )}
-    </wa-radio-group>
+    <div class="parameter-pane__groups">
+      ${renderDateDefaultGroup(param, cb)} ${renderDateFormatGroup(param, cb)}
+      ${renderDateOptionsGroup(param, cb)}
+    </div>
   `;
 }
 
