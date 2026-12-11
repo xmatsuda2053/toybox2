@@ -7,12 +7,15 @@ import type { LayoutUIController } from "../../controllers/layout-ui.controller"
 import type { TemplateRecord } from "../../db/models/index";
 import type { FillCraftState, LayoutState } from "../../types/view/ui.types";
 import { ParameterPane } from "./parameter-pane";
+import { shouldBlurParamOnFocusOut } from "./parameter-pane.templates";
 
 /**
  * テスト仕様一覧:
  * 1. 作成モード（templateMode="create"）:
  *    - ペインヘッダーにラベルなしの「パラメータ入力値をリセット」アイコンボタン（#btn-reset-params, trigger="hover"）が描画され、押下で resetParamValues が呼ばれること
- *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）に対応する入力 UI を描画すること
+ *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）が .parameter-pane__card カードレイアウト（ヘッダーに {{パラメータ名}}）で描画され、重複ラベルを排除し aria-label が付与されること
+ *    - activeParamName と一致するパラメータカードに .parameter-pane__card--active が付与され、カード内フォーカス遷移では編集中状態が解除されないこと
+ *    - parameter-pane.scss にカード共通のホバー（--fillcraft-border-hover）および編集中・フォーカス中（:focus-within / .parameter-pane__card--active）強調スタイルが定義されていること
  *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用し、右隣に現在日付／現在日時リセットボタン（trigger="hover"ツールチップ付き）を描画すること
  *    - 箇条書き有効な date / datetime では複数行の入力 UI、各行のリセット・削除ボタン（1行のみ時は削除不可、trigger="hover"ツールチップ付き）、および行追加ボタンを描画し、各操作ハンドラがコントローラーを呼ぶこと
  *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
@@ -627,5 +630,69 @@ describe("ParameterPane Component", () => {
     expect(scss).toContain(".parameter-pane__sub-option");
     expect(scss).not.toContain("!important");
     expect(scss).not.toContain("@extend");
+  });
+
+  it("作成モードで全パラメータがカードレイアウト（{{パラメータ名}}ヘッダー）で描画され、重複labelを持たずaria-labelが付与されること", () => {
+    const htmlStr = flattenTemplate(pane.render());
+    const cardMatches = htmlStr.match(/class="parameter-pane__card"/g);
+    expect(cardMatches).toHaveLength(6);
+
+    const headerNames = Array.from(
+      htmlStr.matchAll(
+        /<span[^>]*class="parameter-pane__param-name"[^>]*>\s*([^<]+?)\s*<\/span\s*>/g,
+      ),
+    ).map((m) => m[1]);
+    expect(headerNames).toEqual([
+      "{{件名}}",
+      "{{詳細}}",
+      "{{区分}}",
+      "{{優先度}}",
+      "{{日付}}",
+      "{{日時}}",
+    ]);
+
+    expect(htmlStr).toContain('aria-label="件名"');
+    expect(htmlStr).toContain('aria-label="詳細"');
+    expect(htmlStr).toContain('aria-label="区分"');
+    expect(htmlStr).toContain('aria-label="優先度"');
+    expect(htmlStr).not.toMatch(/(?:^|\s)label="件名"/);
+    expect(htmlStr).not.toMatch(/(?:^|\s)label="詳細"/);
+    expect(htmlStr).not.toMatch(/(?:^|\s)label="区分"/);
+    expect(htmlStr).not.toMatch(/(?:^|\s)label="優先度"/);
+    expect(htmlStr).not.toContain('class="parameter-pane__label"');
+  });
+
+  it("作成モードで activeParamName と一致するカードに .parameter-pane__card--active が付与されること", () => {
+    mockFillCraft.state.activeParamName = "詳細";
+    const htmlStr = flattenTemplate(pane.render());
+    const activeCards = htmlStr.match(/parameter-pane__card--active/g);
+    expect(activeCards).toHaveLength(1);
+    expect(htmlStr).toMatch(/parameter-pane__card--active[\s\S]*?\{\{詳細\}\}/);
+  });
+
+  it("カード内の別要素への focusout では解除せず、カード外への focusout のみ解除と判定すること", () => {
+    const insideChild = { id: "reset-btn" } as unknown as EventTarget;
+    const outsideNode = { id: "other-card" } as unknown as EventTarget;
+    const cardEl = {
+      contains: (node: unknown) => node === insideChild,
+    } as unknown as EventTarget;
+
+    expect(shouldBlurParamOnFocusOut(cardEl, insideChild)).toBe(false);
+    expect(shouldBlurParamOnFocusOut(cardEl, outsideNode)).toBe(true);
+    expect(shouldBlurParamOnFocusOut(cardEl, null)).toBe(true);
+  });
+
+  it("parameter-pane.scss にカード共通のホバーおよびフォーカス・編集中強調スタイルが定義されていること", () => {
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "parameter-pane.scss"),
+      "utf-8",
+    );
+    expect(scss).toContain("--fillcraft-transition-card");
+    expect(scss).toContain("var(--fillcraft-border-hover)");
+    expect(scss).toContain("&:focus-within");
+    expect(scss).toContain("&.parameter-pane__card--active");
+    expect(scss).toContain("var(--fillcraft-highlight-active-border)");
+    expect(scss).toContain("var(--fillcraft-card-focus-ring)");
+    expect(scss).toContain("var(--fillcraft-highlight-active-color)");
   });
 });

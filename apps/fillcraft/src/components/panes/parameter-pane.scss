@@ -63,6 +63,21 @@
 
 .parameter-pane__card {
   @include surface-card(var(--wa-space-m, 14px), var(--wa-space-s, 12px));
+  transition: var(--fillcraft-transition-card);
+
+  &:hover {
+    border-color: var(--fillcraft-border-hover);
+  }
+
+  &:focus-within,
+  &.parameter-pane__card--active {
+    border-color: var(--fillcraft-highlight-active-border);
+    box-shadow: 0 0 0 3px var(--fillcraft-card-focus-ring);
+
+    .parameter-pane__param-name {
+      color: var(--fillcraft-highlight-active-color);
+    }
+  }
 }
 
 .parameter-pane__card-header {
@@ -74,6 +89,7 @@
   font-size: var(--wa-font-size-m, 16px);
   font-weight: 600;
   color: var(--wa-color-text-normal);
+  @include theme-transition;
 }
 
 .parameter-pane__label {

@@ -67,6 +67,18 @@ function readNonNegativeIntInput(e: Event): number | undefined {
   return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
+/** カード内の別要素へのフォーカス移動か判定し、カード外への移動時のみ true を返す */
+export function shouldBlurParamOnFocusOut(
+  currentTarget: EventTarget | null,
+  relatedTarget: EventTarget | null,
+): boolean {
+  const container = currentTarget as {
+    contains?: (node: Node | null) => boolean;
+  } | null;
+  if (!container?.contains || !relatedTarget) return true;
+  return !container.contains(relatedTarget as Node);
+}
+
 function renderTextInputField(
   param: TextParameterDefinition,
   value: string,
@@ -76,11 +88,9 @@ function renderTextInputField(
     return html`
       <wa-textarea
         data-param-name="${param.name}"
-        label="${param.name}"
+        aria-label="${param.name}"
         rows="4"
         .value=${value}
-        @focusin=${() => cb.onFocusParam(param.name)}
-        @focusout=${cb.onBlurParam}
         @input=${(e: Event) => cb.onChangeValue(param.name, readInputValue(e))}
       ></wa-textarea>
     `;
@@ -88,10 +98,8 @@ function renderTextInputField(
   return html`
     <wa-input
       data-param-name="${param.name}"
-      label="${param.name}"
+      aria-label="${param.name}"
       .value=${value}
-      @focusin=${() => cb.onFocusParam(param.name)}
-      @focusout=${cb.onBlurParam}
       @input=${(e: Event) => cb.onChangeValue(param.name, readInputValue(e))}
     ></wa-input>
   `;
@@ -109,16 +117,14 @@ function renderRadioInputField(
       class="parameter-pane__empty"
       data-param-name="${param.name}"
     >
-      ${param.name}: 選択肢が未設定です
+      選択肢が未設定です
     </div>`;
   }
   return html`
     <wa-radio-group
       data-param-name="${param.name}"
-      label="${param.name}"
+      aria-label="${param.name}"
       .value=${value}
-      @focusin=${() => cb.onFocusParam(param.name)}
-      @focusout=${cb.onBlurParam}
       @change=${(e: Event) => cb.onChangeValue(param.name, readInputValue(e))}
     >
       ${options.map((opt) => html`<wa-radio value="${opt}">${opt}</wa-radio>`)}
@@ -136,11 +142,9 @@ function renderSelectInputField(
   return html`
     <wa-select
       data-param-name="${param.name}"
-      label="${param.name}"
+      aria-label="${param.name}"
       with-clear
       .value=${value}
-      @focusin=${() => cb.onFocusParam(param.name)}
-      @focusout=${cb.onBlurParam}
       @change=${(e: Event) => cb.onChangeValue(param.name, readInputValue(e))}
       @wa-clear=${() => cb.onChangeValue(param.name, "")}
     >
@@ -200,23 +204,14 @@ function renderSingleDateInputField(
   value: string,
   cb: ParameterInputCallbacks,
 ): HTMLTemplateResult {
-  return html`
-    <div
-      class="parameter-pane__field"
-      @focusin=${() => cb.onFocusParam(param.name)}
-      @focusout=${cb.onBlurParam}
-    >
-      <label class="parameter-pane__label">${param.name}</label>
-      ${renderDatePickerRow({
-        param,
-        value,
-        resetBtnId: `btn-reset-date-${param.name}`,
-        dataParamName: param.name,
-        onDateChange: (next) => cb.onChangeValue(param.name, next),
-        onReset: () => cb.onResetDateParam(param.name),
-      })}
-    </div>
-  `;
+  return renderDatePickerRow({
+    param,
+    value,
+    resetBtnId: `btn-reset-date-${param.name}`,
+    dataParamName: param.name,
+    onDateChange: (next) => cb.onChangeValue(param.name, next),
+    onReset: () => cb.onResetDateParam(param.name),
+  });
 }
 
 function renderBulletedDateRow(
@@ -260,12 +255,7 @@ function renderBulletedDateInputField(
 ): HTMLTemplateResult {
   const items = parseDateListValues(value);
   return html`
-    <div
-      class="parameter-pane__field"
-      @focusin=${() => cb.onFocusParam(param.name)}
-      @focusout=${cb.onBlurParam}
-    >
-      <label class="parameter-pane__label">${param.name}</label>
+    <div class="parameter-pane__field">
       <div class="parameter-pane__date-list">
         ${items.map((itemValue, index) =>
           renderBulletedDateRow(param, itemValue, index, items.length, cb),
@@ -297,8 +287,7 @@ function renderDateInputField(
   return renderSingleDateInputField(param, value, cb);
 }
 
-/** 作成モード用パラメータ入力フォームを描画する */
-export function renderParameterInputField(
+function renderInputControlByType(
   param: ParameterDefinition,
   value: string,
   listSets: readonly ListSetRecord[],
@@ -315,6 +304,35 @@ export function renderParameterInputField(
     case "datetime":
       return renderDateInputField(param, value, cb);
   }
+}
+
+/** 作成モード用パラメータ入力カードを描画する */
+export function renderParameterInputField(
+  param: ParameterDefinition,
+  value: string,
+  listSets: readonly ListSetRecord[],
+  cb: ParameterInputCallbacks,
+  isActive = false,
+): HTMLTemplateResult {
+  const cardClass = isActive
+    ? "parameter-pane__card parameter-pane__card--active"
+    : "parameter-pane__card";
+  return html`
+    <div
+      class="${cardClass}"
+      @focusin=${() => cb.onFocusParam(param.name)}
+      @focusout=${(e: FocusEvent) => {
+        if (shouldBlurParamOnFocusOut(e.currentTarget, e.relatedTarget)) {
+          cb.onBlurParam();
+        }
+      }}
+    >
+      <div class="parameter-pane__card-header">
+        <span class="parameter-pane__param-name">{{${param.name}}}</span>
+      </div>
+      ${renderInputControlByType(param, value, listSets, cb)}
+    </div>
+  `;
 }
 
 interface ConfigGroupSpec {

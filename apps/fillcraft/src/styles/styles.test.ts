@@ -8,7 +8,7 @@ import * as path from "node:path";
  *    - ライト／ダーク／OS連動および prefers-reduced-motion が定義されていること
  *    - --wa-font-family-code（日本語等幅フォントスタック）が定義されていること
  *    - --fillcraft-header-height (48px), --fillcraft-footer-height (32px), --fillcraft-pane-menu-width (45px) が定義されていること
- *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）が定義されていること
+ *    - 編集中パラメータ箇所ハイライト用トークン（--fillcraft-highlight-active-*, --fillcraft-highlight-empty-*）およびカードフォーカス用トークン（--fillcraft-card-focus-ring, --fillcraft-transition-card）が定義されていること
  *    - フォーム背景（--fillcraft-form-bg, --wa-form-control-background-color）および危険操作用トークン（--fillcraft-danger-*）がライト／ダーク双方に定義されていること
  * 2. mixins.scss:
  *    - flex-center, flex-between, text-ellipsis, theme-transition, custom-scrollbar, box-sizing-reset, pane-host-layout, pane-header, danger-hover-button, pane-scrollable-body, surface-card, option-item-row が定義されていること
@@ -53,6 +53,9 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
     expect(tokens).toContain("--fillcraft-transition-theme:");
     expect(tokens).toContain("--fillcraft-highlight-active-bg:");
     expect(tokens).toContain("--fillcraft-highlight-empty-bg:");
+    expect(tokens).toContain("--fillcraft-card-focus-ring:");
+    expect(tokens).toContain("--fillcraft-transition-card:");
+    expect(tokens).toContain("--fillcraft-transition-card: none;");
     expect(tokens).toContain("@mixin dark-theme-tokens");
     expect(tokens).toContain("prefers-color-scheme: dark");
     expect(tokens).toContain("prefers-reduced-motion: reduce");

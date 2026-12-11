@@ -36,6 +36,8 @@
   /* テーマ切り替えトランジショントークン */
   --fillcraft-transition-theme:
     background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  --fillcraft-transition-card:
+    var(--fillcraft-transition-theme), box-shadow 0.2s ease;
 
   /* 純白・サーフェストークン */
   --fillcraft-color-white: #ffffff;
@@ -73,6 +75,11 @@
   --fillcraft-highlight-active-bg: var(--wa-color-brand-90, #ddf4ff);
   --fillcraft-highlight-active-color: var(--wa-color-brand-30, #0550ae);
   --fillcraft-highlight-active-border: var(--wa-color-brand-60, #0969da);
+  --fillcraft-card-focus-ring: color-mix(
+    in srgb,
+    var(--fillcraft-highlight-active-border) 22%,
+    transparent
+  );
   --fillcraft-highlight-empty-bg: var(--wa-color-yellow-90, #fff8c5);
   --fillcraft-highlight-empty-color: var(--wa-color-yellow-30, #7d4e00);
   --fillcraft-highlight-empty-border: var(--wa-color-yellow-60, #d4a72c);
@@ -148,6 +155,11 @@
   --fillcraft-highlight-active-bg: var(--wa-color-brand-20, #0c2d6b);
   --fillcraft-highlight-active-color: var(--wa-color-brand-80, #79c0ff);
   --fillcraft-highlight-active-border: var(--wa-color-brand-60, #388bfd);
+  --fillcraft-card-focus-ring: color-mix(
+    in srgb,
+    var(--fillcraft-highlight-active-border) 28%,
+    transparent
+  );
   --fillcraft-highlight-empty-bg: var(--wa-color-yellow-20, #3b2300);
   --fillcraft-highlight-empty-color: var(--wa-color-yellow-80, #f2cc60);
   --fillcraft-highlight-empty-border: var(--wa-color-yellow-60, #bb8009);
@@ -200,5 +212,6 @@
   :root,
   * {
     --fillcraft-transition-theme: none;
+    --fillcraft-transition-card: none;
   }
 }
