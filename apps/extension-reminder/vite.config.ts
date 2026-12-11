@@ -19,7 +19,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        sidepanel: resolve(import.meta.dirname, "sidepanel.html"),
+        board: resolve(import.meta.dirname, "board.html"),
         notification: resolve(import.meta.dirname, "notification.html"),
         background: resolve(import.meta.dirname, "src/background.ts"),
       },
@@ -30,8 +30,8 @@ export default defineConfig({
             : "assets/[name].js",
         chunkFileNames: "assets/[name].js",
         assetFileNames: (assetInfo) => {
-          if (assetInfo.names.includes("sidepanel.css")) {
-            return "assets/sidepanel-styles.css";
+          if (assetInfo.names.includes("board.css")) {
+            return "assets/board-styles.css";
           }
           return "assets/[name][extname]";
         },

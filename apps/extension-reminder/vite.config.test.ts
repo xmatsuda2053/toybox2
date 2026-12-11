@@ -7,9 +7,11 @@ import viteConfig from "./vite.config";
 /**
  * テスト仕様一覧:
  * - entryFileNames が background チャンクに対して固定名 "background.js" を返すこと
- * - entryFileNames が sidepanel エントリーに対してハッシュを含まない "assets/[name].js" を返すこと
+ * - entryFileNames が board エントリーに対してハッシュを含まない "assets/[name].js" を返すこと
  * - chunkFileNames がハッシュを含まない固定名 "assets/[name].js" に設定されていること
- * - assetFileNames が sidepanel.css に対して固定ファイル名を返すこと
+ * - assetFileNames が board.css に対して固定ファイル名を返すこと
+ * - rollupOptions.input に board.html が設定され sidepanel が除外されていること
+ * - public/manifest.json から sidePanel 権限・side_panel が除外され open-reminder-board コマンドが定義されていること
  * - define.__APP_VERSION__ に package.json の version が設定されていること
  */
 
@@ -59,12 +61,12 @@ describe("extension-reminder vite.config.ts ビルド出力ファイル名設定
     );
   });
 
-  it("entryFileNames が sidepanel エントリーに対してハッシュなしの assets/[name].js を返すこと", () => {
+  it("entryFileNames が board エントリーに対してハッシュなしの assets/[name].js を返すこと", () => {
     expect(typeof output.entryFileNames).toBe("function");
     if (typeof output.entryFileNames !== "function") {
       return;
     }
-    expect(output.entryFileNames(createPreRenderedChunk("sidepanel"))).toBe(
+    expect(output.entryFileNames(createPreRenderedChunk("board"))).toBe(
       "assets/[name].js",
     );
   });
@@ -73,14 +75,38 @@ describe("extension-reminder vite.config.ts ビルド出力ファイル名設定
     expect(output.chunkFileNames).toBe("assets/[name].js");
   });
 
-  it("assetFileNames が sidepanel.css に対して固定名を返すこと", () => {
+  it("assetFileNames が board.css に対して固定名を返すこと", () => {
     expect(typeof output.assetFileNames).toBe("function");
     if (typeof output.assetFileNames !== "function") {
       return;
     }
-    expect(output.assetFileNames(createPreRenderedAsset("sidepanel.css"))).toBe(
-      "assets/sidepanel-styles.css",
+    expect(output.assetFileNames(createPreRenderedAsset("board.css"))).toBe(
+      "assets/board-styles.css",
     );
+  });
+
+  it("rollupOptions.input に board.html が含まれ sidepanel が除外されていること", () => {
+    const input = viteConfig.build?.rollupOptions?.input as
+      Record<string, string> | undefined;
+    expect(input).toBeDefined();
+    expect(input?.board).toBe(resolve(__dirname, "board.html"));
+    expect(input?.sidepanel).toBeUndefined();
+  });
+
+  it("public/manifest.json から sidePanel 関連設定が除外され独自タブコマンドが定義されていること", () => {
+    const manifestRaw = readFileSync(
+      resolve(__dirname, "public/manifest.json"),
+      "utf-8",
+    );
+    const manifest = JSON.parse(manifestRaw) as {
+      permissions?: string[];
+      side_panel?: unknown;
+      commands?: Record<string, unknown>;
+    };
+    expect(manifest.permissions).not.toContain("sidePanel");
+    expect(manifest.side_panel).toBeUndefined();
+    expect(manifest.commands?.["open-reminder-board"]).toBeDefined();
+    expect(manifest.commands?.["open-reminder-sidepanel"]).toBeUndefined();
   });
 
   it("define.__APP_VERSION__ に package.json の version が設定されていること", () => {

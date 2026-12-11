@@ -12,6 +12,7 @@ import {
   loadReminders,
   loadSettings,
   markRemindersNotified,
+  moveReminderToNotified,
   purgeReminder,
   REMINDER_POPUP_IDS_STORAGE_KEY,
   removePopupIdFromStorage,
@@ -36,9 +37,10 @@ import {
  *    - 1-2. addReminder で新規リマインダーを作成・保存でき、scheduled 状態として永続化されること
  *    - 1-3. updateReminder で説明・日時を更新すると scheduled 状態へ戻り notifiedAt / deletedAt がリセットされること
  *
- * 2. 通知・スヌーズ状態遷移（markRemindersNotified / snoozeReminder）
+ * 2. 通知・スヌーズ状態遷移（markRemindersNotified / snoozeReminder / moveReminderToNotified）
  *    - 2-1. markRemindersNotified で指定 ID のリマインダーが notified 状態・notifiedAt 記録へ更新されること
  *    - 2-2. snoozeReminder で予定時刻が指定分数後に更新され、status が scheduled、snoozedCount が加算されること
+ *    - 2-3. moveReminderToNotified で予定またはゴミ箱のリマインダーが notified 状態へ移行し deletedAt がクリアされること
  *
  * 3. 論理削除・復元・完全削除・ライフサイクル（softDeleteReminder / restoreReminder / purgeReminder / runLifecycleCleanup）
  *    - 3-1. softDeleteReminder で論理削除（status: "deleted", deletedAt 設定）されること
@@ -152,6 +154,34 @@ describe("reminder-storage", () => {
       expect(snoozed?.status).toBe("scheduled");
       expect(snoozed?.scheduledAt).toBe(120_000 + 10 * 60_000);
       expect(snoozed?.snoozedCount).toBe(1);
+    });
+
+    it("2-3. moveReminderToNotified で予定・ゴミ箱から通知済へ移動し deletedAt がクリアされること", async () => {
+      await addReminder(
+        { description: "予定から通知済", scheduledAt: 100_000 },
+        { storage, now: 50_000, createId: () => "m-1" },
+      );
+      const fromScheduled = await moveReminderToNotified("m-1", {
+        storage,
+        now: 80_000,
+      });
+      expect(fromScheduled?.status).toBe("notified");
+      expect(fromScheduled?.notifiedAt).toBe(80_000);
+      expect(fromScheduled?.deletedAt).toBeNull();
+
+      await addReminder(
+        { description: "ゴミ箱から通知済", scheduledAt: 100_000 },
+        { storage, now: 50_000, createId: () => "m-2" },
+      );
+      await markRemindersNotified(["m-2"], { storage, now: 90_000 });
+      await softDeleteReminder("m-2", { storage, now: 100_000 });
+      const fromTrash = await moveReminderToNotified("m-2", {
+        storage,
+        now: 120_000,
+      });
+      expect(fromTrash?.status).toBe("notified");
+      expect(fromTrash?.notifiedAt).toBe(90_000);
+      expect(fromTrash?.deletedAt).toBeNull();
     });
   });
 

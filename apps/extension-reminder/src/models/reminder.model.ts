@@ -44,6 +44,6 @@ export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
   persistentPopup: true,
 } as const;
 
-export const REMINDER_SIDEPANEL_COMMAND = "open-reminder-sidepanel";
-export const REMINDER_SIDEPANEL_PORT_NAME = "reminder-sidepanel";
+export const REMINDER_BOARD_COMMAND = "open-reminder-board";
+export const REMINDER_BOARD_PAGE = "board.html";
 export const REMINDER_NOTIFICATION_PREFIX = "reminder:";

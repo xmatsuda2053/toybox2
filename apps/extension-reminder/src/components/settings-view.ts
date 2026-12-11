@@ -134,8 +134,6 @@ export function renderSettingsView(props: SettingsViewProps): TemplateResult {
         theme-mode=${props.themeMode}
         app-name="Reminder"
         app-version=${version}
-        shortcut-key="Alt+Shift+R"
-        shortcut-mode="compact"
         @extension-theme-change=${(
           e: CustomEvent<ExtensionThemeChangeEventDetail>,
         ) => props.onChangeTheme(e.detail.mode)}

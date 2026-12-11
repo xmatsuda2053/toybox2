@@ -36,7 +36,7 @@
         color: var(--wa-color-text-normal, #e6edf3);
       }
 
-      .sidepanel-boot {
+      .board-boot {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -44,43 +44,38 @@
         height: 100%;
       }
 
-      .sidepanel-boot__spinner {
+      .board-boot__spinner {
         width: 24px;
         height: 24px;
         border: 2.5px solid rgba(128, 128, 128, 0.25);
         border-top-color: #4f46e5;
         border-radius: 50%;
-        animation: sidepanel-boot-spin 0.7s linear infinite;
+        animation: board-boot-spin 0.7s linear infinite;
       }
 
-      html.wa-dark .sidepanel-boot__spinner {
+      html.wa-dark .board-boot__spinner {
         border-top-color: #818cf8;
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .sidepanel-boot__spinner {
+        .board-boot__spinner {
           animation: none;
         }
       }
 
-      @keyframes sidepanel-boot-spin {
+      @keyframes board-boot-spin {
         to {
           transform: rotate(360deg);
         }
       }
     </style>
-    <script type="module" crossorigin src="/assets/sidepanel.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/chunk.L6CIKOFQ.js">
-    <link rel="modulepreload" crossorigin href="/assets/theme-storage.js">
-    <link rel="modulepreload" crossorigin href="/assets/reminder-storage.js">
-    <link rel="modulepreload" crossorigin href="/assets/pending-draft-storage.js">
-    <link rel="stylesheet" crossorigin href="/assets/theme-storage.css">
   </head>
   <body>
     <reminder-app>
-      <div class="sidepanel-boot" role="status" aria-label="読み込み中">
-        <span class="sidepanel-boot__spinner" aria-hidden="true"></span>
+      <div class="board-boot" role="status" aria-label="読み込み中">
+        <span class="board-boot__spinner" aria-hidden="true"></span>
       </div>
     </reminder-app>
+    <script type="module" src="/src/board.ts"></script>
   </body>
 </html>

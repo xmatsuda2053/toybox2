@@ -1,7 +1,6 @@
 import type {
   ContextMenusApiLike,
   ContextMenuClickInfoLike,
-  SidePanelBehaviorApi,
 } from "@shared/utils";
 import { REMINDER_NOTIFICATION_PREFIX } from "./models/reminder.model";
 import {
@@ -35,9 +34,29 @@ const NOTIFICATION_ICON_URL = "icons/icon-128.png";
 const POPUP_WINDOW_WIDTH = 400;
 const POPUP_WINDOW_HEIGHT = 480;
 
-export interface SidePanelOpenApiLike {
-  open?: (options: { windowId?: number; tabId?: number }) => Promise<void>;
-  close?: (options: { windowId?: number; tabId?: number }) => Promise<void>;
+export interface TabsApiLike {
+  create?: (options: {
+    url: string;
+  }) => Promise<{ id?: number; windowId?: number } | undefined>;
+  update?: (
+    tabId: number,
+    updateProperties: { active?: boolean },
+  ) => Promise<{ id?: number; windowId?: number } | undefined>;
+}
+
+export interface RuntimeContextLike {
+  readonly tabId?: number;
+  readonly windowId?: number;
+}
+
+export interface RuntimeApiLike {
+  getURL?: (path: string) => string;
+  getContexts?: (filter: {
+    contextTypes?: readonly string[];
+    documentUrls?: readonly string[];
+  }) => Promise<RuntimeContextLike[]>;
+  onInstalled?: { addListener: (cb: () => void) => void };
+  onStartup?: { addListener: (cb: () => void) => void };
 }
 
 export interface AlarmsApiLike {
@@ -96,7 +115,8 @@ export interface WindowsApiLike {
 export interface BackgroundDeps {
   readonly localStorage?: LocalStorageAreaLike;
   readonly sessionStorage?: SessionStorageAreaLike;
-  readonly sidePanel?: SidePanelOpenApiLike;
+  readonly tabs?: TabsApiLike;
+  readonly runtime?: RuntimeApiLike;
   readonly alarms?: AlarmsApiLike;
   readonly notifications?: NotificationsApiLike;
   readonly windows?: WindowsApiLike;
@@ -106,7 +126,13 @@ export interface BackgroundDeps {
 }
 
 export interface ChromeBackgroundGlobalLike {
-  sidePanel?: SidePanelOpenApiLike & Partial<SidePanelBehaviorApi>;
+  action?: {
+    onClicked?: { addListener: (cb: () => void) => void };
+  };
+  commands?: {
+    onCommand?: { addListener: (cb: (command: string) => void) => void };
+  };
+  tabs?: TabsApiLike;
   contextMenus?: ContextMenusApiLike & {
     onClicked?: {
       addListener: (
@@ -127,11 +153,7 @@ export interface ChromeBackgroundGlobalLike {
     session?: SessionStorageAreaLike;
     onChanged?: StorageOnChangedLike;
   };
-  runtime?: {
-    getURL?: (path: string) => string;
-    onInstalled?: { addListener: (cb: () => void) => void };
-    onStartup?: { addListener: (cb: () => void) => void };
-  };
+  runtime?: RuntimeApiLike;
 }
 
 export function getChromeBackgroundApi():

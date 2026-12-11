@@ -211,6 +211,26 @@ export async function markRemindersNotified(
 }
 
 /**
+ * 指定リマインダーを通知済状態へ移動する（ゴミ箱からの移動時は deletedAt を解除）
+ */
+export async function moveReminderToNotified(
+  id: string,
+  options?: ReminderStorageOptions,
+): Promise<ReminderRecord | null> {
+  return updateSingleReminder(
+    id,
+    (item, now) => ({
+      ...item,
+      notifiedAt: item.notifiedAt ?? now,
+      deletedAt: null,
+      updatedAt: now,
+      status: "notified",
+    }),
+    options,
+  );
+}
+
+/**
  * 指定リマインダーを指定分数後にスヌーズ再設定する
  */
 export async function snoozeReminder(
