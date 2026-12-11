@@ -20,6 +20,20 @@ $reminder-header-height: 54px;
     @include mixins.shell-bar($reminder-header-height, 0 var(--wa-space-s));
   }
 
+  &__title-group {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    flex-shrink: 0;
+  }
+
+  &__app-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
   &__title {
     font-size: var(--wa-font-size-l);
     font-weight: var(--wa-font-weight-semibold);
