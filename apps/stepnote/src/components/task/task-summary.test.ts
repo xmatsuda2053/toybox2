@@ -65,6 +65,13 @@ import { TaskSummary } from "./task-summary.js";
  * 8. 不要なタスク更新・自動保存の抑止（Issue #447）
  *    - 8-1. handleDescriptionChange に現在の description と同一内容が渡された場合、debounce 後も updateSummary が呼び出されないこと
  *    - 8-2. handleNameInput に現在の name と同一内容が渡された場合、debounce 後も updateSummary が呼び出されないこと
+ *
+ * 9. 関係者アコーディオンとの連携（Issue #714）
+ *    - 9-1. 関係者追加アイコンクリック（handleAddContact）時、追加後が2件以上になる場合は isContactsExpanded が true になり2件目以降が自動展開されること
+ *    - 9-2. 関係者が0件の状態で handleAddContact を実行した場合（追加後1件）は、isContactsExpanded が false のままであること
+ *    - 9-3. handleContactsExpandedChange で isContactsExpanded が更新され、render 結果の task-contact に反映されること
+ *    - 9-4. taskController.state.id が別タスクへ切り替わった際、isContactsExpanded が false にリセットされること
+ *    - 9-5. handleContactsChange で関係者が1件以下に減った際、isContactsExpanded が false にリセットされること
  */
 describe("TaskSummary Component", () => {
   let element: TaskSummary;
@@ -189,7 +196,7 @@ describe("TaskSummary Component", () => {
       );
     });
 
-    it('1-11. 期限切れ・当日・間近のいずれにも該当しない（4日以上先）場合、または期限日未設定の場合、datepicker-input に通常の calendar-solid-full が設定され、修飾クラスが付与されないこと', () => {
+    it("1-11. 期限切れ・当日・間近のいずれにも該当しない（4日以上先）場合、または期限日未設定の場合、datepicker-input に通常の calendar-solid-full が設定され、修飾クラスが付与されないこと", () => {
       vi.setSystemTime(new Date("2026-10-09T00:00:00.000Z"));
       mockTaskController.state = {
         ...baseTask,
@@ -202,7 +209,7 @@ describe("TaskSummary Component", () => {
       );
     });
 
-    it('1-12. タスク完了時（statusCode === 9）の場合、期限切れ等の期日であっても警告アイコン・修飾クラスが抑制され、通常の calendar-solid-full が設定されること', () => {
+    it("1-12. タスク完了時（statusCode === 9）の場合、期限切れ等の期日であっても警告アイコン・修飾クラスが抑制され、通常の calendar-solid-full が設定されること", () => {
       vi.setSystemTime(new Date("2026-10-09T00:00:00.000Z"));
       mockTaskController.state = {
         ...baseTask,
@@ -354,7 +361,9 @@ describe("TaskSummary Component", () => {
       expect(compiledCss).toMatch(
         /\.task-summary__field\s*\{[^}]*flex-direction:\s*row/,
       );
-      expect(compiledCss).toMatch(/\.task-summary__label\s*\{[^}]*width:\s*\d+px/);
+      expect(compiledCss).toMatch(
+        /\.task-summary__label\s*\{[^}]*width:\s*\d+px/,
+      );
       expect(compiledCss).toMatch(/flex:\s*1/);
     });
 
@@ -383,7 +392,9 @@ describe("TaskSummary Component", () => {
     it("5-9. task-summary.scss において :host および .task-summary に min-height: 100% が定義され、コンテンツが少ない時はタスクエリア末尾まで広がり、コンテンツ増大時は縦に自然伸長すること", () => {
       const compiledCss = sass.compile(scssPath).css;
       expect(compiledCss).toMatch(/:host\s*\{[^}]*min-height:\s*100%;/);
-      expect(compiledCss).toMatch(/\.task-summary\s*\{[^}]*min-height:\s*100%;/);
+      expect(compiledCss).toMatch(
+        /\.task-summary\s*\{[^}]*min-height:\s*100%;/,
+      );
     });
   });
 
@@ -449,6 +460,48 @@ describe("TaskSummary Component", () => {
       vi.advanceTimersByTime(350);
 
       expect(mockTaskController.updateSummary).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("9. 関係者アコーディオンとの連携（Issue #714）", () => {
+    it("9-1. 関係者が1件以上の状態で handleAddContact を実行した場合、isContactsExpanded が true になり2件目以降が自動展開されること", () => {
+      expect(element.isContactsExpanded).toBe(false);
+      element.handleAddContact();
+      expect(element.isContactsExpanded).toBe(true);
+    });
+
+    it("9-2. 関係者が0件の状態で handleAddContact を実行した場合（追加後1件）は、isContactsExpanded が false のままであること", () => {
+      mockTaskController.state = { ...baseTask, contacts: [] };
+      element.handleAddContact();
+      expect(element.isContactsExpanded).toBe(false);
+    });
+
+    it("9-3. handleContactsExpandedChange で isContactsExpanded が更新され、render 結果に反映されること", () => {
+      element.handleContactsExpandedChange(true);
+      expect(element.isContactsExpanded).toBe(true);
+      expect(flattenTemplate(element.render())).toMatch(
+        /\.expanded=["']?true["']?/,
+      );
+      element.handleContactsExpandedChange(false);
+      expect(element.isContactsExpanded).toBe(false);
+      expect(flattenTemplate(element.render())).toMatch(
+        /\.expanded=["']?false["']?/,
+      );
+    });
+
+    it("9-4. taskController.state.id が別タスクへ切り替わった際、isContactsExpanded が false にリセットされること", () => {
+      element.isContactsExpanded = true;
+      mockTaskController.state = { ...baseTask, id: 202 };
+      element.syncDescriptionMode();
+      expect(element.isContactsExpanded).toBe(false);
+    });
+
+    it("9-5. handleContactsChange で関係者が1件以下に減った際、isContactsExpanded が false にリセットされること", () => {
+      element.isContactsExpanded = true;
+      element.handleContactsChange([
+        { div: "総務", name: "鈴木", tel: "03-0000-0000" },
+      ]);
+      expect(element.isContactsExpanded).toBe(false);
     });
   });
 });

@@ -66,6 +66,98 @@
   @include theme-transition;
 }
 
+.task-contact__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-3xs, 2px);
+  flex-shrink: 0;
+}
+
+.task-contact__btn-move {
+  @include flex-center;
+  @include task-contact-action-icon(var(--wa-color-text-normal));
+  padding: var(--wa-space-3xs, 2px);
+  border: none;
+  border-radius: var(--wa-border-radius-s);
+  background: transparent;
+  font-size: var(--wa-font-size-s, 13px);
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    color: var(--wa-color-text-quiet);
+  }
+}
+
 .task-contact__btn-remove {
   @include task-contact-action-icon(var(--quick-access-icon-overdue));
+}
+
+.task-contact__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wa-space-2xs);
+  align-self: flex-start;
+  padding: var(--wa-space-3xs, 2px) var(--wa-space-xs);
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-s);
+  background-color: var(--wa-color-surface-subtle);
+  color: var(--wa-color-text-quiet);
+  font-family: inherit;
+  font-size: var(--wa-font-size-xs);
+  cursor: pointer;
+  @include theme-transition;
+
+  &:hover {
+    color: var(--wa-color-text-normal);
+    background-color: var(--wa-color-neutral-fill-quiet);
+  }
+}
+
+.task-contact__toggle-icon {
+  font-size: var(--wa-font-size-xs);
+  transition: transform 0.2s ease;
+}
+
+.task-contact__toggle--expanded .task-contact__toggle-icon {
+  transform: rotate(90deg);
+}
+
+.task-contact__extra-container {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: visible;
+  animation: task-contact-extra-expand 0.28s cubic-bezier(0.16, 1, 0.3, 1)
+    forwards;
+  will-change: grid-template-rows, opacity;
+
+  &--collapsing {
+    overflow: hidden;
+    animation: task-contact-extra-collapse 0.24s cubic-bezier(0.25, 1, 0.5, 1)
+      forwards;
+    pointer-events: none;
+  }
+}
+
+.task-contact__extra-list {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs);
+}
+
+@keyframes task-contact-extra-expand {
+  @include accordion-expand-frames(true);
+}
+
+@keyframes task-contact-extra-collapse {
+  @include accordion-collapse-frames;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-contact__extra-container,
+  .task-contact__toggle-icon {
+    animation: none;
+    transition: none;
+  }
 }

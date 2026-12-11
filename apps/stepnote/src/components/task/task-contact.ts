@@ -1,7 +1,21 @@
-import { html, unsafeCSS, LitElement, type HTMLTemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import {
+  html,
+  nothing,
+  unsafeCSS,
+  LitElement,
+  type HTMLTemplateResult,
+  type PropertyValues,
+} from "lit";
+import { customElement, property, state } from "lit/decorators.js";
 import { dispatchCustomEvent } from "@shared/utils";
 import type { Contact } from "@/types";
+import {
+  moveContact,
+  getExtraContactsCount,
+  getContactsAccordionToggleLabel,
+  shouldShowContactAccordion,
+  type ContactMoveDirection,
+} from "./task-contact.utils.js";
 import styles from "./task-contact.scss?inline";
 
 /**
@@ -9,8 +23,15 @@ import styles from "./task-contact.scss?inline";
  */
 export interface ContactsChangeEventDetail {
   contacts: Contact[];
-  action: "add" | "remove" | "update";
+  action: "add" | "remove" | "update" | "reorder";
   index?: number;
+}
+
+/**
+ * expanded-change カスタムイベントの詳細情報
+ */
+export interface ContactsExpandedChangeEventDetail {
+  expanded: boolean;
 }
 
 /**
@@ -21,6 +42,8 @@ const CONTACT_FIELD_ICONS: Record<keyof Contact, string> = {
   name: "user-solid-full",
   tel: "phone-solid-full",
 };
+
+const ACCORDION_COLLAPSE_DURATION_MS = 260;
 
 /**
  * 関係者一覧・動的追加入力サブコンポーネント (TaskContact)
@@ -38,6 +61,46 @@ export class TaskContact extends LitElement {
    */
   @property({ type: Array })
   public contacts: Contact[] = [];
+
+  /**
+   * 2件目以降のアコーディオン展開状態
+   */
+  @property({ type: Boolean })
+  public expanded: boolean = false;
+
+  /**
+   * 親タスクID（変更時に開閉状態をリセットする）
+   */
+  @property({ type: Number })
+  public taskId?: number;
+
+  /**
+   * 折りたたみアニメーション実行中フラグ
+   */
+  @state()
+  public isCollapsing: boolean = false;
+
+  private collapseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  public override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    if (
+      changedProperties.has("taskId") &&
+      changedProperties.get("taskId") !== undefined
+    ) {
+      this.resetAccordionState();
+      return;
+    }
+    if (changedProperties.has("expanded") && this.expanded) {
+      this.clearCollapseTimer();
+      this.isCollapsing = false;
+    }
+  }
+
+  public override disconnectedCallback(): void {
+    this.clearCollapseTimer();
+    super.disconnectedCallback();
+  }
 
   /**
    * 新規行追加ハンドラー
@@ -60,6 +123,10 @@ export class TaskContact extends LitElement {
    */
   public handleRemove = (index: number): void => {
     const nextContacts = this.contacts.filter((_, i) => i !== index);
+    if (nextContacts.length <= 1) {
+      this.resetAccordionState();
+      this.dispatchExpandedChange(false);
+    }
     dispatchCustomEvent<ContactsChangeEventDetail>(this, "contacts-change", {
       detail: {
         contacts: nextContacts,
@@ -67,6 +134,54 @@ export class TaskContact extends LitElement {
         index,
       },
     });
+  };
+
+  /**
+   * 行順序変更ハンドラー
+   */
+  public handleMove = (
+    index: number,
+    direction: ContactMoveDirection,
+  ): void => {
+    if (!this.expanded) {
+      return;
+    }
+    const nextContacts = moveContact(this.contacts, index, direction);
+    dispatchCustomEvent<ContactsChangeEventDetail>(this, "contacts-change", {
+      detail: {
+        contacts: nextContacts,
+        action: "reorder",
+        index,
+      },
+    });
+  };
+
+  /**
+   * アコーディオン開閉トグルハンドラー
+   */
+  public handleToggleExpand = (): void => {
+    if (!this.expanded) {
+      this.clearCollapseTimer();
+      this.isCollapsing = false;
+      this.expanded = true;
+      this.dispatchExpandedChange(true);
+      return;
+    }
+
+    this.expanded = false;
+    this.startCollapsing();
+    this.dispatchExpandedChange(false);
+  };
+
+  /**
+   * 折りたたみアニメーション完了ハンドラー
+   */
+  public handleExtraAnimationEnd = (): void => {
+    if (!this.isCollapsing) {
+      return;
+    }
+    this.clearCollapseTimer();
+    this.isCollapsing = false;
   };
 
   /**
@@ -94,6 +209,38 @@ export class TaskContact extends LitElement {
       },
     });
   };
+
+  private resetAccordionState(): void {
+    this.clearCollapseTimer();
+    this.expanded = false;
+    this.isCollapsing = false;
+  }
+
+  private startCollapsing(): void {
+    this.clearCollapseTimer();
+    this.isCollapsing = true;
+    this.collapseTimer = setTimeout(() => {
+      this.collapseTimer = null;
+      this.isCollapsing = false;
+    }, ACCORDION_COLLAPSE_DURATION_MS);
+  }
+
+  private clearCollapseTimer(): void {
+    if (this.collapseTimer) {
+      clearTimeout(this.collapseTimer);
+      this.collapseTimer = null;
+    }
+  }
+
+  private dispatchExpandedChange(expanded: boolean): void {
+    dispatchCustomEvent<ContactsExpandedChangeEventDetail>(
+      this,
+      "expanded-change",
+      {
+        detail: { expanded },
+      },
+    );
+  }
 
   /**
    * 単一入力フィールドの描画
@@ -143,6 +290,42 @@ export class TaskContact extends LitElement {
   }
 
   /**
+   * 上下移動アイコンボタンの描画（2件以上登録時のみ表示）
+   */
+  private renderMoveButtons(
+    index: number,
+  ): HTMLTemplateResult | typeof nothing {
+    if (!shouldShowContactAccordion(this.contacts)) {
+      return nothing;
+    }
+    const isUpDisabled = !this.expanded || index === 0;
+    const isDownDisabled = !this.expanded || index === this.contacts.length - 1;
+
+    return html`
+      <button
+        type="button"
+        class="task-contact__btn-move task-contact__btn-move--up"
+        aria-label="上へ移動"
+        title="上へ移動"
+        ?disabled=${isUpDisabled}
+        @click=${() => this.handleMove(index, "up")}
+      >
+        <wa-icon library="my-icons" name="angle-up-solid-full"></wa-icon>
+      </button>
+      <button
+        type="button"
+        class="task-contact__btn-move task-contact__btn-move--down"
+        aria-label="下へ移動"
+        title="下へ移動"
+        ?disabled=${isDownDisabled}
+        @click=${() => this.handleMove(index, "down")}
+      >
+        <wa-icon library="my-icons" name="angle-down-solid-full"></wa-icon>
+      </button>
+    `;
+  }
+
+  /**
    * 単一関係者行テンプレートの描画
    */
   private renderContactRow(
@@ -154,17 +337,76 @@ export class TaskContact extends LitElement {
         ${this.renderInputField("div", contact.div, "所属", index)}
         ${this.renderInputField("name", contact.name, "氏名", index)}
         ${this.renderInputField("tel", contact.tel, "連絡先", index)}
+        <div class="task-contact__actions">
+          ${this.renderMoveButtons(index)}
+          <wa-icon
+            class="task-contact__btn-remove"
+            library="my-icons"
+            name="circle-xmark-solid-full"
+            aria-label="削除"
+            role="button"
+            tabindex="0"
+            @click=${() => this.handleRemove(index)}
+            @keydown=${(e: KeyboardEvent) =>
+              (e.key === "Enter" || e.key === " ") && this.handleRemove(index)}
+          ></wa-icon>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * 2件目以降開閉トグルボタンの描画
+   */
+  private renderAccordionToggle(): HTMLTemplateResult {
+    const extraCount = getExtraContactsCount(this.contacts);
+    const toggleLabel = getContactsAccordionToggleLabel(
+      extraCount,
+      this.expanded,
+    );
+    const toggleClass = this.expanded
+      ? "task-contact__toggle task-contact__toggle--expanded"
+      : "task-contact__toggle";
+
+    return html`
+      <button
+        type="button"
+        class=${toggleClass}
+        aria-expanded=${this.expanded ? "true" : "false"}
+        @click=${this.handleToggleExpand}
+      >
         <wa-icon
-          class="task-contact__btn-remove"
+          class="task-contact__toggle-icon"
           library="my-icons"
-          name="circle-xmark-solid-full"
-          aria-label="削除"
-          role="button"
-          tabindex="0"
-          @click=${() => this.handleRemove(index)}
-          @keydown=${(e: KeyboardEvent) =>
-            (e.key === "Enter" || e.key === " ") && this.handleRemove(index)}
+          name="angle-right-solid-full"
         ></wa-icon>
+        <span class="task-contact__toggle-text">${toggleLabel}</span>
+      </button>
+    `;
+  }
+
+  /**
+   * 2件目以降の関係者リスト領域（アコーディオン展開部）の描画
+   */
+  private renderExtraContacts(): HTMLTemplateResult | typeof nothing {
+    if (!this.expanded && !this.isCollapsing) {
+      return nothing;
+    }
+
+    const containerClass = this.isCollapsing
+      ? "task-contact__extra-container task-contact__extra-container--collapsing"
+      : "task-contact__extra-container";
+
+    return html`
+      <div
+        class=${containerClass}
+        @animationend=${this.handleExtraAnimationEnd}
+      >
+        <div class="task-contact__extra-list">
+          ${this.contacts
+            .slice(1)
+            .map((c, offset) => this.renderContactRow(c, offset + 1))}
+        </div>
       </div>
     `;
   }
@@ -173,9 +415,15 @@ export class TaskContact extends LitElement {
    * 関係者一覧テンプレートの描画
    */
   private renderContactList(): HTMLTemplateResult {
+    const firstRow = this.renderContactRow(this.contacts[0], 0);
+    if (!shouldShowContactAccordion(this.contacts)) {
+      return html`<div class="task-contact__list">${firstRow}</div>`;
+    }
+
     return html`
       <div class="task-contact__list">
-        ${this.contacts.map((c, i) => this.renderContactRow(c, i))}
+        ${firstRow} ${this.renderAccordionToggle()}
+        ${this.renderExtraContacts()}
       </div>
     `;
   }
@@ -185,9 +433,9 @@ export class TaskContact extends LitElement {
    */
   public render(): HTMLTemplateResult {
     if (this.contacts.length === 0) {
-      return html` <div class="task-contact">${this.renderEmptyState()}</div> `;
+      return html`<div class="task-contact">${this.renderEmptyState()}</div>`;
     }
 
-    return html` <div class="task-contact">${this.renderContactList()}</div> `;
+    return html`<div class="task-contact">${this.renderContactList()}</div>`;
   }
 }

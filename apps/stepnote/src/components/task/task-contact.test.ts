@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as sass from "sass-embedded";
+import type { PropertyValues } from "lit";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import type { Contact } from "@/types";
@@ -11,12 +12,12 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *
  * 1. 空状態（0件）の描画
  *    - 1-1. contacts が空配列の場合、空状態メッセージ（.task-contact__empty）が表示されること
- *    - 1-2. 空状態時、「関係者が登録されていません」の行（.task-contact__empty）にメッセージが出力され、追加アイコン（.task-contact__btn-add）が存在しないこと
+ *    - 1-2. 空状態時、「関係者は未登録です」の行（.task-contact__empty）にメッセージが出力され、追加アイコン（.task-contact__btn-add）が存在しないこと
  *    - 1-3. 空状態時に行要素（.task-contact__row）が存在しないこと
  *    - 1-4. 空状態時にフッター領域（.task-contact__footer）が出力されないこと
  *
- * 2. 一覧表示（1件以上）の描画
- *    - 2-1. contacts に要素がある場合、行（.task-contact__row）が件数分レンダリングされること
+ * 2. 一覧表示（1件表示・複数件アコーディオン表示・上下移動ボタン）の描画
+ *    - 2-1. contacts が1件の場合、行（.task-contact__row）が1件レンダリングされ、アコーディオントグル（.task-contact__toggle）および上下移動ボタン（.task-contact__btn-move）が存在しないこと
  *    - 2-2. 各行に 所属（div）、氏名（name）、連絡先（tel）の入力欄が存在し、値が反映されること
  *    - 2-3. 各行に削除用アイコン（wa-icon.task-contact__btn-remove）が存在し、name="circle-xmark-solid-full" が設定されていること
  *    - 2-4. 一覧時にもフッター領域（.task-contact__footer）が出力されず、無駄な余白が排除されていること
@@ -24,6 +25,9 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 2-6. 所属、氏名、連絡先のラベル（.task-contact__label）が存在せず、プレースホルダーのみで明示されていること
  *    - 2-7. 各入力欄（所属: building-solid-full、氏名: user-solid-full、連絡先: phone-solid-full）の slot="start" に対応する wa-icon が描画されること
  *    - 2-8. 各入力欄（所属、氏名、連絡先）が Web Awesome の新仕様 size="s" でレンダリングされること
+ *    - 2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降の入力欄は非表示となり、トグルボタン（.task-contact__toggle）に件数（「他 N 件を表示」）と aria-expanded="false" が設定され、上下移動ボタンは両方 disabled であること
+ *    - 2-10. contacts が2件以上で展開時（expanded = true）は、全件の行がレンダリングされ、2件目以降が .task-contact__extra-container 内に表示され、トグルボタンに「2件目以降を折りたたむ」と aria-expanded="true" が設定されること
+ *    - 2-11. contacts が2件以上で展開時、各行の削除アイコン左隣に上へ移動（.task-contact__btn-move--up, angle-up-solid-full）と下へ移動（.task-contact__btn-move--down, angle-down-solid-full）ボタンが表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること
  *
  * 3. ユーザーインタラクションとイベント発火
  *    - 3-1. handleAdd 実行時に空行が追加された contacts 配列とともに contacts-change イベント（action: 'add'）がディスパッチされること
@@ -31,6 +35,10 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 3-3. handleInputChange 実行時に所属（div）が更新された contacts 配列とともに contacts-change イベント（action: 'update'）がディスパッチされること
  *    - 3-4. handleInputChange 実行時に氏名（name）が更新された contacts 配列とともに contacts-change イベント（action: 'update'）がディスパッチされること
  *    - 3-5. handleInputChange 実行時に連絡先（tel）が更新された contacts 配列とともに contacts-change イベント（action: 'update'）がディスパッチされること
+ *    - 3-6. handleToggleExpand 実行時に expanded が切り替わり expanded-change イベントが発火し、折りたたみ時はアニメーション完了（handleExtraAnimationEnd）後に2件目以降が非表示になること
+ *    - 3-7. handleMove 実行時、展開中（expanded = true）は入れ替わった contacts 配列とともに contacts-change イベント（action: 'reorder'）がディスパッチされ、折りたたみ中（expanded = false）は何も起きないこと
+ *    - 3-8. taskId が別タスクへ変更された場合、展開状態が折りたたみ（expanded = false）にリセットされること
+ *    - 3-9. contacts が1件の状態で expanded = true が設定された後、contacts が2件に増えても展開状態が維持されること
  *
  * 4. BEM設計およびSCSSスタイルの検証
  *    - 4-1. SCSSスタイルシート（task-contact.scss）が存在し、ルートブロック .task-contact および主要BEMセレクタが定義されていること
@@ -42,6 +50,7 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 4-7. task-contact.scss において .task-contact__footer および .task-contact__btn-add が存在しないこと
  *    - 4-8. task-contact.scss において .task-contact__empty が定義されていること
  *    - 4-9. task-contact.scss において .task-contact__input-icon に文字色トークンおよびサイズが定義されていること
+ *    - 4-10. task-contact.scss に .task-contact__toggle、.task-contact__extra-container、.task-contact__btn-move、およびアコーディオン開閉キーフレームと prefers-reduced-motion 対応が定義されていること
  */
 describe("TaskContact Component", () => {
   let element: TaskContact;
@@ -82,19 +91,23 @@ describe("TaskContact Component", () => {
     });
   });
 
-  describe("2. 一覧表示（1件以上）の描画", () => {
+  describe("2. 一覧表示（1件表示・複数件アコーディオン表示・上下移動ボタン）の描画", () => {
     beforeEach(() => {
       element.contacts = [...sampleContacts];
     });
 
-    it("2-1. contacts に要素がある場合、行（.task-contact__row）が件数分レンダリングされること", () => {
+    it("2-1. contacts が1件の場合、行（.task-contact__row）が1件レンダリングされ、アコーディオントグルおよび上下移動ボタンが存在しないこと", () => {
+      element.contacts = [sampleContacts[0]];
       const htmlStr = flattenTemplate(element.render());
       const rowMatches = htmlStr.match(/class="[^"]*task-contact__row[^"]*"/g);
       expect(rowMatches).not.toBeNull();
-      expect(rowMatches?.length).toBe(2);
+      expect(rowMatches?.length).toBe(1);
+      expect(htmlStr).not.toContain("task-contact__toggle");
+      expect(htmlStr).not.toContain("task-contact__btn-move");
     });
 
-    it("2-2. 各行に 所属（div）、氏名（name）、連絡先（tel）の入力欄が存在し、値が反映されること", () => {
+    it("2-2. 各行に 所属（div）、氏名（name）、連絡先（tel）の入力欄が存在し、展開時に全件の値が反映されること", () => {
+      element.expanded = true;
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain("task-contact__input--div");
       expect(htmlStr).toContain("task-contact__input--name");
@@ -107,7 +120,7 @@ describe("TaskContact Component", () => {
       expect(htmlStr).toContain("090-9876-5432");
     });
 
-    it("2-3. 各行に削除用アイコン（wa-icon.task-contact__btn-remove）が存在し、name=\"circle-xmark-solid-full\" が設定されていること", () => {
+    it('2-3. 各行に削除用アイコン（wa-icon.task-contact__btn-remove）が存在し、name="circle-xmark-solid-full" が設定されていること', () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toMatch(
         /<wa-icon[^>]*class="[^"]*task-contact__btn-remove[^"]*"[^>]*name="circle-xmark-solid-full"/,
@@ -160,6 +173,57 @@ describe("TaskContact Component", () => {
       expect(htmlStr).toMatch(
         /<wa-input[^>]*class="[^"]*task-contact__input--tel[^"]*"[^>]*size="s"/,
       );
+    });
+
+    it("2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降は非表示となり、トグルに「他 1 件を表示」が表示され、上下移動ボタンは両方 disabled であること", () => {
+      const htmlStr = flattenTemplate(element.render());
+      const rowMatches = htmlStr.match(/class="[^"]*task-contact__row[^"]*"/g);
+      expect(rowMatches?.length).toBe(1);
+      expect(htmlStr).toContain("山田太郎");
+      expect(htmlStr).not.toContain("佐藤花子");
+      expect(htmlStr).toContain("task-contact__toggle");
+      expect(htmlStr).toMatch(/aria-expanded=["']?false["']?/);
+      expect(htmlStr).toContain("他 1 件を表示");
+      expect(htmlStr).toMatch(
+        /<button[^>]*class="[^"]*task-contact__btn-move--up[^"]*"[^>]*disabled/,
+      );
+      expect(htmlStr).toMatch(
+        /<button[^>]*class="[^"]*task-contact__btn-move--down[^"]*"[^>]*disabled/,
+      );
+    });
+
+    it("2-10. contacts が2件以上で展開時（expanded = true）は、全件の行がレンダリングされ、2件目以降が .task-contact__extra-container 内に表示されること", () => {
+      element.expanded = true;
+      const htmlStr = flattenTemplate(element.render());
+      const rowMatches = htmlStr.match(/class="[^"]*task-contact__row[^"]*"/g);
+      expect(rowMatches?.length).toBe(2);
+      expect(htmlStr).toContain("task-contact__extra-container");
+      expect(htmlStr).toMatch(/aria-expanded=["']?true["']?/);
+      expect(htmlStr).toContain("2件目以降を折りたたむ");
+    });
+
+    it("2-11. contacts が2件以上で展開時、各行の削除アイコン左隣に上へ移動・下へ移動ボタンが表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること", () => {
+      element.expanded = true;
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain("task-contact__btn-move--up");
+      expect(htmlStr).toContain("task-contact__btn-move--down");
+      expect(htmlStr).toContain('name="angle-up-solid-full"');
+      expect(htmlStr).toContain('name="angle-down-solid-full"');
+      expect(htmlStr).toMatch(
+        /task-contact__btn-move--up[^>]*task-contact__btn-move--down|task-contact__btn-move--up[\s\S]*task-contact__btn-remove/,
+      );
+      const upButtons =
+        htmlStr.match(
+          /<button[^>]*class="[^"]*task-contact__btn-move--up[^"]*"[^>]*>/g,
+        ) ?? [];
+      const downButtons =
+        htmlStr.match(
+          /<button[^>]*class="[^"]*task-contact__btn-move--down[^"]*"[^>]*>/g,
+        ) ?? [];
+      expect(upButtons[0]).toContain("disabled");
+      expect(upButtons[1]).not.toContain("disabled");
+      expect(downButtons[0]).not.toContain("disabled");
+      expect(downButtons[1]).toContain("disabled");
     });
   });
 
@@ -241,6 +305,82 @@ describe("TaskContact Component", () => {
       expect(event.detail.index).toBe(0);
       expect(event.detail.contacts[0].tel).toBe("03-9999-8888");
     });
+
+    it("3-6. handleToggleExpand 実行時に expanded が切り替わり expanded-change イベントが発火し、折りたたみ時はアニメーション完了後に2件目以降が非表示になること", () => {
+      element.contacts = [...sampleContacts];
+      const listener = vi.fn();
+      element.addEventListener("expanded-change", listener);
+
+      element.handleToggleExpand();
+      expect(element.expanded).toBe(true);
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(
+        (listener.mock.calls[0][0] as CustomEvent<{ expanded: boolean }>).detail
+          .expanded,
+      ).toBe(true);
+
+      element.handleToggleExpand();
+      expect(element.expanded).toBe(false);
+      expect(element.isCollapsing).toBe(true);
+      expect(flattenTemplate(element.render())).toContain(
+        "task-contact__extra-container--collapsing",
+      );
+
+      element.handleExtraAnimationEnd();
+      expect(element.isCollapsing).toBe(false);
+      expect(flattenTemplate(element.render())).not.toContain("佐藤花子");
+    });
+
+    it("3-7. handleMove 実行時、展開中（expanded = true）は入れ替わった contacts 配列とともに contacts-change イベント（action: 'reorder'）がディスパッチされ、折りたたみ中は何も起きないこと", () => {
+      element.contacts = [...sampleContacts];
+      const listener = vi.fn();
+      element.addEventListener("contacts-change", listener);
+
+      element.expanded = false;
+      element.handleMove(0, "down");
+      expect(listener).not.toHaveBeenCalled();
+
+      element.expanded = true;
+      element.handleMove(0, "down");
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      const event = listener.mock
+        .calls[0][0] as CustomEvent<ContactsChangeEventDetail>;
+      expect(event.detail.action).toBe("reorder");
+      expect(event.detail.contacts.map((c) => c.name)).toEqual([
+        "佐藤花子",
+        "山田太郎",
+      ]);
+    });
+
+    it("3-8. taskId が別タスクへ変更された場合、展開状態が折りたたみ（expanded = false）にリセットされること", () => {
+      element.contacts = [...sampleContacts];
+      element.taskId = 1;
+      element.expanded = true;
+
+      element.taskId = 2;
+      element.willUpdate(new Map([["taskId", 1]]) as PropertyValues);
+
+      expect(element.expanded).toBe(false);
+      expect(element.isCollapsing).toBe(false);
+    });
+
+    it("3-9. contacts が1件の状態で expanded = true が設定された後、contacts が2件に増えても展開状態が維持されること", () => {
+      element.contacts = [sampleContacts[0]];
+      element.expanded = true;
+      element.willUpdate(new Map([["expanded", false]]) as PropertyValues);
+
+      expect(element.expanded).toBe(true);
+
+      element.contacts = [...sampleContacts];
+      element.willUpdate(
+        new Map([["contacts", [sampleContacts[0]]]]) as PropertyValues,
+      );
+
+      expect(element.expanded).toBe(true);
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain("佐藤花子");
+    });
   });
 
   describe("4. BEM設計およびSCSSスタイルの検証", () => {
@@ -308,6 +448,16 @@ describe("TaskContact Component", () => {
       expect(content).toMatch(
         /\.task-contact__input-icon\s*\{[^}]*font-size:\s*var\(--wa-font-size-/,
       );
+    });
+
+    it("4-10. task-contact.scss に .task-contact__toggle、.task-contact__extra-container、.task-contact__btn-move、およびアコーディオンキーフレームと prefers-reduced-motion 対応が定義されていること", () => {
+      const content = fs.readFileSync(scssPath, "utf-8");
+      expect(content).toContain(".task-contact__toggle");
+      expect(content).toContain(".task-contact__extra-container");
+      expect(content).toContain(".task-contact__btn-move");
+      expect(content).toContain("accordion-expand-frames");
+      expect(content).toContain("accordion-collapse-frames");
+      expect(content).toContain("prefers-reduced-motion: reduce");
     });
   });
 });
