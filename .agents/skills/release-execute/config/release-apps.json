@@ -117,6 +117,13 @@
       "testCommand": "npm run test:ext-hubaddress",
       "artifactSource": "apps/extension-hubaddress/dist-zip/hubaddress-extension.zip",
       "artifactNameTemplate": "hubaddress-extension-v{{version}}.zip",
+      "additionalAssets": [
+        {
+          "source": "apps/extension-hubaddress/dist-zip/hubaddress-extension-installer.html",
+          "nameTemplate": "hubaddress-extension-v{{version}}-installer.html",
+          "label": "閉域環境向け 自己復元 HTML"
+        }
+      ],
       "changelogPath": "apps/extension-hubaddress/CHANGELOG.md",
       "wikiPage": "HubAddress",
       "watchPaths": [
@@ -128,6 +135,7 @@
       "summary": "職員情報・組織情報をサイドパネルで素早く検索・参照できる Chrome / Edge 向けブラウザ拡張機能（Manifest V3）",
       "installSteps": [
         "下記のダウンロードリンクから `hubaddress-extension-v<version>.zip` をダウンロードし、任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
+        "外部接続が制限された閉域環境へ持ち込む場合は、`hubaddress-extension-v<version>-installer.html` のテキストをコピーしてローカルに `.html` として保存し、ブラウザで開いてダウンロードボタンから ZIP を保存・展開できます。",
         "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にします。",
         "「パッケージ化されていない拡張機能を読み込む（展開して読み込み）」をクリックし、展開したフォルダを選択します。",
         "既存バージョンからの更新時は、新しい展開フォルダで上書きしたうえで拡張機能一覧の更新ボタン（再読み込み）を押してください。"
@@ -153,6 +161,13 @@
       "testCommand": "npm run test:ext-huboffice",
       "artifactSource": "apps/extension-huboffice/dist-zip/huboffice-extension.zip",
       "artifactNameTemplate": "huboffice-extension-v{{version}}.zip",
+      "additionalAssets": [
+        {
+          "source": "apps/extension-huboffice/dist-zip/huboffice-extension-installer.html",
+          "nameTemplate": "huboffice-extension-v{{version}}-installer.html",
+          "label": "閉域環境向け 自己復元 HTML"
+        }
+      ],
       "changelogPath": "apps/extension-huboffice/CHANGELOG.md",
       "wikiPage": "HubOffice",
       "watchPaths": [
@@ -164,6 +179,7 @@
       "summary": "西暦・和暦変換や QR コード生成など、事務作業で役立つオフラインツールをサイドパネルで一元利用できる Chrome / Edge 向けブラウザ拡張機能（Manifest V3）",
       "installSteps": [
         "下記のダウンロードリンクから `huboffice-extension-v<version>.zip` をダウンロードし、任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
+        "外部接続が制限された閉域環境へ持ち込む場合は、`huboffice-extension-v<version>-installer.html` のテキストをコピーしてローカルに `.html` として保存し、ブラウザで開いてダウンロードボタンから ZIP を保存・展開できます。",
         "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にします。",
         "「パッケージ化されていない拡張機能を読み込む（展開して読み込み）」をクリックし、展開したフォルダを選択します。",
         "既存バージョンからの更新時は、新しい展開フォルダで上書きしたうえで拡張機能一覧の更新ボタン（再読み込み）を押してください。"
@@ -189,6 +205,13 @@
       "testCommand": "npm run test:ext-reminder",
       "artifactSource": "apps/extension-reminder/dist-zip/reminder-extension.zip",
       "artifactNameTemplate": "reminder-extension-v{{version}}.zip",
+      "additionalAssets": [
+        {
+          "source": "apps/extension-reminder/dist-zip/reminder-extension-installer.html",
+          "nameTemplate": "reminder-extension-v{{version}}-installer.html",
+          "label": "閉域環境向け 自己復元 HTML"
+        }
+      ],
       "changelogPath": "apps/extension-reminder/CHANGELOG.md",
       "wikiPage": "Reminder",
       "watchPaths": [
@@ -200,6 +223,7 @@
       "summary": "Side Panel 完結・OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー Chrome / Edge 向けブラウザ拡張機能（Manifest V3）",
       "installSteps": [
         "下記のダウンロードリンクから `reminder-extension-v<version>.zip` をダウンロードし、任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
+        "外部接続が制限された閉域環境へ持ち込む場合は、`reminder-extension-v<version>-installer.html` のテキストをコピーしてローカルに `.html` として保存し、ブラウザで開いてダウンロードボタンから ZIP を保存・展開できます。",
         "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にします。",
         "「パッケージ化されていない拡張機能を読み込む（展開して読み込み）」をクリックし、展開したフォルダを選択します。",
         "既存バージョンからの更新時は、新しい展開フォルダで上書きしたうえで拡張機能一覧の更新ボタン（再読み込み）を押してください。"

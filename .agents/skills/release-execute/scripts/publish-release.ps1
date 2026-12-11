@@ -196,6 +196,19 @@ try {
     $releaseTitle = "$($app.displayName) v$resolvedVersion"
     $expectedAssetUrl = "https://github.com/$targetRepo/releases/download/$tagName/$assetName"
 
+    $additionalAssetSpecs = @()
+    if ($null -ne $app.additionalAssets) {
+        foreach ($aa in $app.additionalAssets) {
+            $aaName = $aa.nameTemplate -replace '\{\{version\}\}', $resolvedVersion
+            $additionalAssetSpecs += [PSCustomObject]@{
+                source           = $aa.source
+                assetName        = $aaName
+                label            = $aa.label
+                expectedAssetUrl = "https://github.com/$targetRepo/releases/download/$tagName/$aaName"
+            }
+        }
+    }
+
     if ($DryRun) {
         Emit-Result ([PSCustomObject]@{
             success          = $true
@@ -207,6 +220,7 @@ try {
             releaseTitle     = $releaseTitle
             assetName        = $assetName
             expectedAssetUrl = $expectedAssetUrl
+            additionalAssets = $additionalAssetSpecs
             notesPreview     = $resolvedNotesText
             buildCommand     = $app.buildCommand
             errorMessage     = $null
@@ -239,6 +253,22 @@ try {
 
     $stagedAssetPath = Join-Path $tempDir $assetName
     Copy-Item -Path $artifactFullSource -Destination $stagedAssetPath -Force
+    $stagedAssetPaths = @($stagedAssetPath)
+
+    foreach ($aa in $additionalAssetSpecs) {
+        $aaFullSource = Join-Path $resolvedRoot $aa.source
+        if (-not (Test-Path $aaFullSource)) {
+            Emit-Result ([PSCustomObject]@{
+                success      = $false
+                appId        = $AppId
+                tag          = $tagName
+                errorMessage = "追加配布成果物が見つかりません: $($aa.source)"
+            })
+        }
+        $aaStagedPath = Join-Path $tempDir $aa.assetName
+        Copy-Item -Path $aaFullSource -Destination $aaStagedPath -Force
+        $stagedAssetPaths += $aaStagedPath
+    }
 
     $stagedNotesPath = Join-Path $tempDir "release-notes.md"
     [System.IO.File]::WriteAllText($stagedNotesPath, $resolvedNotesText, $utf8NoBom)
@@ -266,8 +296,7 @@ try {
     }
 
     # 9. GitHub Release 作成 & アセット添付
-    $ghArgs = @(
-        "release", "create", $tagName, $stagedAssetPath,
+    $ghArgs = @("release", "create", $tagName) + $stagedAssetPaths + @(
         "--repo", $targetRepo,
         "--title", $releaseTitle,
         "--notes-file", $stagedNotesPath
@@ -295,6 +324,7 @@ try {
         releaseUrl       = $releaseUrl
         assetName        = $assetName
         assetDownloadUrl = $expectedAssetUrl
+        additionalAssets = $additionalAssetSpecs
         errorMessage     = $null
     })
 } finally {

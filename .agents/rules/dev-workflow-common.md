@@ -34,12 +34,13 @@ trigger: always_on
 - **独立リリースタグ運用**:
   - アプリケーションごとの独立したリリースサイクルを担保するため、Git タグは単一の `v1.0.0` ではなく `<scope>@v<version>`（例: `stepnote@v1.2.0`, `ext-clipper@v0.1.0`）形式を採用する。
 
-### 1.3 ブラウザ拡張機能ワークスペース（`apps/extension-*`）の配布用 ZIP 同梱規約
-- **ビルド成果物（`dist/`）と配布用 ZIP の同時更新・Git 管理**:
-  - ブラウザ拡張機能（`apps/extension-hubaddress` 等）のコード・設定・依存パッケージを修正した際は、PR 作成前（品質検証・コミット前）に必ず `npm run package:ext-hubaddress` 等を実行し、ビルド済みの `dist/` に加えて配布用 ZIP アーカイブ（`apps/extension-hubaddress/dist-zip/hubaddress-extension.zip`）を再生成すること。
-  - 更新された `dist/` と配布用 ZIP（`dist-zip/hubaddress-extension.zip`）は漏れなく同一コミット／同一 PR に含めてプッシュし、リポジトリ上で常に最新バイナリおよび配布 ZIP が一致した状態を維持すること。
-- **ZIP 構造の厳守（二重フォルダ防止）**:
+### 1.3 ブラウザ拡張機能ワークスペース（`apps/extension-*`）の配布用 ZIP・自己復元 HTML 同梱規約
+- **ビルド成果物（`dist/`）と配布用 ZIP・自己復元 HTML の同時更新・Git 管理**:
+  - ブラウザ拡張機能（`apps/extension-hubaddress` 等）のコード・設定・依存パッケージを修正した際は、PR 作成前（品質検証・コミット前）に必ず `npm run package:ext-hubaddress` 等を実行し、ビルド済みの `dist/` に加えて配布用 ZIP アーカイブ（`apps/extension-hubaddress/dist-zip/hubaddress-extension.zip` 等）および閉域環境向け自己復元単一 HTML（`apps/extension-hubaddress/dist-zip/hubaddress-extension-installer.html` 等）を再生成すること。
+  - 更新された `dist/` と配布用 ZIP・自己復元 HTML は漏れなく同一コミット／同一 PR に含めてプッシュし、リポジトリ上で常に最新バイナリおよび配布成果物が一致した状態を維持すること。
+- **ZIP 構造と自己復元 HTML の仕様厳守（二重フォルダ防止・オフライン完結）**:
   - Chrome / Edge の開発者モード（「パッケージ化されていない拡張機能を読み込む」）で展開後のフォルダをそのまま読み込めるよう、ZIP 内には `dist/` フォルダ自体を含めず **`dist/*` の中身（`manifest.json` 等）をルート直下に格納** すること。
+  - 自己復元 HTML は `scripts/generate-extension-installer.mjs` 経由で生成し、外部通信を行わないオフライン単一 HTML（ライトモード固定）としてボタンクリックでバージョン付き ZIP（`<name>-extension-v<version>.zip`）を保存できる状態を維持すること。
 
 ---
 
