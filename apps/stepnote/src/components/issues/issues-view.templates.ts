@@ -10,9 +10,9 @@ import { format } from "@shared/utils";
 import type { IssueRecord } from "@/db/models/task.model";
 import type { TaskStatusCode } from "@/types";
 import {
-  TASK_STATUS_ICON_MAP,
-  TASK_STATUS_TYPE_MAP,
-} from "@/constants/task-status.constants.js";
+  isPromotedIssue,
+  resolveIssueStatusDisplay,
+} from "@/utils/issue-promote.utils.js";
 import {
   extractIssueTitle,
   groupAndSortIssues,
@@ -51,6 +51,7 @@ export interface IssuesListParams {
   onModeChange: (issueId: number, mode: MarkdownDisplayMode) => void;
   onContentChange: (issueId: number, value: string) => void;
   onRequestDelete: (issueId: number) => void;
+  onRequestPromote: (issueId: number, event?: Event) => void;
 }
 
 /**
@@ -136,6 +137,7 @@ function renderIssueStatusDropdown(
   issue: IssueRecord,
   typeName: string,
   iconName: string,
+  tooltipText: string,
   onToggleStatus: IssuesListParams["onToggleStatus"],
 ): HTMLTemplateResult {
   return html`
@@ -144,7 +146,7 @@ function renderIssueStatusDropdown(
       placement="top"
       trigger="hover"
     >
-      ステータスを変更
+      ${tooltipText}
     </wa-tooltip>
     <button
       id="issues-view-status-btn-${issue.id}"
@@ -202,6 +204,40 @@ function renderDueDateInput(
   `;
 }
 
+function renderPromoteButton(
+  issue: IssueRecord,
+  isPromoted: boolean,
+  onRequestPromote: IssuesListParams["onRequestPromote"],
+): HTMLTemplateResult {
+  const promoteId = `issues-view-promote-btn-${issue.id}`;
+
+  return html`
+    <wa-tooltip for="${promoteId}" placement="top" trigger="hover">
+      タスクに昇格
+    </wa-tooltip>
+    <wa-button
+      id="${promoteId}"
+      class="issues-view__promote-btn"
+      variant="neutral"
+      appearance="plain"
+      size="s"
+      aria-label="タスクに昇格"
+      ?disabled=${isPromoted}
+      @click=${(e: MouseEvent) => {
+        e.stopPropagation();
+        if (!isPromoted && issue.id !== undefined) {
+          onRequestPromote(issue.id, e);
+        }
+      }}
+    >
+      <wa-icon
+        library="my-icons"
+        name="arrow-up-from-bracket-solid-full"
+      ></wa-icon>
+    </wa-button>
+  `;
+}
+
 function renderInlineDetail(
   issue: IssueRecord,
   isCollapsing: boolean,
@@ -251,13 +287,14 @@ function renderIssueRow(
   if (issue.id === undefined) return html``;
 
   const isDone = issue.statusCode === 9;
+  const promoted = isPromotedIssue(issue);
   const isExpanded = params.expandedIssueIds.has(issue.id);
   const isCollapsing = params.collapsingIssueId === issue.id;
   const itemClass = `issues-view__item ${isDone ? "issues-view__item--completed" : ""} ${isExpanded ? "issues-view__item--expanded" : ""}`;
-  const iconName =
-    TASK_STATUS_ICON_MAP[issue.statusCode] ?? TASK_STATUS_ICON_MAP[0];
-  const typeName =
-    TASK_STATUS_TYPE_MAP[issue.statusCode] ?? TASK_STATUS_TYPE_MAP[0];
+  const { iconName, typeName, label } = resolveIssueStatusDisplay(issue);
+  const tooltipText = promoted
+    ? `ステータスを変更（${label}）`
+    : "ステータスを変更";
   const displayTitle = issue.title || extractIssueTitle(issue.value);
 
   return html`
@@ -272,6 +309,7 @@ function renderIssueRow(
           issue,
           typeName,
           iconName,
+          tooltipText,
           params.onToggleStatus,
         )}
         <span class="issues-view__item-id">#${issue.id}</span>
@@ -279,6 +317,7 @@ function renderIssueRow(
           ${displayTitle}
         </span>
         ${renderDueDateInput(issue, params.onDueDateChange)}
+        ${renderPromoteButton(issue, promoted, params.onRequestPromote)}
         <wa-icon
           class="issues-view__item-caret"
           library="my-icons"

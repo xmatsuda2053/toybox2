@@ -42,7 +42,11 @@ export class IssuesController extends BaseTaskSubItemController<
     data: Omit<IssueRecord, "id" | "taskId">,
   ): Promise<number | undefined> => {
     const newId = await this.createSubItem(data);
-    if (this.systemLogService && this._taskId !== undefined && newId !== undefined) {
+    if (
+      this.systemLogService &&
+      this._taskId !== undefined &&
+      newId !== undefined
+    ) {
       await this.systemLogService.logIssueCreated(
         this._taskId,
         newId,
@@ -96,7 +100,11 @@ export class IssuesController extends BaseTaskSubItemController<
     template: TaskTemplateRecord,
     taskDueDate?: Date | string | number,
   ): Promise<number[]> => {
-    if (this._taskId === undefined || !template.issues || template.issues.length === 0) {
+    if (
+      this._taskId === undefined ||
+      !template.issues ||
+      template.issues.length === 0
+    ) {
       return [];
     }
 
@@ -175,7 +183,22 @@ export class IssuesController extends BaseTaskSubItemController<
   ): Promise<void> {
     if (!this.systemLogService) return;
 
-    if (data.statusCode !== undefined && data.statusCode !== before.statusCode) {
+    if (data.promotedTaskId !== undefined && data.statusCode === 9) {
+      const title = data.title ?? before.title;
+      await this.systemLogService.logIssuePromoted(
+        taskId,
+        issueId,
+        before.title,
+        data.promotedTaskId,
+        title,
+      );
+      return;
+    }
+
+    if (
+      data.statusCode !== undefined &&
+      data.statusCode !== before.statusCode
+    ) {
       await this.systemLogService.logIssueStatusChanged(
         taskId,
         issueId,

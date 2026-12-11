@@ -160,6 +160,19 @@ export class AppRoot extends LitElement {
     this.addEventListener("request-shortcut-help", () => {
       this.handleToggleShortcutHelp();
     });
+    this.addEventListener("request-toast", (e: Event) => {
+      const customEvent = e as CustomEvent<{
+        message?: string;
+        variant?: string;
+        duration?: number;
+      }>;
+      if (customEvent.detail?.message) {
+        this.showToast(customEvent.detail.message, {
+          variant: customEvent.detail.variant,
+          duration: customEvent.detail.duration,
+        });
+      }
+    });
     this.addEventListener("id-jump", (e: Event) => {
       this.handleIdJumpEvent(e);
     });
@@ -314,21 +327,32 @@ export class AppRoot extends LitElement {
     this.requestUpdate();
   };
 
-  /** 自動エクスポート完了通知ハンドラー */
-  public handleAutoExportNotified = (fileName: string): void => {
+  /** 画面右上の通知トーストを表示する */
+  public showToast = (
+    message: string,
+    options: { variant?: string; duration?: number } = {
+      variant: "success",
+      duration: 5000,
+    },
+  ): void => {
     const toast =
       this.shadowRoot?.querySelector<
-        HTMLElement & { create: (message: string, options?: unknown) => void }
+        HTMLElement & { create: (msg: string, opts?: unknown) => void }
       >("wa-toast") ??
       this.renderRoot?.querySelector<
-        HTMLElement & { create: (message: string, options?: unknown) => void }
+        HTMLElement & { create: (msg: string, opts?: unknown) => void }
       >("wa-toast");
     if (toast && typeof toast.create === "function") {
-      toast.create(`自動バックアップを保存しました: ${fileName}`, {
-        variant: "success",
-        duration: 5000,
-      });
+      toast.create(message, options);
     }
+  };
+
+  /** 自動エクスポート完了通知ハンドラー */
+  public handleAutoExportNotified = (fileName: string): void => {
+    this.showToast(`自動バックアップを保存しました: ${fileName}`, {
+      variant: "success",
+      duration: 5000,
+    });
   };
 
   /** データベースの全テーブルをエクスポートする。 */

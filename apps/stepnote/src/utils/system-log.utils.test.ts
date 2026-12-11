@@ -45,6 +45,7 @@ import {
   formatTaskFiscalYearChangedLog,
   formatIssueCreatedLog,
   formatIssueStatusChangedLog,
+  formatIssuePromotedLog,
   formatIssueDeletedLog,
   formatNoteCreatedLog,
   formatNoteDeletedLog,
@@ -162,6 +163,27 @@ describe("system-log.utils (TDD)", () => {
           `- **テンプレート**: 機能開発テンプレート`,
       );
     });
+
+    it("2-8. Issueから昇格してタスクを作成した場合、見出しにIssueから昇格した旨と昇格元Issueへのジャンプタグが含まれること", () => {
+      const log = formatTaskCreatedLog({
+        name: "API設計",
+        dueDate: new Date(2026, 9, 31),
+        labelName: "開発",
+        fiscalYear: 2026,
+        statusCode: 0,
+        promotedFromIssue: { id: 12, title: "API設計" },
+      });
+
+      expect(log).toBe(
+        `### sys: タスク作成（Issueから昇格）: "API設計"\n\n` +
+          `- **タスク名**: API設計\n` +
+          `- **期日**: 2026-10-31\n` +
+          `- **ラベル**: 開発\n` +
+          `- **年度**: 2026年度\n` +
+          `- **初期ステータス**: 開始待ち\n` +
+          `- **昇格元Issue**: #[12]{API設計}`,
+      );
+    });
   });
 
   describe("3. Issue関連システムログフォーマット仕様", () => {
@@ -198,15 +220,13 @@ describe("system-log.utils (TDD)", () => {
       const log = formatIssueStatusChangedLog(12, "API設計", 0, 9);
 
       expect(log).toBe(
-        `### sys: Issue #12 "API設計": 完了\n\n` +
-          `- **対象**: #[12]{API設計}`,
+        `### sys: Issue #12 "API設計": 完了\n\n` + `- **対象**: #[12]{API設計}`,
       );
 
       // タイトル空時のフォールバック動作
       const logWithoutTitle = formatIssueStatusChangedLog(12, "", 0, 9);
       expect(logWithoutTitle).toBe(
-        `### sys: Issue #12: 完了\n\n` +
-          `- **対象**: #[12]{}`,
+        `### sys: Issue #12: 完了\n\n` + `- **対象**: #[12]{}`,
       );
     });
 
@@ -224,6 +244,16 @@ describe("system-log.utils (TDD)", () => {
           `- **タイトル**: API設計\n` +
           `- **削除時ステータス**: 対応中 (5)\n` +
           `- **削除時期日**: 2026-10-25`,
+      );
+    });
+
+    it("3-7. Issueタスク昇格時のシステムログに対象Issueと昇格先タスクのジャンプタグが含まれること", () => {
+      const log = formatIssuePromotedLog(12, "API設計", 99, "API設計");
+
+      expect(log).toBe(
+        `### sys: Issue #12 "API設計": タスクへ昇格\n\n` +
+          `- **対象**: #[12]{API設計}\n` +
+          `- **昇格先タスク**: #{99}{API設計}`,
       );
     });
   });
@@ -273,7 +303,9 @@ describe("system-log.utils (TDD)", () => {
       expect(isSystemLog('### sys: Issue #10 作成: "要件定義"')).toBe(true);
       expect(isSystemLog("### sys: Issue #10 作成")).toBe(true);
       expect(
-        isSystemLog('### sys: Issue #10 "要件定義" ステータス変更: 開始待ち → 完了'),
+        isSystemLog(
+          '### sys: Issue #10 "要件定義" ステータス変更: 開始待ち → 完了',
+        ),
       ).toBe(true);
       expect(isSystemLog("### sys: Note #5 作成")).toBe(true);
     });
@@ -286,7 +318,9 @@ describe("system-log.utils (TDD)", () => {
     it("5-3. 通常のユーザー入力テキストの場合は false を返すこと", () => {
       expect(isSystemLog("本日の作業実績メモです")).toBe(false);
       expect(isSystemLog("システム開発の課題について検討した")).toBe(false);
-      expect(isSystemLog("sys: 接頭辞のみでマークダウン見出しのない行")).toBe(false);
+      expect(isSystemLog("sys: 接頭辞のみでマークダウン見出しのない行")).toBe(
+        false,
+      );
     });
 
     it("5-4. 空文字の場合は false を返すこと", () => {

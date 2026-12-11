@@ -1530,5 +1530,29 @@ describe("AppRoot Controller 状態連携仕様", () => {
       await new Promise((r) => setTimeout(r, 0));
       expect(appRoot.layoutUIController.state.isListDetailOpen).toBe(true);
     });
+
+    it("17-9. request-toast イベントを受信した際、wa-toast の create が呼び出されること", () => {
+      const createMock = vi.fn();
+      vi.spyOn(appRoot, "renderRoot", "get").mockReturnValue({
+        querySelector: vi.fn().mockReturnValue({ create: createMock }),
+      } as unknown as ShadowRoot);
+
+      appRoot.dispatchEvent(
+        new CustomEvent("request-toast", {
+          bubbles: true,
+          composed: true,
+          detail: {
+            message: "タスクを作成しました",
+            variant: "success",
+            duration: 5000,
+          },
+        }),
+      );
+
+      expect(createMock).toHaveBeenCalledWith("タスクを作成しました", {
+        variant: "success",
+        duration: 5000,
+      });
+    });
   });
 });
