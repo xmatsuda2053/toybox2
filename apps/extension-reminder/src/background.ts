@@ -1,19 +1,12 @@
 import {
-  createSidePanelBackground,
-  openSidePanelForTab,
   setupContextMenus as setupExtensionContextMenus,
-  type CommandHandlerDeps,
-  type CommandTabLike,
   type ContextMenuClickInfoLike,
   type ContextMenusApiLike,
   type ContextMenusCreateProperties,
-  type SidePanelBehaviorApi,
-  type SidePanelOpenApi,
-  type SidePanelPortLike,
 } from "@shared/utils";
 import {
-  REMINDER_SIDEPANEL_COMMAND,
-  REMINDER_SIDEPANEL_PORT_NAME,
+  REMINDER_BOARD_COMMAND,
+  REMINDER_BOARD_PAGE,
 } from "./models/reminder.model";
 import {
   REMINDERS_STORAGE_KEY,
@@ -31,7 +24,9 @@ import {
   type AlarmsApiLike,
   type BackgroundDeps,
   type NotificationsApiLike,
-  type SidePanelOpenApiLike,
+  type RuntimeApiLike,
+  type RuntimeContextLike,
+  type TabsApiLike,
   type WindowsApiLike,
 } from "./background-notifications";
 
@@ -46,16 +41,13 @@ export interface BrowserTabLike {
 export type {
   AlarmsApiLike,
   BackgroundDeps,
-  CommandHandlerDeps,
-  CommandTabLike,
   ContextMenuClickInfoLike,
   ContextMenusApiLike,
   ContextMenusCreateProperties,
   NotificationsApiLike,
-  SidePanelBehaviorApi,
-  SidePanelOpenApi,
-  SidePanelOpenApiLike,
-  SidePanelPortLike,
+  RuntimeApiLike,
+  RuntimeContextLike,
+  TabsApiLike,
   WindowsApiLike,
 };
 
@@ -82,31 +74,78 @@ const CONTEXT_MENU_ITEMS: readonly ContextMenusCreateProperties[] = [
   },
 ];
 
-function openSidePanel(
-  tab?: BrowserTabLike,
-  deps?: BackgroundDeps,
-): Promise<void> {
+function resolveBoardUrl(deps?: BackgroundDeps): string {
   const chromeApi = getChromeBackgroundApi();
-  const sidePanel = deps?.sidePanel ?? chromeApi?.sidePanel;
-  if (!sidePanel?.open) {
-    return Promise.resolve();
-  }
-  const openApi: SidePanelOpenApi = {
-    open: sidePanel.open.bind(sidePanel),
-    close: sidePanel.close?.bind(sidePanel),
-  };
-  const getLastFocusedWindow =
-    deps?.getLastFocusedWindow ??
-    (() =>
-      chromeApi?.windows?.getLastFocused
-        ? chromeApi.windows.getLastFocused()
-        : Promise.resolve<{ id?: number }>({}));
+  return (
+    deps?.runtime?.getURL?.(REMINDER_BOARD_PAGE) ??
+    chromeApi?.runtime?.getURL?.(REMINDER_BOARD_PAGE) ??
+    REMINDER_BOARD_PAGE
+  );
+}
 
-  return openSidePanelForTab(openApi, tab, { getLastFocusedWindow });
+async function findExistingBoardContext(
+  boardUrl: string,
+  runtime: RuntimeApiLike | undefined,
+): Promise<RuntimeContextLike | undefined> {
+  if (!runtime?.getContexts) {
+    return undefined;
+  }
+  const contexts = await runtime.getContexts({
+    contextTypes: ["TAB"],
+    documentUrls: [boardUrl],
+  });
+  return contexts.find(
+    (ctx) => typeof ctx.tabId === "number" && ctx.tabId >= 0,
+  );
 }
 
 /**
- * 右クリックメニュー（選択文字列から Side Panel 登録起動）を登録する
+ * 独自タブ管理画面を開くか、既に開いている場合はそのタブ・ウィンドウを前面フォーカスする
+ */
+export async function openOrFocusBoardTab(
+  deps?: BackgroundDeps,
+): Promise<void> {
+  const chromeApi = getChromeBackgroundApi();
+  const tabsApi = deps?.tabs ?? chromeApi?.tabs;
+  const windowsApi = deps?.windows ?? chromeApi?.windows;
+  const runtimeApi = deps?.runtime ?? chromeApi?.runtime;
+  const boardUrl = resolveBoardUrl(deps);
+
+  const existing = await findExistingBoardContext(boardUrl, runtimeApi);
+  if (existing && typeof existing.tabId === "number") {
+    await tabsApi?.update?.(existing.tabId, { active: true });
+    if (typeof existing.windowId === "number" && existing.windowId >= 0) {
+      await windowsApi?.update?.(existing.windowId, { focused: true });
+    }
+    return;
+  }
+
+  await tabsApi?.create?.({ url: boardUrl });
+}
+
+/**
+ * 拡張機能アイコン押下時のハンドラ
+ */
+export function handleActionClick(deps?: BackgroundDeps): Promise<void> {
+  return openOrFocusBoardTab(deps);
+}
+
+/**
+ * ショートカットコマンド実行時のハンドラ
+ */
+export function handleCommand(
+  command: string,
+  _tab?: BrowserTabLike,
+  deps?: BackgroundDeps,
+): Promise<void> {
+  if (command !== REMINDER_BOARD_COMMAND) {
+    return Promise.resolve();
+  }
+  return openOrFocusBoardTab(deps);
+}
+
+/**
+ * 右クリックメニュー（選択文字列から独自タブ登録起動）を登録する
  */
 export function setupContextMenus(
   contextMenusApi: ContextMenusApiLike | undefined = getChromeBackgroundApi()
@@ -118,13 +157,13 @@ export function setupContextMenus(
 /**
  * 右クリックメニュークリック時の処理を実行する
  */
-export function handleContextMenuClick(
+export async function handleContextMenuClick(
   info: ContextMenuClickInfoLike,
-  tab?: BrowserTabLike,
+  _tab?: BrowserTabLike,
   deps?: BackgroundDeps,
 ): Promise<void> {
   if (info.menuItemId !== CONTEXT_MENU_ADD_SELECTION_ID) {
-    return Promise.resolve();
+    return;
   }
 
   const chromeApi = getChromeBackgroundApi();
@@ -133,18 +172,13 @@ export function handleContextMenuClick(
     chromeApi?.storage?.session ??
     chromeApi?.storage?.local;
 
-  // ユーザージェスチャー保持のため await を挟まず同期的に Side Panel を開く
-  const openPromise = openSidePanel(tab, deps).catch((err: unknown) => {
-    console.error("Failed to open side panel from context menu:", err);
+  if (info.selectionText) {
+    await savePendingDraftText(info.selectionText, storageArea);
+  }
+
+  await openOrFocusBoardTab(deps).catch((err: unknown) => {
+    console.error("Failed to open board tab from context menu:", err);
   });
-
-  const savePromise = info.selectionText
-    ? savePendingDraftText(info.selectionText, storageArea).then(
-        () => undefined,
-      )
-    : Promise.resolve();
-
-  return Promise.all([openPromise, savePromise]).then(() => undefined);
 }
 
 function registerServiceWorkerListeners(): void {
@@ -161,6 +195,12 @@ function registerServiceWorkerListeners(): void {
   chromeApi.runtime?.onStartup?.addListener(() => {
     void ensureCleanupAlarm();
     void processDueReminders();
+  });
+  chromeApi.action?.onClicked?.addListener(() => {
+    void handleActionClick();
+  });
+  chromeApi.commands?.onCommand?.addListener((command) => {
+    void handleCommand(command);
   });
   chromeApi.contextMenus?.onClicked?.addListener((info, tab) => {
     void handleContextMenuClick(info, tab);
@@ -188,17 +228,4 @@ function registerServiceWorkerListeners(): void {
   );
 }
 
-const sidePanelController = createSidePanelBackground({
-  commandName: REMINDER_SIDEPANEL_COMMAND,
-  portName: REMINDER_SIDEPANEL_PORT_NAME,
-});
-
-export const {
-  clearRegisteredSidePanelPorts,
-  registerSidePanelPort,
-  initSidePanelBehavior,
-  handleCommand,
-} = sidePanelController;
-
-sidePanelController.registerServiceWorkerListeners();
 registerServiceWorkerListeners();

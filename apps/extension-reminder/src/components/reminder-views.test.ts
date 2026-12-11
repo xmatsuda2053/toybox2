@@ -4,16 +4,19 @@ import { fileURLToPath } from "node:url";
 import * as sass from "sass-embedded";
 import { describe, it, expect, vi } from "vitest";
 import { flattenTemplate } from "@shared/utils";
-import { renderReminderListView } from "./reminder-list-view";
+import {
+  renderDragOverlayCard,
+  renderReminderListView,
+} from "./reminder-list-view";
 import { renderSettingsView } from "./settings-view";
 import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
 
 /**
- * 【Reminder UI Views 仕様 (Side Panel / Settings)】
+ * 【Reminder UI Views 仕様 (独自タブ カンバンボード / Settings)】
  *
- * 1. Side Panel 一覧ビュー（renderReminderListView）
- *    - 1-1. 説明の1行目をタイトルとして表示し、2行目以降の概要と日時を表示すること
- *    - 1-2. 予定タブは編集/削除のみ（スヌーズ非表示）、通知済タブはスヌーズ/編集/削除、ゴミ箱タブは復元/完全削除のアイコンボタンが表示され、wa-tooltip に trigger="hover" が指定されていること
+ * 1. カンバンペイン内一覧ビュー（renderReminderListView / renderDragOverlayCard）
+ *    - 1-1. 説明の1行目をタイトルとして表示し、2行目以降の概要と日時を表示し、ドラッグ中元カードにプレースホルダー用クラスが付与されること
+ *    - 1-2. 予定ペインは編集/削除のみ（スヌーズ非表示）、通知済ペインはスヌーズ/編集/削除、ゴミ箱ペインは復元/完全削除のアイコンボタンが表示され、wa-tooltip に trigger="hover" が指定されていること
  *
  * 2. 設定ビュー（renderSettingsView）
  *    - 2-1. スヌーズ時間（分）・論理削除までの日数・完全削除までの日数・テーマ切替が表示されること
@@ -23,43 +26,45 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 3-1. 拡張機能内の全 SCSS ファイルで !important / @extend / Hex・RGBカラー直値が 0 件であること
  *    - 3-2. reminder-app.scss に 3階層以上の深いセレクタネストが存在しないこと
  *
- * 4. 登録・編集ダイアログフッターおよびタブ切り替え（ReminderApp）
+ * 4. 登録・編集ダイアログおよび3ペインカンバンボード・D&D（ReminderApp）
  *    - 4-1. 初期状態（isEditorOpen=false）ではダイアログ内容がDOMへ露出せず、編集開始後のみキャンセル・登録ボタン（trigger="hover"付き）が描画されること
- *    - 4-2. 冗長なタイトルバーを排し、同一行にアイコン・バッジ付き wa-button-group と設定ボタンが描画されること
- *    - 4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること
+ *    - 4-2. タブ切り替えを廃止し、画面内に「予定」「通知済」「ゴミ箱」の3ペインが横並びで同時表示され、検索・新規登録・設定ボタンが描画されること
+ *    - 4-3. ドラッグ中（draggingId / dropTargetStatus）にカードとドロップ先ペインへ状態クラスが付与され、設定画面表示中はカンバンボードが非表示になること
  *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素露出防止スタイルが定義されていること
- *    - 4-5. 通常画面のタブ行と設定画面のヘッダが同じ高さ・左右余白に揃っており、設定ボタン位置が一致すること
+ *    - 4-5. 通常画面と設定画面のヘッダバーが共通高さ（54px）・左右余白に揃っていること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/削除）が描画され、wa-tooltip に trigger="hover" が指定されていること
  *
  * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除）
  *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
- *    - 6-2. webawesome.ts から未使用の Web Awesome コンポーネントが排除されていること
+ *    - 6-2. webawesome.ts から未使用の Web Awesome コンポーネント（button-group 含む）が排除されていること
  *
  * 7. 高速化（遅延ロード・初期テーマ/シェル）
  *    - 7-1. datepicker-input / wa-dialog / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること
  */
 
 describe("Reminder UI Views", () => {
-  it("1-1 / 1-2. 一覧ビューで説明の1行目をタイトルとして表示し、各タブの操作ボタンが描画されること", () => {
+  it("1-1 / 1-2. 一覧ビューで説明の1行目をタイトルとして表示し、各ペインの操作ボタンとドラッグ中のプレースホルダー/オーバーレイが描画されること", () => {
+    const sampleRecord = {
+      id: "r1",
+      description: "タイトル1行目\n2行目の詳細メモ",
+      scheduledAt: new Date(2026, 11, 3, 14, 0).getTime(),
+      notifiedAt: null,
+      snoozedCount: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+      status: "scheduled" as const,
+    };
+
     const scheduledHtml = flattenTemplate(
       renderReminderListView({
-        activeTab: "scheduled",
-        items: [
-          {
-            id: "r1",
-            description: "タイトル1行目\n2行目の詳細メモ",
-            scheduledAt: new Date(2026, 11, 3, 14, 0).getTime(),
-            notifiedAt: null,
-            snoozedCount: 1,
-            createdAt: 1,
-            updatedAt: 1,
-            deletedAt: null,
-            status: "scheduled",
-          },
-        ],
+        status: "scheduled",
+        items: [sampleRecord],
         snoozeMinutes: 10,
+        draggingId: "r1",
+        onCardPointerDown: vi.fn(),
         onEdit: vi.fn(),
         onSnooze: vi.fn(),
         onDelete: vi.fn(),
@@ -71,9 +76,26 @@ describe("Reminder UI Views", () => {
     expect(scheduledHtml).toContain("タイトル1行目");
     expect(scheduledHtml).toContain("2行目の詳細メモ");
     expect(scheduledHtml).toContain("スヌーズ 1回");
+    expect(scheduledHtml).toContain("reminder-card--dragging");
     expect(scheduledHtml).not.toContain('aria-label="スヌーズ"');
     expect(scheduledHtml).toContain('aria-label="編集"');
     expect(scheduledHtml).toContain('aria-label="削除"');
+
+    const overlayHtml = flattenTemplate(
+      renderDragOverlayCard({
+        record: sampleRecord,
+        status: "scheduled",
+        snoozeMinutes: 10,
+        left: 100,
+        top: 200,
+        width: 320,
+        dx: 24,
+        dy: 12,
+      }),
+    );
+    expect(overlayHtml).toContain("reminder-card-overlay");
+    expect(overlayHtml).toContain("タイトル1行目");
+    expect(overlayHtml).toContain("translate3d(24px, 12px, 0)");
 
     const tooltips = scheduledHtml.match(/<wa-tooltip[^>]*>/g) || [];
     expect(tooltips.length).toBeGreaterThan(0);
@@ -83,7 +105,7 @@ describe("Reminder UI Views", () => {
 
     const notifiedHtml = flattenTemplate(
       renderReminderListView({
-        activeTab: "notified",
+        status: "notified",
         items: [
           {
             id: "r1n",
@@ -111,7 +133,7 @@ describe("Reminder UI Views", () => {
 
     const deletedHtml = flattenTemplate(
       renderReminderListView({
-        activeTab: "deleted",
+        status: "deleted",
         items: [
           {
             id: "r2",
@@ -144,7 +166,7 @@ describe("Reminder UI Views", () => {
     }
   });
 
-  it("2-1. 設定ビューにスヌーズ・保持日数・テーマ設定が表示されること", () => {
+  it("2-1. 設定ビューにスヌーズ・保持日数・テーマ設定が表示され、ショートカット案内属性が設定されないこと", () => {
     const htmlStr = flattenTemplate(
       renderSettingsView({
         settings: DEFAULT_REMINDER_SETTINGS,
@@ -158,7 +180,9 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).toContain("スヌーズ時間");
     expect(htmlStr).toContain("通知後の自動論理削除");
     expect(htmlStr).toContain("論理削除後の自動完全削除");
-    expect(htmlStr).toContain("Alt+Shift+R");
+    expect(htmlStr).not.toContain("shortcut-key");
+    expect(htmlStr).not.toContain("shortcut-mode");
+    expect(htmlStr).not.toContain("Alt+Shift+R");
   });
 
   it("2-2. OS通知および操作するまで閉じない通知ポップアップ表示の wa-switch が描画されること", () => {
@@ -244,47 +268,78 @@ describe("Reminder UI Views", () => {
     }
   });
 
-  it("4-2. 冗長なタイトルバーを排し、同一行にアイコン・バッジ付き wa-button-group と設定ボタンが描画されること", async () => {
+  it("4-2. タブ切り替えを廃止し、予定・通知済・ゴミ箱の3ペインカンバンボードとヘッダ検索・新規登録・設定ボタンが描画されること", async () => {
     const { ReminderApp } = await import("../reminder-app");
     const app = new ReminderApp();
     const htmlStr = flattenTemplate(app.render());
 
-    expect(htmlStr).not.toContain("reminder-shell__brand");
-    expect(htmlStr).toContain('class="reminder-shell__tabs-row"');
-    expect(htmlStr).toContain("<wa-button-group");
-    expect(htmlStr).toContain("reminder-settings-btn");
-    expect(htmlStr).toMatch(/size=["']?s["']?/);
-    expect(htmlStr).toMatch(/appearance=["']?filled-outlined["']?/);
-    expect(htmlStr).toMatch(/appearance=["']?outlined["']?/);
-    expect(htmlStr).toContain('slot="start"');
+    expect(htmlStr).not.toContain("<wa-button-group");
+    expect(htmlStr).toContain('class="reminder-board"');
+    expect(htmlStr).toMatch(/data-status=["']?scheduled["']?/);
+    expect(htmlStr).toMatch(/data-status=["']?notified["']?/);
+    expect(htmlStr).toMatch(/data-status=["']?deleted["']?/);
+    expect(htmlStr).toContain("予定");
+    expect(htmlStr).toContain("通知済");
+    expect(htmlStr).toContain("ゴミ箱");
     expect(htmlStr).toContain("calendar-solid-full");
     expect(htmlStr).toContain("bell-solid-full");
     expect(htmlStr).toContain("trash-solid-full");
-    expect(htmlStr).toContain('slot="end"');
-    expect(htmlStr).toContain('class="reminder-shell__tab-badge"');
-    expect(htmlStr).toContain("reminder-shell__tab-count");
+    expect(htmlStr).toContain("reminder-add-btn");
+    expect(htmlStr).toContain("reminder-settings-btn");
+    expect(htmlStr).toContain("<search-input");
     const badges = htmlStr.match(/<wa-badge[^>]*>/g) || [];
     expect(badges).toHaveLength(3);
   });
 
-  it("4-3. 新規追加ボタンが右下フローティングボタンとして予定タブ選択中のみ描画されること", async () => {
+  it("4-3. ドラッグ中のドロップ先ペインへ状態クラスが付与され、設定画面表示中はカンバンと新規登録ボタンが非表示になること", async () => {
     const { ReminderApp } = await import("../reminder-app");
     const app = new ReminderApp();
+    app.controller.reminders = [
+      {
+        id: "r-drag",
+        description: "ドラッグ対象",
+        scheduledAt: new Date(2026, 11, 3, 14, 0).getTime(),
+        notifiedAt: null,
+        snoozedCount: 0,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+        status: "scheduled",
+      },
+    ];
 
-    const scheduledHtml = flattenTemplate(app.render());
-    expect(scheduledHtml).toContain('class="reminder-shell__fab"');
-    expect(scheduledHtml).toContain("reminder-add-btn");
-    expect(scheduledHtml).toContain("pill");
+    app.controller.startDragging("r-drag", "scheduled");
+    app.controller.setDragOverlay({
+      record: app.controller.reminders[0],
+      status: "scheduled",
+      left: 10,
+      top: 20,
+      width: 300,
+      dx: 15,
+      dy: 25,
+    });
+    app.controller.setDropTarget("notified");
+    const draggingHtml = flattenTemplate(app.render());
 
-    app.controller.setActiveTab("notified");
-    expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+    expect(draggingHtml).toContain("reminder-shell--dragging");
+    expect(draggingHtml).toContain("reminder-card--dragging");
+    expect(draggingHtml).toContain("reminder-card-overlay");
+    expect(draggingHtml).toContain("kanban-column--drop-target");
 
-    app.controller.setActiveTab("deleted");
-    expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+    // 同一ペイン（scheduled）へは drop-target を付与しないこと
+    app.controller.setDropTarget("scheduled");
+    const samePaneHtml = flattenTemplate(app.render());
+    expect(samePaneHtml).not.toContain("kanban-column--drop-target");
 
-    app.controller.setActiveTab("scheduled");
+    app.controller.endDragging();
+    const endedHtml = flattenTemplate(app.render());
+    expect(endedHtml).not.toContain("reminder-card--dragging");
+    expect(endedHtml).not.toContain("reminder-card-overlay");
+
     app.controller.toggleSettings();
-    expect(flattenTemplate(app.render())).not.toContain("reminder-add-btn");
+    const settingsHtml = flattenTemplate(app.render());
+    expect(settingsHtml).not.toContain("reminder-add-btn");
+    expect(settingsHtml).not.toContain('class="reminder-board"');
   });
 
   it("4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素非表示ガードがあること", async () => {
@@ -306,40 +361,20 @@ describe("Reminder UI Views", () => {
     expect(appScss).toMatch(/wa-dialog:not\(:defined\)[^}]*display:\s*none/s);
   });
 
-  it("4-5. 通常画面のタブ行と設定画面のヘッダが同じ高さ・左右余白に揃っており、設定ボタン位置が一致すること", () => {
+  it("4-5. 通常画面と設定画面のヘッダバーが同じ高さ（54px）・左右余白に揃っていること", () => {
     const scssPath = fileURLToPath(
       new URL("../reminder-app.scss", import.meta.url),
     );
     const compiled = sass.compile(scssPath).css;
 
     const barMatch = compiled.match(/\.reminder-shell__bar\s*\{([^}]+)\}/);
-    const toolbarMatch = compiled.match(
-      /\.reminder-shell__toolbar\s*\{([^}]+)\}/,
-    );
-    const tabsRowMatch = compiled.match(
-      /\.reminder-shell__tabs-row\s*\{([^}]+)\}/,
-    );
-
     expect(barMatch).not.toBeNull();
-    expect(toolbarMatch).not.toBeNull();
-    expect(tabsRowMatch).not.toBeNull();
 
     const barRule = barMatch![1];
-    const toolbarRule = toolbarMatch![1];
-    const tabsRowRule = tabsRowMatch![1];
-
     expect(barRule).toMatch(/box-sizing:\s*content-box/);
     expect(barRule).toMatch(/height:\s*54px/);
     expect(barRule).toMatch(/padding:\s*0\s+var\(--wa-space-s\)/);
     expect(barRule).toMatch(/align-items:\s*center/);
-
-    expect(tabsRowRule).toMatch(/box-sizing:\s*content-box/);
-    expect(tabsRowRule).toMatch(/height:\s*54px/);
-    expect(tabsRowRule).toMatch(/align-items:\s*center/);
-
-    expect(toolbarRule).toMatch(
-      /padding:\s*0\s+var\(--wa-space-s\)\s+var\(--wa-space-s\)/,
-    );
   });
 
   it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {
@@ -408,6 +443,7 @@ describe("Reminder UI Views", () => {
       "utf-8",
     );
     for (const unused of [
+      "button-group",
       "divider",
       "input",
       "popover",
@@ -454,13 +490,13 @@ describe("Reminder UI Views", () => {
     );
 
     const extRoot = path.resolve(srcRoot, "..");
-    const sidepanelHtml = fs.readFileSync(
-      path.resolve(extRoot, "sidepanel.html"),
+    const boardHtml = fs.readFileSync(
+      path.resolve(extRoot, "board.html"),
       "utf-8",
     );
-    expect(sidepanelHtml).toContain('data-theme-key="reminder_theme"');
-    expect(sidepanelHtml).toContain('<script src="/theme-init.js"></script>');
-    expect(sidepanelHtml).toContain("sidepanel-boot");
+    expect(boardHtml).toContain('data-theme-key="reminder_theme"');
+    expect(boardHtml).toContain('<script src="/theme-init.js"></script>');
+    expect(boardHtml).toContain("board-boot");
 
     const notificationHtml = fs.readFileSync(
       path.resolve(extRoot, "notification.html"),

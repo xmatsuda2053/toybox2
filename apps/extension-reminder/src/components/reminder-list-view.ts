@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import type { ReminderRecord, ReminderStatus } from "../models/reminder.model";
 import {
   extractReminderTitle,
@@ -7,14 +7,31 @@ import {
 } from "../utils/reminder.utils";
 
 export interface ReminderListViewProps {
-  readonly activeTab: ReminderStatus;
+  readonly status: ReminderStatus;
   readonly items: readonly ReminderRecord[];
   readonly snoozeMinutes: number;
+  readonly draggingId?: string | null;
+  readonly onCardPointerDown?: (
+    e: PointerEvent,
+    record: ReminderRecord,
+    status: ReminderStatus,
+  ) => void;
   readonly onEdit: (record: ReminderRecord) => void;
   readonly onSnooze: (id: string) => void;
   readonly onDelete: (id: string) => void;
   readonly onRestore: (id: string) => void;
   readonly onPurge: (id: string) => void;
+}
+
+export interface DragOverlayCardProps {
+  readonly record: ReminderRecord;
+  readonly status: ReminderStatus;
+  readonly snoozeMinutes: number;
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly dx: number;
+  readonly dy: number;
 }
 
 function renderDeletedCardActions(
@@ -78,7 +95,7 @@ function renderActiveCardActions(
   record: ReminderRecord,
   props: ReminderListViewProps,
 ): TemplateResult {
-  const showSnooze = props.activeTab === "notified";
+  const showSnooze = props.status === "notified";
 
   return html`
     <div class="reminder-card__actions">
@@ -115,7 +132,7 @@ function renderCardActions(
   record: ReminderRecord,
   props: ReminderListViewProps,
 ): TemplateResult {
-  if (props.activeTab === "deleted") {
+  if (props.status === "deleted") {
     return renderDeletedCardActions(record, props);
   }
   return renderActiveCardActions(record, props);
@@ -123,18 +140,18 @@ function renderCardActions(
 
 function renderCardMeta(
   record: ReminderRecord,
-  activeTab: ReminderStatus,
+  status: ReminderStatus,
 ): TemplateResult {
   const targetTs =
-    activeTab === "notified"
+    status === "notified"
       ? (record.notifiedAt ?? record.scheduledAt)
-      : activeTab === "deleted"
+      : status === "deleted"
         ? (record.deletedAt ?? record.updatedAt)
         : record.scheduledAt;
   const dateLabel =
-    activeTab === "notified"
+    status === "notified"
       ? `通知: ${formatReminderDisplayDateTime(targetTs)}`
-      : activeTab === "deleted"
+      : status === "deleted"
         ? `削除: ${formatReminderDisplayDateTime(targetTs)}`
         : formatReminderDisplayDateTime(targetTs);
 
@@ -154,37 +171,80 @@ function renderCardMeta(
   `;
 }
 
-function renderReminderCard(
+function renderCardBody(
   record: ReminderRecord,
-  props: ReminderListViewProps,
+  status: ReminderStatus,
+  actions: TemplateResult | typeof nothing,
 ): TemplateResult {
   const title = extractReminderTitle(record.description);
   const preview = extractSummaryPreview(record.description);
 
   return html`
-    <article class="reminder-card">
-      <div class="reminder-card__header">
-        <h3 class="reminder-card__title">${title}</h3>
-        ${renderCardActions(record, props)}
-      </div>
-      ${preview ? html`<p class="reminder-card__preview">${preview}</p>` : ""}
-      ${renderCardMeta(record, props.activeTab)}
+    <div class="reminder-card__header">
+      <h3 class="reminder-card__title">${title}</h3>
+      ${actions}
+    </div>
+    ${preview ? html`<p class="reminder-card__preview">${preview}</p>` : ""}
+    ${renderCardMeta(record, status)}
+  `;
+}
+
+function renderReminderCard(
+  record: ReminderRecord,
+  props: ReminderListViewProps,
+): TemplateResult {
+  const cardClass =
+    props.draggingId === record.id
+      ? "reminder-card reminder-card--dragging"
+      : "reminder-card";
+
+  return html`
+    <article
+      class=${cardClass}
+      @pointerdown=${(e: PointerEvent) =>
+        props.onCardPointerDown?.(e, record, props.status)}
+    >
+      ${renderCardBody(record, props.status, renderCardActions(record, props))}
     </article>
   `;
 }
 
-function getEmptyMessage(activeTab: ReminderStatus): string {
-  if (activeTab === "notified") {
+/**
+ * ドラッグ中にポインタに追従する不透明の浮遊カードを描画する
+ */
+export function renderDragOverlayCard(
+  props: DragOverlayCardProps,
+): TemplateResult {
+  const overlayStyle = [
+    `left: ${props.left}px`,
+    `top: ${props.top}px`,
+    `width: ${props.width}px`,
+    `transform: translate3d(${props.dx}px, ${props.dy}px, 0) scale(1.02)`,
+  ].join("; ");
+
+  return html`
+    <article
+      class="reminder-card reminder-card-overlay"
+      aria-hidden="true"
+      style=${overlayStyle}
+    >
+      ${renderCardBody(props.record, props.status, nothing)}
+    </article>
+  `;
+}
+
+function getEmptyMessage(status: ReminderStatus): string {
+  if (status === "notified") {
     return "通知済みのリマインダーはありません。";
   }
-  if (activeTab === "deleted") {
+  if (status === "deleted") {
     return "ゴミ箱は空です。";
   }
   return "予定されているリマインダーはありません。";
 }
 
 /**
- * リマインダー一覧ビューを描画する
+ * カンバンペイン内のリマインダー一覧を描画する
  */
 export function renderReminderListView(
   props: ReminderListViewProps,
@@ -193,7 +253,7 @@ export function renderReminderListView(
     return html`
       <div class="reminder-list__empty">
         <p class="reminder-list__empty-text">
-          ${getEmptyMessage(props.activeTab)}
+          ${getEmptyMessage(props.status)}
         </p>
       </div>
     `;

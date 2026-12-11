@@ -4,25 +4,23 @@ import {
   REMINDER_CLEANUP_ALARM_NAME,
   REMINDER_DUE_ALARM_NAME,
   REMINDER_NOTIFICATION_PREFIX,
-  clearRegisteredSidePanelPorts,
+  handleActionClick,
   handleAlarm,
   handleCommand,
   handleContextMenuClick,
   handleNotificationButtonClick,
   handleNotificationClick,
   handlePopupWindowRemoved,
-  initSidePanelBehavior,
   NOTIFICATION_POPUP_PAGE,
+  openOrFocusBoardTab,
   processDueReminders,
-  registerSidePanelPort,
   setupContextMenus,
   syncNextAlarm,
   type BackgroundDeps,
-  type SidePanelPortLike,
 } from "./background";
 import {
-  REMINDER_SIDEPANEL_COMMAND,
-  REMINDER_SIDEPANEL_PORT_NAME,
+  REMINDER_BOARD_COMMAND,
+  REMINDER_BOARD_PAGE,
 } from "./models/reminder.model";
 import {
   addReminder,
@@ -41,10 +39,10 @@ import {
 /**
  * 【background 仕様 (Service Worker: アラーム・OS通知・スヌーズ・右クリックメニュー)】
  *
- * 1. コンテキストメニュー登録と Side Panel 起動・トグル（setupContextMenus / handleContextMenuClick / handleCommand）
+ * 1. コンテキストメニュー登録と独自タブ起動・前面フォーカス（setupContextMenus / openOrFocusBoardTab / handleActionClick / handleContextMenuClick / handleCommand）
  *    - 1-1. 選択文字列用メニュー（contexts: ["selection"]）のみを登録すること
- *    - 1-2. 選択文字列メニュークリック時にテキストを一時保存し、chrome.sidePanel.open() を同期的に呼び出すこと
- *    - 1-3. initSidePanelBehavior および Alt+Shift+R コマンドで Side Panel の開閉（トグル）が行われること
+ *    - 1-2. 選択文字列メニュークリック時にテキストを一時保存し、独自タブ（board.html）を開くこと
+ *    - 1-3. アイコンクリック・Alt+Shift+R コマンドで未開設時はタブを新規作成し、既開タブがある場合は既存タブとウィンドウを前面フォーカスすること
  *
  * 2. アラームスケジュール・期限到来通知・起動時リカバリ（syncNextAlarm / processDueReminders / handleAlarm）
  *    - 2-1. syncNextAlarm が scheduled の最短予定時刻で reminder:due アラームを設定し、予定なし時はクリアすること
@@ -84,12 +82,11 @@ describe("background Service Worker", () => {
   let sessionStorage: LocalStorageAreaLike & SessionStorageAreaLike;
 
   beforeEach(() => {
-    clearRegisteredSidePanelPorts();
     localStorage = createDualMemoryStorage();
     sessionStorage = createDualMemoryStorage();
   });
 
-  describe("1. コンテキストメニュー登録と Side Panel 起動・トグル", () => {
+  describe("1. コンテキストメニュー登録と独自タブ起動・前面フォーカス", () => {
     it("1-1. 選択文字列用メニューのみを登録すること", async () => {
       const created: unknown[] = [];
       const contextMenus = {
@@ -111,10 +108,13 @@ describe("background Service Worker", () => {
       ]);
     });
 
-    it("1-2. 選択文字列メニュークリック時にテキストを一時保存し、sidePanel.open() を同期的に呼び出すこと", async () => {
-      const openSidePanel = vi.fn().mockResolvedValue(undefined);
+    it("1-2. 選択文字列メニュークリック時にテキストを一時保存し、独自タブを開くこと", async () => {
+      const createTab = vi.fn().mockResolvedValue({ id: 42, windowId: 7 });
+      const getContexts = vi.fn().mockResolvedValue([]);
+      const boardUrl = `chrome-extension://ext/${REMINDER_BOARD_PAGE}`;
       const deps: BackgroundDeps = {
-        sidePanel: { open: openSidePanel },
+        tabs: { create: createTab, update: vi.fn() },
+        runtime: { getContexts, getURL: () => boardUrl },
         sessionStorage,
       };
 
@@ -127,44 +127,51 @@ describe("background Service Worker", () => {
         deps,
       );
 
-      expect(openSidePanel).toHaveBeenCalledTimes(1);
-      expect(openSidePanel).toHaveBeenCalledWith({ windowId: 20 });
+      expect(getContexts).toHaveBeenCalledWith({
+        contextTypes: ["TAB"],
+        documentUrls: [boardUrl],
+      });
+      expect(createTab).toHaveBeenCalledTimes(1);
+      expect(createTab).toHaveBeenCalledWith({ url: boardUrl });
       const draft = await consumePendingDraftText(sessionStorage);
       expect(draft?.text).toBe("重要な連絡\n折り返し電話する");
     });
 
-    it("1-3. initSidePanelBehavior と Alt+Shift+R コマンドで Side Panel を開閉トグルできること", async () => {
-      const setPanelBehavior = vi.fn().mockResolvedValue(undefined);
-      await initSidePanelBehavior({ setPanelBehavior });
-      expect(setPanelBehavior).toHaveBeenCalledWith({
-        openPanelOnActionClick: true,
-      });
+    it("1-3. アイコンクリックとコマンドで未開設時は新規タブ作成、既開タブがある場合は既存タブとウィンドウを前面フォーカスすること", async () => {
+      const boardUrl = `chrome-extension://ext/${REMINDER_BOARD_PAGE}`;
+      const createTab = vi.fn().mockResolvedValue({ id: 101, windowId: 5 });
+      const updateTab = vi.fn().mockResolvedValue({ id: 101, windowId: 5 });
+      const updateWindow = vi.fn().mockResolvedValue({ id: 5 });
+      const getContexts = vi
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ tabId: 101, windowId: 5 }])
+        .mockResolvedValueOnce([{ tabId: 101, windowId: 5 }]);
 
-      const openSidePanel = vi.fn().mockResolvedValue(undefined);
-      const closeSidePanel = vi.fn().mockResolvedValue(undefined);
-
-      await handleCommand(
-        REMINDER_SIDEPANEL_COMMAND,
-        { id: 1, windowId: 99 },
-        { sidePanel: { open: openSidePanel, close: closeSidePanel } },
-      );
-      expect(openSidePanel).toHaveBeenCalledWith({ windowId: 99 });
-
-      const port: SidePanelPortLike = {
-        name: REMINDER_SIDEPANEL_PORT_NAME,
-        sender: { windowId: 99 },
-        postMessage: vi.fn(),
-        onMessage: { addListener: vi.fn() },
-        onDisconnect: { addListener: vi.fn() },
+      const deps: BackgroundDeps = {
+        tabs: { create: createTab, update: updateTab },
+        windows: { update: updateWindow },
+        runtime: { getContexts, getURL: () => boardUrl },
       };
-      registerSidePanelPort(port);
 
-      await handleCommand(
-        REMINDER_SIDEPANEL_COMMAND,
-        { id: 1, windowId: 99 },
-        { sidePanel: { open: openSidePanel, close: closeSidePanel } },
-      );
-      expect(closeSidePanel).toHaveBeenCalledWith({ windowId: 99 });
+      // 未開設時: アイコンクリックで新規タブ作成
+      await handleActionClick(deps);
+      expect(createTab).toHaveBeenCalledTimes(1);
+      expect(createTab).toHaveBeenCalledWith({ url: boardUrl });
+
+      // 既開時: コマンドで既存タブ・ウィンドウを前面化（新規作成はしない）
+      await handleCommand(REMINDER_BOARD_COMMAND, undefined, deps);
+      expect(createTab).toHaveBeenCalledTimes(1);
+      expect(updateTab).toHaveBeenCalledWith(101, { active: true });
+      expect(updateWindow).toHaveBeenCalledWith(5, { focused: true });
+
+      // 無関係なコマンドは無視すること
+      await handleCommand("other-command", undefined, deps);
+      expect(updateTab).toHaveBeenCalledTimes(1);
+
+      // openOrFocusBoardTab 直接呼び出しでも前面化すること
+      await openOrFocusBoardTab(deps);
+      expect(updateTab).toHaveBeenCalledTimes(2);
     });
   });
 

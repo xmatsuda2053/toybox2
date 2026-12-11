@@ -9,25 +9,40 @@ import {
 import { customElement } from "lit/decorators.js";
 import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import { ReminderPanelController } from "./controllers/reminder-panel.controller";
-import { renderReminderListView } from "./components/reminder-list-view";
+import {
+  renderDragOverlayCard,
+  renderReminderListView,
+} from "./components/reminder-list-view";
 import {
   ensureSettingsViewLoaded,
   renderSettingsView,
 } from "./components/settings-view";
-import type { ReminderStatus } from "./models/reminder.model";
+import type { ReminderRecord, ReminderStatus } from "./models/reminder.model";
 import { formatReminderDateTimeValue } from "./utils/reminder.utils";
 import appStyles from "./reminder-app.scss?inline";
 import settingsStyles from "./components/settings-view.scss?inline";
 
-interface TabItemConfig {
-  readonly id: ReminderStatus;
+interface KanbanColumnConfig {
+  readonly status: ReminderStatus;
   readonly label: string;
   readonly icon: string;
-  readonly count: number;
+  readonly items: readonly ReminderRecord[];
 }
 
+interface PendingPointerDrag {
+  readonly pointerId: number;
+  readonly record: ReminderRecord;
+  readonly status: ReminderStatus;
+  readonly startX: number;
+  readonly startY: number;
+  readonly rect: { left: number; top: number; width: number };
+}
+
+const DRAG_THRESHOLD_PX = 6;
+const INTERACTIVE_SELECTOR = "wa-button, button, a, input, textarea";
+
 /**
- * Reminder Side Panel アプリケーションルートコンポーネント
+ * Reminder 独自タブ管理画面アプリケーションルートコンポーネント
  */
 @customElement("reminder-app")
 export class ReminderApp extends LitElement {
@@ -35,6 +50,8 @@ export class ReminderApp extends LitElement {
 
   readonly controller = new ReminderPanelController(this);
   private editorAssetsLoadPromise: Promise<void> | undefined;
+  private pendingDrag: PendingPointerDrag | null = null;
+  private listenersAttached = false;
 
   private ensureEditorAssetsLoaded(): void {
     if (this.editorAssetsLoadPromise) {
@@ -56,112 +73,189 @@ export class ReminderApp extends LitElement {
     }
   }
 
-  private renderHeaderActions(isSettings: boolean): TemplateResult {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.cleanupDragSession();
+  }
+
+  private readonly onWindowPointerMove = (e: PointerEvent): void => {
+    const pending = this.pendingDrag;
+    if (!pending || e.pointerId !== pending.pointerId) {
+      return;
+    }
+    const dx = e.clientX - pending.startX;
+    const dy = e.clientY - pending.startY;
+    if (this.controller.draggingId === null) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) {
+        return;
+      }
+      if (typeof window !== "undefined") {
+        window.getSelection()?.removeAllRanges();
+      }
+      this.controller.startDragging(pending.record.id, pending.status);
+      this.controller.setDragOverlay({
+        record: pending.record,
+        status: pending.status,
+        left: pending.rect.left,
+        top: pending.rect.top,
+        width: pending.rect.width,
+        dx,
+        dy,
+      });
+    } else {
+      this.controller.updateDragOffset(dx, dy);
+    }
+    this.updateDropTargetAtPoint(e.clientX, e.clientY);
+  };
+
+  private readonly onWindowPointerUp = (e: PointerEvent): void => {
+    const pending = this.pendingDrag;
+    if (!pending || e.pointerId !== pending.pointerId) {
+      return;
+    }
+    const draggedId = this.controller.draggingId;
+    const targetStatus = this.controller.dropTargetStatus;
+    this.cleanupDragSession();
+    if (draggedId && targetStatus) {
+      void this.controller.handleDropOnColumn(targetStatus, draggedId);
+    }
+  };
+
+  private readonly onWindowKeyDown = (e: KeyboardEvent): void => {
+    if (e.key === "Escape") {
+      this.cleanupDragSession();
+    }
+  };
+
+  private attachDragListeners(): void {
+    if (this.listenersAttached || typeof window === "undefined") {
+      return;
+    }
+    this.listenersAttached = true;
+    window.addEventListener("pointermove", this.onWindowPointerMove);
+    window.addEventListener("pointerup", this.onWindowPointerUp);
+    window.addEventListener("pointercancel", this.onWindowPointerUp);
+    window.addEventListener("keydown", this.onWindowKeyDown);
+  }
+
+  private detachDragListeners(): void {
+    if (!this.listenersAttached || typeof window === "undefined") {
+      return;
+    }
+    this.listenersAttached = false;
+    window.removeEventListener("pointermove", this.onWindowPointerMove);
+    window.removeEventListener("pointerup", this.onWindowPointerUp);
+    window.removeEventListener("pointercancel", this.onWindowPointerUp);
+    window.removeEventListener("keydown", this.onWindowKeyDown);
+  }
+
+  private cleanupDragSession(): void {
+    this.pendingDrag = null;
+    this.detachDragListeners();
+    this.controller.endDragging();
+  }
+
+  private updateDropTargetAtPoint(clientX: number, clientY: number): void {
+    const columns =
+      this.shadowRoot?.querySelectorAll<HTMLElement>(".kanban-column");
+    if (!columns) {
+      return;
+    }
+    let matched: ReminderStatus | null = null;
+    for (const col of columns) {
+      const rect = col.getBoundingClientRect();
+      const insideX = clientX >= rect.left && clientX <= rect.right;
+      const insideY = clientY >= rect.top && clientY <= rect.bottom;
+      if (insideX && insideY) {
+        matched = (col.dataset.status as ReminderStatus | undefined) ?? null;
+        break;
+      }
+    }
+    this.controller.setDropTarget(matched);
+  }
+
+  private handleCardPointerDown(
+    e: PointerEvent,
+    record: ReminderRecord,
+    status: ReminderStatus,
+  ): void {
+    if (e.button !== 0) {
+      return;
+    }
+    if (
+      e.target instanceof Element &&
+      e.target.closest(INTERACTIVE_SELECTOR) !== null
+    ) {
+      return;
+    }
+    const cardEl = e.currentTarget as HTMLElement | null;
+    if (!cardEl) {
+      return;
+    }
+    const rect = cardEl.getBoundingClientRect();
+    this.pendingDrag = {
+      pointerId: e.pointerId,
+      record,
+      status,
+      startX: e.clientX,
+      startY: e.clientY,
+      rect: { left: rect.left, top: rect.top, width: rect.width },
+    };
+    this.attachDragListeners();
+  }
+
+  private renderSettingsButton(isSettings: boolean): TemplateResult {
     return html`
-      <div class="reminder-shell__bar-actions">
-        <wa-button
-          id="reminder-settings-btn"
-          size="s"
-          variant=${isSettings ? "brand" : "neutral"}
-          appearance=${isSettings ? "filled" : "outlined"}
-          aria-label="設定"
-          aria-pressed=${String(isSettings)}
-          @click=${() => this.controller.toggleSettings()}
-        >
-          <wa-icon name="gear-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="reminder-settings-btn" trigger="hover"
-          >設定</wa-tooltip
-        >
-      </div>
+      <wa-button
+        id="reminder-settings-btn"
+        size="s"
+        variant=${isSettings ? "brand" : "neutral"}
+        appearance=${isSettings ? "filled" : "outlined"}
+        aria-label="設定"
+        aria-pressed=${String(isSettings)}
+        @click=${() => this.controller.toggleSettings()}
+      >
+        <wa-icon name="gear-solid-full"></wa-icon>
+      </wa-button>
+      <wa-tooltip for="reminder-settings-btn" trigger="hover">設定</wa-tooltip>
     `;
   }
 
-  private renderFloatingAddButton(): TemplateResult | string {
-    const isScheduledList =
-      this.controller.activeView === "list" &&
-      this.controller.activeTab === "scheduled";
-    if (!isScheduledList) {
-      return "";
+  private renderAddButton(): TemplateResult {
+    return html`
+      <wa-button
+        id="reminder-add-btn"
+        size="s"
+        variant="brand"
+        aria-label="新規登録"
+        @click=${() => this.controller.openCreateEditor()}
+      >
+        <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+        新規登録
+      </wa-button>
+      <wa-tooltip for="reminder-add-btn" trigger="hover">
+        新規リマインダー作成
+      </wa-tooltip>
+    `;
+  }
+
+  private renderHeader(isSettings: boolean): TemplateResult {
+    if (isSettings) {
+      return html`
+        <header class="reminder-shell__bar">
+          <span class="reminder-shell__title">設定</span>
+          <div class="reminder-shell__bar-actions">
+            ${this.renderSettingsButton(true)}
+          </div>
+        </header>
+      `;
     }
 
     return html`
-      <div class="reminder-shell__fab">
-        <wa-button
-          id="reminder-add-btn"
-          class="reminder-shell__fab-button"
-          pill
-          size="l"
-          variant="brand"
-          aria-label="新規リマインダー作成"
-          @click=${() => this.controller.openCreateEditor()}
-        >
-          <wa-icon name="plus-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="reminder-add-btn" trigger="hover" placement="left">
-          新規登録
-        </wa-tooltip>
-      </div>
-    `;
-  }
-
-  private renderTabButton(tab: TabItemConfig): TemplateResult {
-    const isActive = this.controller.activeTab === tab.id;
-    return html`
-      <wa-button
-        class="reminder-shell__tab-button"
-        size="s"
-        variant=${isActive ? "brand" : "neutral"}
-        appearance=${isActive ? "filled-outlined" : "outlined"}
-        aria-pressed=${String(isActive)}
-        @click=${() => this.controller.setActiveTab(tab.id)}
-      >
-        <wa-icon
-          class="reminder-shell__tab-icon"
-          slot="start"
-          name=${tab.icon}
-        ></wa-icon>
-        ${tab.label}
-        <span slot="end" class="reminder-shell__tab-badge">
-          <wa-badge class="reminder-shell__tab-count" variant="neutral" pill>
-            ${tab.count}
-          </wa-badge>
-        </span>
-      </wa-button>
-    `;
-  }
-
-  private renderTabsAndSearch(): TemplateResult {
-    const tabs: TabItemConfig[] = [
-      {
-        id: "scheduled",
-        label: "予定",
-        icon: "calendar-solid-full",
-        count: this.controller.scheduledReminders.length,
-      },
-      {
-        id: "notified",
-        label: "通知済",
-        icon: "bell-solid-full",
-        count: this.controller.notifiedReminders.length,
-      },
-      {
-        id: "deleted",
-        label: "ゴミ箱",
-        icon: "trash-solid-full",
-        count: this.controller.deletedReminders.length,
-      },
-    ];
-
-    return html`
-      <div class="reminder-shell__toolbar">
-        <div class="reminder-shell__tabs-row">
-          <wa-button-group class="reminder-shell__tabs" label="一覧切り替え">
-            ${tabs.map((tab) => this.renderTabButton(tab))}
-          </wa-button-group>
-          ${this.renderHeaderActions(false)}
-        </div>
+      <header class="reminder-shell__bar">
+        <span class="reminder-shell__title">Reminder</span>
         <search-input
+          class="reminder-shell__search"
           placeholder="リマインドを検索..."
           .value=${this.controller.searchQuery}
           @search-input=${(e: Event) => {
@@ -169,8 +263,100 @@ export class ReminderApp extends LitElement {
             this.controller.setSearchQuery(detail.value);
           }}
         ></search-input>
+        <div class="reminder-shell__bar-actions">
+          ${this.renderAddButton()} ${this.renderSettingsButton(false)}
+        </div>
+      </header>
+    `;
+  }
+
+  private renderColumnList(column: KanbanColumnConfig): TemplateResult {
+    return renderReminderListView({
+      status: column.status,
+      items: column.items,
+      snoozeMinutes: this.controller.settings.snoozeMinutes,
+      draggingId: this.controller.draggingId,
+      onCardPointerDown: (e, record, status) =>
+        this.handleCardPointerDown(e, record, status),
+      onEdit: (record) =>
+        this.controller.openEditEditor(
+          record,
+          formatReminderDateTimeValue(record.scheduledAt),
+        ),
+      onSnooze: (id) => void this.controller.snoozeByDefault(id),
+      onDelete: (id) => void this.controller.moveToTrash(id),
+      onRestore: (id) => void this.controller.restoreFromTrash(id),
+      onPurge: (id) => void this.controller.purgePermanently(id),
+    });
+  }
+
+  private renderKanbanColumn(column: KanbanColumnConfig): TemplateResult {
+    const isDropTarget =
+      this.controller.draggingId !== null &&
+      this.controller.draggingFromStatus !== column.status &&
+      this.controller.dropTargetStatus === column.status;
+    const columnClass = isDropTarget
+      ? "kanban-column kanban-column--drop-target"
+      : "kanban-column";
+
+    return html`
+      <section
+        class=${columnClass}
+        data-status=${column.status}
+        aria-label=${column.label}
+      >
+        <header class="kanban-column__header">
+          <div class="kanban-column__title-group">
+            <wa-icon class="kanban-column__icon" name=${column.icon}></wa-icon>
+            <h2 class="kanban-column__title">${column.label}</h2>
+          </div>
+          <wa-badge class="kanban-column__count" variant="neutral" pill>
+            ${column.items.length}
+          </wa-badge>
+        </header>
+        <div class="kanban-column__body">${this.renderColumnList(column)}</div>
+      </section>
+    `;
+  }
+
+  private renderBoard(): TemplateResult {
+    const columns: readonly KanbanColumnConfig[] = [
+      {
+        status: "scheduled",
+        label: "予定",
+        icon: "calendar-solid-full",
+        items: this.controller.filteredScheduledReminders,
+      },
+      {
+        status: "notified",
+        label: "通知済",
+        icon: "bell-solid-full",
+        items: this.controller.filteredNotifiedReminders,
+      },
+      {
+        status: "deleted",
+        label: "ゴミ箱",
+        icon: "trash-solid-full",
+        items: this.controller.filteredDeletedReminders,
+      },
+    ];
+
+    return html`
+      <div class="reminder-board">
+        ${columns.map((column) => this.renderKanbanColumn(column))}
       </div>
     `;
+  }
+
+  private renderDragOverlay(): TemplateResult | typeof nothing {
+    const overlay = this.controller.dragOverlay;
+    if (!overlay) {
+      return nothing;
+    }
+    return renderDragOverlayCard({
+      ...overlay,
+      snoozeMinutes: this.controller.settings.snoozeMinutes,
+    });
   }
 
   private renderEditorPresets(): TemplateResult {
@@ -317,53 +503,36 @@ export class ReminderApp extends LitElement {
   private renderBody(): TemplateResult {
     if (this.controller.activeView === "settings") {
       return html`
-        <header class="reminder-shell__bar">
-          <span class="reminder-shell__title">設定</span>
-          ${this.renderHeaderActions(true)}
-        </header>
-        <main class="reminder-shell__body">
-          ${renderSettingsView({
-            settings: this.controller.settings,
-            themeMode: this.controller.themeMode,
-            onSaveSettings: (next) => void this.controller.updateSettings(next),
-            onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
-          })}
+        ${this.renderHeader(true)}
+        <main class="reminder-shell__body reminder-shell__body--settings">
+          <div class="reminder-shell__settings-container">
+            ${renderSettingsView({
+              settings: this.controller.settings,
+              themeMode: this.controller.themeMode,
+              onSaveSettings: (next) =>
+                void this.controller.updateSettings(next),
+              onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
+            })}
+          </div>
         </main>
       `;
     }
 
-    const listScrollClass =
-      this.controller.activeTab === "scheduled"
-        ? "reminder-shell__list-scroll reminder-shell__list-scroll--with-fab"
-        : "reminder-shell__list-scroll";
-
     return html`
-      <main class="reminder-shell__body">
-        ${this.renderTabsAndSearch()}
-        <div class=${listScrollClass}>
-          ${renderReminderListView({
-            activeTab: this.controller.activeTab,
-            items: this.controller.filteredActiveReminders,
-            snoozeMinutes: this.controller.settings.snoozeMinutes,
-            onEdit: (record) =>
-              this.controller.openEditEditor(
-                record,
-                formatReminderDateTimeValue(record.scheduledAt),
-              ),
-            onSnooze: (id) => void this.controller.snoozeByDefault(id),
-            onDelete: (id) => void this.controller.moveToTrash(id),
-            onRestore: (id) => void this.controller.restoreFromTrash(id),
-            onPurge: (id) => void this.controller.purgePermanently(id),
-          })}
-        </div>
-      </main>
+      ${this.renderHeader(false)}
+      <main class="reminder-shell__body">${this.renderBoard()}</main>
     `;
   }
 
   override render(): TemplateResult {
+    const shellClass =
+      this.controller.draggingId !== null
+        ? "reminder-shell reminder-shell--dragging"
+        : "reminder-shell";
+
     return html`
-      <div class="reminder-shell">
-        ${this.renderBody()} ${this.renderFloatingAddButton()}
+      <div class=${shellClass}>
+        ${this.renderBody()} ${this.renderDragOverlay()}
         ${this.renderEditorDialog()}
       </div>
     `;

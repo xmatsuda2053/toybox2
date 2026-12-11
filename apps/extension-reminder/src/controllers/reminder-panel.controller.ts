@@ -10,6 +10,7 @@ import {
   addReminder,
   loadReminders,
   loadSettings,
+  moveReminderToNotified,
   purgeReminder,
   restoreReminder,
   runLifecycleCleanup,
@@ -41,6 +42,16 @@ import {
 
 export type PanelViewMode = "list" | "settings";
 
+export interface DragOverlayState {
+  readonly record: ReminderRecord;
+  readonly status: ReminderStatus;
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly dx: number;
+  readonly dy: number;
+}
+
 export interface PanelControllerDeps {
   readonly localStorage?: LocalStorageAreaLike;
   readonly sessionStorage?: SessionStorageAreaLike;
@@ -63,8 +74,12 @@ export class ReminderPanelController implements ReactiveController {
   public settings: ReminderSettings = { ...DEFAULT_REMINDER_SETTINGS };
   public themeMode: ThemeMode = "system";
   public activeView: PanelViewMode = "list";
-  public activeTab: ReminderStatus = "scheduled";
   public searchQuery: string = "";
+
+  public draggingId: string | null = null;
+  public draggingFromStatus: ReminderStatus | null = null;
+  public dropTargetStatus: ReminderStatus | null = null;
+  public dragOverlay: DragOverlayState | null = null;
 
   public isEditorOpen: boolean = false;
   public editingId: string | null = null;
@@ -175,19 +190,74 @@ export class ReminderPanelController implements ReactiveController {
     );
   }
 
-  get filteredActiveReminders(): ReminderRecord[] {
-    const source =
-      this.activeTab === "scheduled"
-        ? this.scheduledReminders
-        : this.activeTab === "notified"
-          ? this.notifiedReminders
-          : this.deletedReminders;
-    return filterRemindersByQuery(source, this.searchQuery);
+  get filteredScheduledReminders(): ReminderRecord[] {
+    return filterRemindersByQuery(this.scheduledReminders, this.searchQuery);
   }
 
-  setActiveTab(tab: ReminderStatus): void {
-    this.activeTab = tab;
+  get filteredNotifiedReminders(): ReminderRecord[] {
+    return filterRemindersByQuery(this.notifiedReminders, this.searchQuery);
+  }
+
+  get filteredDeletedReminders(): ReminderRecord[] {
+    return filterRemindersByQuery(this.deletedReminders, this.searchQuery);
+  }
+
+  startDragging(id: string, status: ReminderStatus): void {
+    this.draggingId = id;
+    this.draggingFromStatus = status;
+    this.dropTargetStatus = null;
     this.host.requestUpdate();
+  }
+
+  setDropTarget(status: ReminderStatus | null): void {
+    const next =
+      status !== null && status !== this.draggingFromStatus ? status : null;
+    if (this.dropTargetStatus === next) {
+      return;
+    }
+    this.dropTargetStatus = next;
+    this.host.requestUpdate();
+  }
+
+  setDragOverlay(overlay: DragOverlayState | null): void {
+    this.dragOverlay = overlay;
+    this.host.requestUpdate();
+  }
+
+  updateDragOffset(dx: number, dy: number): void {
+    if (!this.dragOverlay) {
+      return;
+    }
+    this.dragOverlay = { ...this.dragOverlay, dx, dy };
+    this.host.requestUpdate();
+  }
+
+  endDragging(): void {
+    if (
+      this.draggingId === null &&
+      this.draggingFromStatus === null &&
+      this.dropTargetStatus === null &&
+      this.dragOverlay === null
+    ) {
+      return;
+    }
+    this.draggingId = null;
+    this.draggingFromStatus = null;
+    this.dropTargetStatus = null;
+    this.dragOverlay = null;
+    this.host.requestUpdate();
+  }
+
+  async handleDropOnColumn(
+    targetStatus: ReminderStatus,
+    transferredId?: string,
+  ): Promise<void> {
+    const targetId = transferredId || this.draggingId;
+    this.endDragging();
+    if (!targetId) {
+      return;
+    }
+    await this.moveReminderByDrop(targetId, targetStatus);
   }
 
   toggleSettings(): void {
@@ -297,6 +367,31 @@ export class ReminderPanelController implements ReactiveController {
       now,
     });
     await this.refresh();
+  }
+
+  async moveReminderByDrop(
+    id: string,
+    targetStatus: ReminderStatus,
+  ): Promise<"moved" | "edit" | "noop"> {
+    const record = this.reminders.find((item) => item.id === id);
+    if (!record || record.status === targetStatus) {
+      return "noop";
+    }
+    if (targetStatus === "deleted") {
+      await this.moveToTrash(id);
+      return "moved";
+    }
+    if (targetStatus === "notified") {
+      const now = (this.deps.now ?? Date.now)();
+      await moveReminderToNotified(id, { storage: this.storageArea, now });
+      await this.refresh();
+      return "moved";
+    }
+    this.openEditEditor(
+      record,
+      formatReminderDateTimeValue(record.scheduledAt),
+    );
+    return "edit";
   }
 
   async moveToTrash(id: string): Promise<void> {

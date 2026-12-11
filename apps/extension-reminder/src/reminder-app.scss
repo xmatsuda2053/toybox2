@@ -10,13 +10,26 @@ $reminder-header-height: 54px;
   position: relative;
   @include mixins.full-column-shell;
 
+  &--dragging {
+    cursor: grabbing;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   &__bar {
     @include mixins.shell-bar($reminder-header-height, 0 var(--wa-space-s));
   }
 
   &__title {
-    font-size: var(--wa-font-size-m);
+    font-size: var(--wa-font-size-l);
     font-weight: var(--wa-font-weight-semibold);
+    flex-shrink: 0;
+  }
+
+  &__search {
+    flex: 1;
+    max-width: 380px;
+    min-width: 160px;
   }
 
   &__bar-actions {
@@ -28,85 +41,88 @@ $reminder-header-height: 54px;
     flex-direction: column;
     flex: 1;
     min-height: 0;
-  }
-
-  &__toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wa-space-2xs);
-    padding: 0 var(--wa-space-s) var(--wa-space-s);
-    border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
     background-color: var(--wa-color-surface-default);
-    flex-shrink: 0;
   }
 
-  &__tabs-row {
-    box-sizing: content-box;
+  &__body--settings {
+    overflow-y: auto;
+    background-color: var(--wa-color-surface-lowered);
+  }
+
+  &__settings-container {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+
+.reminder-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(280px, 1fr));
+  gap: var(--wa-space-m);
+  flex: 1;
+  min-height: 0;
+  padding: var(--wa-space-m);
+  overflow-x: auto;
+}
+
+.kanban-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--wa-color-surface-lowered);
+  border: var(--wa-border-width-s) solid var(--wa-color-neutral-border-quiet);
+  border-radius: var(--wa-border-radius-l);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &--drop-target {
+    border-color: var(--wa-color-brand-border-loud);
+    background-color: var(--wa-color-brand-fill-quiet);
+    box-shadow: 0 0 0 var(--wa-border-width-s) var(--wa-color-brand-border-loud);
+  }
+
+  &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--wa-space-xs);
-    height: $reminder-header-height;
+    padding: var(--wa-space-s) var(--wa-space-m);
+    border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+    flex-shrink: 0;
   }
 
-  &__tab-icon {
-    margin-inline-end: var(--wa-space-3xs);
-  }
-
-  &__tab-badge {
-    display: inline-flex;
+  &__title-group {
+    display: flex;
     align-items: center;
-    margin-inline-start: var(--wa-space-3xs);
+    gap: var(--wa-space-xs);
+    min-width: 0;
   }
 
-  &__tab-count {
-    font-size: var(--wa-font-size-3xs);
-    padding: var(--wa-space-3xs) var(--wa-space-2xs);
-    min-width: 1em;
+  &__icon {
+    font-size: var(--wa-font-size-xl);
+    color: var(--wa-color-text-quiet);
+    flex-shrink: 0;
   }
 
-  &__fab {
-    position: absolute;
-    inset-block-end: var(--wa-space-m);
-    inset-inline-end: var(--wa-space-m);
-    z-index: 10;
+  &__title {
+    margin: 0;
+    font-size: var(--wa-font-size-m);
+    font-weight: var(--wa-font-weight-semibold);
+    color: var(--wa-color-text-normal);
   }
 
-  &__fab-button::part(base) {
-    box-shadow: var(--wa-shadow-l);
+  &__count {
+    font-size: var(--wa-font-size-2xs);
   }
-}
 
-.reminder-shell__tabs {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-
-  &::part(base) {
+  &__body {
     flex: 1;
-    width: 100%;
-  }
-}
-
-.reminder-shell__tab-button {
-  flex: 1 1 auto;
-  --wa-form-control-padding-inline: calc(
-    var(--wa-space-2xs) + var(--wa-space-3xs)
-  );
-
-  &[aria-pressed="true"] {
-    z-index: 1;
-  }
-}
-
-.reminder-shell__list-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--wa-space-m);
-
-  &--with-fab {
-    padding-bottom: var(--wa-space-4xl);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--wa-space-s);
   }
 }
 
@@ -132,6 +148,26 @@ $reminder-header-height: 54px;
 
 .reminder-card {
   @include mixins.surface-card(var(--wa-space-xs));
+  background-color: var(--wa-color-surface-raised);
+  border-color: var(--wa-color-neutral-border-quiet);
+  box-shadow: var(--wa-shadow-s);
+  cursor: grab;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--wa-color-brand-border-normal);
+    box-shadow: var(--wa-shadow-m);
+  }
+
+  &--dragging {
+    opacity: 0.35;
+    border-style: dashed;
+    box-shadow: none;
+    cursor: grabbing;
+  }
 
   &__header {
     display: flex;
@@ -176,6 +212,19 @@ $reminder-header-height: 54px;
   }
 }
 
+.reminder-card-overlay {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  margin: 0;
+  opacity: 1;
+  background-color: var(--wa-color-surface-raised);
+  border: var(--wa-border-width-m) solid var(--wa-color-brand-border-loud);
+  box-shadow: var(--wa-shadow-l);
+  cursor: grabbing;
+  transform-origin: center center;
+}
+
 .reminder-editor {
   display: flex;
   flex-direction: column;
@@ -202,4 +251,11 @@ $reminder-header-height: 54px;
 wa-dialog:not(:defined),
 extension-settings-view:not(:defined) {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kanban-column,
+  .reminder-card {
+    transition: none;
+  }
 }

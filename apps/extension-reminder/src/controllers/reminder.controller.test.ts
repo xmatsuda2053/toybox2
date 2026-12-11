@@ -2,8 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactiveControllerHost } from "lit";
 import { ReminderPanelController } from "./reminder-panel.controller";
 import {
+  addReminder,
   loadReminders,
   loadSettings,
+  markRemindersNotified,
   REMINDER_SETTINGS_STORAGE_KEY,
   type LocalStorageAreaLike,
   type StorageChangeRecord,
@@ -22,12 +24,13 @@ import {
  *    - 1-1. 初期化時に pending-draft-storage の選択文字列を消費し、新規登録画面を開いて初期値へ反映すること
  *    - 1-2. 起動後に storage.onChanged で選択文字列ドラフトが届いた場合も新規登録画面を開くこと
  *
- * 2. 一覧管理・フォーム操作・設定
+ * 2. 一覧管理・フォーム操作・設定・カンバンD&D移動
  *    - 2-1 / 2-2. 新規作成・編集・スヌーズ・論理削除・復元・完全削除が一貫して状態・ストレージへ反映されること
  *    - 2-3. プリセット操作（10分後・明日 9:00）で editorDateTimeValue が設定されること
- *    - 2-4. 検索クエリにより一覧表示対象をフィルタリングできること
+ *    - 2-4. 検索クエリにより予定・通知済・ゴミ箱の3ペイン一覧を横断フィルタリングできること
  *    - 2-5. 設定更新（スヌーズ分数・論理削除日数・完全削除日数）を保存・反映できること
  *    - 2-6. 初期化時に reminder:settings のストレージ読み込みが 1 回のみで完了し重複取得されないこと
+ *    - 2-7. ペイン間D&D移動（moveReminderByDrop）で、通知済/ゴミ箱への移動は即確定し、予定への移動は編集ダイアログが開き保存後に確定すること
  */
 
 function createHostStub(): ReactiveControllerHost {
@@ -186,25 +189,50 @@ describe("Reminder Controllers", () => {
       expect(await loadReminders(localStorage)).toHaveLength(0);
     });
 
-    it("2-4. 検索クエリにより一覧表示対象をフィルタリングできること", async () => {
-      const controller = new ReminderPanelController(createHostStub(), {
-        localStorage,
-      });
-      await controller.initialize();
-      await controller.saveReminderForm({
-        description: "請求書確認",
-        dateTimeValue: "2026-12-03 10:00",
-      });
-      await controller.saveReminderForm({
-        description: "メール返信",
-        dateTimeValue: "2026-12-03 11:00",
+    it("2-4. 検索クエリにより3ペインの一覧表示対象を横断フィルタリングできること", async () => {
+      const baseNow = new Date(2026, 11, 3, 12, 0).getTime();
+      await addReminder(
+        {
+          description: "請求書確認",
+          scheduledAt: new Date(2026, 11, 3, 10, 0).getTime(),
+        },
+        { storage: localStorage, now: baseNow, createId: () => "q-1" },
+      );
+      await addReminder(
+        {
+          description: "メール返信",
+          scheduledAt: new Date(2026, 11, 3, 11, 0).getTime(),
+        },
+        { storage: localStorage, now: baseNow, createId: () => "q-2" },
+      );
+      await addReminder(
+        {
+          description: "請求書アーカイブ",
+          scheduledAt: new Date(2026, 11, 3, 9, 0).getTime(),
+        },
+        { storage: localStorage, now: baseNow, createId: () => "q-3" },
+      );
+      await markRemindersNotified(["q-3"], {
+        storage: localStorage,
+        now: baseNow,
       });
 
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+        now: () => baseNow,
+      });
+      await controller.initialize();
+
       controller.setSearchQuery("請求書");
-      expect(controller.filteredActiveReminders).toHaveLength(1);
-      expect(controller.filteredActiveReminders[0].description).toBe(
+      expect(controller.filteredScheduledReminders).toHaveLength(1);
+      expect(controller.filteredScheduledReminders[0].description).toBe(
         "請求書確認",
       );
+      expect(controller.filteredNotifiedReminders).toHaveLength(1);
+      expect(controller.filteredNotifiedReminders[0].description).toBe(
+        "請求書アーカイブ",
+      );
+      expect(controller.filteredDeletedReminders).toHaveLength(0);
     });
 
     it("2-5. 設定更新を保存・反映できること", async () => {
@@ -255,6 +283,62 @@ describe("Reminder Controllers", () => {
         ([key]) => key === REMINDER_SETTINGS_STORAGE_KEY,
       ).length;
       expect(settingsGetCount).toBe(1);
+    });
+
+    it("2-7. ペイン間D&D移動で通知済/ゴミ箱は即確定し、予定への移動時は編集ダイアログが開いて保存後に予定へ移行すること", async () => {
+      const baseNow = new Date(2026, 11, 3, 9, 0).getTime();
+      await addReminder(
+        {
+          description: "移動対象タスク",
+          scheduledAt: new Date(2026, 11, 3, 10, 0).getTime(),
+        },
+        { storage: localStorage, now: baseNow, createId: () => "drag-1" },
+      );
+
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+        now: () => baseNow,
+      });
+      await controller.initialize();
+
+      // 同一ペインへのドロップは何もしない
+      expect(await controller.moveReminderByDrop("drag-1", "scheduled")).toBe(
+        "noop",
+      );
+
+      // 予定 -> 通知済
+      expect(await controller.moveReminderByDrop("drag-1", "notified")).toBe(
+        "moved",
+      );
+      expect(controller.scheduledReminders).toHaveLength(0);
+      expect(controller.notifiedReminders).toHaveLength(1);
+
+      // 通知済 -> 予定（編集ダイアログが開き、キャンセル前はまだ通知済のまま）
+      expect(await controller.moveReminderByDrop("drag-1", "scheduled")).toBe(
+        "edit",
+      );
+      expect(controller.isEditorOpen).toBe(true);
+      expect(controller.editingId).toBe("drag-1");
+      expect(controller.notifiedReminders).toHaveLength(1);
+
+      // ダイアログ保存で予定へ確定
+      await controller.saveReminderForm({
+        description: "移動対象タスク",
+        dateTimeValue: "2026-12-03 15:00",
+      });
+      expect(controller.scheduledReminders).toHaveLength(1);
+      expect(controller.notifiedReminders).toHaveLength(0);
+
+      // 予定 -> ゴミ箱 -> 通知済
+      expect(await controller.moveReminderByDrop("drag-1", "deleted")).toBe(
+        "moved",
+      );
+      expect(controller.deletedReminders).toHaveLength(1);
+      expect(await controller.moveReminderByDrop("drag-1", "notified")).toBe(
+        "moved",
+      );
+      expect(controller.deletedReminders).toHaveLength(0);
+      expect(controller.notifiedReminders).toHaveLength(1);
     });
   });
 });
