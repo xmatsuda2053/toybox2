@@ -19,7 +19,7 @@ import * as path from "node:path";
  *    - parameter-pane.scss / settings-view.scss の削除ボタンに @include danger-hover-button が適用されていること
  *    - transfer-dialog.scss のファイル入力に var(--fillcraft-form-bg) が適用されていること
  *    - template-pane.scss の .template-pane__preview に display: block; および font-family: var(--wa-font-family-code); が指定されていること（パラメータトークンの縦積み・横幅伸び防止、等幅フォント適用）
- *    - template-pane.scss の .template-pane__editor-textarea::part(textarea) に font-family: var(--wa-font-family-code); が指定されていること
+ *    - template-pane.scss の .template-pane__editor-textarea が flex 伸縮（min-height: 160px）と内部パーツ（textarea-wrapper / textarea）への高さ追従スタイル、および等幅フォントを持ち、編集欄・ヒントが縮小抑止されていること
  */
 
 function collectScssFiles(dir: string): string[] {
@@ -133,7 +133,28 @@ describe("FillCraft SCSS Tokens / Mixins & 品質規約", () => {
       /\.template-pane__preview\s*\{[^}]*font-family:\s*var\(--wa-font-family-code\);/,
     );
     expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-field\s*\{[^}]*flex-shrink:\s*0;/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-textarea\s*\{[^}]*flex:\s*1\s+1\s+auto;/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-textarea\s*\{[^}]*min-height:\s*160px;/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-textarea::part\(textarea-wrapper\)\s*\{[^}]*flex:\s*1\s+1\s+auto;/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-textarea::part\(textarea-wrapper\)\s*\{[^}]*align-items:\s*stretch;/,
+    );
+    expect(templatePaneScss).toMatch(
       /\.template-pane__editor-textarea::part\(textarea\)\s*\{[^}]*font-family:\s*var\(--wa-font-family-code\);/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-textarea::part\(textarea\)\s*\{[^}]*height:\s*100%;/,
+    );
+    expect(templatePaneScss).toMatch(
+      /\.template-pane__editor-hint\s*\{[^}]*flex-shrink:\s*0;/,
     );
 
     const categoryPaneScss = fs.readFileSync(
