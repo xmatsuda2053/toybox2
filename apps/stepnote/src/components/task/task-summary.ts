@@ -47,6 +47,12 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
   @state()
   public descriptionMode: MarkdownDisplayMode = "edit";
 
+  /**
+   * 関係者アコーディオン（2件目以降）の展開状態
+   */
+  @state()
+  public isContactsExpanded: boolean = false;
+
   private _lastTaskId?: number;
 
   private debouncedUpdateName = debounce((name: string) => {
@@ -81,12 +87,14 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
     const task = this.taskController?.state;
     if (!task) {
       this.descriptionMode = "edit";
+      this.isContactsExpanded = false;
       this._lastTaskId = undefined;
       return;
     }
 
     if (this._lastTaskId !== task.id) {
       this._lastTaskId = task.id;
+      this.isContactsExpanded = false;
       const desc = task.description ?? "";
       this.descriptionMode = desc.trim() !== "" ? "preview" : "edit";
     }
@@ -125,7 +133,17 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
    * 関係者一覧変更ハンドラー
    */
   public handleContactsChange = (contacts: Contact[]): void => {
+    if (contacts.length <= 1) {
+      this.isContactsExpanded = false;
+    }
     this.taskController?.updateSummary({ contacts });
+  };
+
+  /**
+   * 関係者アコーディオン開閉変更ハンドラー
+   */
+  public handleContactsExpandedChange = (expanded: boolean): void => {
+    this.isContactsExpanded = expanded;
   };
 
   /**
@@ -137,6 +155,9 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
       ...currentContacts,
       { div: "", name: "", tel: "" },
     ];
+    if (nextContacts.length > 1) {
+      this.isContactsExpanded = true;
+    }
     this.taskController?.updateSummary({ contacts: nextContacts });
   };
 
@@ -253,8 +274,12 @@ export class TaskSummary extends WithTaskController(SubscriberElement) {
           <task-contact
             class="task-summary__contacts"
             .contacts=${task?.contacts ?? []}
+            .taskId=${task?.id}
+            .expanded=${this.isContactsExpanded}
             @contacts-change=${(e: CustomEvent<{ contacts: Contact[] }>) =>
               this.handleContactsChange(e.detail.contacts)}
+            @expanded-change=${(e: CustomEvent<{ expanded: boolean }>) =>
+              this.handleContactsExpandedChange(e.detail.expanded)}
           ></task-contact>
         </div>
       </div>
