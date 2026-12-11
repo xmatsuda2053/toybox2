@@ -1,6 +1,7 @@
 import type { ReactiveControllerHost } from "lit";
 import { BaseReactiveController } from "./base-reactive.controller";
 import type {
+  GuideTab,
   LayoutState,
   SettingsTab,
   TemplatePaneMode,
@@ -11,6 +12,7 @@ const INITIAL_LAYOUT_STATE: LayoutState = {
   activeView: "workspace",
   templateMode: "create",
   settingsTab: "tags",
+  guideTab: "text",
   transferMode: null,
   isSearchDialogOpen: false,
   isShortcutHelpOpen: false,
@@ -41,6 +43,14 @@ export class LayoutUIController extends BaseReactiveController<LayoutState> {
     this.updateState({
       activeView: "settings",
       settingsTab: tab ?? this._state.settingsTab,
+    });
+  }
+
+  /** パラメータ属性説明画面へ切り替える（タブ指定時は対象タブへ移動） */
+  public openGuide(tab?: GuideTab): void {
+    this.updateState({
+      activeView: "guide",
+      guideTab: tab ?? this._state.guideTab,
     });
   }
 

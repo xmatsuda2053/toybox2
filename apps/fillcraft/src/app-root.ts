@@ -18,6 +18,7 @@ import type { ParameterPane } from "./components/panes/parameter-pane";
 import "./components/panes/template-pane";
 import type { TemplatePane } from "./components/panes/template-pane";
 import "./components/settings/settings-view";
+import "./components/guide/guide-view";
 import "./components/dialogs/global-search-dialog";
 import "./components/dialogs/shortcut-help-dialog";
 import "./components/dialogs/transfer-dialog";
@@ -219,8 +220,26 @@ export class AppRoot extends LitElement {
     `;
   }
 
+  private renderGuideView(): HTMLTemplateResult {
+    return html`
+      <section class="pane-guide" aria-label="パラメータ属性説明画面">
+        <guide-view></guide-view>
+      </section>
+    `;
+  }
+
+  private renderMainView(): HTMLTemplateResult {
+    switch (this.layoutUiController.state.activeView) {
+      case "settings":
+        return this.renderSettingsView();
+      case "guide":
+        return this.renderGuideView();
+      case "workspace":
+        return this.renderWorkspacePanes();
+    }
+  }
+
   public override render(): HTMLTemplateResult {
-    const { activeView } = this.layoutUiController.state;
     const resolvedTheme = this.themeController.resolvedTheme;
     const themeClass = resolvedTheme === "dark" ? "wa-dark" : "wa-light";
 
@@ -231,11 +250,7 @@ export class AppRoot extends LitElement {
           <aside class="app-menu-pane">
             <app-menu data-theme="${resolvedTheme}"></app-menu>
           </aside>
-          ${
-            activeView === "settings"
-              ? this.renderSettingsView()
-              : this.renderWorkspacePanes()
-          }
+          ${this.renderMainView()}
         </main>
         <div class="app-footer-bar">
           <app-footer data-theme="${resolvedTheme}"></app-footer>

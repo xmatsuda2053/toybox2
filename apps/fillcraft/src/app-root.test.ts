@@ -10,9 +10,10 @@ import { AppRoot } from "./app-root";
  * 1. Header（FillCraft アプリ名・全体検索トリガー・theme-switcher）が描画されること
  * 2. workspace モード時、4ペイン構成（app-menu / カテゴリ / パラメータ / 定型文）が描画されること
  * 3. settings モード時、app-menu を残して設定領域へ切り替わること
- * 4. Footer（app-footer）が描画されること
- * 5. .app-shell に現在のテーマクラス（wa-light / wa-dark）と data-theme が付与されること
- * 6. app-root.scss が tokens.scss を重複 @use せず（点滅防止）、index.html で下地背景色が設定されていること
+ * 4. guide モード時、app-menu を残してパラメータ属性説明領域へ切り替わること
+ * 5. Footer（app-footer）が描画されること
+ * 6. .app-shell に現在のテーマクラス（wa-light / wa-dark）と data-theme が付与されること
+ * 7. app-root.scss が tokens.scss を重複 @use せず（点滅防止）、index.html で下地背景色が設定されていること
  */
 
 describe("AppRoot Component", () => {
@@ -48,6 +49,16 @@ describe("AppRoot Component", () => {
     expect(htmlStr).toContain("pane-settings");
     expect(htmlStr).toContain("<settings-view");
     expect(htmlStr).not.toContain("pane-category");
+  });
+
+  it("guide モード時はパラメータ属性説明ビュー領域を表示し、4ペインの主要作業ペインを非表示にすること", () => {
+    root.layoutUiController.openGuide();
+    const htmlStr = flattenTemplate(root.render());
+    expect(htmlStr).toContain("<app-menu");
+    expect(htmlStr).toContain("pane-guide");
+    expect(htmlStr).toContain("<guide-view");
+    expect(htmlStr).not.toContain("pane-category");
+    expect(htmlStr).not.toContain("pane-settings");
   });
 
   it("app-root.scss で tokens.scss を重複展開せず、index.html で下地背景とトランジションが定義されていること", () => {

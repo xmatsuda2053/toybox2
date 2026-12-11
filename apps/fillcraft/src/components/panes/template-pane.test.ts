@@ -98,6 +98,7 @@ describe("TemplatePane Component", () => {
         activeView: "workspace",
         templateMode: "create",
         settingsTab: "tags",
+        guideTab: "text",
         transferMode: null,
         isSearchDialogOpen: false,
         isShortcutHelpOpen: false,
