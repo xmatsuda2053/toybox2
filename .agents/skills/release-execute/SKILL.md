@@ -41,7 +41,7 @@ description: モノレポ内の各アプリごとに、状態調査・バージ�
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `stepnote` | Step-Note | `stepnote@v<x.y.z>` | `apps/stepnote/package.json` | `stepnote-v<x.y.z>.html` | `Step-Note.md` |
 | `stepnote-migrator` | Step-Note Migrator | `stepnote-migrator@v<x.y.z>` | `apps/stepnote-migrator/package.json` | `stepnote-migrator-v<x.y.z>.html` | `Step-Note-Migrator.md` |
-| `ext-hubaddress` | HubAddress | `ext-hubaddress@v<x.y.z>` | `apps/extension-hubaddress/package.json`, `public/manifest.json` | `hubaddress-extension-v<x.y.z>.zip` | `HubAddress.md` |
+| `ext-hubaddress` | HubAddress | `ext-hubaddress@v<x.y.z>` | `apps/extension-hubaddress/package.json`, `public/manifest.json` | `hubaddress-extension-v<x.y.z>.zip` + `-installer.html` | `HubAddress.md` |
 
 ---
 

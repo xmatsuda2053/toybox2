@@ -74,7 +74,11 @@ function Build-HomeMarkdown {
             $verCell = "``v$($item.latest.version)``"
             $dateCell = $item.latest.publishedDate
             $dlCell = if ($null -ne $item.latest.assetUrl) {
-                "[$($item.latest.assetName)]($($item.latest.assetUrl))"
+                $links = @("[$($item.latest.assetName)]($($item.latest.assetUrl))")
+                foreach ($aa in @($item.latest.additionalAssets)) {
+                    $links += "[$($aa.name)]($($aa.url))"
+                }
+                $links -join "<br>"
             } else {
                 "[Release ページ]($($item.latest.releaseUrl))"
             }
@@ -136,6 +140,10 @@ function Build-AppPageMarkdown {
         if ($null -ne $latest.assetUrl) {
             [void]$sb.AppendLine("- **配布ファイル**: [$($latest.assetName)]($($latest.assetUrl))")
         }
+        foreach ($aa in @($latest.additionalAssets)) {
+            $aaLabel = if (-not [string]::IsNullOrWhiteSpace($aa.label)) { $aa.label } else { "追加配布ファイル" }
+            [void]$sb.AppendLine("- **${aaLabel}**: [$($aa.name)]($($aa.url))")
+        }
         [void]$sb.AppendLine("- **GitHub Release**: [$($latest.tag)]($($latest.releaseUrl))")
     } else {
         [void]$sb.AppendLine("現在、公開済みのリリースはありません。")
@@ -161,7 +169,15 @@ function Build-AppPageMarkdown {
         [void]$sb.AppendLine("| バージョン | 公開日 | ダウンロード | Release ページ |")
         [void]$sb.AppendLine("| :--- | :--- | :--- | :--- |")
         foreach ($rel in $releases) {
-            $dl = if ($null -ne $rel.assetUrl) { "[$($rel.assetName)]($($rel.assetUrl))" } else { "-" }
+            $dl = if ($null -ne $rel.assetUrl) {
+                $relLinks = @("[$($rel.assetName)]($($rel.assetUrl))")
+                foreach ($aa in @($rel.additionalAssets)) {
+                    $relLinks += "[$($aa.name)]($($aa.url))"
+                }
+                $relLinks -join "<br>"
+            } else {
+                "-"
+            }
             [void]$sb.AppendLine("| ``v$($rel.version)`` | $($rel.publishedDate) | $dl | [$($rel.tag)]($($rel.releaseUrl)) |")
         }
 
@@ -244,17 +260,39 @@ try {
             Where-Object { $_.tag_name -like "$prefix*" } |
             ForEach-Object {
                 $ver = $_.tag_name.Substring($prefix.Length)
-                $primaryAsset = if ($_.assets -and $_.assets.Count -gt 0) { $_.assets[0] } else { $null }
+                $assetsList = @($_.assets)
+                $expectedPrimaryName = $app.artifactNameTemplate -replace '\{\{version\}\}', $ver
+                $primaryAsset = $assetsList | Where-Object { $_.name -eq $expectedPrimaryName } | Select-Object -First 1
+                if ($null -eq $primaryAsset -and $assetsList.Count -gt 0) {
+                    $primaryAsset = $assetsList[0]
+                }
+
+                $resolvedAdditionalAssets = @()
+                if ($null -ne $app.additionalAssets) {
+                    foreach ($aa in $app.additionalAssets) {
+                        $expectedAdditionalName = $aa.nameTemplate -replace '\{\{version\}\}', $ver
+                        $matchedAdditional = $assetsList | Where-Object { $_.name -eq $expectedAdditionalName } | Select-Object -First 1
+                        if ($null -ne $matchedAdditional) {
+                            $resolvedAdditionalAssets += [PSCustomObject]@{
+                                name  = $matchedAdditional.name
+                                url   = $matchedAdditional.browser_download_url
+                                label = $aa.label
+                            }
+                        }
+                    }
+                }
+
                 [PSCustomObject]@{
-                    tag           = $_.tag_name
-                    version       = $ver
-                    semVerKey     = (Parse-SemVerKey -VersionText $ver)
-                    publishedAt   = $_.published_at
-                    publishedDate = (Format-DateShort -IsoDate $_.published_at)
-                    releaseUrl    = $_.html_url
-                    assetName     = if ($null -ne $primaryAsset) { $primaryAsset.name } else { $null }
-                    assetUrl      = if ($null -ne $primaryAsset) { $primaryAsset.browser_download_url } else { $null }
-                    body          = [string]$_.body
+                    tag              = $_.tag_name
+                    version          = $ver
+                    semVerKey        = (Parse-SemVerKey -VersionText $ver)
+                    publishedAt      = $_.published_at
+                    publishedDate    = (Format-DateShort -IsoDate $_.published_at)
+                    releaseUrl       = $_.html_url
+                    assetName        = if ($null -ne $primaryAsset) { $primaryAsset.name } else { $null }
+                    assetUrl         = if ($null -ne $primaryAsset) { $primaryAsset.browser_download_url } else { $null }
+                    additionalAssets = $resolvedAdditionalAssets
+                    body             = [string]$_.body
                 }
             } |
             Sort-Object -Property semVerKey, publishedAt -Descending
