@@ -110,6 +110,7 @@ export class TemplatePane extends WithFillCraftController(
     return html`
       <wa-select
         id="template-edit-tags"
+        class="template-pane__editor-field"
         label="タグ（複数選択可）"
         multiple
         with-clear
@@ -150,6 +151,7 @@ export class TemplatePane extends WithFillCraftController(
       <div class="template-pane__body">
         <wa-input
           id="template-edit-title"
+          class="template-pane__editor-field"
           label="タイトル"
           .value=${template.title}
           @input=${(e: Event) =>
@@ -162,7 +164,7 @@ export class TemplatePane extends WithFillCraftController(
           id="template-edit-content"
           class="template-pane__editor-textarea"
           label="定型文本文"
-          rows="12"
+          resize="none"
           .value=${template.content}
           @input=${(e: Event) =>
             void this.fillCraftController?.updateTemplateDraft({

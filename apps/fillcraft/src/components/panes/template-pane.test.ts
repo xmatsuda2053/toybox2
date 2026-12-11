@@ -15,7 +15,7 @@ import { TemplatePane } from "./template-pane";
  *    - 出力セグメントの isActive / isEmpty に応じたハイライトクラスが付与されること
  * 2. 編集モード:
  *    - ヘッダーにアイコンのみの「作成モードへ」戻るボタン（#btn-toggle-template-mode, trigger="hover"）が配置され、コピーボタンが非表示になること
- *    - タイトル入力、複数タグ選択（multiple, with-clear）、本文エディタ（wa-textarea, .template-pane__editor-textarea）が描画されること
+ *    - タイトル入力、複数タグ選択（multiple, with-clear）、本文エディタ（wa-textarea, .template-pane__editor-textarea, resize="none", 固定 rows="12" なし）が描画されること
  */
 
 describe("TemplatePane Component", () => {
@@ -164,6 +164,13 @@ describe("TemplatePane Component", () => {
     expect(htmlStr).toMatch(
       /<wa-textarea[^>]*(?:id="template-edit-content"[^>]*class="template-pane__editor-textarea"|class="template-pane__editor-textarea"[^>]*id="template-edit-content")/,
     );
+    const textareaTagMatch = htmlStr.match(
+      /<wa-textarea[^>]*id="template-edit-content"[^>]*>/,
+    );
+    expect(textareaTagMatch).not.toBeNull();
+    expect(textareaTagMatch?.[0]).toContain('resize="none"');
+    expect(textareaTagMatch?.[0]).not.toContain('rows="12"');
+    expect(htmlStr).toContain("template-pane__editor-field");
 
     pane.handleToggleMode();
     expect(mockFillCraft.resetParamValues).toHaveBeenCalledTimes(1);
