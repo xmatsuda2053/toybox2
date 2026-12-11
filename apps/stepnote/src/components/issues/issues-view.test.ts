@@ -102,6 +102,7 @@ describe("IssuesView Component", () => {
   };
   let mockTaskController: {
     state: TaskRecord | undefined;
+    createTask: ReturnType<typeof vi.fn>;
     subscribe: ReturnType<typeof vi.fn>;
   };
   let mockTaskTemplateController: {
@@ -150,7 +151,20 @@ describe("IssuesView Component", () => {
       subscribe: vi.fn().mockReturnValue(() => {}),
     };
     mockTaskController = {
-      state: { id: 10, name: "親タスク" } as TaskRecord,
+      state: {
+        id: 10,
+        name: "親タスク",
+        dueDate: new Date("2026-06-30"),
+        fiscalYear: 2026,
+        labelId: 3,
+        tagIds: [11, 22],
+        statusCode: 5,
+        contacts: [],
+        description: "",
+        bookmark: false,
+        selected: true,
+      } as TaskRecord,
+      createTask: vi.fn().mockResolvedValue(999),
       subscribe: vi.fn().mockReturnValue(() => {}),
     };
     mockTaskTemplateController = {
@@ -915,6 +929,133 @@ describe("IssuesView Component", () => {
 
       (element as any).handleCloseTemplateDialog(bubblingEvent);
       expect((element as any).isTemplateDialogOpen).toBe(true);
+    });
+  });
+
+  describe("8. Issue のタスクへの昇格機能 (Promote Issue to Task)", () => {
+    it("8-1. 昇格ボタンリクエスト（handleRequestPromote）で展開トグルを発火せず確認ダイアログが開くこと", () => {
+      const stopPropagation = vi.fn();
+      const clickEvent = { stopPropagation } as unknown as Event;
+
+      element.handleRequestPromote(1, clickEvent);
+
+      expect(stopPropagation).toHaveBeenCalled();
+      expect(element.isPromoteDialogOpen).toBe(true);
+      expect(element.promotingIssueId).toBe(1);
+      expect(element.expandedIssueIds.size).toBe(0);
+    });
+
+    it("8-2. 昇格確定（handleConfirmPromote）で親タスクのラベル・タグ・年度と Issue のタイトル・2行目以降・期限日を引き継いだタスクが画面遷移なしで作成されること", async () => {
+      const toastSpy = vi.fn();
+      element.addEventListener("request-toast", toastSpy);
+
+      element.handleRequestPromote(1);
+      await element.handleConfirmPromote();
+
+      expect(mockTaskController.createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "設計書のレビュー実施",
+          description: "- 整合性確認",
+          dueDate: sampleIssues[0].dueDate,
+          fiscalYear: 2026,
+          labelId: 3,
+          tagIds: [11, 22],
+          statusCode: 0,
+          selected: false,
+          promotedFromIssue: { id: 1, title: "設計書のレビュー実施" },
+        }),
+        undefined,
+        { selectCreatedTask: false },
+      );
+
+      expect(mockIssuesController.updateIssue).toHaveBeenCalledWith(1, {
+        value:
+          "### 設計書のレビュー実施\n\n- 整合性確認\n\n#{999}{設計書のレビュー実施}",
+        statusCode: 9,
+        promotedTaskId: 999,
+      });
+
+      expect(element.isPromoteDialogOpen).toBe(false);
+      expect(element.expandedIssueIds.has(1)).toBe(true);
+      expect(element.issueModeMap.get(1)).toBe("preview");
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("8-3. Issue の期限日が未設定の場合、親タスクの期限日を引き継いでタスクを作成すること", async () => {
+      mockIssuesController.state = [
+        {
+          id: 20,
+          taskId: 10,
+          statusCode: 0,
+          title: "期限なし課題",
+          value: "### 期限なし課題\n\n概要テキスト",
+          dueDate: undefined,
+        },
+      ];
+
+      element.handleRequestPromote(20);
+      await element.handleConfirmPromote();
+
+      expect(mockTaskController.createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "期限なし課題",
+          dueDate: mockTaskController.state?.dueDate,
+        }),
+        undefined,
+        { selectCreatedTask: false },
+      );
+    });
+
+    it("8-4. 昇格済み Issue のステータスアイコンをクリックした際、未完了（statusCode: 0, promotedTaskId: undefined）に戻せること", async () => {
+      await element.handleToggleStatus(2, 9);
+
+      expect(mockIssuesController.updateIssue).toHaveBeenCalledTimes(1);
+      const [calledId, calledPayload] =
+        mockIssuesController.updateIssue.mock.calls[0];
+      expect(calledId).toBe(2);
+      expect(calledPayload).toStrictEqual({
+        statusCode: 0,
+        promotedTaskId: undefined,
+      });
+    });
+
+    it("8-5. 既に昇格済みの Issue に対しては昇格ボタンが disabled となり、二重昇格を抑止すること", async () => {
+      mockIssuesController.state = [
+        {
+          ...sampleIssues[0],
+          statusCode: 9,
+          promotedTaskId: 50,
+        },
+      ];
+
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toMatch(/id="issues-view-promote-btn-1"[^>]*disabled/);
+
+      element.handleRequestPromote(1);
+      expect(element.isPromoteDialogOpen).toBe(false);
+    });
+
+    it("8-6. issues-view.scss に昇格ボタンクラス（.issues-view__promote-btn）が定義され、ハードコード色・!important・@extend が含まれないこと", () => {
+      const scssPath = path.resolve(__dirname, "issues-view.scss");
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+
+      expect(scssContent).toContain(".issues-view__promote-btn");
+      expect(scssContent).not.toMatch(/!important/);
+      expect(scssContent).not.toMatch(/@extend/);
+      expect(scssContent).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    });
+
+    it("8-7. 編集モードで展開中の Issue を昇格した場合も展開状態を維持し、リンククリック可能なプレビューモードへ切り替わること", async () => {
+      element.expandIssue(1);
+      element.handleModeChange(1, "edit");
+      expect(element.expandedIssueIds.has(1)).toBe(true);
+      expect(element.issueModeMap.get(1)).toBe("edit");
+
+      element.handleRequestPromote(1);
+      await element.handleConfirmPromote();
+
+      expect(element.expandedIssueIds.has(1)).toBe(true);
+      expect(element.issueModeMap.get(1)).toBe("preview");
     });
   });
 });

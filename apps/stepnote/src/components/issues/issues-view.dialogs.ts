@@ -28,6 +28,14 @@ export interface IssueTemplateDialogParams {
   onConfirm: () => Promise<void> | void;
 }
 
+/** Issue 昇格確認ダイアログ描画パラメーター */
+export interface IssuePromoteDialogParams {
+  open: boolean;
+  issueTitle: string;
+  onClose: (e?: Event) => void;
+  onConfirm: () => Promise<void> | void;
+}
+
 /** テンプレート適用処理用パラメーター */
 export interface ApplyIssueTemplateParams {
   template: TaskTemplateRecord;
@@ -48,8 +56,7 @@ export interface ApplyIssueTemplateParams {
  */
 export function parseSelectedTemplateId(e: Event): number | null {
   const target = (e.currentTarget ?? e.target) as
-    | (HTMLElement & { value?: string })
-    | null;
+    (HTMLElement & { value?: string }) | null;
   const value = target?.value;
   if (!value) {
     return null;
@@ -214,8 +221,7 @@ function renderTemplateDialogBody(
         @change=${onSelectTemplate}
       >
         ${templates.map(
-          (t) =>
-            html`<wa-option value=${String(t.id)}>${t.name}</wa-option>`,
+          (t) => html`<wa-option value=${String(t.id)}>${t.name}</wa-option>`,
         )}
       </wa-select>
     </div>
@@ -269,6 +275,46 @@ export function renderIssueTemplateDialog(
           @click=${params.onConfirm}
         >
           適用
+        </wa-button>
+      </div>
+    </wa-dialog>
+  `;
+}
+
+/**
+ * Issue タスク昇格確認ダイアログを描画する。
+ */
+export function renderIssuePromoteDialog(
+  params: IssuePromoteDialogParams,
+): HTMLTemplateResult {
+  return html`
+    <wa-dialog
+      class="issues-view__promote-dialog"
+      label="タスクへの昇格確認"
+      ?open=${params.open}
+      @wa-after-hide=${params.onClose}
+    >
+      <div class="issues-view__promote-dialog-body">
+        「${params.issueTitle}」を独立したタスクとして作成しますか？<br />
+        元の Issue
+        には作成先タスクへのジャンプタグが追加され、「昇格（完了扱い）」になります。
+      </div>
+      <div slot="footer" class="issues-view__promote-dialog-footer">
+        <wa-button
+          variant="neutral"
+          appearance="plain"
+          size="s"
+          @click=${params.onClose}
+        >
+          キャンセル
+        </wa-button>
+        <wa-button
+          id="issues-view-btn-confirm-promote"
+          variant="brand"
+          size="s"
+          @click=${params.onConfirm}
+        >
+          昇格
         </wa-button>
       </div>
     </wa-dialog>

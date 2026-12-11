@@ -342,6 +342,68 @@ describe("TaskController (Single Task TDD)", () => {
       expect(typeof newId).toBe("number");
       expect(newId).toBeGreaterThan(0);
     });
+
+    it("3-4. selectCreatedTask: false 指定時は現在の選択タスクおよび state を切り替えずに新規タスクを登録すること", async () => {
+      await controller.setTaskId(1);
+      mockHost.requestUpdateMock.mockClear();
+
+      const input: CreateTaskInput = {
+        name: "昇格先タスク",
+        dueDate: new Date("2026-05-10"),
+        fiscalYear: 2026,
+        labelId: 1,
+        tagIds: [1, 2],
+        description: "昇格された概要",
+        selected: false,
+        promotedFromIssue: { id: 7, title: "元Issue" },
+      };
+
+      const newId = await controller.createTask(input, undefined, {
+        selectCreatedTask: false,
+      });
+
+      expect(newId).toBeGreaterThan(2);
+      expect(controller.taskId).toBe(1);
+      expect(controller.state?.id).toBe(1);
+      const created = await fakeRepository.getById(newId);
+      expect(created?.name).toBe("昇格先タスク");
+      expect(created?.selected).toBe(false);
+    });
+
+    it("3-5. promotedFromIssue を指定して createTask を呼ぶと、作成タスクのシステムログに Issueから昇格した旨と対象Issueジャンプタグが記録されること", async () => {
+      const fakeLogsRepository = {
+        add: vi.fn().mockResolvedValue(1),
+      };
+      const realLogSvc = new SystemLogService(
+        fakeLogsRepository as unknown as LogsRepository,
+      );
+      const ctrl = new TaskController(
+        mockHost.host,
+        fakeRepository as unknown as TaskRepository,
+        1,
+        undefined,
+        realLogSvc,
+      );
+      await ctrl.initialized;
+
+      const newId = await ctrl.createTask(
+        {
+          name: "昇格タスク",
+          dueDate: new Date("2026-05-10"),
+          fiscalYear: 2026,
+          labelId: 1,
+          promotedFromIssue: { id: 15, title: "昇格元課題" },
+        },
+        undefined,
+        { selectCreatedTask: false },
+      );
+
+      expect(fakeLogsRepository.add).toHaveBeenCalledTimes(1);
+      const addedLog = fakeLogsRepository.add.mock.calls[0][0];
+      expect(addedLog.taskId).toBe(newId);
+      expect(addedLog.value).toContain("Issueから昇格");
+      expect(addedLog.value).toContain("#[15]{昇格元課題}");
+    });
   });
 
   describe("4. タスク更新 (Task Update)", () => {
@@ -419,9 +481,7 @@ describe("TaskController (Single Task TDD)", () => {
       await expect(
         emptyController.updateTask({ name: "テスト" }),
       ).resolves.not.toThrow();
-      await expect(
-        emptyController.updateStatus(5),
-      ).resolves.not.toThrow();
+      await expect(emptyController.updateStatus(5)).resolves.not.toThrow();
       expect(emptyController.state).toBeUndefined();
     });
 
@@ -673,7 +733,9 @@ describe("TaskController (Single Task TDD)", () => {
       await controller.initialized;
       await controller.updateStatus(5);
 
-      expect(fakeSystemLogService.logTaskStatusChanged).toHaveBeenCalledTimes(1);
+      expect(fakeSystemLogService.logTaskStatusChanged).toHaveBeenCalledTimes(
+        1,
+      );
       expect(fakeSystemLogService.logTaskStatusChanged).toHaveBeenCalledWith(
         1,
         0,
@@ -695,7 +757,9 @@ describe("TaskController (Single Task TDD)", () => {
       const newDate = new Date(2026, 11, 31);
       await controller.updateSummary({ dueDate: newDate });
 
-      expect(fakeSystemLogService.logTaskDueDateChanged).toHaveBeenCalledTimes(1);
+      expect(fakeSystemLogService.logTaskDueDateChanged).toHaveBeenCalledTimes(
+        1,
+      );
       expect(fakeSystemLogService.logTaskDueDateChanged).toHaveBeenCalledWith(
         1,
         new Date("2026-04-01"),
@@ -721,14 +785,13 @@ describe("TaskController (Single Task TDD)", () => {
       await controller.initialized;
       await controller.updateProperty({ fiscalYear: 2027 });
 
-      expect(fakeSystemLogService.logTaskFiscalYearChanged).toHaveBeenCalledTimes(1);
-      expect(fakeSystemLogService.logTaskFiscalYearChanged).toHaveBeenCalledWith(
-        1,
-        2026,
-        2027,
-      );
+      expect(
+        fakeSystemLogService.logTaskFiscalYearChanged,
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        fakeSystemLogService.logTaskFiscalYearChanged,
+      ).toHaveBeenCalledWith(1, 2026, 2027);
     });
-
 
     it("8-8. 値に変更がない場合は対応するログメソッドが呼ばれないこと", async () => {
       await controller.initialized;
@@ -736,7 +799,9 @@ describe("TaskController (Single Task TDD)", () => {
       await controller.updateProperty({ fiscalYear: 2026, labelId: 1 });
 
       expect(fakeSystemLogService.logTaskDueDateChanged).not.toHaveBeenCalled();
-      expect(fakeSystemLogService.logTaskFiscalYearChanged).not.toHaveBeenCalled();
+      expect(
+        fakeSystemLogService.logTaskFiscalYearChanged,
+      ).not.toHaveBeenCalled();
       expect(fakeSystemLogService.logTaskLabelChanged).not.toHaveBeenCalled();
     });
   });

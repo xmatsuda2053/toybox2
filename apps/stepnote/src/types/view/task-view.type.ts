@@ -16,6 +16,11 @@ export type CreateTaskInput = Partial<Omit<TaskRecord, "id">> & {
   labelId: number;
   /** 使用したテンプレート名（任意） */
   templateName?: string;
+  /** Issue からの昇格時に引き継ぐ元 Issue 情報（ログ記録用、任意） */
+  promotedFromIssue?: {
+    id: number;
+    title: string;
+  };
 };
 
 /**

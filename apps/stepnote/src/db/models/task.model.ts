@@ -53,6 +53,8 @@ export type IssueRecord = {
   value: string;
   /** 期日（未設定時は undefined） */
   dueDate?: Date;
+  /** タスクへ昇格した際の作成先タスクID */
+  promotedTaskId?: number;
   /** 作成日時 */
   createdAt?: Date;
   /** 更新日時 */

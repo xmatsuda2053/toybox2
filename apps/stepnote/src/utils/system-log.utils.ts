@@ -56,18 +56,31 @@ export function formatTaskCreatedLog(params: {
   fiscalYear: number;
   statusCode?: TaskStatusCode;
   templateName?: string;
+  promotedFromIssue?: {
+    id: number;
+    title: string;
+  };
 }): string {
   const dueDateStr = formatDateString(params.dueDate);
   const statusLabel = getStatusLabel(params.statusCode);
+  const heading = params.promotedFromIssue
+    ? `### sys: タスク作成（Issueから昇格）: "${params.name}"`
+    : `### sys: タスク作成: "${params.name}"`;
+  const promotedLine = params.promotedFromIssue
+    ? `\n- **昇格元Issue**: #[${params.promotedFromIssue.id}]{${params.promotedFromIssue.title?.trim() || `Issue #${params.promotedFromIssue.id}`}}`
+    : "";
 
   return (
-    `### sys: タスク作成: "${params.name}"\n\n` +
+    `${heading}\n\n` +
     `- **タスク名**: ${params.name}\n` +
     `- **期日**: ${dueDateStr}\n` +
     `- **ラベル**: ${params.labelName}\n` +
     `- **年度**: ${params.fiscalYear}年度\n` +
     `- **初期ステータス**: ${statusLabel}` +
-    (params.templateName ? `\n- **テンプレート**: ${params.templateName}` : "")
+    (params.templateName
+      ? `\n- **テンプレート**: ${params.templateName}`
+      : "") +
+    promotedLine
   );
 }
 
@@ -102,10 +115,7 @@ export function formatTaskStatusChangedLog(
  * @param {Date} after 変更後期日
  * @return {string} Markdown文字列
  */
-export function formatTaskDueDateChangedLog(
-  before: Date,
-  after: Date,
-): string {
+export function formatTaskDueDateChangedLog(before: Date, after: Date): string {
   const beforeStr = formatDateString(before);
   const afterStr = formatDateString(after);
 
@@ -216,6 +226,26 @@ export function formatIssueStatusChangedLog(
   return (
     `### sys: Issue #${issueId}${titlePart}: ${statusLabel}\n\n` +
     `- **対象**: #[${issueId}]{${title}}`
+  );
+}
+
+/**
+ * Issueタスク昇格時のシステムログ文字列を生成する。
+ */
+export function formatIssuePromotedLog(
+  issueId: number,
+  title: string,
+  promotedTaskId: number,
+  promotedTaskName: string,
+): string {
+  const titlePart = title?.trim() ? ` "${title.trim()}"` : "";
+  const targetLabel = title?.trim() || `Issue #${issueId}`;
+  const taskLabel = promotedTaskName?.trim() || `タスク #${promotedTaskId}`;
+
+  return (
+    `### sys: Issue #${issueId}${titlePart}: タスクへ昇格\n\n` +
+    `- **対象**: #[${issueId}]{${targetLabel}}\n` +
+    `- **昇格先タスク**: #{${promotedTaskId}}{${taskLabel}}`
   );
 }
 

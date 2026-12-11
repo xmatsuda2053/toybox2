@@ -5,6 +5,7 @@ import {
   renderIssueDeleteDialog,
   renderIssueAddDialog,
   renderIssueTemplateDialog,
+  renderIssuePromoteDialog,
   parseSelectedTemplateId,
   applySelectedIssueTemplate,
 } from "./issues-view.dialogs.js";
@@ -50,6 +51,22 @@ describe("issues-view.dialogs", () => {
     expect(htmlStr).toContain("削除");
   });
 
+  it("1-4. renderIssuePromoteDialog が昇格確認ダイアログと実行ボタンを描画すること", () => {
+    const htmlStr = flattenTemplate(
+      renderIssuePromoteDialog({
+        open: true,
+        issueTitle: "認証API設計",
+        onClose: vi.fn(),
+        onConfirm: vi.fn(),
+      }),
+    );
+
+    expect(htmlStr).toContain("issues-view__promote-dialog");
+    expect(htmlStr).toContain("タスクへの昇格確認");
+    expect(htmlStr).toContain("認証API設計");
+    expect(htmlStr).toContain("issues-view-btn-confirm-promote");
+  });
+
   it("1-2. renderIssueAddDialog が案内文と wa-textarea を描画すること", () => {
     const htmlStr = flattenTemplate(
       renderIssueAddDialog({
@@ -89,7 +106,9 @@ describe("issues-view.dialogs", () => {
         onConfirm: vi.fn(),
       }),
     );
-    expect(unselectedHtml).toMatch(/id="issues-view-btn-confirm-apply"[^>]*disabled/);
+    expect(unselectedHtml).toMatch(
+      /id="issues-view-btn-confirm-apply"[^>]*disabled/,
+    );
 
     const selectedHtml = flattenTemplate(
       renderIssueTemplateDialog({

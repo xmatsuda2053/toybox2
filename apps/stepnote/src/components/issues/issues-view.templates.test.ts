@@ -86,6 +86,7 @@ describe("issues-view.templates", () => {
         onModeChange: vi.fn(),
         onContentChange: vi.fn(),
         onRequestDelete: vi.fn(),
+        onRequestPromote: vi.fn(),
       }),
     );
     expect(emptyHtml).toContain("issues-view__empty");
@@ -114,6 +115,7 @@ describe("issues-view.templates", () => {
         onModeChange: vi.fn(),
         onContentChange: vi.fn(),
         onRequestDelete: vi.fn(),
+        onRequestPromote: vi.fn(),
       }),
     );
 
@@ -121,5 +123,46 @@ describe("issues-view.templates", () => {
     expect(populatedHtml).toContain("完了 (1)");
     expect(populatedHtml).toContain("issues-view__divider");
     expect(populatedHtml).toContain("issues-view__detail-editor");
+  });
+
+  it("2-3. 各 Issue 行の期限日入力欄の右隣に昇格ボタンが配置され、昇格済み Issue では無効化・昇格アイコン表示となること", () => {
+    const openIssue: IssueRecord = { ...baseIssue, id: 1, title: "未完了課題" };
+    const promotedIssue: IssueRecord = {
+      ...baseIssue,
+      id: 2,
+      statusCode: 9,
+      promotedTaskId: 50,
+      title: "昇格済み課題",
+    };
+
+    const htmlStr = flattenTemplate(
+      renderIssuesList({
+        filteredIssues: [openIssue, promotedIssue],
+        expandedIssueIds: new Set(),
+        collapsingIssueId: null,
+        issueModeMap: new Map(),
+        theme: "light",
+        commands: [],
+        onToggleExpand: vi.fn(),
+        onToggleStatus: vi.fn(),
+        onDueDateChange: vi.fn(),
+        onDetailAnimationEnd: vi.fn(),
+        onCopyJumpTag: vi.fn(),
+        onModeChange: vi.fn(),
+        onContentChange: vi.fn(),
+        onRequestDelete: vi.fn(),
+        onRequestPromote: vi.fn(),
+      }),
+    );
+
+    expect(htmlStr).toContain("issues-view-promote-btn-1");
+    expect(htmlStr).toContain("arrow-up-from-bracket-solid-full");
+    expect(htmlStr).toContain("タスクに昇格");
+    expect(htmlStr).toMatch(
+      /<datepicker-input[^>]*id="issues-view-due-1"[\s\S]*?<wa-button[^>]*id="issues-view-promote-btn-1"[\s\S]*?<wa-icon[^>]*class="issues-view__item-caret"/,
+    );
+    expect(htmlStr).toMatch(/id="issues-view-promote-btn-2"[^>]*disabled/);
+    expect(htmlStr).toContain("code-branch-solid-full");
+    expect(htmlStr).toContain("昇格");
   });
 });

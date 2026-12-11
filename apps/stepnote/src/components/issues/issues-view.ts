@@ -14,12 +14,19 @@ import type {
   MarkdownEditorCommand,
 } from "@shared/components/markdown";
 import type { TaskStatusCode } from "@/types";
+import type { IssueRecord, TaskRecord } from "@/db/models/task.model";
+import { dispatchCustomEvent } from "@shared/utils";
 import {
   SubscriberElement,
   WithIssuesController,
   WithTaskController,
   WithTaskTemplateController,
 } from "@/utils/controller-consumers.mixin.js";
+import {
+  appendTaskJumpTag,
+  buildPromotedTaskInput,
+  isPromotedIssue,
+} from "@/utils/issue-promote.utils.js";
 import {
   filterIssuesByKeyword,
   extractIssueTitle,
@@ -36,6 +43,7 @@ import {
   renderIssueDeleteDialog,
   renderIssueAddDialog,
   renderIssueTemplateDialog,
+  renderIssuePromoteDialog,
   parseSelectedTemplateId,
   applySelectedIssueTemplate,
 } from "./issues-view.dialogs.js";
@@ -100,11 +108,18 @@ export class IssuesView extends WithIssuesController(
   public selectedTemplateId: number | null = null;
 
   @state()
+  public isPromoteDialogOpen: boolean = false;
+
+  @state()
+  public promotingIssueId?: number;
+
+  @state()
   public issueModeMap: Map<number, MarkdownDisplayMode> = new Map();
 
   private readonly accordion = new ExclusiveAccordionController();
   private readonly deleteDialog = new DeleteDialogState();
   private readonly debounceManager = new KeyedDebounceManager();
+  private isPromoting = false;
   private lastTaskId?: number;
 
   override willUpdate(changedProperties: PropertyValues): void {
@@ -295,6 +310,7 @@ export class IssuesView extends WithIssuesController(
     if (this.issuesController) {
       await this.issuesController.updateIssue(issueId, {
         statusCode: nextStatusCode,
+        ...(nextStatusCode === 0 ? { promotedTaskId: undefined } : {}),
       });
     }
   };
@@ -355,6 +371,97 @@ export class IssuesView extends WithIssuesController(
     this.handleCloseDeleteDialog();
   };
 
+  /** タスク昇格確認ダイアログを開く */
+  public handleRequestPromote = (issueId: number, event?: Event): void => {
+    event?.stopPropagation();
+    const target = this.issuesController?.state?.find((i) => i.id === issueId);
+    if (!target || isPromotedIssue(target)) {
+      return;
+    }
+    this.promotingIssueId = issueId;
+    this.isPromoteDialogOpen = true;
+  };
+
+  /** タスク昇格確認ダイアログを閉じる（子要素からのバブリングを無視） */
+  public handleClosePromoteDialog = (e?: Event): void => {
+    if (!isDirectTargetEvent(e)) return;
+    this.isPromoteDialogOpen = false;
+    this.promotingIssueId = undefined;
+  };
+
+  private async promoteIssueToTask(
+    issue: IssueRecord,
+    parentTask: TaskRecord,
+  ): Promise<void> {
+    if (
+      issue.id === undefined ||
+      !this.taskController ||
+      !this.issuesController
+    ) {
+      return;
+    }
+    const taskInput = buildPromotedTaskInput(issue, parentTask);
+    const newTaskId = await this.taskController.createTask(
+      taskInput,
+      undefined,
+      { selectCreatedTask: false },
+    );
+    const updatedValue = appendTaskJumpTag(
+      issue.value,
+      newTaskId,
+      taskInput.name,
+    );
+    await this.issuesController.updateIssue(issue.id, {
+      value: updatedValue,
+      statusCode: 9,
+      promotedTaskId: newTaskId,
+    });
+    this.issueModeMap.set(issue.id, "preview");
+    this.expandIssue(issue.id);
+    this.requestUpdate();
+    dispatchCustomEvent(this, "request-toast", {
+      detail: {
+        message: `タスクを作成しました: ${taskInput.name}`,
+        variant: "success",
+        duration: 5000,
+      },
+    });
+  }
+
+  /** タスク昇格確定ハンドラー */
+  public handleConfirmPromote = async (): Promise<void> => {
+    const parentTask = this.taskController?.state;
+    const issueId = this.promotingIssueId;
+    if (this.isPromoting || issueId === undefined || !parentTask) {
+      this.handleClosePromoteDialog();
+      return;
+    }
+
+    const issue = this.issuesController?.state?.find((i) => i.id === issueId);
+    if (!issue || isPromotedIssue(issue)) {
+      this.handleClosePromoteDialog();
+      return;
+    }
+
+    this.isPromoting = true;
+    try {
+      await this.promoteIssueToTask(issue, parentTask);
+    } catch (error) {
+      console.error("Failed to promote issue to task:", error);
+    } finally {
+      this.isPromoting = false;
+      this.handleClosePromoteDialog();
+    }
+  };
+
+  private resolvePromotingIssueTitle(): string {
+    const issue = this.issuesController?.state?.find(
+      (i) => i.id === this.promotingIssueId,
+    );
+    if (!issue) return "";
+    return issue.title || extractIssueTitle(issue.value);
+  }
+
   private renderDialogs(): HTMLTemplateResult {
     return html`
       ${renderIssueDeleteDialog({
@@ -378,6 +485,12 @@ export class IssuesView extends WithIssuesController(
         onClose: this.handleCloseTemplateDialog,
         onSelectTemplate: this.handleSelectTemplate,
         onConfirm: this.handleConfirmApplyTemplate,
+      })}
+      ${renderIssuePromoteDialog({
+        open: this.isPromoteDialogOpen,
+        issueTitle: this.resolvePromotingIssueTitle(),
+        onClose: this.handleClosePromoteDialog,
+        onConfirm: this.handleConfirmPromote,
       })}
     `;
   }
@@ -409,6 +522,7 @@ export class IssuesView extends WithIssuesController(
           onModeChange: this.handleModeChange,
           onContentChange: this.handleContentChange,
           onRequestDelete: this.handleRequestDelete,
+          onRequestPromote: this.handleRequestPromote,
         })}
         ${this.renderDialogs()}
       </div>

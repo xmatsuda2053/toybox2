@@ -70,10 +70,10 @@ describe("SystemLogService (TDD)", () => {
     });
 
     it("1-4. recordLog 呼び出し時に Markdown 見出しから title が自動抽出されて LogsRepository.add に渡されること", async () => {
-      await service.recordLog(1, "### sys: タスク更新: \"テスト\"\n\n詳細内容");
+      await service.recordLog(1, '### sys: タスク更新: "テスト"\n\n詳細内容');
 
       const callArg = fakeLogsRepository.add.mock.calls[0][0];
-      expect(callArg.title).toBe("sys: タスク更新: \"テスト\"");
+      expect(callArg.title).toBe('sys: タスク更新: "テスト"');
     });
 
     it("1-2. LogsController が設定されている場合、ログ追加後に logsController.refresh() が呼び出されること", async () => {
@@ -107,6 +107,22 @@ describe("SystemLogService (TDD)", () => {
       const content = fakeLogsRepository.add.mock.calls[0][0].value;
       expect(content).toContain(`sys: タスク作成: "新タスク"`);
       expect(fakeLogsController.refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it("2-8. logTaskCreated に promotedFromIssue が渡された場合、Issueから昇格した旨と対象Issueジャンプタグが記録されること", async () => {
+      await service.logTaskCreated(2, {
+        name: "昇格タスク",
+        dueDate: new Date(2026, 9, 31),
+        labelName: "開発",
+        fiscalYear: 2026,
+        statusCode: 0,
+        promotedFromIssue: { id: 12, title: "元Issue" },
+      });
+
+      expect(fakeLogsRepository.add).toHaveBeenCalledTimes(1);
+      const content = fakeLogsRepository.add.mock.calls[0][0].value;
+      expect(content).toContain("sys: タスク作成（Issueから昇格）");
+      expect(content).toContain("#[12]{元Issue}");
     });
 
     it("2-2. タスク名変更ログ記録メソッド（logTaskNameChanged）が廃止されていること", () => {
@@ -152,13 +168,7 @@ describe("SystemLogService (TDD)", () => {
 
   describe("3. Issue関連システムログ記録仕様", () => {
     it("3-1. logIssueCreated 呼び出し時にIssue新規追加ログが追加されること", async () => {
-      await service.logIssueCreated(
-        1,
-        10,
-        new Date(2026, 9, 25),
-        0,
-        "Issue A",
-      );
+      await service.logIssueCreated(1, 10, new Date(2026, 9, 25), 0, "Issue A");
 
       expect(fakeLogsRepository.add).toHaveBeenCalledTimes(1);
       const content = fakeLogsRepository.add.mock.calls[0][0].value;
@@ -170,9 +180,7 @@ describe("SystemLogService (TDD)", () => {
 
       expect(fakeLogsRepository.add).toHaveBeenCalledTimes(1);
       const content = fakeLogsRepository.add.mock.calls[0][0].value;
-      expect(content).toContain(
-        `sys: Issue #10 "Issue A": 完了`,
-      );
+      expect(content).toContain(`sys: Issue #10 "Issue A": 完了`);
     });
 
     it("3-6. logIssueDeleted 呼び出し時にIssue削除ログが追加されること", async () => {
@@ -186,6 +194,15 @@ describe("SystemLogService (TDD)", () => {
       expect(fakeLogsRepository.add).toHaveBeenCalledTimes(1);
       const content = fakeLogsRepository.add.mock.calls[0][0].value;
       expect(content).toContain(`sys: Issue #10 削除: "Issue A"`);
+    });
+
+    it("3-7. logIssuePromoted 呼び出し時にIssue昇格ログが追加されること", async () => {
+      await service.logIssuePromoted(1, 10, "Issue A", 55, "昇格タスク");
+
+      expect(fakeLogsRepository.add).toHaveBeenCalledTimes(1);
+      const content = fakeLogsRepository.add.mock.calls[0][0].value;
+      expect(content).toContain(`sys: Issue #10 "Issue A": タスクへ昇格`);
+      expect(content).toContain(`#{55}{昇格タスク}`);
     });
   });
 

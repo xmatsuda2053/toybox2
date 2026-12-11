@@ -319,8 +319,18 @@ describe("IssuesController (TDD)", () => {
         name: "開発フロー",
         description: "開発の標準テンプレート",
         issues: [
-          { id: "tpl-1", order: 1, value: "### 要件定義\n\n仕様確認", dayOffset: 1 },
-          { id: "tpl-2", order: 2, value: "### 実装\n\nTDDで実装", dayOffset: 3 },
+          {
+            id: "tpl-1",
+            order: 1,
+            value: "### 要件定義\n\n仕様確認",
+            dayOffset: 1,
+          },
+          {
+            id: "tpl-2",
+            order: 2,
+            value: "### 実装\n\nTDDで実装",
+            dayOffset: 3,
+          },
         ],
       };
       const taskDueDate = new Date("2026-12-31");
@@ -364,7 +374,12 @@ describe("IssuesController (TDD)", () => {
         name: "開発フロー",
         description: "開発の標準テンプレート",
         issues: [
-          { id: "tpl-1", order: 1, value: "### 要件定義\n\n仕様確認", dayOffset: 1 },
+          {
+            id: "tpl-1",
+            order: 1,
+            value: "### 要件定義\n\n仕様確認",
+            dayOffset: 1,
+          },
         ],
       };
       // 文字列型の日付が渡されるケース
@@ -449,6 +464,7 @@ describe("IssuesController (TDD)", () => {
     let fakeSystemLogService: {
       logIssueCreated: ReturnType<typeof vi.fn>;
       logIssueStatusChanged: ReturnType<typeof vi.fn>;
+      logIssuePromoted: ReturnType<typeof vi.fn>;
       logIssueDeleted: ReturnType<typeof vi.fn>;
     };
 
@@ -458,6 +474,7 @@ describe("IssuesController (TDD)", () => {
       fakeSystemLogService = {
         logIssueCreated: vi.fn().mockResolvedValue(undefined),
         logIssueStatusChanged: vi.fn().mockResolvedValue(undefined),
+        logIssuePromoted: vi.fn().mockResolvedValue(undefined),
         logIssueDeleted: vi.fn().mockResolvedValue(undefined),
       };
       controller = new IssuesController(
@@ -511,11 +528,12 @@ describe("IssuesController (TDD)", () => {
       );
     });
 
-
     it("6-4. updateIssue でステータスが変更された場合、logIssueStatusChanged が呼び出されること", async () => {
       await controller.updateIssue(1, { statusCode: 5 });
 
-      expect(fakeSystemLogService.logIssueStatusChanged).toHaveBeenCalledTimes(1);
+      expect(fakeSystemLogService.logIssueStatusChanged).toHaveBeenCalledTimes(
+        1,
+      );
       expect(fakeSystemLogService.logIssueStatusChanged).toHaveBeenCalledWith(
         1,
         1,
@@ -576,6 +594,24 @@ describe("IssuesController (TDD)", () => {
         0,
         "検証",
       );
+    });
+
+    it("6-8. updateIssue で promotedTaskId を指定して昇格完了した場合、logIssuePromoted のみが呼ばれ logIssueStatusChanged は重複呼び出しされないこと", async () => {
+      await controller.updateIssue(1, {
+        statusCode: 9,
+        promotedTaskId: 88,
+        value: "### Issue 1-1\n\n#{88}{Issue 1-1}",
+      });
+
+      expect(fakeSystemLogService.logIssuePromoted).toHaveBeenCalledTimes(1);
+      expect(fakeSystemLogService.logIssuePromoted).toHaveBeenCalledWith(
+        1,
+        1,
+        "Issue 1-1",
+        88,
+        "Issue 1-1",
+      );
+      expect(fakeSystemLogService.logIssueStatusChanged).not.toHaveBeenCalled();
     });
   });
 });

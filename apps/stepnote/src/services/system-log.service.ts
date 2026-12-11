@@ -10,6 +10,7 @@ import {
   formatTaskFiscalYearChangedLog,
   formatIssueCreatedLog,
   formatIssueStatusChangedLog,
+  formatIssuePromotedLog,
   formatIssueDeletedLog,
   formatNoteCreatedLog,
   formatNoteDeletedLog,
@@ -85,6 +86,10 @@ export class SystemLogService {
       fiscalYear: number;
       statusCode?: TaskStatusCode;
       templateName?: string;
+      promotedFromIssue?: {
+        id: number;
+        title: string;
+      };
     },
   ): Promise<void> {
     const log = formatTaskCreatedLog(params);
@@ -138,7 +143,6 @@ export class SystemLogService {
     await this.recordLog(taskId, log);
   }
 
-
   /** Issue新規作成ログを記録する */
   public async logIssueCreated(
     taskId: number,
@@ -159,11 +163,23 @@ export class SystemLogService {
     before: TaskStatusCode,
     after: TaskStatusCode,
   ): Promise<void> {
-    const log = formatIssueStatusChangedLog(
+    const log = formatIssueStatusChangedLog(issueId, title, before, after);
+    await this.recordLog(taskId, log);
+  }
+
+  /** Issueタスク昇格ログを記録する */
+  public async logIssuePromoted(
+    taskId: number,
+    issueId: number,
+    title: string,
+    promotedTaskId: number,
+    promotedTaskName: string,
+  ): Promise<void> {
+    const log = formatIssuePromotedLog(
       issueId,
       title,
-      before,
-      after,
+      promotedTaskId,
+      promotedTaskName,
     );
     await this.recordLog(taskId, log);
   }

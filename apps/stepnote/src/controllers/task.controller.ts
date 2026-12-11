@@ -65,9 +65,14 @@ export function hasTaskChanges(
   current: TaskRecord,
   partial: Partial<Omit<TaskRecord, "id">>,
 ): boolean {
-  for (const key of Object.keys(partial) as Array<keyof Omit<TaskRecord, "id">>) {
+  for (const key of Object.keys(partial) as Array<
+    keyof Omit<TaskRecord, "id">
+  >) {
     const nextVal = partial[key];
-    if (nextVal !== undefined && isFieldValueDifferent(key, current[key], nextVal)) {
+    if (
+      nextVal !== undefined &&
+      isFieldValueDifferent(key, current[key], nextVal)
+    ) {
       return true;
     }
   }
@@ -163,16 +168,21 @@ export class TaskController extends BaseTaskScopeController<
   };
 
   /**
-   * 新規タスクを作成し、作成したタスクを自身の管理対象に設定する。
+   * 新規タスクを作成する。
+   * selectCreatedTask が false の場合は現在の選択タスクを切り替えずバックグラウンドで作成する。
    *
    * @param {CreateTaskInput} input
+   * @param {Array<Omit<IssueRecord, "id" | "taskId">>} [initialIssues]
+   * @param {{ selectCreatedTask?: boolean }} [options]
    * @return {*}  {Promise<number>}
    * @memberof TaskController
    */
   public createTask = async (
     input: CreateTaskInput,
     initialIssues?: Array<Omit<IssueRecord, "id" | "taskId">>,
+    options?: { selectCreatedTask?: boolean },
   ): Promise<number> => {
+    const shouldSelect = options?.selectCreatedTask ?? true;
     const taskData: Omit<TaskRecord, "id"> = {
       name: input.name,
       dueDate: input.dueDate,
@@ -182,7 +192,7 @@ export class TaskController extends BaseTaskScopeController<
       bookmark: input.bookmark ?? false,
       contacts: input.contacts ? [...input.contacts] : [],
       description: input.description ?? "",
-      selected: input.selected ?? true,
+      selected: input.selected ?? shouldSelect,
       tagIds: normalizeTagIds(input.tagIds),
       createdAt: input.createdAt ?? new Date(),
       updatedAt: input.updatedAt ?? new Date(),
@@ -197,8 +207,10 @@ export class TaskController extends BaseTaskScopeController<
         })),
       );
     }
-    this._taskId = newId;
-    await this.loadState();
+    if (shouldSelect) {
+      this._taskId = newId;
+      await this.loadState();
+    }
     await this.recordTaskCreateLog(newId, input);
     return newId;
   };
@@ -252,6 +264,7 @@ export class TaskController extends BaseTaskScopeController<
       fiscalYear: input.fiscalYear,
       statusCode: input.statusCode,
       templateName: input.templateName,
+      promotedFromIssue: input.promotedFromIssue,
     });
   }
 
@@ -273,8 +286,15 @@ export class TaskController extends BaseTaskScopeController<
   ): Promise<void> {
     if (!this.systemLogService) return;
 
-    if (partial.statusCode !== undefined && partial.statusCode !== before.statusCode) {
-      await this.systemLogService.logTaskStatusChanged(taskId, before.statusCode, partial.statusCode);
+    if (
+      partial.statusCode !== undefined &&
+      partial.statusCode !== before.statusCode
+    ) {
+      await this.systemLogService.logTaskStatusChanged(
+        taskId,
+        before.statusCode,
+        partial.statusCode,
+      );
     }
   }
 
@@ -286,16 +306,36 @@ export class TaskController extends BaseTaskScopeController<
   ): Promise<void> {
     if (!this.systemLogService) return;
 
-    if (partial.dueDate !== undefined && partial.dueDate.getTime() !== before.dueDate.getTime()) {
-      await this.systemLogService.logTaskDueDateChanged(taskId, before.dueDate, partial.dueDate);
+    if (
+      partial.dueDate !== undefined &&
+      partial.dueDate.getTime() !== before.dueDate.getTime()
+    ) {
+      await this.systemLogService.logTaskDueDateChanged(
+        taskId,
+        before.dueDate,
+        partial.dueDate,
+      );
     }
-    if (partial.fiscalYear !== undefined && partial.fiscalYear !== before.fiscalYear) {
-      await this.systemLogService.logTaskFiscalYearChanged(taskId, before.fiscalYear, partial.fiscalYear);
+    if (
+      partial.fiscalYear !== undefined &&
+      partial.fiscalYear !== before.fiscalYear
+    ) {
+      await this.systemLogService.logTaskFiscalYearChanged(
+        taskId,
+        before.fiscalYear,
+        partial.fiscalYear,
+      );
     }
     if (partial.labelId !== undefined && partial.labelId !== before.labelId) {
       const beforeLabel = await this.resolveLabelName(before.labelId);
       const afterLabel = await this.resolveLabelName(partial.labelId);
-      await this.systemLogService.logTaskLabelChanged(taskId, beforeLabel, afterLabel, before.labelId, partial.labelId);
+      await this.systemLogService.logTaskLabelChanged(
+        taskId,
+        beforeLabel,
+        afterLabel,
+        before.labelId,
+        partial.labelId,
+      );
     }
   }
 
@@ -306,9 +346,7 @@ export class TaskController extends BaseTaskScopeController<
    * @return {*}  {Promise<void>}
    * @memberof TaskController
    */
-  public updateSummary = async (
-    summary: Partial<Summary>,
-  ): Promise<void> => {
+  public updateSummary = async (summary: Partial<Summary>): Promise<void> => {
     await this.updateTask(summary);
   };
 
@@ -387,9 +425,7 @@ export class TaskController extends BaseTaskScopeController<
    * @return {*}  {Promise<void>}
    * @memberof TaskController
    */
-  public updateStatus = async (
-    statusCode: TaskStatusCode,
-  ): Promise<void> => {
+  public updateStatus = async (statusCode: TaskStatusCode): Promise<void> => {
     if (this._state?.statusCode === statusCode) {
       return;
     }
