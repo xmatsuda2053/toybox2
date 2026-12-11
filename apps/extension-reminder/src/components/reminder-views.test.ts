@@ -274,6 +274,9 @@ describe("Reminder UI Views", () => {
     const htmlStr = flattenTemplate(app.render());
 
     expect(htmlStr).not.toContain("<wa-button-group");
+    expect(htmlStr).toContain('class="reminder-shell__title-group"');
+    expect(htmlStr).toContain('class="reminder-shell__app-icon"');
+    expect(htmlStr).toContain('src="icons/icon-48.png"');
     expect(htmlStr).toContain('class="reminder-board"');
     expect(htmlStr).toMatch(/data-status=["']?scheduled["']?/);
     expect(htmlStr).toMatch(/data-status=["']?notified["']?/);

@@ -253,7 +253,17 @@ export class ReminderApp extends LitElement {
 
     return html`
       <header class="reminder-shell__bar">
-        <span class="reminder-shell__title">Reminder</span>
+        <div class="reminder-shell__title-group">
+          <img
+            class="reminder-shell__app-icon"
+            src="icons/icon-48.png"
+            alt=""
+            aria-hidden="true"
+            width="24"
+            height="24"
+          />
+          <span class="reminder-shell__title">Reminder</span>
+        </div>
         <search-input
           class="reminder-shell__search"
           placeholder="リマインドを検索..."
