@@ -20,7 +20,7 @@ import {
  * 3. parseTransferImportJson:
  *    - fillcraft-full および fillcraft-template JSON を正しく検証・パースすること
  *    - 不正な JSON・未知の kind・必須項目欠落時に日本語エラーをスローすること
- *    - date / datetime の dateOutputFormat・bulleted を正しく保持し、未指定・不正値時は既定値へ正規化すること
+ *    - date / datetime の dateOutputFormat・bulleted・範囲指定設定（rangeEnabled / rangeDays / rangeHours）を正しく保持し、未指定・不正値時は既定値へ正規化すること
  *    - text の文字列編集オプション（textCaseMode / commaSeparated / autoWrap / leadingSpace）をインポート時に保持・正規化すること
  * 4. normalizeImportedParameters:
  *    - 1本単位インポート時に参照先の listSet 選択肢を inlineOptions へ重複なく展開し listSetId を除去すること
@@ -168,6 +168,59 @@ describe("transfer.utils", () => {
           name: "d3",
           type: "date",
           dateDefaultMode: "today",
+          dateOutputFormat: "western",
+        },
+      ]);
+    }
+  });
+
+  it("date / datetime の範囲指定設定（rangeEnabled / rangeDays / rangeHours）をインポート時に保持し不正値を正規化すること", () => {
+    const rawPayload = {
+      kind: "fillcraft-template",
+      version: 1,
+      exportedAt: now.toISOString(),
+      template: {
+        title: "日付範囲テスト",
+        content: "{{r1}} {{r2}}",
+        parameters: [
+          {
+            name: "r1",
+            type: "datetime",
+            dateDefaultMode: "today",
+            dateOutputFormat: "western",
+            rangeEnabled: true,
+            rangeDays: 1,
+            rangeHours: 2,
+          },
+          {
+            name: "r2",
+            type: "date",
+            dateDefaultMode: "empty",
+            dateOutputFormat: "western",
+            rangeEnabled: "yes",
+            rangeDays: -1,
+            rangeHours: 1.5,
+          },
+        ],
+      },
+    };
+    const parsed = parseTransferImportJson(JSON.stringify(rawPayload));
+    expect(parsed.kind).toBe("fillcraft-template");
+    if (parsed.kind === "fillcraft-template") {
+      expect(parsed.template.parameters).toEqual([
+        {
+          name: "r1",
+          type: "datetime",
+          dateDefaultMode: "today",
+          dateOutputFormat: "western",
+          rangeEnabled: true,
+          rangeDays: 1,
+          rangeHours: 2,
+        },
+        {
+          name: "r2",
+          type: "date",
+          dateDefaultMode: "empty",
           dateOutputFormat: "western",
         },
       ]);

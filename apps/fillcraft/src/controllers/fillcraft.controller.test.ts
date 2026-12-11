@@ -18,6 +18,7 @@ import { FillCraftController } from "./fillcraft.controller";
  *    - resetParamValues で定義済み初期値へ戻すこと
  *    - resetDateParamToNow で初期値設定（today / empty）に関わらず対象の日付・日時パラメータのみ現在日付／現在日時（秒・ミリ秒含む）にリセットすること
  *    - 箇条書き有効な日付・日時パラメータで、addDateListItem / setDateListItemValue / removeDateListItem / resetDateParamToNow(index指定) が行配列を正しく更新し出力へ反映すること
+ *    - 範囲指定が有効な日付・日時パラメータで addDateListItem を呼ぶと、直前行が有効なら「直前行＋経過量」を初期値とし、直前行が空欄または範囲指定無効時は既定モード（today / empty）に従うこと
  *    - 箇条書きを ON → OFF に変更したとき、複数行入力されていた値が1行目のみへ正規化されること
  * 3. タグフィルタ・キーワード検索:
  *    - setTagFilter / setSearchKeyword で filteredTemplates を更新すること
@@ -387,6 +388,66 @@ describe("FillCraftController", () => {
       ],
     });
     expect(controller.state.paramValues["候補日"]).toBe("2026-12-10");
+  });
+
+  it("範囲指定有効な日付・日時パラメータで addDateListItem を呼ぶと、直前行の経過後日付・日時が初期値になり、空欄行からは既定モードに従うこと", async () => {
+    await templateRepo.add({
+      title: "連続期間リスト",
+      content: "期間:\n{{連続日}}\n時間帯:\n{{連続日時}}",
+      tagIds: [],
+      parameters: [
+        {
+          name: "連続日",
+          type: "date",
+          dateDefaultMode: "today",
+          dateOutputFormat: "western",
+          bulleted: true,
+          rangeEnabled: true,
+          rangeDays: 2,
+        },
+        {
+          name: "連続日時",
+          type: "datetime",
+          dateDefaultMode: "empty",
+          dateOutputFormat: "western",
+          bulleted: true,
+          rangeEnabled: true,
+          rangeDays: 1,
+          rangeHours: 2,
+        },
+      ],
+    });
+
+    await controller.loadAll();
+    const fixedNow = new Date(2026, 11, 11, 15, 0, 0, 0);
+
+    // 1行目を手動設定して2行目・3行目を連続追加（date: +2日ずつ）
+    controller.setDateListItemValue("連続日", 0, "2026-12-11");
+    controller.addDateListItem("連続日", fixedNow);
+    expect(controller.state.paramValues["連続日"]).toBe(
+      "2026-12-11\n2026-12-13",
+    );
+    controller.addDateListItem("連続日", fixedNow);
+    expect(controller.state.paramValues["連続日"]).toBe(
+      "2026-12-11\n2026-12-13\n2026-12-15",
+    );
+
+    // 直前行が空欄のときは dateDefaultMode（today）に従う
+    controller.setDateListItemValue("連続日", 2, "");
+    controller.addDateListItem("連続日", fixedNow);
+    expect(controller.state.paramValues["連続日"]).toBe(
+      "2026-12-11\n2026-12-13\n\n2026-12-11",
+    );
+
+    // datetime（dateDefaultMode: empty）: 直前行が空欄なら空欄を追加、値があれば +1日2時間 を追加
+    controller.addDateListItem("連続日時", fixedNow);
+    expect(controller.state.paramValues["連続日時"]).toBe("\n");
+
+    controller.setDateListItemValue("連続日時", 1, "2026-12-11 15:00:10.123");
+    controller.addDateListItem("連続日時", fixedNow);
+    expect(controller.state.paramValues["連続日時"]).toBe(
+      "\n2026-12-11 15:00:10.123\n2026-12-12 17:00:10.123",
+    );
   });
 
   it("タグ・リストセットの CRUD および JSON エクスポート／インポートを実行できること", async () => {

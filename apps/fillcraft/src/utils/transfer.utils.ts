@@ -84,6 +84,41 @@ function readPositiveInt(value: unknown): number | undefined {
   return value;
 }
 
+function readNonNegativeInt(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    return undefined;
+  }
+  return value;
+}
+
+function parseDateParameter(
+  name: string,
+  type: "date" | "datetime",
+  raw: Record<string, unknown>,
+): DateParameterDefinition {
+  const dateParam: DateParameterDefinition = {
+    name,
+    type,
+    dateDefaultMode: normalizeDateMode(raw.dateDefaultMode),
+    dateOutputFormat: normalizeDateOutputFormat(raw.dateOutputFormat),
+  };
+  if (raw.bulleted === true) {
+    dateParam.bulleted = true;
+  }
+  if (raw.rangeEnabled === true) {
+    dateParam.rangeEnabled = true;
+  }
+  const rangeDays = readNonNegativeInt(raw.rangeDays);
+  if (rangeDays !== undefined) {
+    dateParam.rangeDays = rangeDays;
+  }
+  const rangeHours = readNonNegativeInt(raw.rangeHours);
+  if (rangeHours !== undefined) {
+    dateParam.rangeHours = rangeHours;
+  }
+  return dateParam;
+}
+
 function parseTextParameter(
   name: string,
   raw: Record<string, unknown>,
@@ -132,16 +167,7 @@ function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
     };
   }
   if (type === "date" || type === "datetime") {
-    const dateParam: DateParameterDefinition = {
-      name,
-      type,
-      dateDefaultMode: normalizeDateMode(raw.dateDefaultMode),
-      dateOutputFormat: normalizeDateOutputFormat(raw.dateOutputFormat),
-    };
-    if (raw.bulleted === true) {
-      dateParam.bulleted = true;
-    }
-    return dateParam;
+    return parseDateParameter(name, type, raw);
   }
   return parseTextParameter(name, raw);
 }

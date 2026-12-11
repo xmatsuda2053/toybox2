@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  buildNextDateListItemValue,
   formatBulletedText,
   formatDateParameterValue,
   parseDateListValues,
@@ -31,6 +32,7 @@ import type { ParameterDefinition } from "../types/domain/template.type";
  *    - 複数行かつ bulleted=true の text は各行頭に「・」を付与した文字列を返すこと
  *    - 単一行かつ bulleted=true の場合は箇条書き変換を行わないこと
  *    - date / datetime で bulleted=true の場合、未入力行を除外し有効な各行を指定形式で変換して行頭「・」を付与し改行連結すること（全行空なら空文字を返すこと）
+ *    - date / datetime で rangeEnabled=true の場合、開始日付・日時から経過日数（datetime のみ経過時間も加算）した終了日付・日時を算出し「<開始> ～ <終了>」形式で出力すること（datetime かつ西暦/和暦で同日の場合は終了側を HH:mm のみ出力、bulleted=true 併用時は各行「・<開始> ～ <終了>」）
  * 5. parseDateListValues / serializeDateListValues:
  *    - 空文字は 1 要素の空配列 [""] としてパースし、改行区切り文字列を配列へ相互変換すること
  *    - textCaseMode（default / fullwidth / halfwidth）により英数字・記号・スペース・カタカナを変換すること
@@ -474,6 +476,160 @@ describe("template-render.utils", () => {
         ),
       ).toBe("・令和8年12月9日（水）10:00\n・令和8年12月10日（木）15:30");
     });
+
+    it("date で rangeEnabled=true の場合、開始日から経過日数を加算した範囲文字列を指定出力形式で返すこと（rangeHours は無視）", () => {
+      const rangeDateWestern: ParameterDefinition = {
+        name: "作業期間",
+        type: "date",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+        rangeEnabled: true,
+        rangeDays: 3,
+        rangeHours: 5,
+      };
+      expect(resolveParameterOutputText(rangeDateWestern, "2026-12-30")).toBe(
+        "2026/12/30 (水) ～ 2027/01/02 (土)",
+      );
+
+      const rangeDateJapanese: ParameterDefinition = {
+        name: "和暦期間",
+        type: "date",
+        dateDefaultMode: "today",
+        dateOutputFormat: "japanese",
+        rangeEnabled: true,
+        rangeDays: 0,
+      };
+      expect(resolveParameterOutputText(rangeDateJapanese, "2026-12-11")).toBe(
+        "令和8年12月11日（金） ～ 令和8年12月11日（金）",
+      );
+
+      const rangeDateCompact: ParameterDefinition = {
+        name: "数値期間",
+        type: "date",
+        dateDefaultMode: "empty",
+        dateOutputFormat: "compact",
+        rangeEnabled: true,
+        rangeDays: 1,
+      };
+      expect(resolveParameterOutputText(rangeDateCompact, "2026-12-11")).toBe(
+        "20261211 ～ 20261212",
+      );
+      expect(resolveParameterOutputText(rangeDateCompact, "")).toBe("");
+    });
+
+    it("datetime で rangeEnabled=true の場合、開始日時から経過日数・時間を加算した範囲文字列を返すこと", () => {
+      const rangeDateTimeWestern: ParameterDefinition = {
+        name: "メンテ日時",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+        rangeEnabled: true,
+        rangeDays: 1,
+        rangeHours: 2,
+      };
+      expect(
+        resolveParameterOutputText(rangeDateTimeWestern, "2026-12-11 15:00"),
+      ).toBe("2026/12/11 (金) 15:00 ～ 2026/12/12 (土) 17:00");
+
+      const rangeDateTimeSameDayWestern: ParameterDefinition = {
+        name: "同日西暦日時",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 1,
+      };
+      expect(
+        resolveParameterOutputText(
+          rangeDateTimeSameDayWestern,
+          "2026-12-11 15:00",
+        ),
+      ).toBe("2026/12/11 (金) 15:00 ～ 16:00");
+
+      const rangeDateTimeSameDayJapanese: ParameterDefinition = {
+        name: "同日和暦日時",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "japanese",
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 2,
+      };
+      expect(
+        resolveParameterOutputText(
+          rangeDateTimeSameDayJapanese,
+          "2026-12-11 15:00",
+        ),
+      ).toBe("令和8年12月11日（金）15:00 ～ 17:00");
+
+      const rangeDateTimeMidnightCross: ParameterDefinition = {
+        name: "日跨ぎ時間加算",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 2,
+      };
+      expect(
+        resolveParameterOutputText(
+          rangeDateTimeMidnightCross,
+          "2026-12-11 23:00",
+        ),
+      ).toBe("2026/12/11 (金) 23:00 ～ 2026/12/12 (土) 01:00");
+
+      const rangeDateTimeRollover: ParameterDefinition = {
+        name: "年跨ぎ日時",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "japanese",
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 26,
+      };
+      expect(
+        resolveParameterOutputText(rangeDateTimeRollover, "2026-12-31 23:30"),
+      ).toBe("令和8年12月31日（木）23:30 ～ 令和9年1月2日（土）01:30");
+
+      const rangeDateTimeCompact: ParameterDefinition = {
+        name: "タイムスタンプ範囲",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "compact",
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 1,
+      };
+      expect(
+        resolveParameterOutputText(
+          rangeDateTimeCompact,
+          "2026-12-11 15:00:12.345",
+        ),
+      ).toBe("20261211150012345 ～ 20261211160012345");
+    });
+
+    it("date / datetime で rangeEnabled=true かつ bulleted=true の場合、各有効行を「・<開始> ～ <終了>」形式で出力すること", () => {
+      const bulletRangeDateTime: ParameterDefinition = {
+        name: "候補時間帯",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        dateOutputFormat: "western",
+        bulleted: true,
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 2,
+      };
+      expect(
+        resolveParameterOutputText(
+          bulletRangeDateTime,
+          "2026-12-11 10:00\n\n2026-12-12 14:00",
+        ),
+      ).toBe(
+        "・2026/12/11 (金) 10:00 ～ 12:00\n・2026/12/12 (土) 14:00 ～ 16:00",
+      );
+      expect(resolveParameterOutputText(bulletRangeDateTime, "\n")).toBe("");
+    });
   });
 
   describe("parseDateListValues & serializeDateListValues", () => {
@@ -491,6 +647,50 @@ describe("template-render.utils", () => {
       expect(serializeDateListValues(["2026-12-09", "2026-12-10"])).toBe(
         "2026-12-09\n2026-12-10",
       );
+    });
+
+    it("buildNextDateListItemValue で範囲指定有効かつ直前行有効時は経過後日時を返し、無効または空欄時は既定モードに従うこと", () => {
+      const fixedNow = new Date(2026, 11, 11, 9, 0, 0, 0);
+      const rangeDate: ParameterDefinition = {
+        name: "日付",
+        type: "date",
+        dateDefaultMode: "today",
+        rangeEnabled: true,
+        rangeDays: 3,
+      };
+      expect(
+        buildNextDateListItemValue(
+          rangeDate,
+          "2026-12-10\n2026-12-20",
+          fixedNow,
+        ),
+      ).toBe("2026-12-23");
+      expect(
+        buildNextDateListItemValue(rangeDate, "2026-12-10\n", fixedNow),
+      ).toBe("2026-12-11");
+
+      const rangeDateTime: ParameterDefinition = {
+        name: "日時",
+        type: "datetime",
+        dateDefaultMode: "empty",
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 2,
+      };
+      expect(
+        buildNextDateListItemValue(rangeDateTime, "2026-12-11 23:00", fixedNow),
+      ).toBe("2026-12-12 01:00:00.000");
+      expect(buildNextDateListItemValue(rangeDateTime, "", fixedNow)).toBe("");
+
+      const plainDate: ParameterDefinition = {
+        name: "通常日",
+        type: "date",
+        dateDefaultMode: "today",
+        rangeEnabled: false,
+      };
+      expect(
+        buildNextDateListItemValue(plainDate, "2026-12-20", fixedNow),
+      ).toBe("2026-12-11");
     });
   });
 
