@@ -6,13 +6,16 @@ import type {
 import type { OutputMetrics, OutputSegment } from "../domain/template.type";
 
 /** メイン表示領域のビュー種別 */
-export type LayoutViewMode = "workspace" | "settings";
+export type LayoutViewMode = "workspace" | "settings" | "guide";
 
 /** 第3・第4ペインの操作モード */
 export type TemplatePaneMode = "create" | "edit";
 
 /** 設定画面のタブ種別 */
 export type SettingsTab = "tags" | "listSets";
+
+/** パラメータ属性説明画面のタブ種別 */
+export type GuideTab = "text" | "choice" | "date" | "datetime";
 
 /** データ入出力ダイアログのモード */
 export type TransferMode = "export" | "import";
@@ -22,6 +25,7 @@ export interface LayoutState {
   activeView: LayoutViewMode;
   templateMode: TemplatePaneMode;
   settingsTab: SettingsTab;
+  guideTab: GuideTab;
   transferMode: TransferMode | null;
   isSearchDialogOpen: boolean;
   isShortcutHelpOpen: boolean;

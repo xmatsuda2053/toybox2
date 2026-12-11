@@ -1,0 +1,436 @@
+@use "../../styles/mixins.scss" as *;
+
+@include box-sizing-reset;
+
+:host {
+  @include pane-host-layout;
+  width: 100%;
+  background-color: var(--wa-color-surface-default);
+}
+
+.guide-view {
+  @include view-column-stack;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.guide-view__header {
+  @include pane-header;
+}
+
+.guide-view__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.guide-view__header-icon {
+  @include pane-header-icon;
+}
+
+.guide-view__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--wa-space-s, 12px) var(--wa-space-m, 16px);
+}
+
+.guide-view__tabs {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+
+  &::part(tab-group),
+  &::part(base) {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  &::part(body) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+}
+
+.guide-view__tab-panel {
+  display: none;
+
+  &[active] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    --padding: 0;
+    padding: 0 0 0 var(--wa-space-m, 16px);
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
+
+  &[active]::part(base) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.guide-view__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s, 12px);
+  padding-bottom: var(--wa-space-m, 16px);
+}
+
+.guide-view__card {
+  @include surface-card;
+}
+
+.guide-view__card--summary {
+  border-left: 4px var(--wa-border-style)
+    var(--fillcraft-highlight-active-border);
+  background-color: var(--fillcraft-surface-subtle);
+}
+
+.guide-view__card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.guide-view__card-title--preview {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 6px);
+  color: var(--fillcraft-highlight-active-color);
+}
+
+.guide-view__summary,
+.guide-view__description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.guide-view__purpose {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-xs, 8px) var(--wa-space-s, 12px);
+  border-radius: 6px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  background-color: var(--fillcraft-surface-elevated);
+  @include theme-transition;
+}
+
+.guide-view__purpose-label {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--fillcraft-highlight-active-bg);
+  color: var(--fillcraft-highlight-active-color);
+  @include theme-transition;
+}
+
+.guide-view__purpose-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--wa-color-text-quiet);
+  @include theme-transition;
+}
+
+.guide-view__examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.guide-view__example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-s, 12px);
+  border-radius: 6px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  background-color: var(--fillcraft-surface-subtle);
+  @include theme-transition;
+}
+
+.guide-view__example-header {
+  @include flex-between;
+  gap: var(--wa-space-xs, 8px);
+  flex-wrap: wrap;
+}
+
+.guide-view__example-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.guide-view__example-setting {
+  font-size: 11px;
+  color: var(--wa-color-text-quiet);
+  @include theme-transition;
+}
+
+.guide-view__diff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--wa-space-xs, 8px);
+  align-items: stretch;
+}
+
+.guide-view__diff-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guide-view__diff-arrow {
+  @include flex-center;
+  color: var(--wa-color-text-quiet);
+  padding-top: 18px;
+}
+
+.guide-view__diff-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--wa-color-text-quiet);
+  @include theme-transition;
+}
+
+.guide-view__diff-badge--after {
+  color: var(--fillcraft-highlight-active-color);
+}
+
+.guide-view__code {
+  margin: 0;
+  flex: 1;
+  padding: var(--wa-space-xs, 8px) var(--wa-space-s, 10px);
+  border-radius: 6px;
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  background-color: var(--fillcraft-surface-elevated);
+  font-family: var(--wa-font-family-code);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.guide-view__code--after {
+  border-color: var(--fillcraft-highlight-active-border);
+  background-color: var(--fillcraft-highlight-active-bg);
+  color: var(--fillcraft-highlight-active-color);
+}
+
+.guide-view__code--preview {
+  min-height: 110px;
+  border-color: var(--fillcraft-highlight-active-border);
+}
+
+.guide-view__output-control {
+  --wa-form-control-background-color: var(--fillcraft-highlight-active-bg);
+  --wa-form-control-border-color: var(--fillcraft-highlight-active-border);
+  --wa-form-control-value-color: var(--fillcraft-highlight-active-color);
+  font-family: var(--wa-font-family-code);
+  @include theme-transition;
+
+  &::part(input),
+  &::part(textarea) {
+    font-family: var(--wa-font-family-code);
+    color: var(--fillcraft-highlight-active-color);
+  }
+}
+
+.guide-view__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--wa-color-text-quiet);
+  @include theme-transition;
+}
+
+.guide-view__preview {
+  border-color: var(--fillcraft-highlight-active-border);
+}
+
+.guide-view__preview-header {
+  @include flex-between;
+  gap: var(--wa-space-xs, 8px);
+  flex-wrap: wrap;
+}
+
+.guide-view__preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--wa-space-m, 16px);
+  align-items: start;
+}
+
+.guide-view__preview-input,
+.guide-view__preview-controls,
+.guide-view__preview-output,
+.guide-view__preview-output-box,
+.guide-view__date-field,
+.guide-view__date-list,
+.guide-view__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  min-width: 0;
+}
+
+.guide-view__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-s, 10px) var(--wa-space-s, 12px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  min-width: 0;
+  @include theme-transition;
+}
+
+.guide-view__group-title {
+  font-size: var(--wa-font-size-xs, 12px);
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.guide-view__option-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-2xs, 4px);
+}
+
+.guide-view__sub-option {
+  margin-top: var(--wa-space-2xs, 4px);
+  padding-inline-start: var(--wa-space-s, 12px);
+  border-inline-start: 2px solid var(--wa-color-surface-border);
+  @include theme-transition;
+}
+
+.guide-view__switches {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-m, 16px);
+  flex-wrap: wrap;
+}
+
+.guide-view__option-row,
+.guide-view__range-row,
+.guide-view__date-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs, 8px);
+  flex-wrap: wrap;
+}
+
+.guide-view__unit-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-view__number-input {
+  width: 72px;
+}
+
+.guide-view__unit {
+  font-size: 12px;
+  color: var(--wa-color-text-quiet);
+  @include theme-transition;
+}
+
+.guide-view__date-picker {
+  flex: 1;
+  min-width: 180px;
+}
+
+.guide-view__add-row-btn {
+  align-self: flex-start;
+}
+
+.guide-view__delete-btn {
+  @include danger-hover-button;
+}
+
+.guide-view__options-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.guide-view__label {
+  font-size: var(--wa-font-size-s, 14px);
+  font-weight: var(--wa-form-control-label-font-weight, 600);
+  line-height: var(--wa-form-control-label-line-height, 1.4);
+  color: var(--wa-form-control-label-color, var(--wa-color-text-normal));
+  @include theme-transition;
+}
+
+.guide-view__add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.guide-view__add-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-view__options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-view__option-item {
+  @include option-item-row(var(--fillcraft-surface-subtle), 12px);
+}
+
+.guide-view__option-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.guide-view__empty {
+  padding: var(--wa-space-s, 12px);
+  font-size: 12px;
+  color: var(--wa-color-text-quiet);
+  text-align: center;
+  border-radius: 6px;
+  border: var(--wa-border-width-s) dashed var(--wa-color-surface-border);
+}

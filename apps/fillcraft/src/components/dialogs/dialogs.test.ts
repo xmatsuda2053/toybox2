@@ -70,6 +70,7 @@ function createMockControllers() {
       activeView: "workspace",
       templateMode: "create",
       settingsTab: "tags",
+      guideTab: "text",
       transferMode: "export",
       isSearchDialogOpen: true,
       isShortcutHelpOpen: true,

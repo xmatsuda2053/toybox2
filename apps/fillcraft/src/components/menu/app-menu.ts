@@ -25,6 +25,10 @@ export class AppMenu extends WithLayoutUiController(SubscriberElement) {
     this.layoutUiController?.openImportDialog();
   };
 
+  public handleOpenGuide = (): void => {
+    this.layoutUiController?.openGuide();
+  };
+
   public handleOpenSettings = (): void => {
     this.layoutUiController?.openSettings();
   };
@@ -86,6 +90,13 @@ export class AppMenu extends WithLayoutUiController(SubscriberElement) {
             "インポート",
             false,
             this.handleOpenImport,
+          )}
+          ${this.renderMenuButton(
+            "btn-menu-guide",
+            "book-open-solid-full",
+            "パラメータ属性説明",
+            activeView === "guide",
+            this.handleOpenGuide,
           )}
           ${this.renderMenuButton(
             "btn-menu-settings",

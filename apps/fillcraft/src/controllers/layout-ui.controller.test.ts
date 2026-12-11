@@ -4,9 +4,10 @@ import { LayoutUIController } from "./layout-ui.controller";
 /**
  * テスト仕様一覧:
  * 1. 初期状態:
- *    - activeView="workspace", templateMode="create", settingsTab="tags", transferMode=null, 各種ダイアログは閉じていること
+ *    - activeView="workspace", templateMode="create", settingsTab="tags", guideTab="text", transferMode=null, 各種ダイアログは閉じていること
  * 2. ビュー・モード切り替え:
  *    - openSettings(tab) で設定画面へ遷移し、タブを指定または維持できること
+ *    - openGuide(tab) でパラメータ属性説明画面へ遷移し、タブを指定または維持できること
  *    - openWorkspace() で4ペインメイン画面へ戻ること
  *    - setTemplateMode / toggleTemplateMode で "create" と "edit" を切り替えられること
  * 3. ダイアログ・ドロワー開閉制御:
@@ -32,6 +33,7 @@ describe("LayoutUIController", () => {
       activeView: "workspace",
       templateMode: "create",
       settingsTab: "tags",
+      guideTab: "text",
       transferMode: null,
       isSearchDialogOpen: false,
       isShortcutHelpOpen: false,
@@ -49,6 +51,14 @@ describe("LayoutUIController", () => {
     expect(controller.state.activeView).toBe("settings");
     expect(controller.state.settingsTab).toBe("listSets");
 
+    controller.openGuide("datetime");
+    expect(controller.state.activeView).toBe("guide");
+    expect(controller.state.guideTab).toBe("datetime");
+
+    controller.openGuide();
+    expect(controller.state.activeView).toBe("guide");
+    expect(controller.state.guideTab).toBe("datetime");
+
     controller.openWorkspace();
     expect(controller.state.activeView).toBe("workspace");
 
@@ -57,7 +67,7 @@ describe("LayoutUIController", () => {
 
     controller.setTemplateMode("create");
     expect(controller.state.templateMode).toBe("create");
-    expect(listener).toHaveBeenCalledTimes(4);
+    expect(listener).toHaveBeenCalledTimes(6);
   });
 
   it("各種ダイアログ（全体検索・ショートカットヘルプ・エクスポート/インポート）の開閉を制御できること", () => {
