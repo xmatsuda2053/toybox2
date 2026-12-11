@@ -108,6 +108,45 @@
   min-width: 0;
 }
 
+.parameter-pane__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-s, 10px) var(--wa-space-s, 12px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  min-width: 0;
+  @include theme-transition;
+}
+
+.parameter-pane__group-title {
+  font-size: var(--wa-font-size-xs, 12px);
+  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  @include theme-transition;
+}
+
+.parameter-pane__option-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-2xs, 4px);
+}
+
+.parameter-pane__sub-option {
+  margin-top: var(--wa-space-2xs, 4px);
+  padding-inline-start: var(--wa-space-s, 12px);
+  border-inline-start: 2px solid var(--wa-color-surface-border);
+  @include theme-transition;
+}
+
 .parameter-pane__switches {
   padding-block: var(--wa-space-2xs, 4px);
 }
@@ -150,7 +189,7 @@
 }
 
 .parameter-pane__default-input {
-  margin-top: var(--wa-space-xs, 8px);
+  margin-top: 0;
 }
 
 .parameter-pane__dialog {

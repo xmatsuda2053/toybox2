@@ -18,8 +18,9 @@ import { ParameterPane } from "./parameter-pane";
  *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
  * 2. 編集モード（templateMode="edit"）:
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
- *    - date / datetime の属性設定に「箇条書き」「範囲指定」スイッチ（wa-switch）、範囲指定有効時の日数・時間数値入力欄、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
- *    - 文字列パラメータ（1行／複数行）の属性設定に文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
+ *    - date / datetime の属性設定が「初期値」「出力形式」「出力オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、「箇条書き」「範囲指定」スイッチ、範囲指定有効時の日数・時間数値入力欄（.parameter-pane__sub-option）、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
+ *    - 文字列パラメータ（1行／複数行）の属性設定が「入力設定」「文字種変換」「整形オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
+ *    - 各サブカードに見出し（.parameter-pane__group-title）のみが描画され（ヒント文は描画しない）、parameter-pane.scss で .parameter-pane__group にサブ背景色・境界線・theme-transition が適用されていること
  *    - 文字列整形オプションの全選択肢が .parameter-pane__checkbox-row で統一され、parameter-pane.scss で行高と共通数値入力欄（.parameter-pane__number-input）の高さが 28px に統一されていること
  *    - 文字列整形オプションの数値入力欄の水平位置を揃えるため、単位ラベルに .parameter-pane__unit--fixed が付与され、parameter-pane.scss で固定最小幅が定義されていること
  *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
@@ -257,7 +258,9 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).not.toContain("選択肢の定義方法");
     expect(htmlStr).toContain("当日");
     expect(htmlStr).toContain("空欄");
-    expect(htmlStr).toContain('label="出力形式"');
+    expect(htmlStr).toContain("出力形式");
+    expect(htmlStr).toContain('aria-label="日付 の出力形式"');
+    expect(htmlStr).toContain('aria-label="日時 の出力形式"');
     expect(htmlStr).toContain("西暦");
     expect(htmlStr).toContain("和暦");
     expect(htmlStr).toContain("西暦8桁");
@@ -536,5 +539,92 @@ describe("ParameterPane Component", () => {
       undefined,
       0,
     );
+  });
+
+  it("編集モードで文字列パラメータが「入力設定」「文字種変換」「整形オプション」の3つのサブカード（見出し付き・ヒントなし）にグルーピングされること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "本文",
+        type: "text",
+        multiline: true,
+        bulleted: false,
+        defaultValue: "サンプル",
+        textCaseMode: "default",
+        commaSeparated: false,
+        autoWrapEnabled: false,
+        leadingSpaceEnabled: false,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    const groupTitles = Array.from(
+      htmlStr.matchAll(
+        /<span[^>]*class="parameter-pane__group-title"[^>]*>\s*([^<]+?)\s*<\/span\s*>/g,
+      ),
+    ).map((m) => m[1]);
+    expect(groupTitles).toEqual(["入力設定", "文字種変換", "整形オプション"]);
+
+    expect(htmlStr).toContain('<section class="parameter-pane__group"');
+    expect(htmlStr).not.toContain("parameter-pane__group-desc");
+    expect(htmlStr).not.toContain("parameter-pane__option-hint");
+    expect(htmlStr).toContain('aria-label="本文 の文字種変換"');
+    expect(htmlStr).not.toContain('label="文字種変換"');
+  });
+
+  it("編集モードで日付・日時パラメータが「初期値」「出力形式」「出力オプション」の3つのサブカードにグルーピングされ、範囲指定入力が .parameter-pane__sub-option 内に配置されること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "作業日時",
+        type: "datetime",
+        dateDefaultMode: "today",
+        bulleted: true,
+        rangeEnabled: true,
+        rangeDays: 1,
+        rangeHours: 2,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    const groupTitles = Array.from(
+      htmlStr.matchAll(
+        /<span[^>]*class="parameter-pane__group-title"[^>]*>\s*([^<]+?)\s*<\/span\s*>/g,
+      ),
+    ).map((m) => m[1]);
+    expect(groupTitles).toEqual(["初期値", "出力形式", "出力オプション"]);
+
+    expect(htmlStr).toContain('aria-label="作業日時 の作成画面の初期値"');
+    expect(htmlStr).not.toContain('label="作成画面の初期値"');
+    expect(htmlStr).toContain('aria-label="作業日時 の出力形式"');
+    expect(htmlStr).not.toContain("parameter-pane__group-desc");
+    expect(htmlStr).not.toContain("parameter-pane__option-hint");
+    expect(htmlStr).toContain('class="parameter-pane__option-block"');
+    expect(htmlStr).toMatch(
+      /class="parameter-pane__sub-option"[\s\S]*?aria-label="作業日時 の範囲日数"/,
+    );
+  });
+
+  it("parameter-pane.scss にサブカードグルーピング用のセマンティックトークン・theme-transition が定義されていること", () => {
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "parameter-pane.scss"),
+      "utf-8",
+    );
+    expect(scss).toMatch(
+      /\.parameter-pane__group\s*\{[^}]*background-color:\s*var\(--fillcraft-surface-subtle\);/,
+    );
+    expect(scss).toMatch(
+      /\.parameter-pane__group\s*\{[^}]*@include theme-transition;/,
+    );
+    expect(scss).toContain(".parameter-pane__group-title");
+    expect(scss).not.toContain(".parameter-pane__group-desc");
+    expect(scss).not.toContain(".parameter-pane__option-hint");
+    expect(scss).toContain(".parameter-pane__sub-option");
+    expect(scss).not.toContain("!important");
+    expect(scss).not.toContain("@extend");
   });
 });
