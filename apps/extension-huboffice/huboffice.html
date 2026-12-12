@@ -36,7 +36,7 @@
         color: var(--wa-color-text-normal, #e6edf3);
       }
 
-      .sidepanel-boot {
+      .huboffice-boot {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -44,26 +44,26 @@
         height: 100%;
       }
 
-      .sidepanel-boot__spinner {
+      .huboffice-boot__spinner {
         width: 24px;
         height: 24px;
         border: 2.5px solid rgba(128, 128, 128, 0.25);
         border-top-color: #d97706;
         border-radius: 50%;
-        animation: sidepanel-boot-spin 0.7s linear infinite;
+        animation: huboffice-boot-spin 0.7s linear infinite;
       }
 
-      html.wa-dark .sidepanel-boot__spinner {
+      html.wa-dark .huboffice-boot__spinner {
         border-top-color: #fb923c;
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .sidepanel-boot__spinner {
+        .huboffice-boot__spinner {
           animation: none;
         }
       }
 
-      @keyframes sidepanel-boot-spin {
+      @keyframes huboffice-boot-spin {
         to {
           transform: rotate(360deg);
         }
@@ -72,10 +72,10 @@
   </head>
   <body>
     <huboffice-app>
-      <div class="sidepanel-boot" role="status" aria-label="読み込み中">
-        <span class="sidepanel-boot__spinner" aria-hidden="true"></span>
+      <div class="huboffice-boot" role="status" aria-label="読み込み中">
+        <span class="huboffice-boot__spinner" aria-hidden="true"></span>
       </div>
     </huboffice-app>
-    <script type="module" src="/src/sidepanel.ts"></script>
+    <script type="module" src="/src/huboffice.ts"></script>
   </body>
 </html>

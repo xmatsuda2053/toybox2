@@ -19,7 +19,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        sidepanel: resolve(import.meta.dirname, "sidepanel.html"),
+        huboffice: resolve(import.meta.dirname, "huboffice.html"),
         background: resolve(import.meta.dirname, "src/background.ts"),
       },
       output: {
@@ -29,8 +29,8 @@ export default defineConfig({
             : "assets/[name].js",
         chunkFileNames: "assets/[name].js",
         assetFileNames: (assetInfo) =>
-          assetInfo.names.includes("sidepanel.css")
-            ? "assets/sidepanel-styles.css"
+          assetInfo.names.includes("huboffice.css")
+            ? "assets/huboffice-styles.css"
             : "assets/[name][extname]",
       },
     },

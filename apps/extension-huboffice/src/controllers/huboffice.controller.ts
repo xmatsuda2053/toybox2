@@ -56,7 +56,7 @@ export class HubOfficeController implements ReactiveController {
   private readonly tools: readonly ToolDefinition[];
 
   activeView: ActiveView = "home";
-  private previousNonSettingsView: ActiveView = "home";
+  isSettingsOpen = false;
   filterQuery = "";
   pinnedToolIds: string[] = [];
   themeMode: ThemeMode = "system";
@@ -148,7 +148,7 @@ export class HubOfficeController implements ReactiveController {
       inputText: action.inputText,
     });
     this.activeView = action.toolId;
-    this.previousNonSettingsView = action.toolId;
+    this.isSettingsOpen = false;
     this.host.requestUpdate();
     void saveLastView(action.toolId, this.storageArea);
   }
@@ -162,7 +162,7 @@ export class HubOfficeController implements ReactiveController {
   }
 
   get activeTool(): ToolDefinition | undefined {
-    if (this.activeView === "home" || this.activeView === "settings") {
+    if (this.activeView === "home") {
       return undefined;
     }
     return findToolById(this.activeView);
@@ -188,10 +188,7 @@ export class HubOfficeController implements ReactiveController {
       applyThemeToRoot(this.themeMode);
       this.pinnedToolIds = pinned;
       this.qrLogMaxCount = qrSettings.maxLogCount;
-      this.activeView = lastView;
-      if (lastView !== "settings") {
-        this.previousNonSettingsView = lastView;
-      }
+      this.activeView = lastView === "settings" ? "home" : lastView;
 
       if (pendingAction) {
         this.applyExternalToolAction(pendingAction);
@@ -208,27 +205,29 @@ export class HubOfficeController implements ReactiveController {
       return;
     }
     this.activeView = toolId;
-    this.previousNonSettingsView = toolId;
     this.host.requestUpdate();
     await saveLastView(toolId, this.storageArea);
   }
 
   async goHome(): Promise<void> {
     this.activeView = "home";
-    this.previousNonSettingsView = "home";
     this.host.requestUpdate();
     await saveLastView("home", this.storageArea);
   }
 
-  async toggleSettings(): Promise<void> {
-    if (this.activeView === "settings") {
-      this.activeView = this.previousNonSettingsView;
-    } else {
-      this.previousNonSettingsView = this.activeView;
-      this.activeView = "settings";
-    }
+  openSettings(): void {
+    this.isSettingsOpen = true;
     this.host.requestUpdate();
-    await saveLastView(this.activeView, this.storageArea);
+  }
+
+  closeSettings(): void {
+    this.isSettingsOpen = false;
+    this.host.requestUpdate();
+  }
+
+  toggleSettings(): void {
+    this.isSettingsOpen = !this.isSettingsOpen;
+    this.host.requestUpdate();
   }
 
   setFilterQuery(query: string): void {

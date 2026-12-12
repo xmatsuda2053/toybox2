@@ -11,11 +11,13 @@ import {
 let settingsViewLoadPromise: Promise<void> | undefined;
 
 /**
- * 設定画面の共通カスタム要素を遅延ロードする
+ * 設定画面の共通カスタム要素と Drawer を遅延ロードする
  */
 export function ensureSettingsViewLoaded(): Promise<void> {
-  settingsViewLoadPromise ??=
-    import("@shared/components/extension-settings").then(() => undefined);
+  settingsViewLoadPromise ??= Promise.all([
+    import("@awesome.me/webawesome/dist/components/drawer/drawer.js"),
+    import("@shared/components/extension-settings"),
+  ]).then(() => undefined);
   return settingsViewLoadPromise;
 }
 
@@ -74,8 +76,6 @@ export function renderSettingsView(props: SettingsViewProps): TemplateResult {
       theme-mode=${props.themeMode}
       app-name="HubOffice"
       app-version=${version}
-      shortcut-key="Alt+Shift+O"
-      shortcut-mode="full"
       @extension-theme-change=${(
         e: CustomEvent<ExtensionThemeChangeEventDetail>,
       ) => props.onChangeTheme(e.detail.mode)}

@@ -29,7 +29,7 @@ const VIEW_LOADERS: Record<string, () => Promise<unknown>> = {
 };
 
 /**
- * HubOffice Side Panel アプリケーションルートコンポーネント
+ * HubOffice 独自タブアプリケーションルートコンポーネント
  */
 @customElement("huboffice-app")
 export class HubOfficeApp extends LitElement {
@@ -65,6 +65,9 @@ export class HubOfficeApp extends LitElement {
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
     this.ensureViewAssets(this.controller.activeView);
+    if (this.controller.isSettingsOpen) {
+      this.ensureViewAssets("settings");
+    }
   }
 
   private renderTopBarLeft(): TemplateResult {
@@ -73,30 +76,37 @@ export class HubOfficeApp extends LitElement {
     if (activeView === "home") {
       return html`
         <div class="huboffice-shell__title-group">
-          <wa-icon
-            class="huboffice-shell__brand-icon"
-            name="house-solid-full"
-          ></wa-icon>
-          <span class="huboffice-shell__title">ホーム</span>
+          <span class="huboffice-shell__leading" aria-hidden="true">
+            <img
+              class="huboffice-shell__app-icon"
+              src="icons/icon-48.png"
+              alt=""
+              width="24"
+              height="24"
+            />
+          </span>
+          <span class="huboffice-shell__title">HubOffice</span>
         </div>
       `;
     }
 
-    const heading =
-      activeView === "settings" ? "設定" : (activeTool?.name ?? "ツール");
+    const heading = activeTool?.name ?? "ツール";
 
     return html`
       <div class="huboffice-shell__title-group">
-        <wa-button
-          id="huboffice-home-btn"
-          size="xs"
-          variant="neutral"
-          appearance="outlined"
-          aria-label="ホームへ戻る"
-          @click=${() => void this.controller.goHome()}
-        >
-          <wa-icon name="house-solid-full"></wa-icon>
-        </wa-button>
+        <span class="huboffice-shell__leading">
+          <wa-button
+            id="huboffice-home-btn"
+            class="huboffice-shell__bar-btn huboffice-shell__back-btn"
+            size="xs"
+            variant="neutral"
+            appearance="outlined"
+            aria-label="ホームへ戻る"
+            @click=${() => void this.controller.goHome()}
+          >
+            <wa-icon name="arrow-left-solid-full"></wa-icon>
+          </wa-button>
+        </span>
         <wa-tooltip for="huboffice-home-btn" trigger="hover"
           >ホームへ戻る</wa-tooltip
         >
@@ -105,21 +115,50 @@ export class HubOfficeApp extends LitElement {
     `;
   }
 
-  private renderTopBar(): TemplateResult {
-    const isSettings = this.controller.activeView === "settings";
+  private renderTopBarSearch(): TemplateResult | typeof nothing {
+    if (this.controller.activeView !== "home") {
+      return nothing;
+    }
 
     return html`
-      <header class="huboffice-shell__bar">
-        ${this.renderTopBarLeft()}
+      <div class="huboffice-shell__search">
+        <wa-input
+          size="s"
+          placeholder="ツール名・説明で絞り込み..."
+          .value=${this.controller.filterQuery}
+          with-clear
+          @input=${(e: Event) => {
+            const target = e.target as HTMLInputElement;
+            this.controller.setFilterQuery(target.value);
+          }}
+          @wa-clear=${() => this.controller.setFilterQuery("")}
+        >
+          <wa-icon slot="start" name="magnifying-glass-solid-full"></wa-icon>
+        </wa-input>
+      </div>
+    `;
+  }
+
+  private renderTopBar(): TemplateResult {
+    const isHome = this.controller.activeView === "home";
+    const isSettings = this.controller.isSettingsOpen;
+    const barClass = isHome
+      ? "huboffice-shell__bar huboffice-shell__bar--with-search"
+      : "huboffice-shell__bar";
+
+    return html`
+      <header class=${barClass}>
+        ${this.renderTopBarLeft()} ${this.renderTopBarSearch()}
         <div class="huboffice-shell__bar-actions">
           <wa-button
             id="huboffice-settings-btn"
+            class="huboffice-shell__bar-btn"
             size="xs"
             variant=${isSettings ? "brand" : "neutral"}
             appearance=${isSettings ? "filled" : "outlined"}
             aria-label="設定"
             aria-pressed=${String(isSettings)}
-            @click=${() => void this.controller.toggleSettings()}
+            @click=${() => this.controller.toggleSettings()}
           >
             <wa-icon name="gear-solid-full"></wa-icon>
           </wa-button>
@@ -164,37 +203,56 @@ export class HubOfficeApp extends LitElement {
     return html`<p class="huboffice-shell__empty">ツールが見つかりません。</p>`;
   }
 
-  private renderBody(): TemplateResult {
-    const { activeView } = this.controller;
-
-    if (activeView === "settings") {
-      return html`
-        <main class="huboffice-shell__body">
-          ${renderSettingsView({
-            themeMode: this.controller.themeMode,
-            qrLogMaxCount: this.controller.qrLogMaxCount,
-            onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
-            onChangeQrLogMaxCount: (count) =>
-              void this.controller.setQrLogMaxCount(count),
-          })}
-        </main>
-      `;
+  private renderSettingsDrawer(): TemplateResult | typeof nothing {
+    if (!this.controller.isSettingsOpen) {
+      return nothing;
     }
 
-    if (activeView === "home") {
-      return html`
-        <main class="huboffice-shell__body">
+    return html`
+      <wa-drawer
+        class="huboffice-shell__settings-drawer"
+        label="設定"
+        placement="end"
+        light-dismiss
+        ?open=${this.controller.isSettingsOpen}
+        @wa-after-hide=${(e: Event) => {
+          if (e.target !== e.currentTarget) {
+            return;
+          }
+          this.controller.closeSettings();
+        }}
+      >
+        ${renderSettingsView({
+          themeMode: this.controller.themeMode,
+          qrLogMaxCount: this.controller.qrLogMaxCount,
+          onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
+          onChangeQrLogMaxCount: (count) =>
+            void this.controller.setQrLogMaxCount(count),
+        })}
+      </wa-drawer>
+    `;
+  }
+
+  private renderHomeBody(): TemplateResult {
+    return html`
+      <main class="huboffice-shell__body">
+        <div class="huboffice-shell__content">
           ${renderHomeView({
             tools: this.controller.visibleTools,
-            filterQuery: this.controller.filterQuery,
             pinnedToolIds: this.controller.pinnedToolIds,
-            onFilterChange: (q) => this.controller.setFilterQuery(q),
-            onFilterClear: () => this.controller.setFilterQuery(""),
             onOpenTool: (id) => void this.controller.openTool(id),
             onTogglePin: (id) => void this.controller.togglePin(id),
           })}
-        </main>
-      `;
+        </div>
+      </main>
+    `;
+  }
+
+  private renderBody(): TemplateResult {
+    const { activeView } = this.controller;
+
+    if (activeView === "home") {
+      return this.renderHomeBody();
     }
 
     return html`
@@ -209,7 +267,9 @@ export class HubOfficeApp extends LitElement {
           this.controller.showToast(e.detail.message);
         }}
       >
-        ${this.renderActiveTool(activeView)}
+        <div class="huboffice-shell__content">
+          ${this.renderActiveTool(activeView)}
+        </div>
       </main>
     `;
   }
@@ -218,7 +278,7 @@ export class HubOfficeApp extends LitElement {
     const { toastMessage } = this.controller;
 
     return html`
-      ${this.renderTopBar()} ${this.renderBody()}
+      ${this.renderTopBar()} ${this.renderBody()} ${this.renderSettingsDrawer()}
       ${
         toastMessage
           ? html`<div class="huboffice-shell__toast" role="status">

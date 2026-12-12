@@ -2,15 +2,20 @@
 
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .wareki-tool {
   @include tool-container;
   @include tool-direction-indicator;
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
 }
 
 .wareki-tool__inputs {
   @include surface-card(var(--wa-space-s));
+  min-width: 0;
 }
 
 .wareki-tool__field {
@@ -23,6 +28,7 @@
 
 .wareki-tool__results {
   @include tool-stack;
+  min-width: 0;
 }
 
 .wareki-tool__results-header {
@@ -83,4 +89,29 @@
 
 .wareki-tool__hint {
   @include tool-hint-box;
+}
+
+@container (inline-size >= 720px) {
+  .wareki-tool {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.15fr);
+    align-items: start;
+    gap: var(--wa-space-m);
+  }
+
+  .wareki-tool__inputs {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .wareki-tool wa-callout {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .wareki-tool__results,
+  .wareki-tool__hint {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
