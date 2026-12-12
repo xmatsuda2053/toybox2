@@ -1,4 +1,4 @@
-import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c as s,d as c,f as l,i as u,n as d,o as f,r as p,t as m}from"./decorators.js";import{n as h}from"./pending-tool-storage.js";import{t as g}from"./huboffice.js";import{n as _,t as v}from"./tool-host.utils.js";function y(e,t){let n=URL.createObjectURL(t),r=document.createElement(`a`);r.href=n,r.download=e,document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(n)}var b=c`
+import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c as s,d as c,f as l,i as u,n as d,o as f,r as p,t as m}from"./decorators.js";import{n as h}from"./pending-tool-storage.js";import{t as g}from"./huboffice.js";import"./skeleton.js";import{n as _,t as v}from"./tool-host.utils.js";function y(e,t){let n=URL.createObjectURL(t),r=document.createElement(`a`);r.href=n,r.download=e,document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(n)}var b=c`
   :host {
     display: inline-flex;
     align-items: center;
@@ -28,7 +28,7 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
       >
         <span style="color: var(--corner-color);"></span>
       </canvas>
-    `}};E.css=b,r([e(`canvas`)],E.prototype,`canvas`,2),r([d()],E.prototype,`value`,2),r([d()],E.prototype,`label`,2),r([d({type:Number})],E.prototype,`size`,2),r([d()],E.prototype,`fill`,2),r([d()],E.prototype,`background`,2),r([d({type:Number})],E.prototype,`radius`,2),r([d({attribute:`error-correction`})],E.prototype,`errorCorrection`,2),r([d()],E.prototype,`image`,2),r([d({attribute:`image-background`})],E.prototype,`imageBackground`,2),r([d({attribute:`image-coverage`,type:Number})],E.prototype,`imageCoverage`,2),r([d({attribute:`image-padding`,type:Number})],E.prototype,`imagePadding`,2),E=r([p(`wa-qr-code`)],E);var D=2331,O=[{id:`s`,label:`S`,size:128,description:`Web・メール向け`},{id:`m`,label:`M`,size:256,description:`資料貼り付け標準`},{id:`l`,label:`L`,size:512,description:`印刷・配布物向け`}];function k(e){if(e.trim().length===0)return{status:`empty`,byteLength:0};let t=new TextEncoder().encode(e).length;return t>2331?{status:`too-long`,byteLength:t,errorMessage:`文字数が上限（${D} バイト）を超えています（現在 ${t} バイト）。`}:{status:`valid`,byteLength:t}}function A(e){return`qr-${e}x${e}.png`}function j(e){return Math.max(8,Math.round(e*.08))}function M(e,t,n){let r=j(n),i=n-r*2;e.fillStyle=`#ffffff`,e.fillRect(0,0,n,n),e.imageSmoothingEnabled=!1,e.drawImage(t,r,r,i,i)}async function N(e,t){let n=document.createElement(`canvas`);n.width=t,n.height=t;let r=n.getContext(`2d`);if(!r)throw Error(`Canvas 2D コンテキストを取得できませんでした。`);return M(r,e,t),new Promise((e,t)=>{n.toBlob(n=>{n?e(n):t(Error(`PNG 画像の生成に失敗しました。`))},`image/png`)})}var P=`:host{display:block;container-type:inline-size}.qr-tool{gap:var(--wa-space-m);flex-direction:column;width:100%;max-width:980px;margin-inline:auto;display:flex}.qr-tool__input-card{gap:var(--wa-space-xs);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;min-width:0;display:flex}.qr-tool__output-column{gap:var(--wa-space-m);flex-direction:column;min-width:0;display:flex}.qr-tool__input-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.qr-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.qr-tool__input-meta{align-items:center;gap:var(--wa-space-2xs);display:inline-flex}.qr-tool__byte-count{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.qr-tool__preview-card{padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);justify-content:center;display:flex}.qr-tool__qr-frame{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--huboffice-qr-bg);color:var(--huboffice-qr-fg);box-shadow:var(--wa-shadow-s);display:inline-flex}.qr-tool__qr-code{color:var(--huboffice-qr-fg);background-color:var(--huboffice-qr-bg);--corner-color:var(--huboffice-qr-fg)}.qr-tool__export-section{gap:var(--wa-space-xs);flex-direction:column;display:flex}.qr-tool__section-heading{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.qr-tool__size-list{gap:var(--wa-space-xs);flex-direction:column;display:flex}.qr-tool__size-row{padding:var(--wa-space-xs) var(--wa-space-s);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.qr-tool__size-meta{gap:var(--wa-space-3xs);flex-direction:column;min-width:0;display:flex}.qr-tool__size-badge{font-size:var(--wa-font-size-s);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-normal)}.qr-tool__size-px{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal);font-variant-numeric:tabular-nums}.qr-tool__size-desc{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}.qr-tool__size-actions{align-items:center;gap:var(--wa-space-2xs);flex-shrink:0;display:inline-flex}.qr-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}@container (inline-size>=760px){.qr-tool{align-items:start;gap:var(--wa-space-m);grid-template-columns:minmax(300px,1fr) minmax(340px,1.05fr);display:grid}.qr-tool__input-card{grid-column:1}.qr-tool__output-column{grid-column:2}}`,F=192,I=class extends u{constructor(...e){super(...e),this.externalRequest=null,this.inputText=``,this.lastHandledRequestId=-1}static{this.styles=[l(P)]}willUpdate(e){super.willUpdate(e),this.lastHandledRequestId=_(e,this.externalRequest,this.lastHandledRequestId,e=>this.applyExternalInput(e))}applyExternalInput(e){this.inputText=h(e)}emitToast(e){v(this,`huboffice-toast`,{message:e})}getSourceCanvas(){return this.qrElement?.shadowRoot?.querySelector(`canvas`)??null}async handleDownload(e){let t=this.getSourceCanvas();if(!t){this.emitToast(`QRコードの生成を待ってから再度お試しください。`);return}try{let n=await N(t,e.size);y(A(e.size),n),this.emitToast(`${e.label}（${e.size}px）を保存しました。`)}catch{this.emitToast(`QRコード画像の保存に失敗しました。`)}}async handleCopyImage(e){let t=this.getSourceCanvas();if(!t){this.emitToast(`QRコードの生成を待ってから再度お試しください。`);return}if(typeof ClipboardItem>`u`||typeof navigator.clipboard?.write!=`function`){this.emitToast(`この環境では画像のクリップボードコピーに対応していません。`);return}try{let n=await N(t,e.size);await navigator.clipboard.write([new ClipboardItem({"image/png":n})]),this.emitToast(`${e.label}（${e.size}px）の画像をコピーしました。`)}catch{this.emitToast(`画像のクリップボードコピーに失敗しました。`)}}renderSizeRow(e){return s`
+    `}};E.css=b,r([e(`canvas`)],E.prototype,`canvas`,2),r([d()],E.prototype,`value`,2),r([d()],E.prototype,`label`,2),r([d({type:Number})],E.prototype,`size`,2),r([d()],E.prototype,`fill`,2),r([d()],E.prototype,`background`,2),r([d({type:Number})],E.prototype,`radius`,2),r([d({attribute:`error-correction`})],E.prototype,`errorCorrection`,2),r([d()],E.prototype,`image`,2),r([d({attribute:`image-background`})],E.prototype,`imageBackground`,2),r([d({attribute:`image-coverage`,type:Number})],E.prototype,`imageCoverage`,2),r([d({attribute:`image-padding`,type:Number})],E.prototype,`imagePadding`,2),E=r([p(`wa-qr-code`)],E);var D=2331,O=[{id:`s`,label:`S`,size:128,description:`Web・メール向け`},{id:`m`,label:`M`,size:256,description:`資料貼り付け標準`},{id:`l`,label:`L`,size:512,description:`印刷・配布物向け`}];function k(e){if(e.trim().length===0)return{status:`empty`,byteLength:0};let t=new TextEncoder().encode(e).length;return t>2331?{status:`too-long`,byteLength:t,errorMessage:`文字数が上限（${D} バイト）を超えています（現在 ${t} バイト）。`}:{status:`valid`,byteLength:t}}function A(e){return`qr-${e}x${e}.png`}function j(e){return Math.max(8,Math.round(e*.08))}function M(e,t,n){let r=j(n),i=n-r*2;e.fillStyle=`#ffffff`,e.fillRect(0,0,n,n),e.imageSmoothingEnabled=!1,e.drawImage(t,r,r,i,i)}async function N(e,t){let n=document.createElement(`canvas`);n.width=t,n.height=t;let r=n.getContext(`2d`);if(!r)throw Error(`Canvas 2D コンテキストを取得できませんでした。`);return M(r,e,t),new Promise((e,t)=>{n.toBlob(n=>{n?e(n):t(Error(`PNG 画像の生成に失敗しました。`))},`image/png`)})}var P=`:host{display:block;container-type:inline-size}.qr-tool{gap:var(--wa-space-m);flex-direction:column;width:100%;max-width:1200px;margin-inline:auto;display:flex}.qr-tool__input-card{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;min-width:0;display:flex}.qr-tool__output-column{gap:var(--wa-space-m);flex-direction:column;min-width:0;display:flex}.qr-tool__input-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.qr-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-m);margin:0}.qr-tool__input-meta{align-items:center;gap:var(--wa-space-2xs);display:inline-flex}.qr-tool__byte-count{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.qr-tool__textarea{flex-direction:column;flex:1;width:100%;min-width:0;display:flex}.qr-tool__textarea::part(textarea-wrapper){flex:1;grid-template-columns:minmax(0,1fr);align-items:stretch;width:100%;min-width:0}.qr-tool__textarea::part(textarea){word-break:break-all;overflow-wrap:anywhere;width:100%;height:100%;min-height:160px}.qr-tool__preview-card{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);padding:var(--wa-space-l);flex-direction:column;justify-content:center;align-items:center;display:flex}.qr-tool__qr-frame{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--huboffice-qr-bg);color:var(--huboffice-qr-fg);box-shadow:var(--wa-shadow-s);display:inline-flex}.qr-tool__qr-frame--skeleton{background-color:var(--wa-color-surface-lowered);box-shadow:none;position:relative}.qr-tool__qr-skeleton{width:216px;height:216px;display:block}.qr-tool__qr-skeleton::part(indicator){border-radius:var(--wa-border-radius-s)}.qr-tool__qr-placeholder-text{padding:var(--wa-space-m);text-align:center;font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);pointer-events:none;justify-content:center;align-items:center;line-height:1.5;display:flex;position:absolute;inset:0}.qr-tool__qr-code{color:var(--huboffice-qr-fg);background-color:var(--huboffice-qr-bg);--corner-color:var(--huboffice-qr-fg)}.qr-tool__export-section{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;min-width:0;display:flex}.qr-tool__section-heading{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-m);margin:0}.qr-tool__size-list{gap:var(--wa-space-xs);grid-template-columns:minmax(0,1fr);display:grid}.qr-tool__size-row{padding:var(--wa-space-xs) var(--wa-space-s);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);justify-content:space-between;align-items:center;gap:var(--wa-space-xs);min-width:0;min-height:92px;display:flex}.qr-tool__size-meta{gap:var(--wa-space-3xs);flex-direction:column;min-width:0;display:flex}.qr-tool__skeleton-line{height:1rem;display:block}.qr-tool__skeleton-line--title{width:2rem;height:1.35rem}.qr-tool__skeleton-line--sub{width:6rem}.qr-tool__skeleton-line--desc{width:8rem}.qr-tool__skeleton-btn{width:4.75rem;height:2.125rem;display:block}.qr-tool__skeleton-btn::part(indicator){border-radius:var(--wa-border-radius-s)}.qr-tool__size-badge{font-size:var(--wa-font-size-m);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-normal)}.qr-tool__size-px{font-size:var(--wa-font-size-s);color:var(--wa-color-text-normal);font-variant-numeric:tabular-nums}.qr-tool__size-desc{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet)}.qr-tool__size-actions{align-items:center;gap:var(--wa-space-2xs);flex-shrink:0;display:inline-flex}@container (inline-size>=760px){.qr-tool{align-items:stretch;gap:var(--wa-space-m);grid-template-columns:minmax(320px,1fr) minmax(420px,1.25fr);display:grid}.qr-tool__input-card{grid-column:1}.qr-tool__output-column{grid-column:2}.qr-tool__textarea::part(textarea){min-height:220px}}@container (inline-size>=900px){.qr-tool__size-list{gap:var(--wa-space-s);grid-template-columns:repeat(3,minmax(0,1fr))}.qr-tool__size-row{justify-content:space-between;align-items:stretch;gap:var(--wa-space-s);flex-direction:column;min-height:148px}.qr-tool__size-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;display:grid}.qr-tool__skeleton-btn{width:100%}}`,F=216,I=class extends u{constructor(...e){super(...e),this.externalRequest=null,this.inputText=``,this.lastHandledRequestId=-1}static{this.styles=[l(P)]}willUpdate(e){super.willUpdate(e),this.lastHandledRequestId=_(e,this.externalRequest,this.lastHandledRequestId,e=>this.applyExternalInput(e))}applyExternalInput(e){this.inputText=h(e)}emitToast(e){v(this,`huboffice-toast`,{message:e})}getSourceCanvas(){return this.qrElement?.shadowRoot?.querySelector(`canvas`)??null}async handleDownload(e){let t=this.getSourceCanvas();if(!t){this.emitToast(`QRコードの生成を待ってから再度お試しください。`);return}try{let n=await N(t,e.size);y(A(e.size),n),this.emitToast(`${e.label}（${e.size}px）を保存しました。`)}catch{this.emitToast(`QRコード画像の保存に失敗しました。`)}}async handleCopyImage(e){let t=this.getSourceCanvas();if(!t){this.emitToast(`QRコードの生成を待ってから再度お試しください。`);return}if(typeof ClipboardItem>`u`||typeof navigator.clipboard?.write!=`function`){this.emitToast(`この環境では画像のクリップボードコピーに対応していません。`);return}try{let n=await N(t,e.size);await navigator.clipboard.write([new ClipboardItem({"image/png":n})]),this.emitToast(`${e.label}（${e.size}px）の画像をコピーしました。`)}catch{this.emitToast(`画像のクリップボードコピーに失敗しました。`)}}renderSizeRow(e){return s`
       <div class="qr-tool__size-row">
         <div class="qr-tool__size-meta">
           <span class="qr-tool__size-badge">${e.label}</span>
@@ -39,7 +39,7 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
         </div>
         <div class="qr-tool__size-actions">
           <wa-button
-            size="xs"
+            size="s"
             variant="neutral"
             appearance="outlined"
             title="${e.label}（${e.size}px）を画像コピー"
@@ -49,7 +49,7 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
             コピー
           </wa-button>
           <wa-button
-            size="xs"
+            size="s"
             variant="brand"
             appearance="outlined"
             title="${e.label}（${e.size}px）をPNG保存"
@@ -60,13 +60,54 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
           </wa-button>
         </div>
       </div>
-    `}renderPreviewAndExports(){let e=k(this.inputText);return e.status===`empty`?s`
-        <p class="qr-tool__hint">
-          URL やテキストを入力すると、自動で QR
-          コードを生成します（エラー訂正レベル M / 白背景・余白付き PNG 出力）。
-        </p>
-      `:e.status===`too-long`?s`
-        <wa-callout variant="danger" size="s">
+    `}renderSkeletonSizeRow(){return s`
+      <div class="qr-tool__size-row qr-tool__size-row--skeleton">
+        <div class="qr-tool__size-meta">
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-line qr-tool__skeleton-line--title"
+          ></wa-skeleton>
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-line qr-tool__skeleton-line--sub"
+          ></wa-skeleton>
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-line qr-tool__skeleton-line--desc"
+          ></wa-skeleton>
+        </div>
+        <div class="qr-tool__size-actions">
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-btn"
+          ></wa-skeleton>
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-btn"
+          ></wa-skeleton>
+        </div>
+      </div>
+    `}renderEmptySkeleton(){return s`
+      <section
+        class="qr-tool__preview-card"
+        aria-label="QRコードプレビュー（未入力）"
+      >
+        <div class="qr-tool__qr-frame qr-tool__qr-frame--skeleton">
+          <wa-skeleton effect="none" class="qr-tool__qr-skeleton"></wa-skeleton>
+          <span class="qr-tool__qr-placeholder-text">
+            URL やテキストを入力すると<br />QR コードを生成します
+          </span>
+        </div>
+      </section>
+
+      <section class="qr-tool__export-section" aria-label="サイズ別出力">
+        <h2 class="qr-tool__section-heading">サイズ別に保存・コピー</h2>
+        <div class="qr-tool__size-list" aria-hidden="true">
+          ${O.map(()=>this.renderSkeletonSizeRow())}
+        </div>
+      </section>
+    `}renderPreviewAndExports(){let e=k(this.inputText);return e.status===`empty`?this.renderEmptySkeleton():e.status===`too-long`?s`
+        <wa-callout variant="danger" size="m">
           <wa-icon slot="icon" name="circle-exclamation-solid-full"></wa-icon>
           ${e.errorMessage}
         </wa-callout>
@@ -104,7 +145,7 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
             >
             ${this.inputText?s`
                     <wa-button
-                      size="xs"
+                      size="s"
                       variant="neutral"
                       appearance="plain"
                       aria-label="入力をクリア"
@@ -118,8 +159,9 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
 
         <wa-textarea
           id="qr-text-input"
-          size="s"
-          rows="3"
+          class="qr-tool__textarea"
+          size="m"
+          rows="6"
           resize="vertical"
           placeholder="URL や文字列を入力・貼り付け..."
           .value=${this.inputText}

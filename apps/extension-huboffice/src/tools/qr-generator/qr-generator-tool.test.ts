@@ -14,6 +14,11 @@ import { QrGeneratorTool } from "./qr-generator-tool";
  * 2. ツール共通ホストヘルパー分離（REF-234）
  *    - 2-1. tools/shared/tool-host.utils.ts が存在し、外部リクエスト同期およびトースト通知ヘルパーを提供すること
  *    - 2-2. 3 ツール（qr-generator / table-converter / wareki-converter）が共通ツールホストヘルパーを利用していること
+ *
+ * 3. 大画面向け左右均衡・3列出力カードレイアウト仕様 (#740)
+ *    - 3-1. 入力テキストエリアに .qr-tool__textarea クラスが付与され、大画面での伸縮・最大幅 1200px・見出し/ラベルサイズ(--wa-font-size-m)・出力 3 列グリッドが定義されていること
+ *    - 3-2. qr-generator-tool.scss にカラー直値・!important・@extend が含まれないこと
+ *    - 3-3. 未入力時に生成前後でサイズが変わらないよう wa-skeleton を用いたプレビュー・出力枠のスケルトンが描画されること
  */
 
 describe("QrGeneratorTool コンポーネント仕様", () => {
@@ -62,5 +67,61 @@ describe("QrGeneratorTool コンポーネント仕様", () => {
     expect(qrSource).toContain("tool-host.utils");
     expect(tableSource).toContain("tool-host.utils");
     expect(warekiSource).toContain("tool-host.utils");
+  });
+
+  it("3-1. 大画面向け最大幅1200px・ラベルサイズ(--wa-font-size-m)・左右高さ揃え・出力3列グリッドが定義されていること", () => {
+    const tool = new QrGeneratorTool();
+    const htmlStr = flattenTemplate(tool.render());
+    expect(htmlStr).toContain("qr-tool__textarea");
+    expect(htmlStr).toContain('size="m"');
+
+    const scssPath = path.resolve(__dirname, "qr-generator-tool.scss");
+    const scssContent = fs.readFileSync(scssPath, "utf-8");
+
+    expect(scssContent).toContain("max-width: 1200px");
+    expect(scssContent).toContain("align-items: stretch");
+    expect(scssContent).toContain("repeat(3, minmax(0, 1fr))");
+    expect(scssContent).toMatch(
+      /\.qr-tool__export-section\s*\{[^}]*@include\s+surface-card/,
+    );
+    expect(scssContent).toMatch(
+      /\.qr-tool__label\s*\{[^}]*font-size:\s*var\(--wa-font-size-m\)/,
+    );
+    expect(scssContent).toMatch(
+      /\.qr-tool__section-heading\s*\{[^}]*font-size:\s*var\(--wa-font-size-m\)/,
+    );
+    expect(scssContent).toMatch(
+      /\.qr-tool__textarea::part\(textarea-wrapper\)\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+    );
+    expect(scssContent).toMatch(
+      /\.qr-tool__textarea::part\(textarea\)\s*\{[^}]*word-break:\s*break-all/,
+    );
+  });
+
+  it("3-2. qr-generator-tool.scss にカラー直値・!important・@extend が含まれないこと", () => {
+    const scssPath = path.resolve(__dirname, "qr-generator-tool.scss");
+    const scssContent = fs.readFileSync(scssPath, "utf-8");
+    expect(scssContent).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(scssContent).not.toMatch(/\brgba?\(/i);
+    expect(scssContent).not.toMatch(/!important/i);
+    expect(scssContent).not.toMatch(/@extend\b/);
+  });
+
+  it("3-3. 未入力時に生成前後でサイズが変わらないよう wa-skeleton によるプレビュー枠と出力枠が表示されること", () => {
+    const source = fs.readFileSync(
+      path.resolve(__dirname, "qr-generator-tool.ts"),
+      "utf-8",
+    );
+    expect(source).toContain(
+      "@awesome.me/webawesome/dist/components/skeleton/skeleton.js",
+    );
+
+    const tool = new QrGeneratorTool();
+    const emptyHtml = flattenTemplate(tool.render());
+    expect(emptyHtml).toContain("<wa-skeleton");
+    expect(emptyHtml).toContain("qr-tool__preview-card");
+    expect(emptyHtml).toContain("qr-tool__export-section");
+    expect(emptyHtml).toContain("qr-tool__size-row--skeleton");
+    expect(emptyHtml).not.toContain("<wa-qr-code");
   });
 });

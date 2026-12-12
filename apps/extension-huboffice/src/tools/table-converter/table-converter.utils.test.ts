@@ -1,13 +1,20 @@
 import { describe, it, expect } from "vitest";
 import {
+  addTableColumn,
+  addTableRow,
   convertMarkdownToTsv,
   convertTsvToMarkdown,
+  createEmptyTable,
   formatTableToMarkdown,
   formatTableToTsv,
   getDisplayWidth,
   parseMarkdownTable,
   parseTsvTable,
+  removeTableColumn,
+  removeTableRow,
   restoreFlattenedMarkdownTable,
+  updateTableBodyCell,
+  updateTableHeaderCell,
   type TableData,
 } from "./table-converter.utils";
 
@@ -25,6 +32,7 @@ import {
  * - 仕様9: formatTableToMarkdown が padColumns: true で全角幅2・半角幅1の表示幅に基づき列幅を整形し、padColumns: false で最小スペース出力すること
  * - 仕様10: convertMarkdownToTsv / convertTsvToMarkdown で往復変換してもセル内改行・パイプ・日本語が欠損しないこと
  * - 仕様11: restoreFlattenedMarkdownTable / parseMarkdownTable が Chrome 右クリック等で改行がスペースに潰れた 1 行 Markdown テーブル（空セル・\|・<br> 含む）を正しく改行復元・パースすること
+ * - 仕様12: プレビュー編集用純粋関数（空テーブル生成・ヘッダー/ボディセル更新・行追加/削除・列追加/削除）がイミュータブルかつ安全に動作すること (#740)
  */
 describe("Table Converter Utils Tests", () => {
   describe("parseMarkdownTable", () => {
@@ -323,6 +331,55 @@ describe("Table Converter Utils Tests", () => {
 
       const plain = "ただのテキスト | 区切りなし";
       expect(restoreFlattenedMarkdownTable(plain)).toBe(plain);
+    });
+  });
+
+  describe("table preview editing helpers", () => {
+    it("空テーブル生成・ヘッダーとボディセルの値更新がイミュータブルに行えること", () => {
+      const initial = createEmptyTable();
+      expect(initial.headers).toEqual(["列1", "列2"]);
+      expect(initial.rows).toEqual([["", ""]]);
+
+      const withHeader = updateTableHeaderCell(initial, 0, "商品名");
+      expect(withHeader.headers).toEqual(["商品名", "列2"]);
+      expect(initial.headers).toEqual(["列1", "列2"]);
+
+      const withBody = updateTableBodyCell(withHeader, 0, 1, "1行目\n2行目");
+      expect(withBody.rows).toEqual([["", "1行目\n2行目"]]);
+      expect(withHeader.rows).toEqual([["", ""]]);
+    });
+
+    it("行の追加・削除および列の追加・削除（最小1列ガード含む）が正しく動作すること", () => {
+      const base: TableData = {
+        headers: ["A", "B"],
+        alignments: ["left", "right"],
+        rows: [["1", "2"]],
+      };
+
+      const rowAdded = addTableRow(base);
+      expect(rowAdded.rows).toEqual([
+        ["1", "2"],
+        ["", ""],
+      ]);
+
+      const rowRemoved = removeTableRow(rowAdded, 0);
+      expect(rowRemoved.rows).toEqual([["", ""]]);
+
+      const colAdded = addTableColumn(base);
+      expect(colAdded.headers).toEqual(["A", "B", ""]);
+      expect(colAdded.alignments).toEqual(["left", "right", "left"]);
+      expect(colAdded.rows).toEqual([["1", "2", ""]]);
+
+      const colRemoved = removeTableColumn(colAdded, 1);
+      expect(colRemoved.headers).toEqual(["A", ""]);
+      expect(colRemoved.alignments).toEqual(["left", "left"]);
+      expect(colRemoved.rows).toEqual([["1", ""]]);
+
+      // 残り1列のときは削除できない
+      const oneCol = removeTableColumn(colRemoved, 1);
+      expect(oneCol.headers).toEqual(["A"]);
+      const cannotRemoveLast = removeTableColumn(oneCol, 0);
+      expect(cannotRemoveLast.headers).toEqual(["A"]);
     });
   });
 });

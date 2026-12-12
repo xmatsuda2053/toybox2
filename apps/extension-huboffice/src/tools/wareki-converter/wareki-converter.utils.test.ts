@@ -3,6 +3,7 @@ import {
   parseWarekiInput,
   convertSeirekiToWareki,
   buildCopyFormats,
+  buildCopyFormatGroups,
 } from "./wareki-converter.utils";
 
 /**
@@ -18,6 +19,7 @@ import {
  * - 仕様8: 改元年（年のみ入力）および月途中改元月（年月のみ入力）に改元境界の補足注記（note）を付与すること
  * - 仕様9: 西暦（yyyy-MM-dd）から和暦へ相互変換でき、明治以前（1868-09-07以前）は対象外エラーとなること
  * - 仕様10: 変換結果から1クリックコピー用フォーマット一覧（日付/年月/年それぞれの形式・年度）を生成できること
+ * - 仕様11: 西暦グループ・和暦グループに分かれた拡張コピーフォーマット一覧（ゼロ埋めなし・8桁数値・英字6桁・漢字1文字略記等）を生成できること
  */
 describe("Wareki Converter Utils Tests", () => {
   it("漢字フル表記（元年・全角・空白・曜日付き）を西暦日付へ変換できること", () => {
@@ -257,6 +259,56 @@ describe("Wareki Converter Utils Tests", () => {
     if (yearRes.ok) {
       const items = buildCopyFormats(yearRes.value);
       expect(items.map((i) => i.value)).toEqual(["2026年", "令和8年", "R8"]);
+    }
+  });
+
+  it("西暦と和暦にグルーピングされた拡張コピーフォーマット一覧を生成できること", () => {
+    const dayRes = convertSeirekiToWareki("2026-04-01");
+    expect(dayRes.ok).toBe(true);
+    if (dayRes.ok) {
+      const groups = buildCopyFormatGroups(dayRes.value);
+      expect(groups.map((g) => g.title)).toEqual(["西暦", "和暦"]);
+
+      const seirekiValues = groups[0].items.map((i) => i.value);
+      expect(seirekiValues).toContain("2026/04/01");
+      expect(seirekiValues).toContain("2026/4/1");
+      expect(seirekiValues).toContain("2026-04-01");
+      expect(seirekiValues).toContain("2026.04.01");
+      expect(seirekiValues).toContain("20260401");
+      expect(seirekiValues).toContain("2026年4月1日(水)");
+      expect(seirekiValues).toContain("2026年4月1日");
+      expect(seirekiValues).toContain("2026年度");
+
+      const warekiValues = groups[1].items.map((i) => i.value);
+      expect(warekiValues).toContain("令和8年4月1日(水)");
+      expect(warekiValues).toContain("令和8年4月1日");
+      expect(warekiValues).toContain("令和08年04月01日");
+      expect(warekiValues).toContain("R8.4.1");
+      expect(warekiValues).toContain("R08/04/01");
+      expect(warekiValues).toContain("R08-04-01");
+      expect(warekiValues).toContain("R080401");
+      expect(warekiValues).toContain("令8.4.1");
+      expect(warekiValues).toContain("令和8年度");
+    }
+
+    const monthRes = parseWarekiInput("令和8年4月");
+    expect(monthRes.ok).toBe(true);
+    if (monthRes.ok) {
+      const groups = buildCopyFormatGroups(monthRes.value);
+      expect(groups.map((g) => g.title)).toEqual(["西暦", "和暦"]);
+      expect(groups[0].items.map((i) => i.value)).toContain("202604");
+      expect(groups[1].items.map((i) => i.value)).toContain("R0804");
+      expect(groups[1].items.map((i) => i.value)).toContain("令8.4");
+    }
+
+    const yearRes = parseWarekiInput("令和8年");
+    expect(yearRes.ok).toBe(true);
+    if (yearRes.ok) {
+      const groups = buildCopyFormatGroups(yearRes.value);
+      expect(groups.map((g) => g.title)).toEqual(["西暦", "和暦"]);
+      expect(groups[0].items.map((i) => i.value)).toContain("2026");
+      expect(groups[1].items.map((i) => i.value)).toContain("R08");
+      expect(groups[1].items.map((i) => i.value)).toContain("令8年");
     }
   });
 });

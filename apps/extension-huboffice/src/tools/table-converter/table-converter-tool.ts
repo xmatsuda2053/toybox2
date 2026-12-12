@@ -13,10 +13,18 @@ import {
   type ExternalToolInputRequest,
 } from "../../storage/pending-tool-storage";
 import {
+  addTableColumn,
+  addTableRow,
   convertMarkdownToTsv,
   convertTsvToMarkdown,
+  createEmptyTable,
   formatTableToMarkdown,
+  formatTableToTsv,
+  removeTableColumn,
+  removeTableRow,
   restoreFlattenedMarkdownTable,
+  updateTableBodyCell,
+  updateTableHeaderCell,
   type TableAlignment,
   type TableData,
 } from "./table-converter.utils";
@@ -102,7 +110,7 @@ export class TableConverterTool extends LitElement {
 
     const converted = convertTsvToMarkdown(raw, {
       firstRowAsHeader: this.firstRowAsHeader,
-      padColumns: false,
+      padColumns: true,
     });
     if (!converted.ok) {
       this.markdownText = "";
@@ -136,6 +144,67 @@ export class TableConverterTool extends LitElement {
     this.emitToast("Markdownテーブルを整形しました。");
   }
 
+  private applyTableEdit(nextTable: TableData): void {
+    this.previewTable = nextTable;
+    this.tsvText = formatTableToTsv(nextTable);
+    this.markdownText = formatTableToMarkdown(nextTable, { padColumns: true });
+    this.errorMessage = "";
+  }
+
+  private startEmptyTable(): void {
+    this.applyTableEdit(createEmptyTable());
+  }
+
+  private handlePreviewHeaderInput(colIndex: number, value: string): void {
+    if (!this.previewTable) {
+      return;
+    }
+    this.applyTableEdit(
+      updateTableHeaderCell(this.previewTable, colIndex, value),
+    );
+  }
+
+  private handlePreviewCellInput(
+    rowIndex: number,
+    colIndex: number,
+    value: string,
+  ): void {
+    if (!this.previewTable) {
+      return;
+    }
+    this.applyTableEdit(
+      updateTableBodyCell(this.previewTable, rowIndex, colIndex, value),
+    );
+  }
+
+  private handleAddRow(): void {
+    if (!this.previewTable) {
+      return;
+    }
+    this.applyTableEdit(addTableRow(this.previewTable));
+  }
+
+  private handleRemoveRow(rowIndex: number): void {
+    if (!this.previewTable) {
+      return;
+    }
+    this.applyTableEdit(removeTableRow(this.previewTable, rowIndex));
+  }
+
+  private handleAddColumn(): void {
+    if (!this.previewTable) {
+      return;
+    }
+    this.applyTableEdit(addTableColumn(this.previewTable));
+  }
+
+  private handleRemoveColumn(colIndex: number): void {
+    if (!this.previewTable) {
+      return;
+    }
+    this.applyTableEdit(removeTableColumn(this.previewTable, colIndex));
+  }
+
   private async copyFieldText(label: string, value: string): Promise<void> {
     if (!value) {
       return;
@@ -153,7 +222,7 @@ export class TableConverterTool extends LitElement {
     return html`
       <wa-button
         id=${formatButtonId}
-        size="xs"
+        size="s"
         variant="neutral"
         appearance="outlined"
         aria-label="整形"
@@ -181,7 +250,7 @@ export class TableConverterTool extends LitElement {
           ${showFormatButton ? this.renderFormatAction(inputId) : nothing}
           <wa-button
             id=${copyButtonId}
-            size="xs"
+            size="s"
             variant="neutral"
             appearance="outlined"
             aria-label="${copyLabel}をコピー"
@@ -204,7 +273,7 @@ export class TableConverterTool extends LitElement {
       <div class="table-tool__actions">
         <wa-button
           id="table-clear-btn"
-          size="xs"
+          size="s"
           variant="danger"
           appearance="outlined"
           aria-label="クリア"
@@ -223,7 +292,7 @@ export class TableConverterTool extends LitElement {
       <div class="table-tool__options">
         <wa-switch
           class="table-tool__option-switch"
-          size="s"
+          size="m"
           ?checked=${this.firstRowAsHeader}
           @change=${(e: Event) => {
             const target = e.target as WaSwitch;
@@ -242,7 +311,7 @@ export class TableConverterTool extends LitElement {
       return nothing;
     }
     return html`
-      <wa-callout variant="danger" size="s">
+      <wa-callout variant="danger" size="m">
         <wa-icon slot="icon" name="circle-exclamation-solid-full"></wa-icon>
         ${this.errorMessage}
       </wa-callout>
@@ -259,45 +328,184 @@ export class TableConverterTool extends LitElement {
     return "table-tool__cell--left";
   }
 
+  private renderPreviewHeaderCell(
+    cell: string,
+    colIndex: number,
+    table: TableData,
+  ): TemplateResult {
+    const canRemoveColumn = table.headers.length > 1;
+    const alignClass = this.getAlignmentClass(table.alignments[colIndex]);
+    return html`
+      <th class="table-tool__th ${alignClass}">
+        <div class="table-tool__th-inner">
+          <textarea
+            class="table-tool__cell-input table-tool__cell-input--header ${alignClass}"
+            rows="1"
+            aria-label="列${colIndex + 1}のヘッダー"
+            placeholder="見出し"
+            .value=${cell}
+            @input=${(e: Event) => {
+              const target = e.target as HTMLTextAreaElement;
+              this.handlePreviewHeaderInput(colIndex, target.value);
+            }}
+          ></textarea>
+          <wa-button
+            class="table-tool__remove-col-btn"
+            size="s"
+            variant="neutral"
+            appearance="plain"
+            aria-label="列${colIndex + 1}を削除"
+            title=${
+              canRemoveColumn ? "この列を削除" : "最後の 1 列は削除できません"
+            }
+            ?disabled=${!canRemoveColumn}
+            @click=${() => this.handleRemoveColumn(colIndex)}
+          >
+            <wa-icon name="xmark-solid-full"></wa-icon>
+          </wa-button>
+        </div>
+      </th>
+    `;
+  }
+
+  private renderPreviewBodyRow(
+    row: readonly string[],
+    rowIndex: number,
+    table: TableData,
+  ): TemplateResult {
+    return html`
+      <tr class="table-tool__tr">
+        ${row.map((cell, colIndex) => {
+          const alignClass = this.getAlignmentClass(table.alignments[colIndex]);
+          return html`
+            <td class="table-tool__td ${alignClass}">
+              <textarea
+                class="table-tool__cell-input ${alignClass}"
+                rows="1"
+                aria-label="${rowIndex + 1}行目 ${colIndex + 1}列目のセル"
+                .value=${cell}
+                @input=${(e: Event) => {
+                  const target = e.target as HTMLTextAreaElement;
+                  this.handlePreviewCellInput(rowIndex, colIndex, target.value);
+                }}
+              ></textarea>
+            </td>
+          `;
+        })}
+        <td class="table-tool__td table-tool__td--row-action">
+          <wa-button
+            size="s"
+            variant="neutral"
+            appearance="plain"
+            aria-label="${rowIndex + 1}行目を削除"
+            title="この行を削除"
+            @click=${() => this.handleRemoveRow(rowIndex)}
+          >
+            <wa-icon name="trash-solid-full"></wa-icon>
+          </wa-button>
+        </td>
+      </tr>
+    `;
+  }
+
   private renderPreviewTable(table: TableData): TemplateResult {
     return html`
-      <div class="table-tool__preview-scroll">
+      <div
+        class="table-tool__preview-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="変換結果テーブルプレビュー"
+      >
         <table class="table-tool__table">
           <thead>
             <tr class="table-tool__tr">
-              ${table.headers.map(
-                (cell, idx) => html`
-                  <th
-                    class="table-tool__th ${this.getAlignmentClass(
-                      table.alignments[idx],
-                    )}"
-                  >
-                    <span class="table-tool__cell-text">${cell}</span>
-                  </th>
-                `,
+              ${table.headers.map((cell, idx) =>
+                this.renderPreviewHeaderCell(cell, idx, table),
               )}
+              <th
+                class="table-tool__th table-tool__th--row-action"
+                aria-label="行操作"
+              ></th>
             </tr>
           </thead>
           <tbody>
-            ${table.rows.map(
-              (row) => html`
-                <tr class="table-tool__tr">
-                  ${row.map(
-                    (cell, idx) => html`
+            ${
+              table.rows.length > 0
+                ? table.rows.map((row, rowIndex) =>
+                    this.renderPreviewBodyRow(row, rowIndex, table),
+                  )
+                : html`
+                    <tr class="table-tool__tr">
                       <td
-                        class="table-tool__td ${this.getAlignmentClass(
-                          table.alignments[idx],
-                        )}"
+                        class="table-tool__td table-tool__td--empty"
+                        colspan=${table.headers.length + 1}
                       >
-                        <span class="table-tool__cell-text">${cell}</span>
+                        データ行がありません。「行追加」から追加できます。
                       </td>
-                    `,
-                  )}
-                </tr>
-              `,
-            )}
+                    </tr>
+                  `
+            }
           </tbody>
         </table>
+      </div>
+    `;
+  }
+
+  private renderEmptyPreviewState(): TemplateResult {
+    return html`
+      <div class="table-tool__empty-state">
+        <p class="table-tool__hint">
+          Excel からコピーしたセル範囲（TSV）または Markdown
+          テーブルを貼り付けると即座に相互変換します。セル内改行（改行 ⇔
+          &lt;br&gt;）やパイプ文字（|）も自動エスケープします。
+        </p>
+        <wa-button
+          id="table-create-empty-btn"
+          size="s"
+          variant="neutral"
+          appearance="outlined"
+          @click=${() => this.startEmptyTable()}
+        >
+          <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+          空の表から作成
+        </wa-button>
+      </div>
+    `;
+  }
+
+  private renderPreviewHeader(table: TableData): TemplateResult {
+    return html`
+      <div class="table-tool__preview-header">
+        <div class="table-tool__preview-title-group">
+          <h2 class="table-tool__section-heading">
+            テーブルプレビュー（編集可）
+          </h2>
+          <span class="table-tool__preview-meta">
+            ${table.headers.length}列 × ${table.rows.length}行
+          </span>
+        </div>
+        <div class="table-tool__preview-actions">
+          <wa-button
+            id="table-add-row-btn"
+            size="s"
+            variant="neutral"
+            appearance="outlined"
+            @click=${() => this.handleAddRow()}
+          >
+            <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+            行追加
+          </wa-button>
+          <wa-button
+            id="table-add-col-btn"
+            size="s"
+            variant="neutral"
+            appearance="outlined"
+            @click=${() => this.handleAddColumn()}
+          >
+            <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+            列追加
+          </wa-button>
+        </div>
       </div>
     `;
   }
@@ -305,24 +513,12 @@ export class TableConverterTool extends LitElement {
   private renderPreviewSection(): TemplateResult {
     const table = this.previewTable;
     if (!table) {
-      return html`
-        <p class="table-tool__hint">
-          Excel からコピーしたセル範囲（TSV）または Markdown
-          テーブルを貼り付けると即座に相互変換します。セル内改行（改行 ⇔
-          &lt;br&gt;）やパイプ文字（|）も自動エスケープします。
-        </p>
-      `;
+      return this.renderEmptyPreviewState();
     }
 
     return html`
       <section class="table-tool__preview" aria-label="変換結果プレビュー">
-        <div class="table-tool__preview-header">
-          <h2 class="table-tool__section-heading">簡易テーブルプレビュー</h2>
-          <span class="table-tool__preview-meta">
-            ${table.headers.length}列 × ${table.rows.length}行
-          </span>
-        </div>
-        ${this.renderPreviewTable(table)}
+        ${this.renderPreviewHeader(table)} ${this.renderPreviewTable(table)}
       </section>
     `;
   }
@@ -340,8 +536,8 @@ export class TableConverterTool extends LitElement {
         <wa-textarea
           id="table-markdown-input"
           class="table-tool__textarea"
-          size="s"
-          rows="5"
+          size="m"
+          rows="6"
           resize="vertical"
           placeholder="| 項目 | 金額 |&#10;| --- | ---: |&#10;| りんご | 120 |"
           .value=${this.markdownText}
@@ -366,8 +562,8 @@ export class TableConverterTool extends LitElement {
         <wa-textarea
           id="table-tsv-input"
           class="table-tool__textarea"
-          size="s"
-          rows="5"
+          size="m"
+          rows="6"
           resize="vertical"
           placeholder="Excel からコピーしたセル範囲を貼り付け..."
           .value=${this.tsvText}

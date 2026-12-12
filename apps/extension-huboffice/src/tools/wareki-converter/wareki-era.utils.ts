@@ -39,6 +39,12 @@ export interface CopyFormatItem {
   readonly value: string;
 }
 
+export interface CopyFormatGroup {
+  readonly id: "seireki" | "wareki";
+  readonly title: string;
+  readonly items: CopyFormatItem[];
+}
+
 export const ERAS: readonly EraDefinition[] = [
   {
     code: "M",
@@ -180,14 +186,29 @@ export function findEraByYear(year: number): EraDefinition | undefined {
   return undefined;
 }
 
-export function buildFiscalYearLabel(year: number, month: number): string {
+export function getShortEraKanji(eraCode: EraCode): string {
+  return ERAS.find((e) => e.code === eraCode)?.shortKanji ?? "";
+}
+
+export function buildFiscalYearParts(
+  year: number,
+  month: number,
+): { seireki: string; wareki?: string } {
   const fy = month < 4 ? year - 1 : year;
   const eraForFy = findEraByYmd(fy, 5, 1) ?? findEraByYear(fy);
   if (!eraForFy) {
-    return `${fy}年度`;
+    return { seireki: `${fy}年度` };
   }
   const fyEraYear = fy - eraForFy.startYear + 1;
-  return `${fy}年度（${eraForFy.kanji}${formatEraYearKanji(fyEraYear)}年度）`;
+  return {
+    seireki: `${fy}年度`,
+    wareki: `${eraForFy.kanji}${formatEraYearKanji(fyEraYear)}年度`,
+  };
+}
+
+export function buildFiscalYearLabel(year: number, month: number): string {
+  const parts = buildFiscalYearParts(year, month);
+  return parts.wareki ? `${parts.seireki}（${parts.wareki}）` : parts.seireki;
 }
 
 export function formatWarekiLabel(

@@ -7,10 +7,10 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
 `);return/[\t\n"]/.test(t)?`"${t.replace(/"/g,`""`)}"`:t}function M(e){return[e.headers,...e.rows].map(e=>e.map(j).join(`	`)).join(`
 `)}function N(e,t,n){let r=t[n];return r===`"`?t[n+1]===`"`?(e.currentCell+=`"`,n+1):(e.inQuotes=!1,n):(e.currentCell+=r,n)}function P(e,t){if(t===`"`&&e.currentCell.length===0){e.inQuotes=!0;return}if(t===`	`){e.currentRow.push(e.currentCell),e.currentCell=``;return}if(t===`
 `){e.currentRow.push(e.currentCell),e.rows.push(e.currentRow),e.currentRow=[],e.currentCell=``;return}e.currentCell+=t}function F(e){let t=e.replace(/\r\n?/g,`
-`).replace(/\n+$/,``),n={rows:[],currentRow:[],currentCell:``,inQuotes:!1};for(let e=0;e<t.length;e++)n.inQuotes?e=N(n,t,e):P(n,t[e]);return n.inQuotes?{ok:!1,error:`TSV 内のダブルクォート（"）が閉じられていません。`}:(n.currentRow.push(n.currentCell),n.rows.push(n.currentRow),{ok:!0,value:n.rows})}function I(e,t={}){if(!e.trim())return{ok:!1,error:`変換する Excel（TSV）データを入力してください。`};let n=F(e);if(!n.ok)return n;let r=n.value,i=Math.max(1,...r.map(e=>e.length)),a=r.map(e=>x(e,i)),o=Array.from({length:i}).fill(`left`);if(!(t.firstRowAsHeader??!0))return{ok:!0,value:{headers:Array.from({length:i}).fill(``),alignments:o,rows:a}};let[s,...c]=a;return{ok:!0,value:{headers:s,alignments:o,rows:c}}}function L(e){let t=E(e);return t.ok?{ok:!0,value:{table:t.value,tsv:M(t.value)}}:t}function R(e,t={}){let n=I(e,t);return n.ok?{ok:!0,value:{table:n.value,markdown:A(n.value,t)}}:n}var z=`:host{display:block;container-type:inline-size}.table-tool{gap:var(--wa-space-m);flex-direction:column;display:flex}.table-tool__direction{align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__direction-line{height:var(--wa-border-width-s);background-color:var(--wa-color-surface-border);flex:1}.table-tool__direction-badge{border-radius:var(--wa-border-radius-pill);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);background-color:var(--wa-color-surface-lowered);width:2.125rem;height:2.125rem;color:var(--wa-color-brand-on-quiet);font-size:var(--wa-font-size-m);justify-content:center;align-items:center;display:inline-flex}.table-tool{width:100%;max-width:1200px;margin-inline:auto}.table-tool__inputs{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.table-tool__field{gap:var(--wa-space-2xs);flex-direction:column;min-width:0;display:flex}.table-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.table-tool__field-actions{align-items:center;gap:var(--wa-space-2xs);display:inline-flex}.table-tool__textarea::part(textarea){font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-xs);white-space:pre;line-height:1.5;overflow-x:auto}.table-tool__options{justify-content:space-between;align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-xs) var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-wrap:wrap;grid-column:1/-1;display:flex}.table-tool__option-switch{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal)}.table-tool__actions{justify-content:flex-end;display:flex}.table-tool__preview{gap:var(--wa-space-xs);flex-direction:column;display:flex}.table-tool__preview-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__section-heading{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.table-tool__preview-meta{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.table-tool__preview-scroll{border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);overflow-x:auto}.table-tool__table{border-collapse:collapse;width:100%;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal)}.table-tool__th,.table-tool__td{padding:var(--wa-space-xs);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-right:var(--wa-border-width-s) solid var(--wa-color-surface-border);word-break:break-word;vertical-align:top;line-height:1.4}.table-tool__cell-text{white-space:pre-wrap}.table-tool__th:last-child,.table-tool__td:last-child{border-right:none}.table-tool__tr:last-child .table-tool__td{border-bottom:none}.table-tool__th{background-color:var(--wa-color-surface-lowered);font-weight:var(--wa-font-weight-semibold)}.table-tool__cell--left{text-align:left}.table-tool__cell--center{text-align:center}.table-tool__cell--right{text-align:right}.table-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}@container (inline-size>=820px){.table-tool__inputs{align-items:stretch;gap:var(--wa-space-s);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);display:grid}.table-tool__direction{padding-top:var(--wa-space-l);flex-direction:column;justify-content:center}.table-tool__direction-line{width:var(--wa-border-width-s);height:auto;min-height:var(--wa-space-m)}.table-tool__direction-badge{transform:rotate(90deg)}.table-tool__textarea::part(textarea){min-height:160px}}`,B=class extends r{constructor(...e){super(...e),this.externalRequest=null,this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``,this.firstRowAsHeader=!0,this.lastHandledRequestId=-1}static{this.styles=[n(z)]}willUpdate(e){super.willUpdate(e),this.lastHandledRequestId=l(e,this.externalRequest,this.lastHandledRequestId,e=>this.applyExternalInput(e))}applyExternalInput(e){let t=s(e);this.handleMarkdownInput(T(t))}emitToast(e){u(this,`huboffice-toast`,{message:e})}resetAll(){this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``}handleMarkdownInput(e){if(this.markdownText=e,!e.trim()){this.resetAll();return}let t=L(e);if(!t.ok){this.tsvText=``,this.previewTable=null,this.errorMessage=t.error;return}this.tsvText=t.value.tsv,this.previewTable=t.value.table,this.errorMessage=``}handleTsvInput(e){if(this.tsvText=e,!e.trim()){this.resetAll();return}let t=R(e,{firstRowAsHeader:this.firstRowAsHeader,padColumns:!1});if(!t.ok){this.markdownText=``,this.previewTable=null,this.errorMessage=t.error;return}this.markdownText=t.value.markdown,this.previewTable=t.value.table,this.errorMessage=``}handleFirstRowAsHeaderChange(e){this.firstRowAsHeader=e,this.tsvText.trim()&&this.handleTsvInput(this.tsvText)}formatMarkdown(){this.previewTable&&(this.markdownText=A(this.previewTable,{padColumns:!0}),this.emitToast(`Markdownテーブルを整形しました。`))}async copyFieldText(e,t){if(t)try{await navigator.clipboard.writeText(t),this.emitToast(`${e}をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}renderFormatAction(e){let n=`${e}-format-btn`;return t`
+`).replace(/\n+$/,``),n={rows:[],currentRow:[],currentCell:``,inQuotes:!1};for(let e=0;e<t.length;e++)n.inQuotes?e=N(n,t,e):P(n,t[e]);return n.inQuotes?{ok:!1,error:`TSV 内のダブルクォート（"）が閉じられていません。`}:(n.currentRow.push(n.currentCell),n.rows.push(n.currentRow),{ok:!0,value:n.rows})}function I(e,t={}){if(!e.trim())return{ok:!1,error:`変換する Excel（TSV）データを入力してください。`};let n=F(e);if(!n.ok)return n;let r=n.value,i=Math.max(1,...r.map(e=>e.length)),a=r.map(e=>x(e,i)),o=Array.from({length:i}).fill(`left`);if(!(t.firstRowAsHeader??!0))return{ok:!0,value:{headers:Array.from({length:i}).fill(``),alignments:o,rows:a}};let[s,...c]=a;return{ok:!0,value:{headers:s,alignments:o,rows:c}}}function L(e){let t=E(e);return t.ok?{ok:!0,value:{table:t.value,tsv:M(t.value)}}:t}function R(e,t={}){let n=I(e,t);return n.ok?{ok:!0,value:{table:n.value,markdown:A(n.value,t)}}:n}function z(){return{headers:[`列1`,`列2`],alignments:[`left`,`left`],rows:[[``,``]]}}function B(e,t,n){if(t<0||t>=e.headers.length)return e;let r=e.headers.map((e,r)=>r===t?n:e);return{...e,headers:r}}function V(e,t,n,r){if(t<0||t>=e.rows.length||n<0||n>=e.headers.length)return e;let i=e.rows.map((e,i)=>i===t?e.map((e,t)=>t===n?r:e):e);return{...e,rows:i}}function H(e){let t=Array.from({length:e.headers.length}).fill(``);return{...e,rows:[...e.rows,t]}}function U(e,t){return t<0||t>=e.rows.length?e:{...e,rows:e.rows.filter((e,n)=>n!==t)}}function W(e){return{headers:[...e.headers,``],alignments:[...e.alignments,`left`],rows:e.rows.map(e=>[...e,``])}}function G(e,t){return e.headers.length<=1||t<0||t>=e.headers.length?e:{headers:e.headers.filter((e,n)=>n!==t),alignments:e.alignments.filter((e,n)=>n!==t),rows:e.rows.map(e=>e.filter((e,n)=>n!==t))}}var K=`:host{display:block;container-type:inline-size}.table-tool{gap:var(--wa-space-m);flex-direction:column;display:flex}.table-tool__direction{align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__direction-line{height:var(--wa-border-width-s);background-color:var(--wa-color-surface-border);flex:1}.table-tool__direction-badge{border-radius:var(--wa-border-radius-pill);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);background-color:var(--wa-color-surface-lowered);width:2.125rem;height:2.125rem;color:var(--wa-color-brand-on-quiet);font-size:var(--wa-font-size-m);justify-content:center;align-items:center;display:inline-flex}.table-tool{width:100%;max-width:1200px;margin-inline:auto}.table-tool__inputs{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.table-tool__field{gap:var(--wa-space-2xs);flex-direction:column;min-width:0;display:flex}.table-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-m);margin:0}.table-tool__field-actions{align-items:center;gap:var(--wa-space-2xs);display:inline-flex}.table-tool__textarea{flex-direction:column;flex:1;width:100%;min-width:0;display:flex}.table-tool__textarea::part(textarea-wrapper){flex:1;grid-template-columns:minmax(0,1fr);align-items:stretch;width:100%;min-width:0}.table-tool__textarea::part(textarea){width:100%;height:100%;min-height:160px;font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-s);white-space:pre;line-height:1.5;overflow-x:auto}.table-tool__options{justify-content:space-between;align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-s) var(--wa-space-m);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-wrap:wrap;grid-column:1/-1;display:flex}.table-tool__option-switch{font-size:var(--wa-font-size-s);color:var(--wa-color-text-normal)}.table-tool__actions{justify-content:flex-end;display:flex}.table-tool__preview{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;min-width:0;display:flex}.table-tool__preview-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);flex-wrap:wrap;display:flex}.table-tool__preview-title-group{align-items:center;gap:var(--wa-space-s);display:inline-flex}.table-tool__preview-actions{align-items:center;gap:var(--wa-space-xs);display:inline-flex}.table-tool__section-heading{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-m);margin:0}.table-tool__preview-meta{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.table-tool__preview-scroll{scrollbar-width:thin;border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);max-block-size:clamp(240px,40dvh,480px);overflow:auto}.table-tool__preview-scroll:focus-visible{outline:var(--wa-focus-ring)}.table-tool__table{border-collapse:collapse;width:100%;font-size:var(--wa-font-size-s);color:var(--wa-color-text-normal)}.table-tool__th,.table-tool__td{padding:var(--wa-space-2xs);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-right:var(--wa-border-width-s) solid var(--wa-color-surface-border);word-break:break-word;vertical-align:top;line-height:1.45}.table-tool__th-inner{align-items:center;gap:var(--wa-space-3xs);display:flex}.table-tool__remove-col-btn{flex-shrink:0}.table-tool__cell-input{width:100%;min-width:6rem;min-height:2rem;padding:var(--wa-space-2xs) var(--wa-space-xs);border:var(--wa-border-width-s) solid transparent;border-radius:var(--wa-border-radius-s);color:var(--wa-color-text-normal);font:inherit;resize:none;field-sizing:content;box-sizing:border-box;background:0 0;line-height:1.45;display:block}.table-tool__cell-input:hover{border-color:var(--wa-color-surface-border);background-color:var(--wa-color-surface-default)}.table-tool__cell-input:focus-visible{outline:var(--wa-focus-ring);border-color:var(--wa-color-brand-border-normal);background-color:var(--wa-color-surface-default)}.table-tool__cell-input--header{font-weight:var(--wa-font-weight-semibold)}.table-tool__th--row-action,.table-tool__td--row-action{text-align:center;vertical-align:middle;width:3rem}.table-tool__td--empty{padding:var(--wa-space-m);text-align:center;color:var(--wa-color-text-quiet)}.table-tool__empty-state{justify-content:space-between;align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);flex-wrap:wrap;display:flex}.table-tool__empty-state .table-tool__hint{background-color:#0000;flex:320px;padding:0}.table-tool__th:last-child,.table-tool__td:last-child{border-right:none}.table-tool__tr:last-child .table-tool__td{border-bottom:none}.table-tool__th{z-index:1;background-color:var(--wa-color-surface-lowered);font-weight:var(--wa-font-weight-semibold);position:sticky;top:0}.table-tool__cell--left{text-align:left}.table-tool__cell--center{text-align:center}.table-tool__cell--right{text-align:right}.table-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);line-height:1.5;font-size:var(--wa-font-size-s);margin:0}@container (inline-size>=820px){.table-tool__inputs{align-items:stretch;gap:var(--wa-space-m);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);display:grid}.table-tool__direction{padding-top:var(--wa-space-l);flex-direction:column;justify-content:center}.table-tool__direction-line{width:var(--wa-border-width-s);height:auto;min-height:var(--wa-space-m)}.table-tool__direction-badge{transform:rotate(90deg)}.table-tool__textarea::part(textarea){min-height:clamp(220px,32dvh,360px)}}`,q=class extends r{constructor(...e){super(...e),this.externalRequest=null,this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``,this.firstRowAsHeader=!0,this.lastHandledRequestId=-1}static{this.styles=[n(K)]}willUpdate(e){super.willUpdate(e),this.lastHandledRequestId=l(e,this.externalRequest,this.lastHandledRequestId,e=>this.applyExternalInput(e))}applyExternalInput(e){let t=s(e);this.handleMarkdownInput(T(t))}emitToast(e){u(this,`huboffice-toast`,{message:e})}resetAll(){this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``}handleMarkdownInput(e){if(this.markdownText=e,!e.trim()){this.resetAll();return}let t=L(e);if(!t.ok){this.tsvText=``,this.previewTable=null,this.errorMessage=t.error;return}this.tsvText=t.value.tsv,this.previewTable=t.value.table,this.errorMessage=``}handleTsvInput(e){if(this.tsvText=e,!e.trim()){this.resetAll();return}let t=R(e,{firstRowAsHeader:this.firstRowAsHeader,padColumns:!0});if(!t.ok){this.markdownText=``,this.previewTable=null,this.errorMessage=t.error;return}this.markdownText=t.value.markdown,this.previewTable=t.value.table,this.errorMessage=``}handleFirstRowAsHeaderChange(e){this.firstRowAsHeader=e,this.tsvText.trim()&&this.handleTsvInput(this.tsvText)}formatMarkdown(){this.previewTable&&(this.markdownText=A(this.previewTable,{padColumns:!0}),this.emitToast(`Markdownテーブルを整形しました。`))}applyTableEdit(e){this.previewTable=e,this.tsvText=M(e),this.markdownText=A(e,{padColumns:!0}),this.errorMessage=``}startEmptyTable(){this.applyTableEdit(z())}handlePreviewHeaderInput(e,t){this.previewTable&&this.applyTableEdit(B(this.previewTable,e,t))}handlePreviewCellInput(e,t,n){this.previewTable&&this.applyTableEdit(V(this.previewTable,e,t,n))}handleAddRow(){this.previewTable&&this.applyTableEdit(H(this.previewTable))}handleRemoveRow(e){this.previewTable&&this.applyTableEdit(U(this.previewTable,e))}handleAddColumn(){this.previewTable&&this.applyTableEdit(W(this.previewTable))}handleRemoveColumn(e){this.previewTable&&this.applyTableEdit(G(this.previewTable,e))}async copyFieldText(e,t){if(t)try{await navigator.clipboard.writeText(t),this.emitToast(`${e}をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}renderFormatAction(e){let n=`${e}-format-btn`;return t`
       <wa-button
         id=${n}
-        size="xs"
+        size="s"
         variant="neutral"
         appearance="outlined"
         aria-label="整形"
@@ -27,7 +27,7 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
           ${o?this.renderFormatAction(r):e}
           <wa-button
             id=${s}
-            size="xs"
+            size="s"
             variant="neutral"
             appearance="outlined"
             aria-label="${i}をコピー"
@@ -45,7 +45,7 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
       <div class="table-tool__actions">
         <wa-button
           id="table-clear-btn"
-          size="xs"
+          size="s"
           variant="danger"
           appearance="outlined"
           aria-label="クリア"
@@ -60,7 +60,7 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
       <div class="table-tool__options">
         <wa-switch
           class="table-tool__option-switch"
-          size="s"
+          size="m"
           ?checked=${this.firstRowAsHeader}
           @change=${e=>{let t=e.target;this.handleFirstRowAsHeaderChange(!!t.checked)}}
         >
@@ -69,63 +69,155 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
         ${this.renderClearAction()}
       </div>
     `}renderNotice(){return this.errorMessage?t`
-      <wa-callout variant="danger" size="s">
+      <wa-callout variant="danger" size="m">
         <wa-icon slot="icon" name="circle-exclamation-solid-full"></wa-icon>
         ${this.errorMessage}
       </wa-callout>
-    `:e}getAlignmentClass(e){return e===`center`?`table-tool__cell--center`:e===`right`?`table-tool__cell--right`:`table-tool__cell--left`}renderPreviewTable(e){return t`
-      <div class="table-tool__preview-scroll">
+    `:e}getAlignmentClass(e){return e===`center`?`table-tool__cell--center`:e===`right`?`table-tool__cell--right`:`table-tool__cell--left`}renderPreviewHeaderCell(e,n,r){let i=r.headers.length>1,a=this.getAlignmentClass(r.alignments[n]);return t`
+      <th class="table-tool__th ${a}">
+        <div class="table-tool__th-inner">
+          <textarea
+            class="table-tool__cell-input table-tool__cell-input--header ${a}"
+            rows="1"
+            aria-label="列${n+1}のヘッダー"
+            placeholder="見出し"
+            .value=${e}
+            @input=${e=>{let t=e.target;this.handlePreviewHeaderInput(n,t.value)}}
+          ></textarea>
+          <wa-button
+            class="table-tool__remove-col-btn"
+            size="s"
+            variant="neutral"
+            appearance="plain"
+            aria-label="列${n+1}を削除"
+            title=${i?`この列を削除`:`最後の 1 列は削除できません`}
+            ?disabled=${!i}
+            @click=${()=>this.handleRemoveColumn(n)}
+          >
+            <wa-icon name="xmark-solid-full"></wa-icon>
+          </wa-button>
+        </div>
+      </th>
+    `}renderPreviewBodyRow(e,n,r){return t`
+      <tr class="table-tool__tr">
+        ${e.map((e,i)=>{let a=this.getAlignmentClass(r.alignments[i]);return t`
+            <td class="table-tool__td ${a}">
+              <textarea
+                class="table-tool__cell-input ${a}"
+                rows="1"
+                aria-label="${n+1}行目 ${i+1}列目のセル"
+                .value=${e}
+                @input=${e=>{let t=e.target;this.handlePreviewCellInput(n,i,t.value)}}
+              ></textarea>
+            </td>
+          `})}
+        <td class="table-tool__td table-tool__td--row-action">
+          <wa-button
+            size="s"
+            variant="neutral"
+            appearance="plain"
+            aria-label="${n+1}行目を削除"
+            title="この行を削除"
+            @click=${()=>this.handleRemoveRow(n)}
+          >
+            <wa-icon name="trash-solid-full"></wa-icon>
+          </wa-button>
+        </td>
+      </tr>
+    `}renderPreviewTable(e){return t`
+      <div
+        class="table-tool__preview-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="変換結果テーブルプレビュー"
+      >
         <table class="table-tool__table">
           <thead>
             <tr class="table-tool__tr">
-              ${e.headers.map((n,r)=>t`
-                  <th
-                    class="table-tool__th ${this.getAlignmentClass(e.alignments[r])}"
-                  >
-                    <span class="table-tool__cell-text">${n}</span>
-                  </th>
-                `)}
+              ${e.headers.map((t,n)=>this.renderPreviewHeaderCell(t,n,e))}
+              <th
+                class="table-tool__th table-tool__th--row-action"
+                aria-label="行操作"
+              ></th>
             </tr>
           </thead>
           <tbody>
-            ${e.rows.map(n=>t`
-                <tr class="table-tool__tr">
-                  ${n.map((n,r)=>t`
+            ${e.rows.length>0?e.rows.map((t,n)=>this.renderPreviewBodyRow(t,n,e)):t`
+                    <tr class="table-tool__tr">
                       <td
-                        class="table-tool__td ${this.getAlignmentClass(e.alignments[r])}"
+                        class="table-tool__td table-tool__td--empty"
+                        colspan=${e.headers.length+1}
                       >
-                        <span class="table-tool__cell-text">${n}</span>
+                        データ行がありません。「行追加」から追加できます。
                       </td>
-                    `)}
-                </tr>
-              `)}
+                    </tr>
+                  `}
           </tbody>
         </table>
       </div>
-    `}renderPreviewSection(){let e=this.previewTable;return e?t`
-      <section class="table-tool__preview" aria-label="変換結果プレビュー">
-        <div class="table-tool__preview-header">
-          <h2 class="table-tool__section-heading">簡易テーブルプレビュー</h2>
-          <span class="table-tool__preview-meta">
-            ${e.headers.length}列 × ${e.rows.length}行
-          </span>
-        </div>
-        ${this.renderPreviewTable(e)}
-      </section>
-    `:t`
+    `}renderEmptyPreviewState(){return t`
+      <div class="table-tool__empty-state">
         <p class="table-tool__hint">
           Excel からコピーしたセル範囲（TSV）または Markdown
           テーブルを貼り付けると即座に相互変換します。セル内改行（改行 ⇔
           &lt;br&gt;）やパイプ文字（|）も自動エスケープします。
         </p>
-      `}renderMarkdownField(){return t`
+        <wa-button
+          id="table-create-empty-btn"
+          size="s"
+          variant="neutral"
+          appearance="outlined"
+          @click=${()=>this.startEmptyTable()}
+        >
+          <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+          空の表から作成
+        </wa-button>
+      </div>
+    `}renderPreviewHeader(e){return t`
+      <div class="table-tool__preview-header">
+        <div class="table-tool__preview-title-group">
+          <h2 class="table-tool__section-heading">
+            テーブルプレビュー（編集可）
+          </h2>
+          <span class="table-tool__preview-meta">
+            ${e.headers.length}列 × ${e.rows.length}行
+          </span>
+        </div>
+        <div class="table-tool__preview-actions">
+          <wa-button
+            id="table-add-row-btn"
+            size="s"
+            variant="neutral"
+            appearance="outlined"
+            @click=${()=>this.handleAddRow()}
+          >
+            <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+            行追加
+          </wa-button>
+          <wa-button
+            id="table-add-col-btn"
+            size="s"
+            variant="neutral"
+            appearance="outlined"
+            @click=${()=>this.handleAddColumn()}
+          >
+            <wa-icon slot="start" name="plus-solid-full"></wa-icon>
+            列追加
+          </wa-button>
+        </div>
+      </div>
+    `}renderPreviewSection(){let e=this.previewTable;return e?t`
+      <section class="table-tool__preview" aria-label="変換結果プレビュー">
+        ${this.renderPreviewHeader(e)} ${this.renderPreviewTable(e)}
+      </section>
+    `:this.renderEmptyPreviewState()}renderMarkdownField(){return t`
       <div class="table-tool__field">
         ${this.renderFieldHeader(`Markdown テーブル`,`table-markdown-input`,`Markdownテーブル`,this.markdownText,!0)}
         <wa-textarea
           id="table-markdown-input"
           class="table-tool__textarea"
-          size="s"
-          rows="5"
+          size="m"
+          rows="6"
           resize="vertical"
           placeholder="| 項目 | 金額 |&#10;| --- | ---: |&#10;| りんご | 120 |"
           .value=${this.markdownText}
@@ -138,8 +230,8 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
         <wa-textarea
           id="table-tsv-input"
           class="table-tool__textarea"
-          size="s"
-          rows="5"
+          size="m"
+          rows="6"
           resize="vertical"
           placeholder="Excel からコピーしたセル範囲を貼り付け..."
           .value=${this.tsvText}
@@ -164,4 +256,4 @@ import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";im
 
         ${this.renderNotice()} ${this.renderPreviewSection()}
       </div>
-    `}};c([i({attribute:!1})],B.prototype,`externalRequest`,void 0),c([o()],B.prototype,`markdownText`,void 0),c([o()],B.prototype,`tsvText`,void 0),c([o()],B.prototype,`previewTable`,void 0),c([o()],B.prototype,`errorMessage`,void 0),c([o()],B.prototype,`firstRowAsHeader`,void 0),B=c([a(`table-converter-tool`)],B);export{B as TableConverterTool};
+    `}};c([i({attribute:!1})],q.prototype,`externalRequest`,void 0),c([o()],q.prototype,`markdownText`,void 0),c([o()],q.prototype,`tsvText`,void 0),c([o()],q.prototype,`previewTable`,void 0),c([o()],q.prototype,`errorMessage`,void 0),c([o()],q.prototype,`firstRowAsHeader`,void 0),q=c([a(`table-converter-tool`)],q);export{q as TableConverterTool};

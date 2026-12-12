@@ -8,6 +8,7 @@ import {
 } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
+import "@awesome.me/webawesome/dist/components/skeleton/skeleton.js";
 import type WaQrCode from "@awesome.me/webawesome/dist/components/qr-code/qr-code.js";
 import {
   normalizeQrSelectionText,
@@ -29,7 +30,7 @@ import {
 } from "../shared/tool-host.utils";
 import styles from "./qr-generator-tool.scss?inline";
 
-const PREVIEW_QR_SIZE = 192;
+const PREVIEW_QR_SIZE = 216;
 
 /**
  * QRコード生成ツールコンポーネント（S/M/L PNG ダウンロード・画像クリップボードコピー対応）
@@ -130,7 +131,7 @@ export class QrGeneratorTool extends LitElement {
         </div>
         <div class="qr-tool__size-actions">
           <wa-button
-            size="xs"
+            size="s"
             variant="neutral"
             appearance="outlined"
             title="${preset.label}（${preset.size}px）を画像コピー"
@@ -140,7 +141,7 @@ export class QrGeneratorTool extends LitElement {
             コピー
           </wa-button>
           <wa-button
-            size="xs"
+            size="s"
             variant="brand"
             appearance="outlined"
             title="${preset.label}（${preset.size}px）をPNG保存"
@@ -154,21 +155,70 @@ export class QrGeneratorTool extends LitElement {
     `;
   }
 
+  private renderSkeletonSizeRow(): TemplateResult {
+    return html`
+      <div class="qr-tool__size-row qr-tool__size-row--skeleton">
+        <div class="qr-tool__size-meta">
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-line qr-tool__skeleton-line--title"
+          ></wa-skeleton>
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-line qr-tool__skeleton-line--sub"
+          ></wa-skeleton>
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-line qr-tool__skeleton-line--desc"
+          ></wa-skeleton>
+        </div>
+        <div class="qr-tool__size-actions">
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-btn"
+          ></wa-skeleton>
+          <wa-skeleton
+            effect="none"
+            class="qr-tool__skeleton-btn"
+          ></wa-skeleton>
+        </div>
+      </div>
+    `;
+  }
+
+  private renderEmptySkeleton(): TemplateResult {
+    return html`
+      <section
+        class="qr-tool__preview-card"
+        aria-label="QRコードプレビュー（未入力）"
+      >
+        <div class="qr-tool__qr-frame qr-tool__qr-frame--skeleton">
+          <wa-skeleton effect="none" class="qr-tool__qr-skeleton"></wa-skeleton>
+          <span class="qr-tool__qr-placeholder-text">
+            URL やテキストを入力すると<br />QR コードを生成します
+          </span>
+        </div>
+      </section>
+
+      <section class="qr-tool__export-section" aria-label="サイズ別出力">
+        <h2 class="qr-tool__section-heading">サイズ別に保存・コピー</h2>
+        <div class="qr-tool__size-list" aria-hidden="true">
+          ${QR_SIZE_PRESETS.map(() => this.renderSkeletonSizeRow())}
+        </div>
+      </section>
+    `;
+  }
+
   private renderPreviewAndExports(): TemplateResult {
     const validation = validateQrInput(this.inputText);
 
     if (validation.status === "empty") {
-      return html`
-        <p class="qr-tool__hint">
-          URL やテキストを入力すると、自動で QR
-          コードを生成します（エラー訂正レベル M / 白背景・余白付き PNG 出力）。
-        </p>
-      `;
+      return this.renderEmptySkeleton();
     }
 
     if (validation.status === "too-long") {
       return html`
-        <wa-callout variant="danger" size="s">
+        <wa-callout variant="danger" size="m">
           <wa-icon slot="icon" name="circle-exclamation-solid-full"></wa-icon>
           ${validation.errorMessage}
         </wa-callout>
@@ -217,7 +267,7 @@ export class QrGeneratorTool extends LitElement {
               this.inputText
                 ? html`
                     <wa-button
-                      size="xs"
+                      size="s"
                       variant="neutral"
                       appearance="plain"
                       aria-label="入力をクリア"
@@ -235,8 +285,9 @@ export class QrGeneratorTool extends LitElement {
 
         <wa-textarea
           id="qr-text-input"
-          size="s"
-          rows="3"
+          class="qr-tool__textarea"
+          size="m"
+          rows="6"
           resize="vertical"
           placeholder="URL や文字列を入力・貼り付け..."
           .value=${this.inputText}

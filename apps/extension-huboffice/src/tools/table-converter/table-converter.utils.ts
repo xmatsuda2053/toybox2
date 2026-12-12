@@ -209,3 +209,112 @@ export function convertTsvToMarkdown(
     },
   };
 }
+
+/**
+ * プレビュー編集用の初期空テーブル（2列 × 1行）を生成する
+ */
+export function createEmptyTable(): TableData {
+  return {
+    headers: ["列1", "列2"],
+    alignments: ["left", "left"],
+    rows: [["", ""]],
+  };
+}
+
+/**
+ * 指定列のヘッダーセル値をイミュータブルに更新する
+ */
+export function updateTableHeaderCell(
+  table: TableData,
+  colIndex: number,
+  value: string,
+): TableData {
+  if (colIndex < 0 || colIndex >= table.headers.length) {
+    return table;
+  }
+  const headers = table.headers.map((cell, idx) =>
+    idx === colIndex ? value : cell,
+  );
+  return { ...table, headers };
+}
+
+/**
+ * 指定行・指定列のボディセル値をイミュータブルに更新する
+ */
+export function updateTableBodyCell(
+  table: TableData,
+  rowIndex: number,
+  colIndex: number,
+  value: string,
+): TableData {
+  if (
+    rowIndex < 0 ||
+    rowIndex >= table.rows.length ||
+    colIndex < 0 ||
+    colIndex >= table.headers.length
+  ) {
+    return table;
+  }
+  const rows = table.rows.map((row, rIdx) =>
+    rIdx === rowIndex
+      ? row.map((cell, cIdx) => (cIdx === colIndex ? value : cell))
+      : row,
+  );
+  return { ...table, rows };
+}
+
+/**
+ * テーブル末尾に空行を 1 行追加する
+ */
+export function addTableRow(table: TableData): TableData {
+  const newRow = Array.from<string>({ length: table.headers.length }).fill("");
+  return {
+    ...table,
+    rows: [...table.rows, newRow],
+  };
+}
+
+/**
+ * 指定インデックスのボディ行を削除する
+ */
+export function removeTableRow(table: TableData, rowIndex: number): TableData {
+  if (rowIndex < 0 || rowIndex >= table.rows.length) {
+    return table;
+  }
+  return {
+    ...table,
+    rows: table.rows.filter((_, idx) => idx !== rowIndex),
+  };
+}
+
+/**
+ * テーブル右端に空列を 1 列追加する
+ */
+export function addTableColumn(table: TableData): TableData {
+  return {
+    headers: [...table.headers, ""],
+    alignments: [...table.alignments, "left"],
+    rows: table.rows.map((row) => [...row, ""]),
+  };
+}
+
+/**
+ * 指定インデックスの列を削除する（最小 1 列は維持する）
+ */
+export function removeTableColumn(
+  table: TableData,
+  colIndex: number,
+): TableData {
+  if (
+    table.headers.length <= 1 ||
+    colIndex < 0 ||
+    colIndex >= table.headers.length
+  ) {
+    return table;
+  }
+  return {
+    headers: table.headers.filter((_, idx) => idx !== colIndex),
+    alignments: table.alignments.filter((_, idx) => idx !== colIndex),
+    rows: table.rows.map((row) => row.filter((_, idx) => idx !== colIndex)),
+  };
+}

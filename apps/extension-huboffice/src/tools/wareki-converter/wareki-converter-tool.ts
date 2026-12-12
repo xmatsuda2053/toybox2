@@ -11,10 +11,11 @@ import "@shared/components/datepicker-input";
 import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import type { ExternalToolInputRequest } from "../../storage/pending-tool-storage";
 import {
-  buildCopyFormats,
+  buildCopyFormatGroups,
   convertSeirekiToWareki,
   parseFlexibleDateInput,
   parseWarekiInput,
+  type CopyFormatGroup,
   type CopyFormatItem,
   type WarekiConversionValue,
 } from "./wareki-converter.utils";
@@ -181,6 +182,20 @@ export class WarekiConverterTool extends LitElement {
     `;
   }
 
+  private renderGroupCard(group: CopyFormatGroup): TemplateResult {
+    return html`
+      <div class="wareki-tool__group" aria-label="${group.title}の変換結果">
+        <div class="wareki-tool__group-header">
+          <h3 class="wareki-tool__group-title">${group.title}</h3>
+          <span class="wareki-tool__group-count">${group.items.length}件</span>
+        </div>
+        <div class="wareki-tool__copy-list">
+          ${group.items.map((item) => this.renderCopyRow(item))}
+        </div>
+      </div>
+    `;
+  }
+
   private renderResultSection(): TemplateResult {
     if (!this.result) {
       return html`
@@ -191,7 +206,7 @@ export class WarekiConverterTool extends LitElement {
       `;
     }
 
-    const items = buildCopyFormats(this.result);
+    const groups = buildCopyFormatGroups(this.result);
     return html`
       <section class="wareki-tool__results" aria-label="変換結果">
         <div class="wareki-tool__results-header">
@@ -199,8 +214,8 @@ export class WarekiConverterTool extends LitElement {
             変換結果（クリックでコピー）
           </h2>
         </div>
-        <div class="wareki-tool__copy-list">
-          ${items.map((item) => this.renderCopyRow(item))}
+        <div class="wareki-tool__groups">
+          ${groups.map((group) => this.renderGroupCard(group))}
         </div>
       </section>
     `;
