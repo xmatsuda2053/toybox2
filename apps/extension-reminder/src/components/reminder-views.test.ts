@@ -32,6 +32,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-3. ドラッグ中（draggingId / dropTargetStatus）にカードとドロップ先ペインへ状態クラスが付与され、設定画面表示中はカンバンボードが非表示になること
  *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素露出防止スタイルが定義されていること
  *    - 4-5. 通常画面と設定画面のヘッダバーが共通高さ（54px）・左右余白に揃っていること
+ *    - 4-6. 管理画面の通常表示ヘッダーにタイトル「Re:Minder」が表示され、設定画面のアプリ名表記・タブタイトル・マニフェスト名は「Reminder」で維持されること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/削除）が描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -378,6 +379,38 @@ describe("Reminder UI Views", () => {
     expect(barRule).toMatch(/height:\s*54px/);
     expect(barRule).toMatch(/padding:\s*0\s+var\(--wa-space-s\)/);
     expect(barRule).toMatch(/align-items:\s*center/);
+  });
+
+  it("4-6. 管理画面の通常表示ヘッダーにタイトル「Re:Minder」が表示され、設定画面のアプリ名表記・タブタイトル・マニフェスト名は「Reminder」で維持されること", async () => {
+    const { ReminderApp } = await import("../reminder-app");
+    const app = new ReminderApp();
+    const htmlStr = flattenTemplate(app.render());
+    expect(htmlStr).toContain(
+      '<span class="reminder-shell__title">Re:Minder</span>',
+    );
+
+    const settingsHtml = flattenTemplate(
+      renderSettingsView({
+        settings: { ...DEFAULT_REMINDER_SETTINGS },
+        themeMode: "system",
+        appVersion: "0.2.1",
+        onSaveSettings: vi.fn(),
+        onChangeTheme: vi.fn(),
+      }),
+    );
+    expect(settingsHtml).toContain('app-name="Reminder"');
+
+    const extRoot = fileURLToPath(new URL("../..", import.meta.url));
+    const boardHtml = fs.readFileSync(
+      path.resolve(extRoot, "board.html"),
+      "utf-8",
+    );
+    expect(boardHtml).toContain("<title>Reminder</title>");
+
+    const manifestJson = JSON.parse(
+      fs.readFileSync(path.resolve(extRoot, "public/manifest.json"), "utf-8"),
+    ) as { name?: string };
+    expect(manifestJson.name).toBe("Reminder");
   });
 
   it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {
