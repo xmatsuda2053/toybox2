@@ -13,6 +13,8 @@ import { TextEditorTool } from "./text-editor-tool";
  * - 仕様4: emitToast により huboffice-toast カスタムイベントが発火すること
  * - 仕様5: テンプレート内の全 wa-tooltip に trigger="hover" が指定され、非推奨サイズ属性が使われていないこと
  * - 仕様6: text-editor-tool.scss にカラー直値・!important・@extend が含まれないこと
+ * - 仕様7: 大画面向けに上部コントロールバー＋左右50:50の2ペインエディタ・サイズアップ・レスポンシブ高さ(clamp/dvh)が実装されていること (#740)
+ * - 仕様8: 入力欄と出力欄の間に共通方向インジケーター（@include tool-direction-indicator / .text-editor-tool__direction）が描画されること (#740)
  */
 describe("TextEditorTool コンポーネント仕様", () => {
   it("入力欄と出力欄の2つの wa-textarea、処理選択 UI、実行・コピー・クリアボタンを描画すること", () => {
@@ -86,5 +88,47 @@ describe("TextEditorTool コンポーネント仕様", () => {
     expect(scss).not.toMatch(/\brgba?\(/i);
     expect(scss).not.toMatch(/!important/i);
     expect(scss).not.toMatch(/@extend\b/);
+  });
+
+  it("大画面向けに上部コントロールバーと左右2ペイン(.text-editor-tool__panes)・レスポンシブ高さ・サイズアップが定義されていること", () => {
+    const tool = new TextEditorTool();
+    const htmlStr = flattenTemplate(tool.render());
+
+    expect(htmlStr).toContain("text-editor-tool__panes");
+    expect(htmlStr).toContain('size="m"');
+    expect(htmlStr).toContain('size="s"');
+
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "text-editor-tool.scss"),
+      "utf-8",
+    );
+    expect(scss).toContain("max-width: 1200px");
+    expect(scss).toContain("dvh");
+    expect(scss).toMatch(
+      /@container\s*\([^)]*inline-size[^)]*\)[\s\S]*\.text-editor-tool__panes[\s\S]*minmax\(0,\s*1fr\)/,
+    );
+    expect(scss).toMatch(
+      /@container\s*\([^)]*inline-size[^)]*\)[\s\S]*\.text-editor-tool__controls/,
+    );
+    expect(scss).toMatch(
+      /\.text-editor-tool__label\s*\{[^}]*font-size:\s*var\(--wa-font-size-m\)/,
+    );
+    expect(scss).toMatch(
+      /\.text-editor-tool__textarea::part\(textarea-wrapper\)\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+    );
+  });
+
+  it("入力欄と出力欄の間に方向インジケーターバッジ(.text-editor-tool__direction)が配置されていること", () => {
+    const tool = new TextEditorTool();
+    const htmlStr = flattenTemplate(tool.render());
+    expect(htmlStr).toContain("text-editor-tool__direction");
+    expect(htmlStr).toContain("text-editor-tool__direction-badge");
+
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "text-editor-tool.scss"),
+      "utf-8",
+    );
+    expect(scss).toContain("@include tool-direction-indicator");
+    expect(scss).toContain("minmax(0, 1fr) auto minmax(0, 1fr)");
   });
 });

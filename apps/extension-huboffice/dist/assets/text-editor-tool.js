@@ -3,7 +3,7 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
 `),n=[];for(let e of t){let t=e.replace(/\t+/g,`	`).replace(/^\t+|\t+$/g,``);/^\s*$/.test(t)||n.push(t)}return n.join(`
 `)}var d={"grid-paper-tsv":u};function f(e){return e===``?0:e.replace(/\r\n?/g,`
 `).split(`
-`).length}function p(e,t){let n=d[t],r=n(e);return{outputText:r,inputLineCount:f(e),outputLineCount:f(r)}}var m=`:host{display:block;container-type:inline-size}.text-editor-tool{gap:var(--wa-space-m);flex-direction:column;width:100%;max-width:1200px;margin-inline:auto;display:flex}.text-editor-tool__card{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.text-editor-tool__field{gap:var(--wa-space-2xs);flex-direction:column;min-width:0;display:flex}.text-editor-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.text-editor-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.text-editor-tool__field-actions{align-items:center;gap:var(--wa-space-xs);display:inline-flex}.text-editor-tool__meta{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.text-editor-tool__textarea::part(textarea){font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-xs);white-space:pre;line-height:1.5;overflow-x:auto}.text-editor-tool__controls{gap:var(--wa-space-xs);padding:var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-direction:column;display:flex}.text-editor-tool__select-row{gap:var(--wa-space-2xs);flex-direction:column;display:flex}.text-editor-tool__preset-desc{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.45}.text-editor-tool__actions{justify-content:flex-end;display:flex}.text-editor-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}@container (inline-size>=860px){.text-editor-tool__card{align-items:stretch;gap:var(--wa-space-m);grid-template-columns:minmax(0,1fr) minmax(220px,260px) minmax(0,1fr);display:grid}.text-editor-tool__controls{justify-content:center}.text-editor-tool__textarea::part(textarea){min-height:240px}}`,h=class extends r{constructor(...e){super(...e),this.inputText=``,this.outputText=``,this.selectedPresetId=`grid-paper-tsv`,this.inputLineCount=0,this.outputLineCount=0,this.hasTransformed=!1}static{this.styles=[n(m)]}emitToast(e){s(this,`huboffice-toast`,{message:e})}executeTransform(){let e=p(this.inputText,this.selectedPresetId);this.outputText=e.outputText,this.inputLineCount=e.inputLineCount,this.outputLineCount=e.outputLineCount,this.hasTransformed=!0,this.emitToast(`テキストを変換しました。`)}resetAll(){this.inputText=``,this.outputText=``,this.inputLineCount=0,this.outputLineCount=0,this.hasTransformed=!1}async copyOutput(){if(this.outputText)try{await navigator.clipboard.writeText(this.outputText),this.emitToast(`変換結果をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}handlePresetChange(e){let t=l(e);t&&(this.selectedPresetId=t.id)}renderInputField(){let e=!!(this.inputText||this.outputText);return t`
+`).length}function p(e,t){let n=d[t],r=n(e);return{outputText:r,inputLineCount:f(e),outputLineCount:f(r)}}var m=`:host{display:block;container-type:inline-size}.text-editor-tool{gap:var(--wa-space-m);flex-direction:column;display:flex}.text-editor-tool__direction{align-items:center;gap:var(--wa-space-xs);display:flex}.text-editor-tool__direction-line{height:var(--wa-border-width-s);background-color:var(--wa-color-surface-border);flex:1}.text-editor-tool__direction-badge{border-radius:var(--wa-border-radius-pill);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);background-color:var(--wa-color-surface-lowered);width:2.125rem;height:2.125rem;color:var(--wa-color-brand-on-quiet);font-size:var(--wa-font-size-m);justify-content:center;align-items:center;display:inline-flex}.text-editor-tool{width:100%;max-width:1200px;margin-inline:auto}.text-editor-tool__direction-badge{transform:rotate(-90deg)}.text-editor-tool__card{gap:var(--wa-space-m);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.text-editor-tool__controls{gap:var(--wa-space-s);padding:var(--wa-space-s) var(--wa-space-m);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-direction:column;display:flex}.text-editor-tool__select-row{gap:var(--wa-space-2xs);flex-direction:column;min-width:0;display:flex}.text-editor-tool__preset-desc{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}.text-editor-tool__actions{flex-shrink:0;justify-content:flex-end;display:flex}.text-editor-tool__panes{gap:var(--wa-space-m);grid-template-columns:minmax(0,1fr);display:grid}.text-editor-tool__field{gap:var(--wa-space-2xs);flex-direction:column;min-width:0;display:flex}.text-editor-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.text-editor-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-m);margin:0}.text-editor-tool__field-actions{align-items:center;gap:var(--wa-space-xs);display:inline-flex}.text-editor-tool__meta{font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.text-editor-tool__textarea{flex-direction:column;flex:1;width:100%;min-width:0;display:flex}.text-editor-tool__textarea::part(textarea-wrapper){flex:1;grid-template-columns:minmax(0,1fr);align-items:stretch;width:100%;min-width:0}.text-editor-tool__textarea::part(textarea){width:100%;height:100%;min-height:180px;font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-s);white-space:pre;line-height:1.5;overflow-x:auto}.text-editor-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);line-height:1.5;font-size:var(--wa-font-size-s);margin:0}@container (inline-size>=760px){.text-editor-tool__controls{align-items:end;gap:var(--wa-space-m);grid-template-columns:minmax(260px,340px) minmax(0,1fr) auto;display:grid}.text-editor-tool__preset-desc{min-height:var(--wa-form-control-height);align-items:center;display:flex}.text-editor-tool__panes{align-items:stretch;gap:var(--wa-space-s);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.text-editor-tool__direction{padding-top:var(--wa-space-l);flex-direction:column;justify-content:center}.text-editor-tool__direction-line{width:var(--wa-border-width-s);height:auto;min-height:var(--wa-space-m)}.text-editor-tool__direction-badge{transform:rotate(180deg)}.text-editor-tool__textarea::part(textarea){min-height:clamp(280px,46dvh,520px)}}`,h=class extends r{constructor(...e){super(...e),this.inputText=``,this.outputText=``,this.selectedPresetId=`grid-paper-tsv`,this.inputLineCount=0,this.outputLineCount=0,this.hasTransformed=!1}static{this.styles=[n(m)]}emitToast(e){s(this,`huboffice-toast`,{message:e})}executeTransform(){let e=p(this.inputText,this.selectedPresetId);this.outputText=e.outputText,this.inputLineCount=e.inputLineCount,this.outputLineCount=e.outputLineCount,this.hasTransformed=!0,this.emitToast(`テキストを変換しました。`)}resetAll(){this.inputText=``,this.outputText=``,this.inputLineCount=0,this.outputLineCount=0,this.hasTransformed=!1}async copyOutput(){if(this.outputText)try{await navigator.clipboard.writeText(this.outputText),this.emitToast(`変換結果をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}handlePresetChange(e){let t=l(e);t&&(this.selectedPresetId=t.id)}renderInputField(){let e=!!(this.inputText||this.outputText);return t`
       <div class="text-editor-tool__field">
         <div class="text-editor-tool__field-header">
           <label class="text-editor-tool__label" for="text-editor-input">
@@ -12,7 +12,7 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
           <div class="text-editor-tool__field-actions">
             <wa-button
               id="text-editor-clear-btn"
-              size="xs"
+              size="s"
               variant="danger"
               appearance="outlined"
               aria-label="クリア"
@@ -29,8 +29,8 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
         <wa-textarea
           id="text-editor-input"
           class="text-editor-tool__textarea"
-          size="s"
-          rows="6"
+          size="m"
+          rows="8"
           resize="vertical"
           placeholder="Excel 方眼紙など整形したいテキストを貼り付け..."
           .value=${this.inputText}
@@ -46,7 +46,7 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
           <wa-select
             id="text-editor-preset"
             class="text-editor-tool__select"
-            size="s"
+            size="m"
             .value=${this.selectedPresetId}
             @change=${e=>{let t=e.target;this.handlePresetChange(String(t.value??``))}}
           >
@@ -60,7 +60,7 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
               </p>`:e}
         <div class="text-editor-tool__actions">
           <wa-button
-            size="s"
+            size="m"
             variant="brand"
             appearance="filled"
             ?disabled=${!this.inputText}
@@ -88,7 +88,7 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
             ${this.renderOutputMeta()}
             <wa-button
               id="text-editor-copy-btn"
-              size="xs"
+              size="s"
               variant="neutral"
               appearance="outlined"
               aria-label="変換結果をコピー"
@@ -105,8 +105,8 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
         <wa-textarea
           id="text-editor-output"
           class="text-editor-tool__textarea"
-          size="s"
-          rows="6"
+          size="m"
+          rows="8"
           resize="vertical"
           readonly
           placeholder="変換結果がここに表示されます..."
@@ -122,8 +122,18 @@ import{a as e,c as t,f as n,i as r,r as i,t as a}from"./decorators.js";import{t 
     `}render(){return t`
       <div class="text-editor-tool">
         <section class="text-editor-tool__card">
-          ${this.renderInputField()} ${this.renderPresetControls()}
-          ${this.renderOutputField()}
+          ${this.renderPresetControls()}
+          <div class="text-editor-tool__panes">
+            ${this.renderInputField()}
+            <div class="text-editor-tool__direction" aria-hidden="true">
+              <span class="text-editor-tool__direction-line"></span>
+              <span class="text-editor-tool__direction-badge">
+                <wa-icon name="arrow-left-solid-full"></wa-icon>
+              </span>
+              <span class="text-editor-tool__direction-line"></span>
+            </div>
+            ${this.renderOutputField()}
+          </div>
         </section>
         ${this.renderHint()}
       </div>

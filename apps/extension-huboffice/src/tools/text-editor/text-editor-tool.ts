@@ -81,7 +81,7 @@ export class TextEditorTool extends LitElement {
           <div class="text-editor-tool__field-actions">
             <wa-button
               id="text-editor-clear-btn"
-              size="xs"
+              size="s"
               variant="danger"
               appearance="outlined"
               aria-label="クリア"
@@ -98,8 +98,8 @@ export class TextEditorTool extends LitElement {
         <wa-textarea
           id="text-editor-input"
           class="text-editor-tool__textarea"
-          size="s"
-          rows="6"
+          size="m"
+          rows="8"
           resize="vertical"
           placeholder="Excel 方眼紙など整形したいテキストを貼り付け..."
           .value=${this.inputText}
@@ -123,7 +123,7 @@ export class TextEditorTool extends LitElement {
           <wa-select
             id="text-editor-preset"
             class="text-editor-tool__select"
-            size="s"
+            size="m"
             .value=${this.selectedPresetId}
             @change=${(e: Event) => {
               const target = e.target as WaSelect;
@@ -146,7 +146,7 @@ export class TextEditorTool extends LitElement {
         }
         <div class="text-editor-tool__actions">
           <wa-button
-            size="s"
+            size="m"
             variant="brand"
             appearance="filled"
             ?disabled=${!this.inputText}
@@ -185,7 +185,7 @@ export class TextEditorTool extends LitElement {
             ${this.renderOutputMeta()}
             <wa-button
               id="text-editor-copy-btn"
-              size="xs"
+              size="s"
               variant="neutral"
               appearance="outlined"
               aria-label="変換結果をコピー"
@@ -202,8 +202,8 @@ export class TextEditorTool extends LitElement {
         <wa-textarea
           id="text-editor-output"
           class="text-editor-tool__textarea"
-          size="s"
-          rows="6"
+          size="m"
+          rows="8"
           resize="vertical"
           readonly
           placeholder="変換結果がここに表示されます..."
@@ -230,8 +230,18 @@ export class TextEditorTool extends LitElement {
     return html`
       <div class="text-editor-tool">
         <section class="text-editor-tool__card">
-          ${this.renderInputField()} ${this.renderPresetControls()}
-          ${this.renderOutputField()}
+          ${this.renderPresetControls()}
+          <div class="text-editor-tool__panes">
+            ${this.renderInputField()}
+            <div class="text-editor-tool__direction" aria-hidden="true">
+              <span class="text-editor-tool__direction-line"></span>
+              <span class="text-editor-tool__direction-badge">
+                <wa-icon name="arrow-left-solid-full"></wa-icon>
+              </span>
+              <span class="text-editor-tool__direction-line"></span>
+            </div>
+            ${this.renderOutputField()}
+          </div>
         </section>
         ${this.renderHint()}
       </div>
