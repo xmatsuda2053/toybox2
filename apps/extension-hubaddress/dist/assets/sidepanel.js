@@ -3229,7 +3229,7 @@ import{i as e,n as t,t as n}from"./pending-search-storage.js";var r=Object.creat
       ${ml(e,n.onCopy)}
       ${hl(e.notes,n.onCopy)}
     </article>
-  `}var _l;function vl(){return _l??=oa(()=>import(`./extension-settings-view.js`).then(()=>void 0),[]),_l}var yl=`1.3.1`;function bl(e){return j`
+  `}var _l;function vl(){return _l??=oa(()=>import(`./extension-settings-view.js`).then(()=>void 0),[]),_l}var yl=`1.3.2`;function bl(e){return j`
     <div class="settings-view__btn-grid">
       <wa-button
         size="s"

@@ -2,6 +2,13 @@
 
 本ファイルは HubAddress のリリース履歴を記録します。
 
+## [v1.3.2] - 2026-12-12
+
+### 配布・リリース改善
+
+- **閉域環境向け 自己復元単一 HTML の配布に対応** ([#730](https://github.com/xmatsuda2053/toybox2/issues/730))
+  - 拡張機能 ZIP を Base64 内蔵し、ブラウザ上でワンクリック復元できる `hubaddress-extension-v1.3.2-installer.html` の同梱・Release 配布に対応しました。
+
 ## [v1.3.1] - 2026-12-08
 
 ### パフォーマンス改善
