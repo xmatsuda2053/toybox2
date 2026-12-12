@@ -97,7 +97,7 @@ export class HubOfficeApp extends LitElement {
         <span class="huboffice-shell__leading">
           <wa-button
             id="huboffice-home-btn"
-            class="huboffice-shell__bar-btn huboffice-shell__back-btn"
+            class="huboffice-shell__bar-btn"
             size="xs"
             variant="neutral"
             appearance="outlined"
