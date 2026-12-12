@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reminder",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "独自タブでカンバン管理・OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー拡張機能",
   "permissions": ["alarms", "notifications", "storage", "contextMenus"],
   "icons": {

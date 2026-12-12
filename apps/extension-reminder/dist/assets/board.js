@@ -111,7 +111,7 @@ import{i as e,n as t,o as n,r,s as i,t as a}from"./theme-storage.js";import{F as
     <div class="reminder-list">
       ${e.items.map(t=>V(t,e))}
     </div>
-  `}var G;function K(){return G??=r(()=>import(`./extension-settings-view.js`).then(()=>void 0),__vite__mapDeps([0,1,2,3])),G}var q=`1.0.0`;function J(e){return o`
+  `}var G;function K(){return G??=r(()=>import(`./extension-settings-view.js`).then(()=>void 0),__vite__mapDeps([0,1,2,3])),G}var q=`1.0.1`;function J(e){return o`
     <div class="settings-view__field">
       <label class="settings-view__label" for=${e.id}>
         ${e.label}
