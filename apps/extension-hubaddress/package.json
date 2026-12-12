@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "package": "pwsh -NoProfile -Command \"New-Item -ItemType Directory -Force -Path 'dist-zip' | Out-Null; Compress-Archive -Path 'dist/*' -DestinationPath 'dist-zip/hubaddress-extension.zip' -Force\" && node ../../scripts/generate-extension-installer.mjs --zip dist-zip/hubaddress-extension.zip --out dist-zip/hubaddress-extension-installer.html",
+    "package": "pwsh -NoProfile -Command \"New-Item -ItemType Directory -Force -Path 'dist-zip' | Out-Null; Compress-Archive -Path 'dist/*' -DestinationPath 'dist-zip/hubaddress-extension.zip' -Force\" && node ../../scripts/generate-extension-package.mjs --out dist-zip/hubaddress-extension-package.json",
     "preview": "vite preview"
   },
   "dependencies": {

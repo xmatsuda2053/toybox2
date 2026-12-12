@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extension Installer - 閉域環境向け拡張機能インストーラ</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #f5f7fa; color: #1f2328; line-height: 1.6; }
+.card { max-width: 780px; margin: 0 auto; padding: 24px; background: #ffffff; border: 1px solid #d0d7de; border-radius: 12px; }
+h1 { margin: 0 0 8px; font-size: 1.4rem; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #0969da; color: #ffffff; font-size: 0.8rem; font-weight: 600; vertical-align: middle; }
+.section { margin-top: 18px; }
+.drop-zone { padding: 16px; border: 2px dashed #8c959f; border-radius: 8px; background: #f6f8fa; text-align: center; }
+.drop-zone.active { border-color: #0969da; background: #ddf4ff; }
+textarea { width: 100%; min-height: 120px; margin-top: 8px; padding: 10px; border: 1px solid #d0d7de; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem; resize: vertical; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+button { padding: 10px 18px; border: 0; border-radius: 8px; background: #0969da; color: #ffffff; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #0757b5; }
+button:disabled { background: #94a3b8; cursor: not-allowed; }
+button.secondary { background: #eaeef2; color: #1f2328; border: 1px solid #d0d7de; }
+button.secondary:hover:not(:disabled) { background: #dfe5eb; }
+.meta { margin-top: 16px; padding: 12px 16px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.9rem; }
+.file-list { max-height: 180px; overflow: auto; margin: 8px 0 0; padding-left: 20px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82rem; }
+#status { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; background: #f6f8fa; border: 1px solid #d0d7de; }
+#status.ok { background: #dafbe1; border-color: #4ac26b; color: #116329; }
+#status.err { background: #ffebe9; border-color: #ff8182; color: #cf222e; }
+.guide { margin-top: 20px; padding-top: 16px; border-top: 1px solid #d0d7de; font-size: 0.9rem; }
+.guide ol { margin: 6px 0 0; padding-left: 20px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Extension Installer <span class="badge">MV3</span></h1>
+  <p>配布用 JSON パッケージ（<code>*-package.json</code>）を読み込み、選択したフォルダへ拡張機能ファイル一式を直接生成・更新します。</p>
+
+  <section class="section">
+    <div id="drop-zone" class="drop-zone">
+      <label for="file-input"><strong>JSON ファイルを選択</strong>（またはここへドラッグ＆ドロップ）</label><br>
+      <input id="file-input" type="file" accept=".json,application/json">
+    </div>
+  </section>
+
+  <section class="section">
+    <label for="json-input"><strong>または配布用 JSON テキストを直接貼り付け</strong></label>
+    <textarea id="json-input" placeholder="配布用 JSON の内容をここに貼り付けてください..."></textarea>
+    <div class="row">
+      <button id="parse-btn" class="secondary" type="button">貼り付けた JSON を読み込む</button>
+      <button id="clear-btn" class="secondary" type="button">クリア</button>
+    </div>
+  </section>
+
+  <section id="preview" class="meta" hidden>
+    <div><strong>アプリ:</strong> <span id="meta-app"></span></div>
+    <div><strong>バージョン:</strong> <span id="meta-ver"></span></div>
+    <div><strong>構成:</strong> <span id="meta-stats"></span></div>
+    <details>
+      <summary>生成されるファイル一覧</summary>
+      <ul id="file-list" class="file-list"></ul>
+    </details>
+  </section>
+
+  <section class="section row">
+    <button id="deploy-btn" type="button" disabled>展開先フォルダを選択して生成</button>
+  </section>
+
+  <div id="status" role="status" aria-live="polite">配布用 JSON を選択または貼り付けてください。</div>
+
+  <section class="guide">
+    <strong>導入・更新手順</strong>
+    <ol>
+      <li>導入したい拡張機能の <code>*-package.json</code> を上で読み込みます。</li>
+      <li>「展開先フォルダを選択して生成」を押し、新規フォルダまたは既存拡張機能フォルダを選択します。</li>
+      <li>初回は <code>chrome://extensions</code> または <code>edge://extensions</code> の「パッケージ化されていない拡張機能を読み込む」から展開先フォルダを読み込みます。</li>
+      <li>更新時は同じフォルダへ上書き生成したあと、拡張機能一覧の更新ボタン（再読み込み）を押します。</li>
+    </ol>
+  </section>
+</main>
+<script type="module" src="installer.js"></script>
+</body>
+</html>

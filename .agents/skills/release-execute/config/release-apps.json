@@ -98,6 +98,46 @@
       ]
     },
     {
+      "id": "ext-installer",
+      "displayName": "Extension Installer",
+      "workspaceDir": "apps/extension-installer",
+      "appType": "browser-extension",
+      "tagPrefix": "ext-installer",
+      "versionFiles": [
+        {
+          "path": "apps/extension-installer/package.json",
+          "type": "json"
+        },
+        {
+          "path": "apps/extension-installer/public/manifest.json",
+          "type": "json"
+        }
+      ],
+      "buildCommand": "npm run package:ext-installer",
+      "testCommand": "npm run test:ext-installer",
+      "artifactSource": "apps/extension-installer/dist-zip/extension-installer.zip",
+      "artifactNameTemplate": "extension-installer-v{{version}}.zip",
+      "additionalAssets": [
+        {
+          "source": "apps/extension-installer/dist-zip/extension-installer-bootstrap.txt",
+          "nameTemplate": "extension-installer-v{{version}}-bootstrap.txt",
+          "label": "閉域環境向け 初回導入コピペ用テキスト"
+        }
+      ],
+      "changelogPath": "apps/extension-installer/CHANGELOG.md",
+      "wikiPage": "Extension-Installer",
+      "watchPaths": [
+        "apps/extension-installer"
+      ],
+      "summary": "閉域環境向けに配布用 JSON パッケージ（*-package.json）からフォルダ構成を含めて拡張機能を直接生成・更新する専用インストーラ拡張機能（Manifest V3）",
+      "installSteps": [
+        "通常環境では `extension-installer-v<version>.zip` をダウンロードして任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
+        "外部接続が制限された閉域環境へ初回導入する場合は、`extension-installer-v<version>-bootstrap.txt` に記載された 4 ファイル（`manifest.json` / `background.js` / `installer.html` / `installer.js`）の内容をローカルの同一フォルダへ同名で保存します。",
+        "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にして「パッケージ化されていない拡張機能を読み込む」から上記フォルダを選択します。",
+        "導入後はツールバーの Extension Installer アイコンをクリックしてタブを開き、各拡張機能の配布用 JSON（`*-package.json`）を読み込んで任意フォルダへ直接展開・更新できます。"
+      ]
+    },
+    {
       "id": "ext-hubaddress",
       "displayName": "HubAddress",
       "workspaceDir": "apps/extension-hubaddress",
@@ -119,9 +159,9 @@
       "artifactNameTemplate": "hubaddress-extension-v{{version}}.zip",
       "additionalAssets": [
         {
-          "source": "apps/extension-hubaddress/dist-zip/hubaddress-extension-installer.html",
-          "nameTemplate": "hubaddress-extension-v{{version}}-installer.html",
-          "label": "閉域環境向け 自己復元 HTML"
+          "source": "apps/extension-hubaddress/dist-zip/hubaddress-extension-package.json",
+          "nameTemplate": "hubaddress-extension-v{{version}}-package.json",
+          "label": "閉域環境向け 配布用 JSON パッケージ"
         }
       ],
       "changelogPath": "apps/extension-hubaddress/CHANGELOG.md",
@@ -135,7 +175,7 @@
       "summary": "職員情報・組織情報をサイドパネルで素早く検索・参照できる Chrome / Edge 向けブラウザ拡張機能（Manifest V3）",
       "installSteps": [
         "下記のダウンロードリンクから `hubaddress-extension-v<version>.zip` をダウンロードし、任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
-        "外部接続が制限された閉域環境へ持ち込む場合は、`hubaddress-extension-v<version>-installer.html` のテキストをコピーしてローカルに `.html` として保存し、ブラウザで開いてダウンロードボタンから ZIP を保存・展開できます。",
+        "外部接続が制限された閉域環境へ持ち込む場合は、専用インストーラ拡張機能（[Extension Installer](Extension-Installer)）を導入したうえで、`hubaddress-extension-v<version>-package.json`（ファイルまたはテキスト貼り付け）を読み込ませて任意フォルダへ直接生成します。",
         "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にします。",
         "「パッケージ化されていない拡張機能を読み込む（展開して読み込み）」をクリックし、展開したフォルダを選択します。",
         "既存バージョンからの更新時は、新しい展開フォルダで上書きしたうえで拡張機能一覧の更新ボタン（再読み込み）を押してください。"
@@ -163,9 +203,9 @@
       "artifactNameTemplate": "huboffice-extension-v{{version}}.zip",
       "additionalAssets": [
         {
-          "source": "apps/extension-huboffice/dist-zip/huboffice-extension-installer.html",
-          "nameTemplate": "huboffice-extension-v{{version}}-installer.html",
-          "label": "閉域環境向け 自己復元 HTML"
+          "source": "apps/extension-huboffice/dist-zip/huboffice-extension-package.json",
+          "nameTemplate": "huboffice-extension-v{{version}}-package.json",
+          "label": "閉域環境向け 配布用 JSON パッケージ"
         }
       ],
       "changelogPath": "apps/extension-huboffice/CHANGELOG.md",
@@ -179,7 +219,7 @@
       "summary": "西暦・和暦変換や QR コード生成など、事務作業で役立つオフラインツールをサイドパネルで一元利用できる Chrome / Edge 向けブラウザ拡張機能（Manifest V3）",
       "installSteps": [
         "下記のダウンロードリンクから `huboffice-extension-v<version>.zip` をダウンロードし、任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
-        "外部接続が制限された閉域環境へ持ち込む場合は、`huboffice-extension-v<version>-installer.html` のテキストをコピーしてローカルに `.html` として保存し、ブラウザで開いてダウンロードボタンから ZIP を保存・展開できます。",
+        "外部接続が制限された閉域環境へ持ち込む場合は、専用インストーラ拡張機能（[Extension Installer](Extension-Installer)）を導入したうえで、`huboffice-extension-v<version>-package.json`（ファイルまたはテキスト貼り付け）を読み込ませて任意フォルダへ直接生成します。",
         "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にします。",
         "「パッケージ化されていない拡張機能を読み込む（展開して読み込み）」をクリックし、展開したフォルダを選択します。",
         "既存バージョンからの更新時は、新しい展開フォルダで上書きしたうえで拡張機能一覧の更新ボタン（再読み込み）を押してください。"
@@ -207,9 +247,9 @@
       "artifactNameTemplate": "reminder-extension-v{{version}}.zip",
       "additionalAssets": [
         {
-          "source": "apps/extension-reminder/dist-zip/reminder-extension-installer.html",
-          "nameTemplate": "reminder-extension-v{{version}}-installer.html",
-          "label": "閉域環境向け 自己復元 HTML"
+          "source": "apps/extension-reminder/dist-zip/reminder-extension-package.json",
+          "nameTemplate": "reminder-extension-v{{version}}-package.json",
+          "label": "閉域環境向け 配布用 JSON パッケージ"
         }
       ],
       "changelogPath": "apps/extension-reminder/CHANGELOG.md",
@@ -223,7 +263,7 @@
       "summary": "Side Panel 完結・OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー Chrome / Edge 向けブラウザ拡張機能（Manifest V3）",
       "installSteps": [
         "下記のダウンロードリンクから `reminder-extension-v<version>.zip` をダウンロードし、任意のフォルダへ展開します（展開直下に `manifest.json` が配置されます）。",
-        "外部接続が制限された閉域環境へ持ち込む場合は、`reminder-extension-v<version>-installer.html` のテキストをコピーしてローカルに `.html` として保存し、ブラウザで開いてダウンロードボタンから ZIP を保存・展開できます。",
+        "外部接続が制限された閉域環境へ持ち込む場合は、専用インストーラ拡張機能（[Extension Installer](Extension-Installer)）を導入したうえで、`reminder-extension-v<version>-package.json`（ファイルまたはテキスト貼り付け）を読み込ませて任意フォルダへ直接生成します。",
         "Chrome（`chrome://extensions`）または Edge（`edge://extensions`）を開き、「デベロッパー モード（開発者モード）」を有効にします。",
         "「パッケージ化されていない拡張機能を読み込む（展開して読み込み）」をクリックし、展開したフォルダを選択します。",
         "既存バージョンからの更新時は、新しい展開フォルダで上書きしたうえで拡張機能一覧の更新ボタン（再読み込み）を押してください。"
