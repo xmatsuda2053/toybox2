@@ -1,169 +1,92 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
-  OPEN_SIDEPANEL_COMMAND,
-  SIDEPANEL_PORT_NAME,
   CONTEXT_MENU_WAREKI_ID,
   CONTEXT_MENU_QR_SELECTION_ID,
   CONTEXT_MENU_QR_LINK_ID,
   CONTEXT_MENU_QR_PAGE_ID,
   CONTEXT_MENU_TABLE_MD_TO_TSV_ID,
-  initSidePanelBehavior,
+  HUBOFFICE_TAB_COMMAND,
+  HUBOFFICE_TAB_PAGE,
+  handleActionClick,
   handleCommand,
-  setupContextMenus,
   handleContextMenuClick,
-  registerSidePanelPort,
-  clearRegisteredSidePanelPorts,
-  type SidePanelPortLike,
+  openOrFocusHubOfficeTab,
+  setupContextMenus,
+  type BackgroundDeps,
 } from "./background";
 import { PENDING_TOOL_ACTION_STORAGE_KEY } from "./storage/pending-tool-storage";
-
-function createMockPort(windowId?: number): SidePanelPortLike & {
-  triggerMessage: (msg: unknown) => void;
-  triggerDisconnect: () => void;
-} {
-  const messageListeners: Array<(msg: unknown) => void> = [];
-  const disconnectListeners: Array<() => void> = [];
-
-  return {
-    name: SIDEPANEL_PORT_NAME,
-    sender: windowId !== undefined ? { windowId } : undefined,
-    postMessage: vi.fn(),
-    onMessage: {
-      addListener: (cb) => {
-        messageListeners.push(cb);
-      },
-    },
-    onDisconnect: {
-      addListener: (cb) => {
-        disconnectListeners.push(cb);
-      },
-    },
-    triggerMessage: (msg: unknown) => {
-      for (const cb of messageListeners) {
-        cb(msg);
-      }
-    },
-    triggerDisconnect: () => {
-      for (const cb of disconnectListeners) {
-        cb();
-      }
-    },
-  };
-}
 
 /**
  * テスト仕様: HubOffice Service Worker (background.ts)
  *
- * - 仕様1: OPEN_SIDEPANEL_COMMAND と SIDEPANEL_PORT_NAME が HubOffice 固有の識別子であること
- * - 仕様2: initSidePanelBehavior が setPanelBehavior({ openPanelOnActionClick: true }) を呼び出すこと
- * - 仕様3: sidePanel API 未定義環境でも例外を投げず安全に終了すること
- * - 仕様4: パネルが閉じている状態で handleCommand が呼ばれた場合、tab.windowId で同期的に sidePanel.open を呼ぶこと
- * - 仕様5: パネルが開いている状態（ポート接続中）で handleCommand が呼ばれた場合、sidePanel.close またはポート経由で閉じること
- * - 仕様6: ポート切断後は再び sidePanel.open が呼ばれること
- * - 仕様7: 対象外コマンドでは開閉処理を行わないこと
- * - 仕様8: setupContextMenus が %s を含まない簡潔なラベルで 5 つのメニュー項目（selection 3項目 / link 1項目 / page 1項目）を登録すること
- * - 仕様9: handleContextMenuClick が同期的に sidePanel.open を呼び出し、各メニューに応じたツールID・入力テキストを保存すること（表変換は Markdown → TSV のみ受付）
- * - 仕様10: 対象外メニューIDまたは空の入力ではパネル起動・保存を行わないこと
+ * - 仕様1: HUBOFFICE_TAB_COMMAND ("open-huboffice-tab") と HUBOFFICE_TAB_PAGE ("huboffice.html") が定義されていること
+ * - 仕様2: openOrFocusHubOfficeTab が未開設時に tabs.create で独自タブを新規作成すること
+ * - 仕様3: openOrFocusHubOfficeTab が既開タブ存在時に新規作成せず既存タブ・ウィンドウを前面フォーカスすること
+ * - 仕様4: handleActionClick および handleCommand (HUBOFFICE_TAB_COMMAND) が独自タブを開閉・フォーカスし、対象外コマンドは無視すること
+ * - 仕様5: setupContextMenus が %s を含まない簡潔なラベルで 5 つのメニュー項目を登録すること
+ * - 仕様6: handleContextMenuClick が各メニューに応じたツールID・入力テキストを保存した上で独自タブを開く／フォーカスすること
+ * - 仕様7: 対象外メニューIDまたは空の入力ではタブ起動・保存を行わないこと
  */
 describe("HubOffice Background Service Worker Tests", () => {
-  beforeEach(() => {
-    clearRegisteredSidePanelPorts();
+  it("HubOffice 独自タブのコマンド名とページ名が定義されていること", () => {
+    expect(HUBOFFICE_TAB_COMMAND).toBe("open-huboffice-tab");
+    expect(HUBOFFICE_TAB_PAGE).toBe("huboffice.html");
   });
 
-  it("HubOffice 固有のコマンド名とポート名が定義されていること", () => {
-    expect(OPEN_SIDEPANEL_COMMAND).toBe("open-huboffice-sidepanel");
-    expect(SIDEPANEL_PORT_NAME).toBe("huboffice-sidepanel");
-  });
+  it("未開設時は openOrFocusHubOfficeTab / handleActionClick で新規タブを作成すること", async () => {
+    const tabUrl = `chrome-extension://ext/${HUBOFFICE_TAB_PAGE}`;
+    const createTab = vi.fn().mockResolvedValue({ id: 101, windowId: 5 });
+    const getContexts = vi.fn().mockResolvedValue([]);
+    const deps: BackgroundDeps = {
+      tabs: { create: createTab, update: vi.fn() },
+      windows: { update: vi.fn() },
+      runtime: { getContexts, getURL: () => tabUrl },
+    };
 
-  it("initSidePanelBehavior が openPanelOnActionClick: true を設定すること", async () => {
-    const setPanelBehavior = vi.fn().mockResolvedValue(undefined);
+    await handleActionClick(deps);
 
-    await initSidePanelBehavior({ setPanelBehavior });
-
-    expect(setPanelBehavior).toHaveBeenCalledTimes(1);
-    expect(setPanelBehavior).toHaveBeenCalledWith({
-      openPanelOnActionClick: true,
+    expect(getContexts).toHaveBeenCalledWith({
+      contextTypes: ["TAB"],
+      documentUrls: [tabUrl],
     });
+    expect(createTab).toHaveBeenCalledTimes(1);
+    expect(createTab).toHaveBeenCalledWith({ url: tabUrl });
   });
 
-  it("sidePanel API が未定義の場合でもエラーにならず終了すること", async () => {
-    await expect(initSidePanelBehavior(undefined)).resolves.toBeUndefined();
+  it("既開タブが存在する場合は新規作成せず既存タブとウィンドウを前面フォーカスすること", async () => {
+    const tabUrl = `chrome-extension://ext/${HUBOFFICE_TAB_PAGE}`;
+    const createTab = vi.fn().mockResolvedValue({ id: 101, windowId: 5 });
+    const updateTab = vi.fn().mockResolvedValue({ id: 101, windowId: 5 });
+    const updateWindow = vi.fn().mockResolvedValue({ id: 5 });
+    const getContexts = vi
+      .fn()
+      .mockResolvedValue([{ tabId: 101, windowId: 5 }]);
+
+    const deps: BackgroundDeps = {
+      tabs: { create: createTab, update: updateTab },
+      windows: { update: updateWindow },
+      runtime: { getContexts, getURL: () => tabUrl },
+    };
+
+    await handleCommand(HUBOFFICE_TAB_COMMAND, undefined, deps);
+    expect(createTab).not.toHaveBeenCalled();
+    expect(updateTab).toHaveBeenCalledWith(101, { active: true });
+    expect(updateWindow).toHaveBeenCalledWith(5, { focused: true });
+
+    await openOrFocusHubOfficeTab(deps);
+    expect(updateTab).toHaveBeenCalledTimes(2);
   });
 
-  it("パネルが閉じている状態で handleCommand が呼ばれると同期的に sidePanel.open を呼ぶこと", () => {
-    const open = vi.fn().mockResolvedValue(undefined);
-    const close = vi.fn().mockResolvedValue(undefined);
-    const getLastFocusedWindow = vi.fn().mockResolvedValue({ id: 99 });
+  it("対象外コマンドではタブ操作を行わないこと", async () => {
+    const createTab = vi.fn();
+    const updateTab = vi.fn();
 
-    handleCommand(
-      OPEN_SIDEPANEL_COMMAND,
-      { windowId: 42 },
-      {
-        sidePanel: { open, close },
-        getLastFocusedWindow,
-      },
-    );
+    await handleCommand("other-command", undefined, {
+      tabs: { create: createTab, update: updateTab },
+    });
 
-    expect(open).toHaveBeenCalledWith({ windowId: 42 });
-    expect(close).not.toHaveBeenCalled();
-    expect(getLastFocusedWindow).not.toHaveBeenCalled();
-  });
-
-  it("パネルが開いている状態で handleCommand が呼ばれると閉じる処理を実行すること", async () => {
-    const open = vi.fn().mockResolvedValue(undefined);
-    const close = vi.fn().mockResolvedValue(undefined);
-    const port = createMockPort();
-
-    registerSidePanelPort(port);
-    port.triggerMessage({ type: "register", windowId: 42 });
-
-    await handleCommand(
-      OPEN_SIDEPANEL_COMMAND,
-      { windowId: 42 },
-      { sidePanel: { open, close } },
-    );
-
-    expect(close).toHaveBeenCalledWith({ windowId: 42 });
-    expect(open).not.toHaveBeenCalled();
-
-    await handleCommand(
-      OPEN_SIDEPANEL_COMMAND,
-      { windowId: 42 },
-      { sidePanel: { open } },
-    );
-    expect(port.postMessage).toHaveBeenCalledWith({ type: "close" });
-  });
-
-  it("ポート切断後は閉じた状態として扱われ、次のコマンドで sidePanel.open が呼ばれること", () => {
-    const open = vi.fn().mockResolvedValue(undefined);
-    const close = vi.fn().mockResolvedValue(undefined);
-    const port = createMockPort(42);
-
-    registerSidePanelPort(port);
-    port.triggerDisconnect();
-
-    handleCommand(
-      OPEN_SIDEPANEL_COMMAND,
-      { windowId: 42 },
-      { sidePanel: { open, close } },
-    );
-
-    expect(open).toHaveBeenCalledWith({ windowId: 42 });
-    expect(close).not.toHaveBeenCalled();
-  });
-
-  it("対象外コマンドでは開閉処理を行わないこと", async () => {
-    const open = vi.fn().mockResolvedValue(undefined);
-    const close = vi.fn().mockResolvedValue(undefined);
-
-    await handleCommand(
-      "other-command",
-      { windowId: 42 },
-      { sidePanel: { open, close } },
-    );
-
-    expect(open).not.toHaveBeenCalled();
-    expect(close).not.toHaveBeenCalled();
+    expect(createTab).not.toHaveBeenCalled();
+    expect(updateTab).not.toHaveBeenCalled();
   });
 
   it("setupContextMenus が %s を含まない簡潔なラベルで 5 つのメニュー項目を登録すること", async () => {
@@ -208,18 +131,21 @@ describe("HubOffice Background Service Worker Tests", () => {
     }
   });
 
-  it("handleContextMenuClick が西暦・和暦変換クリック時に同期的にパネルを開き選択テキストを保存すること", async () => {
-    const open = vi.fn().mockResolvedValue(undefined);
+  it("handleContextMenuClick が西暦・和暦変換クリック時に入力を保存して独自タブを開くこと", async () => {
+    const tabUrl = `chrome-extension://ext/${HUBOFFICE_TAB_PAGE}`;
+    const createTab = vi.fn().mockResolvedValue({ id: 201, windowId: 9 });
+    const getContexts = vi.fn().mockResolvedValue([]);
     const set = vi.fn().mockResolvedValue(undefined);
 
-    const promise = handleContextMenuClick(
+    await handleContextMenuClick(
       {
         menuItemId: CONTEXT_MENU_WAREKI_ID,
         selectionText: "  2026/11/29 \n",
       },
       { id: 11, windowId: 55 },
       {
-        sidePanel: { open },
+        tabs: { create: createTab, update: vi.fn() },
+        runtime: { getContexts, getURL: () => tabUrl },
         sessionStorage: {
           get: vi.fn().mockResolvedValue({}),
           set,
@@ -228,10 +154,7 @@ describe("HubOffice Background Service Worker Tests", () => {
       },
     );
 
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenCalledWith({ windowId: 55 });
-
-    await promise;
+    expect(createTab).toHaveBeenCalledWith({ url: tabUrl });
     const saved = set.mock.calls[0]?.[0] as Record<
       string,
       { toolId: string; inputText: string }
@@ -243,10 +166,13 @@ describe("HubOffice Background Service Worker Tests", () => {
   });
 
   it("handleContextMenuClick が QRコード生成の各コンテキスト（selection / link / page）に応じた値を保存すること", async () => {
-    const open = vi.fn().mockResolvedValue(undefined);
+    const tabUrl = `chrome-extension://ext/${HUBOFFICE_TAB_PAGE}`;
+    const createTab = vi.fn().mockResolvedValue({ id: 202, windowId: 9 });
+    const getContexts = vi.fn().mockResolvedValue([]);
     const set = vi.fn().mockResolvedValue(undefined);
-    const deps = {
-      sidePanel: { open },
+    const deps: BackgroundDeps = {
+      tabs: { create: createTab, update: vi.fn() },
+      runtime: { getContexts, getURL: () => tabUrl },
       sessionStorage: {
         get: vi.fn().mockResolvedValue({}),
         set,
@@ -301,19 +227,26 @@ describe("HubOffice Background Service Worker Tests", () => {
     ]);
   });
 
-  it("handleContextMenuClick が Markdown表→Excel(TSV) クリック時に同期的にパネルを開き table-converter 用入力を保存すること", async () => {
-    const open = vi.fn().mockResolvedValue(undefined);
+  it("handleContextMenuClick が Markdown表→Excel(TSV) クリック時に table-converter 用入力を保存し既存タブをフォーカスすること", async () => {
+    const tabUrl = `chrome-extension://ext/${HUBOFFICE_TAB_PAGE}`;
+    const updateTab = vi.fn().mockResolvedValue({ id: 301, windowId: 77 });
+    const updateWindow = vi.fn().mockResolvedValue({ id: 77 });
+    const getContexts = vi
+      .fn()
+      .mockResolvedValue([{ tabId: 301, windowId: 77 }]);
     const set = vi.fn().mockResolvedValue(undefined);
     const md = "| A | B |\n| --- | --- |\n| 1 | 2 |";
 
-    const promise = handleContextMenuClick(
+    await handleContextMenuClick(
       {
         menuItemId: CONTEXT_MENU_TABLE_MD_TO_TSV_ID,
         selectionText: `  \n${md}\n  `,
       },
       { id: 12, windowId: 77 },
       {
-        sidePanel: { open },
+        tabs: { create: vi.fn(), update: updateTab },
+        windows: { update: updateWindow },
+        runtime: { getContexts, getURL: () => tabUrl },
         sessionStorage: {
           get: vi.fn().mockResolvedValue({}),
           set,
@@ -322,10 +255,8 @@ describe("HubOffice Background Service Worker Tests", () => {
       },
     );
 
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenCalledWith({ windowId: 77 });
-
-    await promise;
+    expect(updateTab).toHaveBeenCalledWith(301, { active: true });
+    expect(updateWindow).toHaveBeenCalledWith(77, { focused: true });
     const saved = set.mock.calls[0]?.[0] as Record<
       string,
       { toolId: string; inputText: string }
@@ -336,11 +267,15 @@ describe("HubOffice Background Service Worker Tests", () => {
     });
   });
 
-  it("対象外メニューIDまたは空入力ではパネル起動も保存も行わないこと", async () => {
-    const open = vi.fn().mockResolvedValue(undefined);
+  it("対象外メニューIDまたは空入力ではタブ起動も保存も行わないこと", async () => {
+    const createTab = vi.fn();
     const set = vi.fn().mockResolvedValue(undefined);
-    const deps = {
-      sidePanel: { open },
+    const deps: BackgroundDeps = {
+      tabs: { create: createTab, update: vi.fn() },
+      runtime: {
+        getContexts: vi.fn().mockResolvedValue([]),
+        getURL: () => `chrome-extension://ext/${HUBOFFICE_TAB_PAGE}`,
+      },
       sessionStorage: {
         get: vi.fn().mockResolvedValue({}),
         set,
@@ -359,7 +294,7 @@ describe("HubOffice Background Service Worker Tests", () => {
       deps,
     );
 
-    expect(open).not.toHaveBeenCalled();
+    expect(createTab).not.toHaveBeenCalled();
     expect(set).not.toHaveBeenCalled();
   });
 });

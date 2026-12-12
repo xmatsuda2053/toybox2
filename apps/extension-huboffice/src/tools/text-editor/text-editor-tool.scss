@@ -2,10 +2,14 @@
 
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .text-editor-tool {
   @include tool-container;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .text-editor-tool__card {
@@ -14,6 +18,7 @@
 
 .text-editor-tool__field {
   @include tool-stack(var(--wa-space-2xs));
+  min-width: 0;
 }
 
 .text-editor-tool__field-header {
@@ -71,4 +76,21 @@
 
 .text-editor-tool__hint {
   @include tool-hint-box;
+}
+
+@container (inline-size >= 860px) {
+  .text-editor-tool__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 260px) minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--wa-space-m);
+  }
+
+  .text-editor-tool__controls {
+    justify-content: center;
+  }
+
+  .text-editor-tool__textarea::part(textarea) {
+    min-height: 240px;
+  }
 }

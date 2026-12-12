@@ -25,6 +25,12 @@ export interface ToolDefinition {
 export type ActiveView = "home" | "settings" | string;
 
 /**
+ * HubOffice 独自タブ起動コマンドおよびページ名定数
+ */
+export const HUBOFFICE_TAB_COMMAND = "open-huboffice-tab";
+export const HUBOFFICE_TAB_PAGE = "huboffice.html";
+
+/**
  * QRコード読み取り入力元種別
  */
 export type QrReadSource = "file" | "drop" | "clipboard";

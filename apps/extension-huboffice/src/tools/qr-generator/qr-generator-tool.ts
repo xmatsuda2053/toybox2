@@ -200,55 +200,62 @@ export class QrGeneratorTool extends LitElement {
     `;
   }
 
-  override render(): TemplateResult {
+  private renderInputCard(): TemplateResult {
     const validation = validateQrInput(this.inputText);
 
     return html`
-      <div class="qr-tool">
-        <section class="qr-tool__input-card">
-          <div class="qr-tool__input-header">
-            <label class="qr-tool__label" for="qr-text-input"
-              >変換するテキスト / URL</label
+      <section class="qr-tool__input-card">
+        <div class="qr-tool__input-header">
+          <label class="qr-tool__label" for="qr-text-input"
+            >変換するテキスト / URL</label
+          >
+          <div class="qr-tool__input-meta">
+            <span class="qr-tool__byte-count"
+              >${validation.byteLength} / ${QR_MAX_UTF8_BYTES} B</span
             >
-            <div class="qr-tool__input-meta">
-              <span class="qr-tool__byte-count"
-                >${validation.byteLength} / ${QR_MAX_UTF8_BYTES} B</span
-              >
-              ${
-                this.inputText
-                  ? html`
-                      <wa-button
-                        size="xs"
-                        variant="neutral"
-                        appearance="plain"
-                        aria-label="入力をクリア"
-                        @click=${() => {
-                          this.inputText = "";
-                        }}
-                      >
-                        <wa-icon name="xmark-solid-full"></wa-icon>
-                      </wa-button>
-                    `
-                  : nothing
-              }
-            </div>
+            ${
+              this.inputText
+                ? html`
+                    <wa-button
+                      size="xs"
+                      variant="neutral"
+                      appearance="plain"
+                      aria-label="入力をクリア"
+                      @click=${() => {
+                        this.inputText = "";
+                      }}
+                    >
+                      <wa-icon name="xmark-solid-full"></wa-icon>
+                    </wa-button>
+                  `
+                : nothing
+            }
           </div>
+        </div>
 
-          <wa-textarea
-            id="qr-text-input"
-            size="s"
-            rows="3"
-            resize="vertical"
-            placeholder="URL や文字列を入力・貼り付け..."
-            .value=${this.inputText}
-            @input=${(e: Event) => {
-              const target = e.target as HTMLTextAreaElement;
-              this.inputText = target.value;
-            }}
-          ></wa-textarea>
-        </section>
+        <wa-textarea
+          id="qr-text-input"
+          size="s"
+          rows="3"
+          resize="vertical"
+          placeholder="URL や文字列を入力・貼り付け..."
+          .value=${this.inputText}
+          @input=${(e: Event) => {
+            const target = e.target as HTMLTextAreaElement;
+            this.inputText = target.value;
+          }}
+        ></wa-textarea>
+      </section>
+    `;
+  }
 
-        ${this.renderPreviewAndExports()}
+  override render(): TemplateResult {
+    return html`
+      <div class="qr-tool">
+        ${this.renderInputCard()}
+        <div class="qr-tool__output-column">
+          ${this.renderPreviewAndExports()}
+        </div>
       </div>
     `;
   }

@@ -2,14 +2,24 @@
 
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .qr-tool {
   @include tool-container;
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
 }
 
 .qr-tool__input-card {
   @include surface-card;
+  min-width: 0;
+}
+
+.qr-tool__output-column {
+  @include tool-stack(var(--wa-space-m));
+  min-width: 0;
 }
 
 .qr-tool__input-header {
@@ -106,4 +116,21 @@
 
 .qr-tool__hint {
   @include tool-hint-box;
+}
+
+@container (inline-size >= 760px) {
+  .qr-tool {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.05fr);
+    align-items: start;
+    gap: var(--wa-space-m);
+  }
+
+  .qr-tool__input-card {
+    grid-column: 1;
+  }
+
+  .qr-tool__output-column {
+    grid-column: 2;
+  }
 }

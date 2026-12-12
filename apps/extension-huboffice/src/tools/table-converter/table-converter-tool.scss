@@ -2,11 +2,15 @@
 
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .table-tool {
   @include tool-container;
   @include tool-direction-indicator;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .table-tool__inputs {
@@ -15,6 +19,7 @@
 
 .table-tool__field {
   @include tool-stack(var(--wa-space-2xs));
+  min-width: 0;
 }
 
 .table-tool__field-header {
@@ -48,6 +53,7 @@
   padding: var(--wa-space-xs) var(--wa-space-s);
   border-radius: var(--wa-border-radius-s);
   background-color: var(--wa-color-surface-lowered);
+  grid-column: 1 / -1;
 }
 
 .table-tool__option-switch {
@@ -134,4 +140,33 @@
 
 .table-tool__hint {
   @include tool-hint-box;
+}
+
+@container (inline-size >= 820px) {
+  .table-tool__inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--wa-space-s);
+  }
+
+  .table-tool__direction {
+    flex-direction: column;
+    justify-content: center;
+    padding-top: var(--wa-space-l);
+  }
+
+  .table-tool__direction-line {
+    width: var(--wa-border-width-s);
+    height: auto;
+    min-height: var(--wa-space-m);
+  }
+
+  .table-tool__direction-badge {
+    transform: rotate(90deg);
+  }
+
+  .table-tool__textarea::part(textarea) {
+    min-height: 160px;
+  }
 }

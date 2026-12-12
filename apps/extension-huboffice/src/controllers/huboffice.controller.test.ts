@@ -42,7 +42,7 @@ function createMemoryStorage(
  *
  * - 仕様1: 起動時初期化で前回の表示画面・ピン留め一覧・テーマ設定をストレージから復元すること
  * - 仕様2: openTool と goHome で画面遷移し、前回表示画面として永続化すること
- * - 仕様3: toggleSettings で設定画面を開閉し、再度呼ぶと直前の画面（ホームまたはツール）へ戻ること
+ * - 仕様3: toggleSettings / openSettings / closeSettings で activeView や lastView を変えず isSettingsOpen を開閉できること
  * - 仕様4: togglePin でツールのピン留めを切り替え、ホーム一覧の上部固定と永続化に反映すること
  * - 仕様5: setFilterQuery で表示ツール一覧を絞り込めること
  * - 仕様6: setThemeMode でテーマ設定を更新・永続化できること
@@ -84,17 +84,39 @@ describe("HubOffice Controller Tests", () => {
     });
   });
 
-  it("toggleSettings で設定画面へ遷移し、再トグルで元のツール画面へ戻ること", async () => {
+  it("toggleSettings で activeView を維持したまま設定 Drawer を開閉できること", async () => {
     const host = createMockHost();
     const storage = createMemoryStorage();
     const controller = new HubOfficeController(host, { storageArea: storage });
 
     await controller.openTool("wareki-converter");
-    await controller.toggleSettings();
-    expect(controller.activeView).toBe("settings");
+    expect(controller.isSettingsOpen).toBe(false);
 
-    await controller.toggleSettings();
+    controller.toggleSettings();
+    expect(controller.isSettingsOpen).toBe(true);
     expect(controller.activeView).toBe("wareki-converter");
+
+    controller.toggleSettings();
+    expect(controller.isSettingsOpen).toBe(false);
+    expect(controller.activeView).toBe("wareki-converter");
+
+    controller.openSettings();
+    expect(controller.isSettingsOpen).toBe(true);
+    controller.closeSettings();
+    expect(controller.isSettingsOpen).toBe(false);
+  });
+
+  it("旧バージョンで保存された lastView='settings' を初期化時に home へフォールバックすること", async () => {
+    const host = createMockHost();
+    const storage = createMemoryStorage({
+      [LAST_VIEW_STORAGE_KEY]: "settings",
+    });
+
+    const controller = new HubOfficeController(host, { storageArea: storage });
+    await controller.initialize();
+
+    expect(controller.activeView).toBe("home");
+    expect(controller.isSettingsOpen).toBe(false);
   });
 
   it("togglePin でピン留めをトグルし永続化・並び順に反映すること", async () => {

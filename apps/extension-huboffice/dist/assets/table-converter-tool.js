@@ -1,4 +1,4 @@
-import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.js";import{r as c}from"./pending-tool-storage.js";import{n as l,t as u}from"./tool-host.utils.js";var d=/<br\s*\/?>/gi,f=/^:?-{1,}:?$/,p=3;function m(e){return e>=4352&&(e<=4447||e===9001||e===9002||e>=11904&&e<=12871&&e!==12351||e>=12880&&e<=19903||e>=19968&&e<=42182||e>=43360&&e<=43388||e>=44032&&e<=55203||e>=63744&&e<=64255||e>=65040&&e<=65049||e>=65072&&e<=65131||e>=65281&&e<=65376||e>=65504&&e<=65510||e>=127744&&e<=129791||e>=131072&&e<=262141)}function h(e){let t=0;for(let n of e){let e=n.codePointAt(0);e!==void 0&&(t+=m(e)?2:1)}return t}function g(e){return e.trim().replace(/\\\|/g,`|`).replace(d,`
+import{a as e,c as t,f as n,i as r,n as i,r as a,t as o}from"./decorators.js";import{r as s}from"./pending-tool-storage.js";import{t as c}from"./huboffice.js";import{n as l,t as u}from"./tool-host.utils.js";var d=/<br\s*\/?>/gi,f=/^:?-{1,}:?$/,p=3;function m(e){return e>=4352&&(e<=4447||e===9001||e===9002||e>=11904&&e<=12871&&e!==12351||e>=12880&&e<=19903||e>=19968&&e<=42182||e>=43360&&e<=43388||e>=44032&&e<=55203||e>=63744&&e<=64255||e>=65040&&e<=65049||e>=65072&&e<=65131||e>=65281&&e<=65376||e>=65504&&e<=65510||e>=127744&&e<=129791||e>=131072&&e<=262141)}function h(e){let t=0;for(let n of e){let e=n.codePointAt(0);e!==void 0&&(t+=m(e)?2:1)}return t}function g(e){return e.trim().replace(/\\\|/g,`|`).replace(d,`
 `)}function _(e){return e.replace(/\r\n|\r|\n/g,`<br>`).replace(/\|/g,`\\|`)}function v(e){let t=e.trim();t.startsWith(`|`)&&(t=t.slice(1)),t.endsWith(`|`)&&!t.endsWith(`\\|`)&&(t=t.slice(0,-1));let n=[],r=``;for(let e=0;e<t.length;e++){let i=t[e];if(i===`\\`&&t[e+1]===`|`){r+=`\\|`,e++;continue}if(i===`|`){n.push(r),r=``;continue}r+=i}return n.push(r),n}function y(e){let t=e.trim();if(!f.test(t))return null;let n=t.startsWith(`:`),r=t.endsWith(`:`);return n&&r?`center`:r?`right`:`left`}function b(e){if(!e.includes(`|`)&&!e.includes(`-`))return null;let t=v(e);if(t.length===0)return null;let n=[];for(let e of t){let t=y(e);if(!t)return null;n.push(t)}return n}function x(e,t){let n=e.slice(0,t);for(;n.length<t;)n.push(``);return n}function S(e,t){let n=e.slice(0,t);for(;n.length<t;)n.push(`left`);return n}function C(e,t){let n=t+1;if((e.length+1)%n!==0)return!1;for(let r=t;r<e.length;r+=n)if(e[r].trim().length>0)return!1;return!0}function w(e){let t=Math.floor((e.length-1)/2);for(let n=1;n<=t;n++)if(C(e,n)&&e.slice(n+1,n*2+1).every(e=>y(e)!==null))return n;return null}function T(e){let t=e.trim();if(!t||/[\r\n]/.test(t)||!t.startsWith(`|`)||!t.endsWith(`|`)||t.endsWith(`\\|`))return e;let n=v(t);if(n.length<3)return e;let r=w(n);if(r===null)return e;let i=r+1,a=[];for(let e=0;e<n.length;e+=i){let t=n.slice(e,e+r);a.push(`|${t.join(`|`)}|`)}return a.join(`
 `)}function E(e){let t=T(e).replace(/\r\n?/g,`
 `).split(`
@@ -7,9 +7,9 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
 `);return/[\t\n"]/.test(t)?`"${t.replace(/"/g,`""`)}"`:t}function M(e){return[e.headers,...e.rows].map(e=>e.map(j).join(`	`)).join(`
 `)}function N(e,t,n){let r=t[n];return r===`"`?t[n+1]===`"`?(e.currentCell+=`"`,n+1):(e.inQuotes=!1,n):(e.currentCell+=r,n)}function P(e,t){if(t===`"`&&e.currentCell.length===0){e.inQuotes=!0;return}if(t===`	`){e.currentRow.push(e.currentCell),e.currentCell=``;return}if(t===`
 `){e.currentRow.push(e.currentCell),e.rows.push(e.currentRow),e.currentRow=[],e.currentCell=``;return}e.currentCell+=t}function F(e){let t=e.replace(/\r\n?/g,`
-`).replace(/\n+$/,``),n={rows:[],currentRow:[],currentCell:``,inQuotes:!1};for(let e=0;e<t.length;e++)n.inQuotes?e=N(n,t,e):P(n,t[e]);return n.inQuotes?{ok:!1,error:`TSV 内のダブルクォート（"）が閉じられていません。`}:(n.currentRow.push(n.currentCell),n.rows.push(n.currentRow),{ok:!0,value:n.rows})}function I(e,t={}){if(!e.trim())return{ok:!1,error:`変換する Excel（TSV）データを入力してください。`};let n=F(e);if(!n.ok)return n;let r=n.value,i=Math.max(1,...r.map(e=>e.length)),a=r.map(e=>x(e,i)),o=Array.from({length:i}).fill(`left`);if(!(t.firstRowAsHeader??!0))return{ok:!0,value:{headers:Array.from({length:i}).fill(``),alignments:o,rows:a}};let[s,...c]=a;return{ok:!0,value:{headers:s,alignments:o,rows:c}}}function L(e){let t=E(e);return t.ok?{ok:!0,value:{table:t.value,tsv:M(t.value)}}:t}function R(e,t={}){let n=I(e,t);return n.ok?{ok:!0,value:{table:n.value,markdown:A(n.value,t)}}:n}var z=`:host{display:block}.table-tool{gap:var(--wa-space-m);flex-direction:column;display:flex}.table-tool__direction{align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__direction-line{height:var(--wa-border-width-s);background-color:var(--wa-color-surface-border);flex:1}.table-tool__direction-badge{border-radius:var(--wa-border-radius-pill);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);background-color:var(--wa-color-surface-lowered);width:2.125rem;height:2.125rem;color:var(--wa-color-brand-on-quiet);font-size:var(--wa-font-size-m);justify-content:center;align-items:center;display:inline-flex}.table-tool__inputs{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.table-tool__field{gap:var(--wa-space-2xs);flex-direction:column;display:flex}.table-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.table-tool__field-actions{align-items:center;gap:var(--wa-space-2xs);display:inline-flex}.table-tool__textarea::part(textarea){font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-xs);white-space:pre;line-height:1.5;overflow-x:auto}.table-tool__options{justify-content:space-between;align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-xs) var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-wrap:wrap;display:flex}.table-tool__option-switch{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal)}.table-tool__actions{justify-content:flex-end;display:flex}.table-tool__preview{gap:var(--wa-space-xs);flex-direction:column;display:flex}.table-tool__preview-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__section-heading{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.table-tool__preview-meta{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.table-tool__preview-scroll{border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);overflow-x:auto}.table-tool__table{border-collapse:collapse;width:100%;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal)}.table-tool__th,.table-tool__td{padding:var(--wa-space-xs);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-right:var(--wa-border-width-s) solid var(--wa-color-surface-border);word-break:break-word;vertical-align:top;line-height:1.4}.table-tool__cell-text{white-space:pre-wrap}.table-tool__th:last-child,.table-tool__td:last-child{border-right:none}.table-tool__tr:last-child .table-tool__td{border-bottom:none}.table-tool__th{background-color:var(--wa-color-surface-lowered);font-weight:var(--wa-font-weight-semibold)}.table-tool__cell--left{text-align:left}.table-tool__cell--center{text-align:center}.table-tool__cell--right{text-align:right}.table-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}`,B=class extends e{constructor(...e){super(...e),this.externalRequest=null,this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``,this.firstRowAsHeader=!0,this.lastHandledRequestId=-1}static{this.styles=[a(z)]}willUpdate(e){super.willUpdate(e),this.lastHandledRequestId=l(e,this.externalRequest,this.lastHandledRequestId,e=>this.applyExternalInput(e))}applyExternalInput(e){let t=c(e);this.handleMarkdownInput(T(t))}emitToast(e){u(this,`huboffice-toast`,{message:e})}resetAll(){this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``}handleMarkdownInput(e){if(this.markdownText=e,!e.trim()){this.resetAll();return}let t=L(e);if(!t.ok){this.tsvText=``,this.previewTable=null,this.errorMessage=t.error;return}this.tsvText=t.value.tsv,this.previewTable=t.value.table,this.errorMessage=``}handleTsvInput(e){if(this.tsvText=e,!e.trim()){this.resetAll();return}let t=R(e,{firstRowAsHeader:this.firstRowAsHeader,padColumns:!1});if(!t.ok){this.markdownText=``,this.previewTable=null,this.errorMessage=t.error;return}this.markdownText=t.value.markdown,this.previewTable=t.value.table,this.errorMessage=``}handleFirstRowAsHeaderChange(e){this.firstRowAsHeader=e,this.tsvText.trim()&&this.handleTsvInput(this.tsvText)}formatMarkdown(){this.previewTable&&(this.markdownText=A(this.previewTable,{padColumns:!0}),this.emitToast(`Markdownテーブルを整形しました。`))}async copyFieldText(e,t){if(t)try{await navigator.clipboard.writeText(t),this.emitToast(`${e}をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}renderFormatAction(e){let t=`${e}-format-btn`;return n`
+`).replace(/\n+$/,``),n={rows:[],currentRow:[],currentCell:``,inQuotes:!1};for(let e=0;e<t.length;e++)n.inQuotes?e=N(n,t,e):P(n,t[e]);return n.inQuotes?{ok:!1,error:`TSV 内のダブルクォート（"）が閉じられていません。`}:(n.currentRow.push(n.currentCell),n.rows.push(n.currentRow),{ok:!0,value:n.rows})}function I(e,t={}){if(!e.trim())return{ok:!1,error:`変換する Excel（TSV）データを入力してください。`};let n=F(e);if(!n.ok)return n;let r=n.value,i=Math.max(1,...r.map(e=>e.length)),a=r.map(e=>x(e,i)),o=Array.from({length:i}).fill(`left`);if(!(t.firstRowAsHeader??!0))return{ok:!0,value:{headers:Array.from({length:i}).fill(``),alignments:o,rows:a}};let[s,...c]=a;return{ok:!0,value:{headers:s,alignments:o,rows:c}}}function L(e){let t=E(e);return t.ok?{ok:!0,value:{table:t.value,tsv:M(t.value)}}:t}function R(e,t={}){let n=I(e,t);return n.ok?{ok:!0,value:{table:n.value,markdown:A(n.value,t)}}:n}var z=`:host{display:block;container-type:inline-size}.table-tool{gap:var(--wa-space-m);flex-direction:column;display:flex}.table-tool__direction{align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__direction-line{height:var(--wa-border-width-s);background-color:var(--wa-color-surface-border);flex:1}.table-tool__direction-badge{border-radius:var(--wa-border-radius-pill);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);background-color:var(--wa-color-surface-lowered);width:2.125rem;height:2.125rem;color:var(--wa-color-brand-on-quiet);font-size:var(--wa-font-size-m);justify-content:center;align-items:center;display:inline-flex}.table-tool{width:100%;max-width:1200px;margin-inline:auto}.table-tool__inputs{gap:var(--wa-space-s);padding:var(--wa-space-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);flex-direction:column;display:flex}.table-tool__field{gap:var(--wa-space-2xs);flex-direction:column;min-width:0;display:flex}.table-tool__field-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__label{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.table-tool__field-actions{align-items:center;gap:var(--wa-space-2xs);display:inline-flex}.table-tool__textarea::part(textarea){font-family:var(--wa-font-family-code);font-size:var(--wa-font-size-xs);white-space:pre;line-height:1.5;overflow-x:auto}.table-tool__options{justify-content:space-between;align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-xs) var(--wa-space-s);border-radius:var(--wa-border-radius-s);background-color:var(--wa-color-surface-lowered);flex-wrap:wrap;grid-column:1/-1;display:flex}.table-tool__option-switch{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal)}.table-tool__actions{justify-content:flex-end;display:flex}.table-tool__preview{gap:var(--wa-space-xs);flex-direction:column;display:flex}.table-tool__preview-header{justify-content:space-between;align-items:center;gap:var(--wa-space-xs);display:flex}.table-tool__section-heading{font-size:var(--wa-font-size-xs);font-weight:var(--wa-font-weight-semibold);color:var(--wa-color-text-quiet);margin:0}.table-tool__preview-meta{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);font-variant-numeric:tabular-nums}.table-tool__preview-scroll{border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-default);overflow-x:auto}.table-tool__table{border-collapse:collapse;width:100%;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-normal)}.table-tool__th,.table-tool__td{padding:var(--wa-space-xs);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-right:var(--wa-border-width-s) solid var(--wa-color-surface-border);word-break:break-word;vertical-align:top;line-height:1.4}.table-tool__cell-text{white-space:pre-wrap}.table-tool__th:last-child,.table-tool__td:last-child{border-right:none}.table-tool__tr:last-child .table-tool__td{border-bottom:none}.table-tool__th{background-color:var(--wa-color-surface-lowered);font-weight:var(--wa-font-weight-semibold)}.table-tool__cell--left{text-align:left}.table-tool__cell--center{text-align:center}.table-tool__cell--right{text-align:right}.table-tool__hint{padding:var(--wa-space-s);border-radius:var(--wa-border-radius-m);background-color:var(--wa-color-surface-lowered);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet);margin:0;line-height:1.5}@container (inline-size>=820px){.table-tool__inputs{align-items:stretch;gap:var(--wa-space-s);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);display:grid}.table-tool__direction{padding-top:var(--wa-space-l);flex-direction:column;justify-content:center}.table-tool__direction-line{width:var(--wa-border-width-s);height:auto;min-height:var(--wa-space-m)}.table-tool__direction-badge{transform:rotate(90deg)}.table-tool__textarea::part(textarea){min-height:160px}}`,B=class extends r{constructor(...e){super(...e),this.externalRequest=null,this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``,this.firstRowAsHeader=!0,this.lastHandledRequestId=-1}static{this.styles=[n(z)]}willUpdate(e){super.willUpdate(e),this.lastHandledRequestId=l(e,this.externalRequest,this.lastHandledRequestId,e=>this.applyExternalInput(e))}applyExternalInput(e){let t=s(e);this.handleMarkdownInput(T(t))}emitToast(e){u(this,`huboffice-toast`,{message:e})}resetAll(){this.markdownText=``,this.tsvText=``,this.previewTable=null,this.errorMessage=``}handleMarkdownInput(e){if(this.markdownText=e,!e.trim()){this.resetAll();return}let t=L(e);if(!t.ok){this.tsvText=``,this.previewTable=null,this.errorMessage=t.error;return}this.tsvText=t.value.tsv,this.previewTable=t.value.table,this.errorMessage=``}handleTsvInput(e){if(this.tsvText=e,!e.trim()){this.resetAll();return}let t=R(e,{firstRowAsHeader:this.firstRowAsHeader,padColumns:!1});if(!t.ok){this.markdownText=``,this.previewTable=null,this.errorMessage=t.error;return}this.markdownText=t.value.markdown,this.previewTable=t.value.table,this.errorMessage=``}handleFirstRowAsHeaderChange(e){this.firstRowAsHeader=e,this.tsvText.trim()&&this.handleTsvInput(this.tsvText)}formatMarkdown(){this.previewTable&&(this.markdownText=A(this.previewTable,{padColumns:!0}),this.emitToast(`Markdownテーブルを整形しました。`))}async copyFieldText(e,t){if(t)try{await navigator.clipboard.writeText(t),this.emitToast(`${e}をコピーしました。`)}catch{this.emitToast(`クリップボードへのコピーに失敗しました。`)}}renderFormatAction(e){let n=`${e}-format-btn`;return t`
       <wa-button
-        id=${t}
+        id=${n}
         size="xs"
         variant="neutral"
         appearance="outlined"
@@ -19,29 +19,29 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
       >
         <wa-icon name="wand-magic-sparkles-solid-full"></wa-icon>
       </wa-button>
-      <wa-tooltip for=${t} trigger="hover">整形</wa-tooltip>
-    `}renderFieldHeader(e,t,r,a,o=!1){let s=`${t}-copy-btn`;return n`
+      <wa-tooltip for=${n} trigger="hover">整形</wa-tooltip>
+    `}renderFieldHeader(n,r,i,a,o=!1){let s=`${r}-copy-btn`;return t`
       <div class="table-tool__field-header">
-        <label class="table-tool__label" for=${t}>${e}</label>
+        <label class="table-tool__label" for=${r}>${n}</label>
         <div class="table-tool__field-actions">
-          ${o?this.renderFormatAction(t):i}
+          ${o?this.renderFormatAction(r):e}
           <wa-button
             id=${s}
             size="xs"
             variant="neutral"
             appearance="outlined"
-            aria-label="${r}をコピー"
+            aria-label="${i}をコピー"
             ?disabled=${!a}
-            @click=${()=>void this.copyFieldText(r,a)}
+            @click=${()=>void this.copyFieldText(i,a)}
           >
             <wa-icon name="copy-solid-full"></wa-icon>
           </wa-button>
           <wa-tooltip for=${s} trigger="hover"
-            >${r}をコピー</wa-tooltip
+            >${i}をコピー</wa-tooltip
           >
         </div>
       </div>
-    `}renderClearAction(){let e=!!(this.markdownText||this.tsvText);return n`
+    `}renderClearAction(){let e=!!(this.markdownText||this.tsvText);return t`
       <div class="table-tool__actions">
         <wa-button
           id="table-clear-btn"
@@ -56,7 +56,7 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
         </wa-button>
         <wa-tooltip for="table-clear-btn" trigger="hover">クリア</wa-tooltip>
       </div>
-    `}renderOptionsBar(){return n`
+    `}renderOptionsBar(){return t`
       <div class="table-tool__options">
         <wa-switch
           class="table-tool__option-switch"
@@ -68,33 +68,33 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
         </wa-switch>
         ${this.renderClearAction()}
       </div>
-    `}renderNotice(){return this.errorMessage?n`
+    `}renderNotice(){return this.errorMessage?t`
       <wa-callout variant="danger" size="s">
         <wa-icon slot="icon" name="circle-exclamation-solid-full"></wa-icon>
         ${this.errorMessage}
       </wa-callout>
-    `:i}getAlignmentClass(e){return e===`center`?`table-tool__cell--center`:e===`right`?`table-tool__cell--right`:`table-tool__cell--left`}renderPreviewTable(e){return n`
+    `:e}getAlignmentClass(e){return e===`center`?`table-tool__cell--center`:e===`right`?`table-tool__cell--right`:`table-tool__cell--left`}renderPreviewTable(e){return t`
       <div class="table-tool__preview-scroll">
         <table class="table-tool__table">
           <thead>
             <tr class="table-tool__tr">
-              ${e.headers.map((t,r)=>n`
+              ${e.headers.map((n,r)=>t`
                   <th
                     class="table-tool__th ${this.getAlignmentClass(e.alignments[r])}"
                   >
-                    <span class="table-tool__cell-text">${t}</span>
+                    <span class="table-tool__cell-text">${n}</span>
                   </th>
                 `)}
             </tr>
           </thead>
           <tbody>
-            ${e.rows.map(t=>n`
+            ${e.rows.map(n=>t`
                 <tr class="table-tool__tr">
-                  ${t.map((t,r)=>n`
+                  ${n.map((n,r)=>t`
                       <td
                         class="table-tool__td ${this.getAlignmentClass(e.alignments[r])}"
                       >
-                        <span class="table-tool__cell-text">${t}</span>
+                        <span class="table-tool__cell-text">${n}</span>
                       </td>
                     `)}
                 </tr>
@@ -102,7 +102,7 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
           </tbody>
         </table>
       </div>
-    `}renderPreviewSection(){let e=this.previewTable;return e?n`
+    `}renderPreviewSection(){let e=this.previewTable;return e?t`
       <section class="table-tool__preview" aria-label="変換結果プレビュー">
         <div class="table-tool__preview-header">
           <h2 class="table-tool__section-heading">簡易テーブルプレビュー</h2>
@@ -112,13 +112,13 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
         </div>
         ${this.renderPreviewTable(e)}
       </section>
-    `:n`
+    `:t`
         <p class="table-tool__hint">
           Excel からコピーしたセル範囲（TSV）または Markdown
           テーブルを貼り付けると即座に相互変換します。セル内改行（改行 ⇔
           &lt;br&gt;）やパイプ文字（|）も自動エスケープします。
         </p>
-      `}renderMarkdownField(){return n`
+      `}renderMarkdownField(){return t`
       <div class="table-tool__field">
         ${this.renderFieldHeader(`Markdown テーブル`,`table-markdown-input`,`Markdownテーブル`,this.markdownText,!0)}
         <wa-textarea
@@ -132,7 +132,7 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
           @input=${e=>{let t=e.target;this.handleMarkdownInput(t.value)}}
         ></wa-textarea>
       </div>
-    `}renderTsvField(){return n`
+    `}renderTsvField(){return t`
       <div class="table-tool__field">
         ${this.renderFieldHeader(`Excel 形式（TSV / タブ区切り）`,`table-tsv-input`,`Excel形式（TSV）`,this.tsvText)}
         <wa-textarea
@@ -146,7 +146,7 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
           @input=${e=>{let t=e.target;this.handleTsvInput(t.value)}}
         ></wa-textarea>
       </div>
-    `}render(){return n`
+    `}render(){return t`
       <div class="table-tool">
         <section class="table-tool__inputs">
           ${this.renderTsvField()}
@@ -164,4 +164,4 @@ import{a as e,i as t,l as n,n as r,o as i,p as a,r as o,t as s}from"./decorate.j
 
         ${this.renderNotice()} ${this.renderPreviewSection()}
       </div>
-    `}};s([o({attribute:!1})],B.prototype,`externalRequest`,void 0),s([r()],B.prototype,`markdownText`,void 0),s([r()],B.prototype,`tsvText`,void 0),s([r()],B.prototype,`previewTable`,void 0),s([r()],B.prototype,`errorMessage`,void 0),s([r()],B.prototype,`firstRowAsHeader`,void 0),B=s([t(`table-converter-tool`)],B);export{B as TableConverterTool};
+    `}};c([i({attribute:!1})],B.prototype,`externalRequest`,void 0),c([o()],B.prototype,`markdownText`,void 0),c([o()],B.prototype,`tsvText`,void 0),c([o()],B.prototype,`previewTable`,void 0),c([o()],B.prototype,`errorMessage`,void 0),c([o()],B.prototype,`firstRowAsHeader`,void 0),B=c([a(`table-converter-tool`)],B);export{B as TableConverterTool};

@@ -3,12 +3,67 @@ import type { ToolDefinition } from "../models/huboffice.model";
 
 export interface HomeViewProps {
   tools: readonly ToolDefinition[];
-  filterQuery: string;
   pinnedToolIds: readonly string[];
-  onFilterChange: (query: string) => void;
-  onFilterClear: () => void;
   onOpenTool: (toolId: string) => void;
   onTogglePin: (toolId: string) => void;
+}
+
+function renderCardPinAction(
+  tool: ToolDefinition,
+  isPinned: boolean,
+  onTogglePin: (toolId: string) => void,
+): TemplateResult {
+  const pinLabel = isPinned
+    ? `${tool.name}のピン留めを解除`
+    : `${tool.name}をピン留め`;
+  const pinButtonId = `home-pin-btn-${tool.id}`;
+
+  return html`
+    <div slot="header-actions" class="home-view__card-actions">
+      <wa-button
+        id=${pinButtonId}
+        size="xs"
+        variant=${isPinned ? "brand" : "neutral"}
+        appearance=${isPinned ? "filled" : "plain"}
+        aria-label=${pinLabel}
+        aria-pressed=${String(isPinned)}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          onTogglePin(tool.id);
+        }}
+      >
+        <wa-icon name="thumbtack-solid-full"></wa-icon>
+      </wa-button>
+      <wa-tooltip for=${pinButtonId} trigger="hover">${pinLabel}</wa-tooltip>
+    </div>
+  `;
+}
+
+function renderCardFooterAction(
+  tool: ToolDefinition,
+  onOpenTool: (toolId: string) => void,
+): TemplateResult {
+  const openLabel = `${tool.name}を開く`;
+  const openButtonId = `home-open-btn-${tool.id}`;
+
+  return html`
+    <div slot="footer-actions" class="home-view__card-actions">
+      <wa-button
+        id=${openButtonId}
+        size="xs"
+        variant="brand"
+        appearance="outlined"
+        aria-label=${openLabel}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          onOpenTool(tool.id);
+        }}
+      >
+        <wa-icon name="angle-right-solid-full"></wa-icon>
+      </wa-button>
+      <wa-tooltip for=${openButtonId} trigger="hover">${openLabel}</wa-tooltip>
+    </div>
+  `;
 }
 
 function renderToolCard(
@@ -17,38 +72,29 @@ function renderToolCard(
   onOpenTool: (toolId: string) => void,
   onTogglePin: (toolId: string) => void,
 ): TemplateResult {
-  const pinLabel = isPinned
-    ? `${tool.name}のピン留めを解除`
-    : `${tool.name}をピン留め`;
-
   return html`
-    <article
+    <wa-card
       class="home-view__card ${isPinned ? "home-view__card--pinned" : ""}"
+      appearance="outlined"
+      with-header
+      with-footer
+      @click=${() => onOpenTool(tool.id)}
     >
-      <button
-        type="button"
-        class="home-view__card-main"
-        @click=${() => onOpenTool(tool.id)}
-      >
+      <div slot="header" class="home-view__card-header">
         <span class="home-view__icon-box" aria-hidden="true">
           <wa-icon class="home-view__icon" name=${tool.icon}></wa-icon>
         </span>
-        <span class="home-view__text-group">
-          <span class="home-view__tool-name">${tool.name}</span>
-          <span class="home-view__tool-desc">${tool.description}</span>
-        </span>
-      </button>
-      <button
-        type="button"
-        class="home-view__pin-btn ${isPinned ? "home-view__pin-btn--active" : ""}"
-        aria-label=${pinLabel}
-        aria-pressed=${String(isPinned)}
-        title=${pinLabel}
-        @click=${() => onTogglePin(tool.id)}
-      >
-        <wa-icon name="thumbtack-solid-full"></wa-icon>
-      </button>
-    </article>
+        <span class="home-view__tool-name" title=${tool.name}
+          >${tool.name}</span
+        >
+      </div>
+      ${renderCardPinAction(tool, isPinned, onTogglePin)}
+      <p class="home-view__tool-desc">${tool.description}</p>
+      <span slot="footer" class="home-view__footer-status">
+        ${isPinned ? "ピン留め中" : ""}
+      </span>
+      ${renderCardFooterAction(tool, onOpenTool)}
+    </wa-card>
   `;
 }
 
@@ -80,7 +126,7 @@ function renderToolSection(
 }
 
 /**
- * ホーム画面（フィルタ入力・ピン留め一覧・全ツール一覧）をレンダリングする
+ * ホーム画面（ピン留め一覧・全ツール一覧）をレンダリングする
  */
 export function renderHomeView(props: HomeViewProps): TemplateResult {
   const pinnedSet = new Set(props.pinnedToolIds);
@@ -89,22 +135,6 @@ export function renderHomeView(props: HomeViewProps): TemplateResult {
 
   return html`
     <div class="home-view">
-      <div class="home-view__filter">
-        <wa-input
-          size="m"
-          placeholder="ツール名・説明で絞り込み..."
-          .value=${props.filterQuery}
-          with-clear
-          @input=${(e: Event) => {
-            const target = e.target as HTMLInputElement;
-            props.onFilterChange(target.value);
-          }}
-          @wa-clear=${props.onFilterClear}
-        >
-          <wa-icon slot="start" name="magnifying-glass-solid-full"></wa-icon>
-        </wa-input>
-      </div>
-
       ${
         props.tools.length === 0
           ? html`<p class="home-view__empty">
