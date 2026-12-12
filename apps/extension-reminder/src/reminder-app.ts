@@ -262,7 +262,7 @@ export class ReminderApp extends LitElement {
             width="24"
             height="24"
           />
-          <span class="reminder-shell__title">Reminder</span>
+          <span class="reminder-shell__title">Re:Minder</span>
         </div>
         <search-input
           class="reminder-shell__search"

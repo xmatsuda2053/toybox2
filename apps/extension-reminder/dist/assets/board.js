@@ -203,7 +203,7 @@ import{i as e,n as t,o as n,r,s as i,t as a}from"./theme-storage.js";import{F as
             width="24"
             height="24"
           />
-          <span class="reminder-shell__title">Reminder</span>
+          <span class="reminder-shell__title">Re:Minder</span>
         </div>
         <search-input
           class="reminder-shell__search"
