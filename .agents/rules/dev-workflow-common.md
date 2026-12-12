@@ -36,7 +36,7 @@ trigger: always_on
 
 ### 1.3 ブラウザ拡張機能ワークスペース（`apps/extension-*`）の配布用 ZIP・JSON パッケージ同梱規約
 - **ビルド成果物（`dist/`）と配布成果物（ZIP / JSON / ブートストラップテキスト）の同時更新・Git 管理**:
-  - ブラウザ拡張機能（`apps/extension-hubaddress`、`apps/extension-installer` 等）のコード・設定・依存パッケージを修正した際は、PR 作成前（品質検証・コミット前）に必ず `npm run package:ext-hubaddress` 等を実行し、ビルド済みの `dist/` に加えて配布用 ZIP アーカイブ（`dist-zip/*-extension.zip`）および閉域環境向け配布用 JSON パッケージ（`dist-zip/*-extension-package.json`、専用インストーラ拡張機能は初回導入用 `dist-zip/extension-installer-bootstrap.txt`）を再生成すること。
+  - ブラウザ拡張機能（`apps/extension-hubaddress`、`apps/extension-installer` 等）のコード・設定・依存パッケージを修正した際は、PR 作成前（品質検証・コミット前）に必ず `npm run package:ext-hubaddress` 等を実行し、ビルド済みの `dist/` に加えて配布用 ZIP アーカイブ（`apps/extension-hubaddress/dist-zip/hubaddress-extension.zip` 等）および閉域環境向け配布用 JSON パッケージ（`dist-zip/*-extension-package.json`、専用インストーラ拡張機能は初回導入用 `dist-zip/extension-installer-bootstrap.txt`）を再生成すること。
   - 更新された `dist/` と `dist-zip/` 配下の配布成果物は漏れなく同一コミット／同一 PR に含めてプッシュし、リポジトリ上で常に最新バイナリおよび配布成果物が一致した状態を維持すること。
 - **ZIP 構造と配布用 JSON / 専用インストーラの仕様厳守（二重フォルダ防止・オフライン完結）**:
   - Chrome / Edge の開発者モード（「パッケージ化されていない拡張機能を読み込む」）で展開後のフォルダをそのまま読み込めるよう、ZIP 内には `dist/` フォルダ自体を含めず **`dist/*` の中身（`manifest.json` 等）をルート直下に格納** すること。
