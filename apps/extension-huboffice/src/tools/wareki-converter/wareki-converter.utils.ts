@@ -2,6 +2,7 @@ import {
   ERAS,
   pad2,
   type ConversionPrecision,
+  type CopyFormatGroup,
   type CopyFormatItem,
   type EraCode,
   type EraDefinition,
@@ -9,6 +10,7 @@ import {
   type WarekiConversionValue,
 } from "./wareki-era.utils";
 import {
+  buildCopyFormatGroups,
   buildParsedDayResult,
   buildParsedMonthResult,
   buildParsedYearResult,
@@ -19,7 +21,9 @@ import {
 
 export {
   ERAS,
+  buildCopyFormatGroups,
   type ConversionPrecision,
+  type CopyFormatGroup,
   type CopyFormatItem,
   type EraCode,
   type EraDefinition,

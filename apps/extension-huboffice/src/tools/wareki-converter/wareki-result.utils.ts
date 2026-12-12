@@ -3,14 +3,18 @@ import {
   TRANSITION_MONTH_NOTES,
   TRANSITION_YEAR_NOTES,
   buildFiscalYearLabel,
+  buildFiscalYearParts,
   findEraByYear,
   findEraByYm,
   findEraByYmd,
   formatWarekiLabel,
+  getShortEraKanji,
   isValidCalendarDate,
   pad2,
   toYmNum,
   toYmdNum,
+  type CopyFormatGroup,
+  type CopyFormatItem,
   type EraDefinition,
   type WarekiConversionResult,
   type WarekiConversionValue,
@@ -257,4 +261,180 @@ export function buildSeirekiYearResult(year: number): WarekiConversionResult {
     };
   }
   return buildParsedYearResult(era, year - era.startYear + 1, year);
+}
+
+function buildYearCopyGroups(value: WarekiConversionValue): CopyFormatGroup[] {
+  const yy = pad2(value.eraYear);
+  const shortKanji = getShortEraKanji(value.eraCode);
+
+  return [
+    {
+      id: "seireki",
+      title: "西暦",
+      items: [
+        { label: "日本語", value: `${value.year}年` },
+        { label: "数値", value: `${value.year}` },
+      ],
+    },
+    {
+      id: "wareki",
+      title: "和暦",
+      items: [
+        { label: "日本語", value: value.warekiFull },
+        { label: "日本語（0埋め）", value: `${value.eraKanji}${yy}年` },
+        { label: "英字略記", value: value.warekiShort },
+        { label: "英字（0埋め）", value: `${value.eraCode}${yy}` },
+        { label: "漢字1文字略記", value: `${shortKanji}${value.eraYear}年` },
+      ],
+    },
+  ];
+}
+
+function buildMonthSeirekiItems(
+  value: WarekiConversionValue,
+  month: number,
+  mm: string,
+  fiscalSeireki: string,
+): CopyFormatItem[] {
+  return [
+    { label: "スラッシュ（0埋め）", value: `${value.year}/${mm}` },
+    { label: "スラッシュ（0なし）", value: `${value.year}/${month}` },
+    { label: "ハイフン", value: `${value.year}-${mm}` },
+    { label: "ドット", value: `${value.year}.${mm}` },
+    { label: "6桁数値", value: `${value.year}${mm}` },
+    { label: "日本語", value: `${value.year}年${month}月` },
+    { label: "年度", value: fiscalSeireki },
+  ];
+}
+
+function buildMonthWarekiItems(
+  value: WarekiConversionValue,
+  month: number,
+  mm: string,
+  fiscalWareki?: string,
+): CopyFormatItem[] {
+  const yy = pad2(value.eraYear);
+  const shortKanji = getShortEraKanji(value.eraCode);
+  const items: CopyFormatItem[] = [
+    { label: "日本語", value: value.warekiFull },
+    { label: "日本語（0埋め）", value: `${value.eraKanji}${yy}年${mm}月` },
+    { label: "英字略記（ドット）", value: value.warekiShort },
+    { label: "英字（スラッシュ）", value: `${value.eraCode}${yy}/${mm}` },
+    { label: "英字4桁", value: `${value.eraCode}${yy}${mm}` },
+    { label: "漢字1文字略記", value: `${shortKanji}${value.eraYear}.${month}` },
+  ];
+  if (fiscalWareki) {
+    items.push({ label: "年度", value: fiscalWareki });
+  }
+  return items;
+}
+
+function buildMonthCopyGroups(value: WarekiConversionValue): CopyFormatGroup[] {
+  const month = value.month ?? 1;
+  const mm = pad2(month);
+  const fy = buildFiscalYearParts(value.year, month);
+
+  return [
+    {
+      id: "seireki",
+      title: "西暦",
+      items: buildMonthSeirekiItems(value, month, mm, fy.seireki),
+    },
+    {
+      id: "wareki",
+      title: "和暦",
+      items: buildMonthWarekiItems(value, month, mm, fy.wareki),
+    },
+  ];
+}
+
+function buildDaySeirekiItems(
+  value: WarekiConversionValue,
+  month: number,
+  day: number,
+  fiscalSeireki: string,
+): CopyFormatItem[] {
+  const mm = pad2(month);
+  const dd = pad2(day);
+  const wd = value.weekdayShort ? `(${value.weekdayShort})` : "";
+  return [
+    { label: "スラッシュ（0埋め）", value: `${value.year}/${mm}/${dd}` },
+    { label: "スラッシュ（0なし）", value: `${value.year}/${month}/${day}` },
+    { label: "ハイフン（ISO）", value: `${value.year}-${mm}-${dd}` },
+    { label: "ドット", value: `${value.year}.${mm}.${dd}` },
+    { label: "8桁数値", value: `${value.year}${mm}${dd}` },
+    {
+      label: "日本語（曜日あり）",
+      value: `${value.year}年${month}月${day}日${wd}`,
+    },
+    { label: "日本語（曜日なし）", value: `${value.year}年${month}月${day}日` },
+    { label: "年度", value: fiscalSeireki },
+  ];
+}
+
+function buildDayWarekiItems(
+  value: WarekiConversionValue,
+  month: number,
+  day: number,
+  fiscalWareki?: string,
+): CopyFormatItem[] {
+  const mm = pad2(month);
+  const dd = pad2(day);
+  const yy = pad2(value.eraYear);
+  const wd = value.weekdayShort ? `(${value.weekdayShort})` : "";
+  const shortKanji = getShortEraKanji(value.eraCode);
+  const items: CopyFormatItem[] = [
+    { label: "日本語（曜日あり）", value: `${value.warekiFull}${wd}` },
+    { label: "日本語（曜日なし）", value: value.warekiFull },
+    {
+      label: "日本語（0埋め）",
+      value: `${value.eraKanji}${yy}年${mm}月${dd}日`,
+    },
+    { label: "英字略記（ドット）", value: value.warekiShort },
+    { label: "英字（スラッシュ）", value: `${value.eraCode}${yy}/${mm}/${dd}` },
+    { label: "英字（ハイフン）", value: `${value.eraCode}${yy}-${mm}-${dd}` },
+    { label: "英字6桁", value: `${value.eraCode}${yy}${mm}${dd}` },
+    {
+      label: "漢字1文字略記",
+      value: `${shortKanji}${value.eraYear}.${month}.${day}`,
+    },
+  ];
+  if (fiscalWareki) {
+    items.push({ label: "年度", value: fiscalWareki });
+  }
+  return items;
+}
+
+function buildDayCopyGroups(value: WarekiConversionValue): CopyFormatGroup[] {
+  const month = value.month ?? 1;
+  const day = value.day ?? 1;
+  const fy = buildFiscalYearParts(value.year, month);
+
+  return [
+    {
+      id: "seireki",
+      title: "西暦",
+      items: buildDaySeirekiItems(value, month, day, fy.seireki),
+    },
+    {
+      id: "wareki",
+      title: "和暦",
+      items: buildDayWarekiItems(value, month, day, fy.wareki),
+    },
+  ];
+}
+
+/**
+ * 変換結果から西暦・和暦グループ別の1クリックコピー用フォーマット一覧を生成する
+ */
+export function buildCopyFormatGroups(
+  value: WarekiConversionValue,
+): CopyFormatGroup[] {
+  if (value.precision === "year" || value.month === undefined) {
+    return buildYearCopyGroups(value);
+  }
+  if (value.precision === "month" || value.day === undefined) {
+    return buildMonthCopyGroups(value);
+  }
+  return buildDayCopyGroups(value);
 }
