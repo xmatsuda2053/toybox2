@@ -8,7 +8,7 @@
 .qr-reader-tool {
   @include tool-container;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1200px;
   margin-inline: auto;
 }
 
@@ -23,12 +23,20 @@
 
 .qr-reader-tool__heading {
   @include tool-section-heading;
+  font-size: var(--wa-font-size-m);
+}
+
+.qr-reader-tool__input-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wa-space-s);
+  flex: 1;
 }
 
 .qr-reader-tool__dropzone {
   @include tool-stack(var(--wa-space-xs));
   width: 100%;
-  flex: 1;
+  min-height: 150px;
   align-items: center;
   justify-content: center;
   padding: var(--wa-space-m);
@@ -44,6 +52,56 @@
     background-color 0.15s ease;
 }
 
+.qr-reader-tool__preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: var(--wa-space-xs);
+  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-m);
+  background-color: var(--huboffice-qr-bg);
+  overflow: hidden;
+}
+
+.qr-reader-tool__preview--skeleton {
+  background-color: var(--wa-color-surface-lowered);
+  padding: 0;
+}
+
+.qr-reader-tool__preview-skeleton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+}
+
+.qr-reader-tool__preview-skeleton::part(indicator) {
+  border-radius: 0;
+}
+
+.qr-reader-tool__preview-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--wa-space-s);
+  text-align: center;
+  font-size: var(--wa-font-size-s);
+  color: var(--wa-color-text-quiet);
+  pointer-events: none;
+}
+
+.qr-reader-tool__preview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
 .qr-reader-tool__dropzone:hover:not(:disabled),
 .qr-reader-tool__dropzone--dragging {
   border-color: var(--wa-color-brand-border-loud);
@@ -56,13 +114,13 @@
 }
 
 .qr-reader-tool__dropzone-icon {
-  font-size: var(--wa-font-size-l);
+  font-size: var(--wa-font-size-xl);
   color: var(--wa-color-brand-on-quiet);
 }
 
 .qr-reader-tool__dropzone-text {
   margin: 0;
-  font-size: var(--wa-font-size-xs);
+  font-size: var(--wa-font-size-s);
   color: var(--wa-color-text-normal);
   line-height: 1.5;
 }
@@ -70,13 +128,37 @@
 .qr-reader-tool__result-actions {
   display: inline-flex;
   align-items: center;
-  gap: var(--wa-space-2xs);
+  gap: var(--wa-space-xs);
 }
 
 .qr-reader-tool__meta {
-  font-size: var(--wa-font-size-2xs);
+  font-size: var(--wa-font-size-s);
   color: var(--wa-color-text-quiet);
   font-variant-numeric: tabular-nums;
+}
+
+.qr-reader-tool__textarea {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.qr-reader-tool__textarea::part(textarea-wrapper) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.qr-reader-tool__textarea::part(textarea) {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .qr-reader-tool__log-toolbar {
@@ -91,30 +173,39 @@
 }
 
 .qr-reader-tool__log-table-wrap {
-  overflow-x: auto;
+  overflow: auto;
+  max-block-size: 420px;
+  scrollbar-width: thin;
   border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
   border-radius: var(--wa-border-radius-m);
   background-color: var(--wa-color-surface-default);
+}
+
+.qr-reader-tool__log-table-wrap:focus-visible {
+  outline: var(--wa-focus-ring);
 }
 
 .qr-reader-tool__log-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: var(--wa-font-size-xs);
+  font-size: var(--wa-font-size-s);
   color: var(--wa-color-text-normal);
 }
 
 .qr-reader-tool__log-th,
 .qr-reader-tool__log-td {
-  padding: var(--wa-space-xs);
+  padding: var(--wa-space-xs) var(--wa-space-s);
   border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
   vertical-align: middle;
 }
 
 .qr-reader-tool__log-th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   background-color: var(--wa-color-surface-lowered);
-  font-size: var(--wa-font-size-2xs);
+  font-size: var(--wa-font-size-s);
   font-weight: var(--wa-font-weight-semibold);
   color: var(--wa-color-text-quiet);
   text-align: left;
@@ -133,8 +224,31 @@
 .qr-reader-tool__log-th--action,
 .qr-reader-tool__log-td--select,
 .qr-reader-tool__log-td--action {
-  width: 3rem;
+  width: 3.5rem;
   text-align: center;
+}
+
+.qr-reader-tool__log-col--meta {
+  display: none;
+}
+
+.qr-reader-tool__log-th--time,
+.qr-reader-tool__log-td--time {
+  width: 9.5rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.qr-reader-tool__log-th--source,
+.qr-reader-tool__log-td--source {
+  width: 7.5rem;
+  white-space: nowrap;
+}
+
+.qr-reader-tool__log-th--encoding,
+.qr-reader-tool__log-td--encoding {
+  width: 7rem;
+  white-space: nowrap;
 }
 
 .qr-reader-tool__log-td--content {
@@ -150,7 +264,7 @@
 
 .qr-reader-tool__log-text {
   display: block;
-  font-size: var(--wa-font-size-xs);
+  font-size: var(--wa-font-size-s);
   color: var(--wa-color-text-normal);
   line-height: 1.45;
   overflow: hidden;
@@ -160,7 +274,7 @@
 
 .qr-reader-tool__log-meta {
   display: block;
-  font-size: var(--wa-font-size-2xs);
+  font-size: var(--wa-font-size-xs);
   color: var(--wa-color-text-quiet);
   font-variant-numeric: tabular-nums;
   overflow: hidden;
@@ -170,6 +284,17 @@
 
 .qr-reader-tool__hint {
   @include tool-hint-box;
+  font-size: var(--wa-font-size-s);
+}
+
+@container (inline-size >= 720px) {
+  .qr-reader-tool__log-col--meta {
+    display: table-cell;
+  }
+
+  .qr-reader-tool__log-meta {
+    display: none;
+  }
 }
 
 @container (inline-size >= 760px) {
@@ -184,7 +309,26 @@
     grid-column: 1 / -1;
   }
 
+  .qr-reader-tool__dropzone,
+  .qr-reader-tool__preview,
+  .qr-reader-tool__preview-skeleton {
+    min-height: 180px;
+  }
+
+  .qr-reader-tool__textarea::part(textarea) {
+    min-height: 180px;
+  }
+}
+
+@container (inline-size >= 880px) {
+  .qr-reader-tool__input-body {
+    grid-template-columns: minmax(0, 1fr) 180px;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .qr-reader-tool__dropzone {
-    min-height: 120px;
+    transition: none;
   }
 }

@@ -8,6 +8,7 @@ import {
 } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import "@awesome.me/webawesome/dist/components/checkbox/checkbox.js";
+import "@awesome.me/webawesome/dist/components/skeleton/skeleton.js";
 import type WaCheckbox from "@awesome.me/webawesome/dist/components/checkbox/checkbox.js";
 import type {
   QrReadLogEntry,
@@ -86,6 +87,7 @@ export class QrReaderTool extends LitElement {
   @state() errorMessage = "";
   @state() isDragging = false;
   @state() isDecoding = false;
+  @state() previewUrl = "";
   @state() logs: QrReadLogEntry[] = [];
   @state() selectedLogIds: Set<string> = new Set();
 
@@ -119,6 +121,24 @@ export class QrReaderTool extends LitElement {
     super.disconnectedCallback();
     if (typeof globalThis.window !== "undefined") {
       globalThis.window.removeEventListener("paste", this.handleWindowPaste);
+    }
+    this.revokePreviewUrl();
+  }
+
+  private revokePreviewUrl(): void {
+    if (
+      this.previewUrl &&
+      typeof globalThis.URL?.revokeObjectURL === "function"
+    ) {
+      globalThis.URL.revokeObjectURL(this.previewUrl);
+    }
+    this.previewUrl = "";
+  }
+
+  private updatePreviewBlob(blob: Blob): void {
+    this.revokePreviewUrl();
+    if (typeof globalThis.URL?.createObjectURL === "function") {
+      this.previewUrl = globalThis.URL.createObjectURL(blob);
     }
   }
 
@@ -187,6 +207,7 @@ export class QrReaderTool extends LitElement {
    * 画像 Blob をデコードして結果・ログへ反映する
    */
   async decodeImageBlob(blob: Blob, source: QrReadSource): Promise<void> {
+    this.updatePreviewBlob(blob);
     this.isDecoding = true;
     this.errorMessage = "";
     try {
@@ -286,39 +307,77 @@ export class QrReaderTool extends LitElement {
     this.emitToast("選択したログを削除しました。");
   }
 
-  private renderInputSection(): TemplateResult {
+  private renderPreviewFrame(): TemplateResult {
+    if (this.previewUrl) {
+      return html`
+        <div
+          class="qr-reader-tool__preview"
+          aria-label="解析対象画像プレビュー"
+        >
+          <img
+            class="qr-reader-tool__preview-image"
+            src=${this.previewUrl}
+            alt="解析対象のQRコード画像"
+          />
+        </div>
+      `;
+    }
+
+    return html`
+      <div
+        class="qr-reader-tool__preview qr-reader-tool__preview--skeleton"
+        aria-label="解析対象画像プレビュー（未読込）"
+      >
+        <wa-skeleton
+          effect="none"
+          class="qr-reader-tool__preview-skeleton"
+        ></wa-skeleton>
+        <span class="qr-reader-tool__preview-placeholder"> 解析対象画像 </span>
+      </div>
+    `;
+  }
+
+  private renderDropzone(): TemplateResult {
     const zoneClass = this.isDragging
       ? "qr-reader-tool__dropzone qr-reader-tool__dropzone--dragging"
       : "qr-reader-tool__dropzone";
 
     return html`
+      <button
+        type="button"
+        class=${zoneClass}
+        ?disabled=${this.isDecoding}
+        aria-label="クリックして画像ファイルを選択、またはドラッグ＆ドロップ・Ctrl+Vで貼り付け"
+        @click=${() => this.fileInput?.click()}
+        @dragover=${(e: DragEvent) => {
+          e.preventDefault();
+          this.isDragging = true;
+        }}
+        @dragleave=${() => {
+          this.isDragging = false;
+        }}
+        @drop=${(e: DragEvent) => this.handleDrop(e)}
+      >
+        <wa-icon
+          class="qr-reader-tool__dropzone-icon"
+          name="upload-solid-full"
+        ></wa-icon>
+        <p class="qr-reader-tool__dropzone-text">
+          画像をドラッグ＆ドロップ、または <strong>Ctrl+V</strong> で貼り付け
+        </p>
+      </button>
+    `;
+  }
+
+  private renderInputSection(): TemplateResult {
+    return html`
       <section class="qr-reader-tool__card" aria-label="QRコード画像入力">
         <div class="qr-reader-tool__header">
           <h2 class="qr-reader-tool__heading">QRコード画像から読み取り</h2>
         </div>
-        <button
-          type="button"
-          class=${zoneClass}
-          ?disabled=${this.isDecoding}
-          aria-label="クリックして画像ファイルを選択、またはドラッグ＆ドロップ・Ctrl+Vで貼り付け"
-          @click=${() => this.fileInput?.click()}
-          @dragover=${(e: DragEvent) => {
-            e.preventDefault();
-            this.isDragging = true;
-          }}
-          @dragleave=${() => {
-            this.isDragging = false;
-          }}
-          @drop=${(e: DragEvent) => this.handleDrop(e)}
-        >
-          <wa-icon
-            class="qr-reader-tool__dropzone-icon"
-            name="upload-solid-full"
-          ></wa-icon>
-          <p class="qr-reader-tool__dropzone-text">
-            画像をドラッグ＆ドロップ、または <strong>Ctrl+V</strong> で貼り付け
-          </p>
-        </button>
+        <div class="qr-reader-tool__input-body">
+          ${this.renderDropzone()} ${this.renderPreviewFrame()}
+        </div>
         <input
           id="qr-reader-file-input"
           type="file"
@@ -334,7 +393,7 @@ export class QrReaderTool extends LitElement {
     return html`
       <wa-button
         id="qr-reader-copy-result-btn"
-        size="xs"
+        size="s"
         variant="neutral"
         appearance="outlined"
         aria-label="読取結果をコピー"
@@ -395,8 +454,9 @@ export class QrReaderTool extends LitElement {
         }
         <wa-textarea
           id="qr-reader-result-text"
-          size="s"
-          rows="4"
+          class="qr-reader-tool__textarea"
+          size="m"
+          rows="5"
           resize="vertical"
           readonly
           placeholder="読み取った文字列がここに表示されます..."
@@ -410,7 +470,7 @@ export class QrReaderTool extends LitElement {
     return html`
       <wa-button
         id="qr-reader-copy-selected-btn"
-        size="xs"
+        size="s"
         variant="brand"
         appearance="outlined"
         aria-label="選択したログをコピー"
@@ -429,7 +489,7 @@ export class QrReaderTool extends LitElement {
     return html`
       <wa-button
         id="qr-reader-delete-selected-btn"
-        size="xs"
+        size="s"
         variant="danger"
         appearance="outlined"
         aria-label="選択したログを削除"
@@ -477,9 +537,32 @@ export class QrReaderTool extends LitElement {
     `;
   }
 
+  private renderLogRowCopyButton(entry: QrReadLogEntry): TemplateResult {
+    const copyBtnId = `qr-log-copy-${entry.id}`;
+    return html`
+      <wa-button
+        id=${copyBtnId}
+        size="s"
+        variant="neutral"
+        appearance="plain"
+        aria-label="このログをコピー"
+        @click=${() =>
+          void this.copyTextValue(entry.text, "ログをコピーしました。")}
+      >
+        <wa-icon
+          class="qr-reader-tool__action-icon"
+          name="copy-solid-full"
+        ></wa-icon>
+      </wa-button>
+      <wa-tooltip for=${copyBtnId} trigger="hover">コピー</wa-tooltip>
+    `;
+  }
+
   private renderLogRow(entry: QrReadLogEntry): TemplateResult {
     const checked = this.selectedLogIds.has(entry.id);
-    const copyBtnId = `qr-log-copy-${entry.id}`;
+    const timestamp = formatQrLogTimestamp(entry.createdAt);
+    const sourceLabel = SOURCE_LABELS[entry.source];
+    const encodingLabel = ENCODING_LABELS[entry.encoding];
     return html`
       <tr class="qr-reader-tool__log-tr">
         <td class="qr-reader-tool__log-td qr-reader-tool__log-td--select">
@@ -499,28 +582,27 @@ export class QrReaderTool extends LitElement {
               >${entry.text}</span
             >
             <span class="qr-reader-tool__log-meta">
-              ${formatQrLogTimestamp(entry.createdAt)} ·
-              ${SOURCE_LABELS[entry.source]} ·
-              ${ENCODING_LABELS[entry.encoding]}
+              ${timestamp} · ${sourceLabel} · ${encodingLabel}
             </span>
           </div>
         </td>
+        <td
+          class="qr-reader-tool__log-td qr-reader-tool__log-col--meta qr-reader-tool__log-td--time"
+        >
+          ${timestamp}
+        </td>
+        <td
+          class="qr-reader-tool__log-td qr-reader-tool__log-col--meta qr-reader-tool__log-td--source"
+        >
+          ${sourceLabel}
+        </td>
+        <td
+          class="qr-reader-tool__log-td qr-reader-tool__log-col--meta qr-reader-tool__log-td--encoding"
+        >
+          ${encodingLabel}
+        </td>
         <td class="qr-reader-tool__log-td qr-reader-tool__log-td--action">
-          <wa-button
-            id=${copyBtnId}
-            size="s"
-            variant="neutral"
-            appearance="plain"
-            aria-label="このログをコピー"
-            @click=${() =>
-              void this.copyTextValue(entry.text, "ログをコピーしました。")}
-          >
-            <wa-icon
-              class="qr-reader-tool__action-icon"
-              name="copy-solid-full"
-            ></wa-icon>
-          </wa-button>
-          <wa-tooltip for=${copyBtnId} trigger="hover">コピー</wa-tooltip>
+          ${this.renderLogRowCopyButton(entry)}
         </td>
       </tr>
     `;
@@ -528,7 +610,12 @@ export class QrReaderTool extends LitElement {
 
   private renderLogTable(): TemplateResult {
     return html`
-      <div class="qr-reader-tool__log-table-wrap">
+      <div
+        class="qr-reader-tool__log-table-wrap"
+        tabindex="0"
+        role="region"
+        aria-label="読み取りログ一覧"
+      >
         <table class="qr-reader-tool__log-table">
           <thead>
             <tr>
@@ -536,6 +623,21 @@ export class QrReaderTool extends LitElement {
                 ${this.renderSelectAllCheckbox()}
               </th>
               <th class="qr-reader-tool__log-th">内容</th>
+              <th
+                class="qr-reader-tool__log-th qr-reader-tool__log-col--meta qr-reader-tool__log-th--time"
+              >
+                読取日時
+              </th>
+              <th
+                class="qr-reader-tool__log-th qr-reader-tool__log-col--meta qr-reader-tool__log-th--source"
+              >
+                読取元
+              </th>
+              <th
+                class="qr-reader-tool__log-th qr-reader-tool__log-col--meta qr-reader-tool__log-th--encoding"
+              >
+                文字コード
+              </th>
               <th class="qr-reader-tool__log-th qr-reader-tool__log-th--action">
                 操作
               </th>
