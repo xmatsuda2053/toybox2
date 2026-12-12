@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Extension Installer",
+  "version": "1.0.0",
+  "description": "閉域環境向けに配布用 JSON パッケージからブラウザ拡張機能をローカルフォルダへ直接展開するインストーラ",
+  "action": {
+    "default_title": "Extension Installer を開く"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

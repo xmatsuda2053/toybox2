@@ -3,7 +3,7 @@ export * from "./browser/download.utils";
 export * from "./date/date.utils";
 export * from "./event/event.utils";
 export * from "./extension/context-menu.utils";
-export * from "./extension/installer-html.utils";
+export * from "./extension/package-json.utils";
 export * from "./extension/session-storage.utils";
 export * from "./extension/sidepanel-background.utils";
 export * from "./extension/sidepanel-connection.utils";
