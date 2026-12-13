@@ -478,4 +478,29 @@ describe("HubOffice Standalone Tab Shell & Responsive Layout Tests", () => {
     expect(appScss).not.toContain("extension-shell-toast");
     expect(appScss).not.toContain("huboffice-shell__toast");
   });
+
+  it("text-editor 表示時のみシェルコンテナが画面高さいっぱいに伸長するクラス(.huboffice-shell__content--fill)が付与されること", () => {
+    const app = new HubOfficeApp();
+    expect(flattenTemplate(app.render())).not.toContain(
+      "huboffice-shell__content--fill",
+    );
+
+    app.controller.activeView = "wareki-converter";
+    expect(flattenTemplate(app.render())).not.toContain(
+      "huboffice-shell__content--fill",
+    );
+
+    app.controller.activeView = "text-editor";
+    expect(flattenTemplate(app.render())).toContain(
+      "huboffice-shell__content--fill",
+    );
+
+    const appScss = readFileSync(
+      resolve(srcRoot, "huboffice-app.scss"),
+      "utf-8",
+    );
+    expect(appScss).toMatch(
+      /\.huboffice-shell__content--fill\s*\{[^}]*display:\s*flex[^}]*flex:\s*1/s,
+    );
+  });
 });

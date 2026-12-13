@@ -108,6 +108,13 @@
   margin-inline: auto;
 }
 
+.huboffice-shell__content--fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 0px;
+  min-height: min-content;
+}
+
 .huboffice-shell__settings-drawer {
   --size: min(440px, 100%);
   --spacing: var(--wa-space-m);

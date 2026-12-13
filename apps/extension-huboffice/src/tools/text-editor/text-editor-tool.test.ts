@@ -7,14 +7,15 @@ import { TextEditorTool } from "./text-editor-tool";
 /**
  * テスト仕様: TextEditorTool コンポーネント・UI規約仕様 (text-editor-tool.test.ts)
  *
- * - 仕様1: 入力欄と出力欄の 2 つの wa-textarea、処理選択 UI (wa-select)、変換実行ボタン、コピーボタン、クリアボタンを描画すること
- * - 仕様2: 入力テキストをセットして executeTransform を実行すると Excel方眼紙TSV 変換結果が出力欄状態に反映されること
- * - 仕様3: resetAll により入力テキスト・出力テキスト・サマリー状態が初期化されること
- * - 仕様4: emitToast により huboffice-toast カスタムイベントが発火すること
- * - 仕様5: テンプレート内の全 wa-tooltip に trigger="hover" が指定され、非推奨サイズ属性が使われていないこと
- * - 仕様6: text-editor-tool.scss にカラー直値・!important・@extend が含まれないこと
- * - 仕様7: 大画面向けに上部コントロールバー＋左右50:50の2ペインエディタ・サイズアップ・レスポンシブ高さ(clamp/dvh)が実装されていること (#740)
- * - 仕様8: 入力欄と出力欄の間に共通方向インジケーター（@include tool-direction-indicator / .text-editor-tool__direction）が描画されること (#740)
+ * - 仕様1: 入力欄と出力欄の 2 つの wa-textarea、処理選択 UI (wa-select)、変換実行ボタン、コピーボタン、入力へコピーボタン、クリアボタンを描画すること
+ * - 仕様2: 入力テキストをセットして executeTransform を実行すると選択中プリセット（Excel方眼紙TSV / 空白行削除）の変換結果が出力欄状態に反映されること
+ * - 仕様3: copyOutputToInput により変換結果が入力欄へコピーされ、トースト通知が発火し、別の変換処理へ連続適用できること
+ * - 仕様4: resetAll により入力テキスト・出力テキスト・サマリー状態が初期化されること
+ * - 仕様5: emitToast により huboffice-toast カスタムイベントが発火すること
+ * - 仕様6: テンプレート内の全 wa-tooltip に trigger="hover" が指定され、非推奨サイズ属性が使われていないこと
+ * - 仕様7: text-editor-tool.scss にカラー直値・!important・@extend が含まれないこと
+ * - 仕様8: テキストエリアが画面の高さいっぱいに伸びるよう :host〜__field まで flex 伸長レイアウトが定義されていること (#752)
+ * - 仕様9: 入力欄と出力欄の間に共通方向インジケーター（@include tool-direction-indicator / .text-editor-tool__direction）が描画されること (#740)
  */
 describe("TextEditorTool コンポーネント仕様", () => {
   it("入力欄と出力欄の2つの wa-textarea、処理選択 UI、実行・コピー・クリアボタンを描画すること", () => {
@@ -25,12 +26,15 @@ describe("TextEditorTool コンポーネント仕様", () => {
     expect(textareaCount).toBe(2);
     expect(htmlStr).toContain("<wa-select");
     expect(htmlStr).toContain("Excel方眼紙TSV");
+    expect(htmlStr).toContain("空白行を削除");
     expect(htmlStr).toContain("変換実行");
-    expect(htmlStr).toContain('name="copy-solid-full"');
-    expect(htmlStr).toContain('name="trash-solid-full"');
+    expect(htmlStr).toMatch(/id="?text-editor-copy-to-input-btn"?/);
+    expect(htmlStr).toMatch(/name="?angles-left-solid-full"?/);
+    expect(htmlStr).toMatch(/name="?copy-solid-full"?/);
+    expect(htmlStr).toMatch(/name="?trash-solid-full"?/);
   });
 
-  it("入力テキストをセットして executeTransform を実行すると変換結果が outputText に反映されること", () => {
+  it("入力テキストをセットして executeTransform を実行すると選択中プリセットの変換結果が outputText に反映されること", () => {
     const tool = new TextEditorTool();
     tool.inputText = "\t\t項目1\t\t値1\t\n\t\t\n\t項目2\t\t\t値2";
     tool.executeTransform();
@@ -38,6 +42,48 @@ describe("TextEditorTool コンポーネント仕様", () => {
     expect(tool.outputText).toBe("項目1\t値1\n項目2\t値2");
     const htmlStr = flattenTemplate(tool.render());
     expect(htmlStr).toContain("2行");
+
+    tool.selectedPresetId = "remove-blank-lines";
+    tool.inputText = "行1\n   \n\u3000\n行2";
+    tool.executeTransform();
+    expect(tool.outputText).toBe("行1\n行2");
+    expect(tool.inputLineCount).toBe(4);
+    expect(tool.outputLineCount).toBe(2);
+  });
+
+  it("copyOutputToInput により変換結果が入力テキストへコピーされ連続変換できること", () => {
+    const tool = new TextEditorTool();
+    const handler = vi.fn();
+    tool.addEventListener("huboffice-toast", handler);
+
+    // 変換結果が空のときはコピーせず、ボタンも disabled であること
+    const emptyHtml = flattenTemplate(tool.render());
+    expect(emptyHtml).toMatch(
+      /<wa-button[^>]*id="?text-editor-copy-to-input-btn"?[^>]*\bdisabled\b/,
+    );
+    tool.copyOutputToInput();
+    expect(tool.inputText).toBe("");
+    expect(handler).not.toHaveBeenCalled();
+
+    // 変換実行後にコピーすると入力テキストへ反映され、通知イベントが発火すること
+    tool.inputText = "行1\n   \n行2";
+    tool.selectedPresetId = "remove-blank-lines";
+    tool.executeTransform();
+    expect(tool.outputText).toBe("行1\n行2");
+
+    tool.copyOutputToInput();
+    expect(tool.inputText).toBe("行1\n行2");
+    expect(tool.outputText).toBe("行1\n行2");
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect((handler.mock.calls[1][0] as CustomEvent).detail).toEqual({
+      message: "変換結果を入力テキストにコピーしました。",
+      variant: "success",
+    });
+
+    const filledHtml = flattenTemplate(tool.render());
+    expect(filledHtml).not.toMatch(
+      /<wa-button[^>]*id="?text-editor-copy-to-input-btn"?[^>]*\bdisabled\b/,
+    );
   });
 
   it("resetAll を実行すると入力欄と出力欄が初期化されること", () => {
@@ -101,7 +147,7 @@ describe("TextEditorTool コンポーネント仕様", () => {
     expect(scss).not.toMatch(/@extend\b/);
   });
 
-  it("大画面向けに上部コントロールバーと左右2ペイン(.text-editor-tool__panes)・レスポンシブ高さ・サイズアップが定義されていること", () => {
+  it("テキストエリアが画面の高さいっぱいに伸びる全高レイアウトと2ペイン構成が定義されていること", () => {
     const tool = new TextEditorTool();
     const htmlStr = flattenTemplate(tool.render());
 
@@ -114,7 +160,16 @@ describe("TextEditorTool コンポーネント仕様", () => {
       "utf-8",
     );
     expect(scss).toContain("max-width: 1200px");
-    expect(scss).toContain("dvh");
+    expect(scss).toMatch(/:host\s*\{[^}]*display:\s*flex/s);
+    expect(scss).toMatch(/:host\s*\{[^}]*flex:\s*1/s);
+    expect(scss).toMatch(/\.text-editor-tool\s*\{[^}]*flex:\s*1/s);
+    expect(scss).toMatch(/\.text-editor-tool__card\s*\{[^}]*flex:\s*1/s);
+    expect(scss).toMatch(/\.text-editor-tool__panes\s*\{[^}]*flex:\s*1/s);
+    expect(scss).toMatch(/\.text-editor-tool__field\s*\{[^}]*flex:\s*1/s);
+    expect(scss).toMatch(
+      /\.text-editor-tool__textarea::part\(textarea-wrapper\)\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+    );
+    expect(scss).not.toContain("clamp(280px, 46dvh, 520px)");
     expect(scss).toMatch(
       /@container\s*\([^)]*inline-size[^)]*\)[\s\S]*\.text-editor-tool__panes[\s\S]*minmax\(0,\s*1fr\)/,
     );
@@ -123,9 +178,6 @@ describe("TextEditorTool コンポーネント仕様", () => {
     );
     expect(scss).toMatch(
       /\.text-editor-tool__label\s*\{[^}]*font-size:\s*var\(--wa-font-size-m\)/,
-    );
-    expect(scss).toMatch(
-      /\.text-editor-tool__textarea::part\(textarea-wrapper\)\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
     );
   });
 

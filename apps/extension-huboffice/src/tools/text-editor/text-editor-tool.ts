@@ -52,6 +52,17 @@ export class TextEditorTool extends LitElement {
     this.hasTransformed = false;
   }
 
+  /**
+   * 変換結果を入力テキスト欄へコピーする
+   */
+  copyOutputToInput(): void {
+    if (!this.outputText) {
+      return;
+    }
+    this.inputText = this.outputText;
+    this.emitToast("変換結果を入力テキストにコピーしました。", "success");
+  }
+
   private async copyOutput(): Promise<void> {
     if (!this.outputText) {
       return;
@@ -71,6 +82,32 @@ export class TextEditorTool extends LitElement {
     }
   }
 
+  private renderActionIconButton(options: {
+    id: string;
+    label: string;
+    icon: string;
+    variant: "neutral" | "danger";
+    disabled: boolean;
+    onClick: () => void;
+  }): TemplateResult {
+    return html`
+      <wa-button
+        id=${options.id}
+        size="s"
+        variant=${options.variant}
+        appearance="outlined"
+        aria-label=${options.label}
+        ?disabled=${options.disabled}
+        @click=${options.onClick}
+      >
+        <wa-icon name=${options.icon}></wa-icon>
+      </wa-button>
+      <wa-tooltip for=${options.id} trigger="hover">
+        ${options.label}
+      </wa-tooltip>
+    `;
+  }
+
   private renderInputField(): TemplateResult {
     const hasAnyText = Boolean(this.inputText || this.outputText);
     return html`
@@ -80,20 +117,14 @@ export class TextEditorTool extends LitElement {
             入力テキスト
           </label>
           <div class="text-editor-tool__field-actions">
-            <wa-button
-              id="text-editor-clear-btn"
-              size="s"
-              variant="danger"
-              appearance="outlined"
-              aria-label="クリア"
-              ?disabled=${!hasAnyText}
-              @click=${() => this.resetAll()}
-            >
-              <wa-icon name="trash-solid-full"></wa-icon>
-            </wa-button>
-            <wa-tooltip for="text-editor-clear-btn" trigger="hover">
-              クリア
-            </wa-tooltip>
+            ${this.renderActionIconButton({
+              id: "text-editor-clear-btn",
+              label: "クリア",
+              icon: "trash-solid-full",
+              variant: "danger",
+              disabled: !hasAnyText,
+              onClick: () => this.resetAll(),
+            })}
           </div>
         </div>
         <wa-textarea
@@ -184,20 +215,22 @@ export class TextEditorTool extends LitElement {
           </label>
           <div class="text-editor-tool__field-actions">
             ${this.renderOutputMeta()}
-            <wa-button
-              id="text-editor-copy-btn"
-              size="s"
-              variant="neutral"
-              appearance="outlined"
-              aria-label="変換結果をコピー"
-              ?disabled=${!this.outputText}
-              @click=${() => void this.copyOutput()}
-            >
-              <wa-icon name="copy-solid-full"></wa-icon>
-            </wa-button>
-            <wa-tooltip for="text-editor-copy-btn" trigger="hover">
-              変換結果をコピー
-            </wa-tooltip>
+            ${this.renderActionIconButton({
+              id: "text-editor-copy-to-input-btn",
+              label: "入力テキストへコピー",
+              icon: "angles-left-solid-full",
+              variant: "neutral",
+              disabled: !this.outputText,
+              onClick: () => this.copyOutputToInput(),
+            })}
+            ${this.renderActionIconButton({
+              id: "text-editor-copy-btn",
+              label: "変換結果をコピー",
+              icon: "copy-solid-full",
+              variant: "neutral",
+              disabled: !this.outputText,
+              onClick: () => void this.copyOutput(),
+            })}
           </div>
         </div>
         <wa-textarea
@@ -220,9 +253,7 @@ export class TextEditorTool extends LitElement {
     }
     return html`
       <p class="text-editor-tool__hint">
-        Excel 方眼紙からコピーした TSV を入力し「変換実行」を押すと、連続タブを
-        1 つにまとめ、行頭・行末タブと空白行を取り除いたシンプルな TSV
-        を生成します。
+        入力テキストに文字列を貼り付けて「変換実行」を押すと変換結果が生成されます。変換結果は「入力テキストへコピー」から別の変換処理へ続けて適用できます。
       </p>
     `;
   }
