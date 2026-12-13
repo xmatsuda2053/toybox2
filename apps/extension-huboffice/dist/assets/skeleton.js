@@ -1,4 +1,4 @@
-import{i as e,o as t}from"./directive.js";import{c as n,d as r,n as i,r as a}from"./decorators.js";var o=r`
+import{i as e,o as t}from"./directive.js";import{c as n,d as r,n as i,r as a}from"./decorators.js";var o=Object.create,s=Object.defineProperty,c=Object.getOwnPropertyDescriptor,l=Object.getOwnPropertyNames,u=Object.getPrototypeOf,d=Object.prototype.hasOwnProperty,f=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t),e=null),t.exports),p=(e,t,n,r)=>{if(t&&typeof t==`object`||typeof t==`function`)for(var i=l(t),a=0,o=i.length,u;a<o;a++)u=i[a],!d.call(e,u)&&u!==n&&s(e,u,{get:(e=>t[e]).bind(null,u),enumerable:!(r=c(t,u))||r.enumerable});return e},m=(e,t,n)=>(n=e==null?{}:o(u(e)),p(t||!e||!e.__esModule||!d.call(e,`default`)?s(n,`default`,{value:e,enumerable:!0}):n,e)),h=r`
   :host {
     --color: var(--wa-color-neutral-fill-normal);
     --sheen-color: color-mix(in oklab, var(--color), var(--wa-color-surface-raised));
@@ -53,4 +53,4 @@ import{i as e,o as t}from"./directive.js";import{c as n,d as r,n as i,r as a}fro
       opacity: 1;
     }
   }
-`,s=class extends e{constructor(){super(...arguments),this.effect=`none`}render(){return n` <div part="indicator" class="indicator"></div> `}};s.css=o,t([i({reflect:!0})],s.prototype,`effect`,2),s=t([a(`wa-skeleton`)],s);
+`,g=class extends e{constructor(){super(...arguments),this.effect=`none`}render(){return n` <div part="indicator" class="indicator"></div> `}};g.css=h,t([i({reflect:!0})],g.prototype,`effect`,2),g=t([a(`wa-skeleton`)],g);export{m as n,f as t};

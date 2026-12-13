@@ -19,6 +19,12 @@ import { QrGeneratorTool } from "./qr-generator-tool";
  *    - 3-1. 入力テキストエリアに .qr-tool__textarea クラスが付与され、大画面での伸縮・最大幅 1200px・見出し/ラベルサイズ(--wa-font-size-m)・出力 3 列グリッドが定義されていること
  *    - 3-2. qr-generator-tool.scss にカラー直値・!important・@extend が含まれないこと
  *    - 3-3. 未入力時に生成前後でサイズが変わらないよう wa-skeleton を用いたプレビュー・出力枠のスケルトンが描画されること
+ *
+ * 4. CODE128 バーコード生成モード統合仕様 (#756)
+ *    - 4-1. モード切替ボタン（QRコード / バーコード (CODE128)）が描画され、初期状態が QR モードであること
+ *    - 4-2. バーコードモード切替時に文字列表示スイッチ（wa-switch）が描画され、有効な ASCII 入力でプレビュー canvas と S/M/L 出力行が描画されること
+ *    - 4-3. バーコードモードで非対応文字（日本語等）や文字数超過を入力すると wa-callout(danger) が表示されプレビューが描画されないこと
+ *    - 4-4. バーコード下部文字列表示スイッチと任意文字列入力欄がカードグループ内に配置され、スイッチ OFF 時も入力欄が非表示にならず disabled になること
  */
 
 describe("QrGeneratorTool コンポーネント仕様", () => {
@@ -145,5 +151,82 @@ describe("QrGeneratorTool コンポーネント仕様", () => {
     expect(emptyHtml).toContain("qr-tool__export-section");
     expect(emptyHtml).toContain("qr-tool__size-row--skeleton");
     expect(emptyHtml).not.toContain("<wa-qr-code");
+  });
+
+  it("4-1. モード切替ボタン（QRコード / バーコード (CODE128)）が描画され、初期状態が QR モードであること", () => {
+    const tool = new QrGeneratorTool();
+    const htmlStr = flattenTemplate(tool.render());
+
+    expect(htmlStr).toContain("qr-tool__mode-switch");
+    expect(htmlStr).toContain("QRコード");
+    expect(htmlStr).toContain("バーコード (CODE128)");
+    expect(htmlStr).toContain("2331 B");
+  });
+
+  it("4-2. バーコードモード切替時に文字列表示スイッチと有効入力時プレビュー・S/M/L出力が描画されること", () => {
+    const tool = new QrGeneratorTool();
+    (tool as unknown as { setMode: (mode: "qr" | "barcode") => void }).setMode(
+      "barcode",
+    );
+    tool.applyExternalInput("ABC-12345");
+
+    const htmlStr = flattenTemplate(tool.render());
+    expect(htmlStr).toContain("<wa-switch");
+    expect(htmlStr).toContain("バーコード下部に文字を表示");
+    expect(htmlStr).toContain('id="barcode-preview-canvas"');
+    expect(htmlStr).not.toContain("<wa-qr-code");
+    expect(htmlStr).toContain("9 / 80 文字");
+    expect(htmlStr).toContain("Web・コンパクト向け");
+    expect(htmlStr).toContain("資料貼り付け標準");
+    expect(htmlStr).toContain("印刷・配布物向け");
+  });
+
+  it("4-3. バーコードモードで非対応文字や文字数超過を入力するとエラーが表示されプレビューが描画されないこと", () => {
+    const tool = new QrGeneratorTool();
+    (tool as unknown as { setMode: (mode: "qr" | "barcode") => void }).setMode(
+      "barcode",
+    );
+    tool.applyExternalInput("日本語テスト");
+
+    const invalidHtml = flattenTemplate(tool.render());
+    expect(invalidHtml).toContain("<wa-callout");
+    expect(invalidHtml).toContain('variant="danger"');
+    expect(invalidHtml).not.toContain('id="barcode-preview-canvas"');
+
+    tool.applyExternalInput("A".repeat(81));
+    const tooLongHtml = flattenTemplate(tool.render());
+    expect(tooLongHtml).toContain("<wa-callout");
+    expect(tooLongHtml).toContain('variant="danger"');
+    expect(tooLongHtml).not.toContain('id="barcode-preview-canvas"');
+  });
+
+  it("4-4. バーコード下部文字列表示スイッチと任意文字列入力欄がカードグループ内に配置され、スイッチ OFF 時も disabled になること", () => {
+    const tool = new QrGeneratorTool();
+    (tool as unknown as { setMode: (mode: "qr" | "barcode") => void }).setMode(
+      "barcode",
+    );
+
+    const onHtml = flattenTemplate(tool.render());
+    expect(onHtml).toContain("qr-tool__barcode-options-card");
+    expect(onHtml).toContain('id="barcode-label-input"');
+    expect(onHtml).toContain("下部表示テキスト（任意）");
+    expect(onHtml).not.toMatch(/<wa-input[^>]*\sdisabled\b/);
+
+    (
+      tool as unknown as { setDisplayBarcodeValue: (enabled: boolean) => void }
+    ).setDisplayBarcodeValue(false);
+    const offHtml = flattenTemplate(tool.render());
+    expect(offHtml).toContain("qr-tool__barcode-options-card");
+    expect(offHtml).toContain('id="barcode-label-input"');
+    expect(offHtml).toMatch(/<wa-input[^>]*\sdisabled\b/);
+
+    const scssPath = path.resolve(__dirname, "qr-generator-tool.scss");
+    const scssContent = fs.readFileSync(scssPath, "utf-8");
+    expect(scssContent).toMatch(
+      /\.qr-tool__barcode-options-card\s*\{[^}]*@include\s+surface-row-card;[^}]*@include\s+tool-stack\(var\(--wa-space-m\)\)/s,
+    );
+    expect(scssContent).toMatch(
+      /\.qr-tool__preview-card\s*\{[^}]*flex:\s*1;[^}]*min-height:\s*290px;/s,
+    );
   });
 });
