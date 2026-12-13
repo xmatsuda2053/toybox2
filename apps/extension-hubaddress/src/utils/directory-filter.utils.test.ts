@@ -1,19 +1,25 @@
 import { describe, it, expect } from "vitest";
 import {
   buildOrganizationSearchIndex,
+  buildOtherSearchIndex,
   buildStaffSearchIndex,
   filterIndexedOrganizations,
+  filterIndexedOthers,
   filterIndexedStaff,
   filterOrganizations,
+  filterOthers,
   filterStaff,
   formatStaffIdFiveDigits,
   getOrganizationKey,
+  getOtherKey,
   getStaffKey,
   sortOrganizations,
+  sortOthers,
   sortStaff,
 } from "./directory-filter.utils";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -95,6 +101,7 @@ const SAMPLE_ORGS: OrganizationRecord[] = [
  * - 仕様7: sortStaff に sortMode（"department" / "name" / "staffId"）を指定して昇順ソートできること
  * - 仕様8: 事前正規化インデックス（buildStaffSearchIndex / buildOrganizationSearchIndex）を用いた検索が通常検索と同一結果を返すこと
  * - 仕様9: 1,500件規模の大量データに対しても事前正規化検索およびソートが正しく動作すること
+ * - 仕様10: filterOthers / buildOtherSearchIndex / filterIndexedOthers / getOtherKey / sortOthers でその他データの検索・識別・ソート（registered / companyName / contactName）ができること
  */
 describe("Directory Filter Utils Tests", () => {
   it("formatStaffIdFiveDigits で 5桁表示（5桁未満0埋め・6桁以上は下5桁）へ整形できること", () => {
@@ -401,5 +408,63 @@ describe("Directory Filter Utils Tests", () => {
     const matched = filterIndexedStaff(indexed, "特命担当部長 しょくいん");
     expect(matched).toHaveLength(1);
     expect(matched[0].id).toBe(1235);
+  });
+
+  it("filterOthers / buildOtherSearchIndex / getOtherKey / sortOthers でその他データの検索・キー生成・ソートができること", () => {
+    const others: OtherRecord[] = [
+      {
+        id: 10,
+        companyName: "株式会社ベータ",
+        contactName: "佐藤 次郎",
+        department: "保守部",
+        title: "主任",
+        phoneNumber: "03-2222-0001",
+        faxNumber: "",
+        emails: ["sato@beta.example.com"],
+      },
+      {
+        id: 2,
+        companyName: "株式会社アルファ",
+        contactName: "田中 太郎",
+        department: "営業部",
+        title: "課長",
+        phoneNumber: "03-1111-0001",
+        faxNumber: "03-1111-0002",
+        emails: ["tanaka@alpha.example.com"],
+      },
+      {
+        id: 5,
+        companyName: "株式会社アルファ",
+        contactName: "青木 花子",
+        department: "サポート課",
+        title: "",
+        phoneNumber: "03-1111-0003",
+        faxNumber: "",
+        emails: [],
+      },
+    ];
+
+    expect(getOtherKey(others[1])).toBe(
+      "other:株式会社アルファ::田中 太郎::営業部",
+    );
+    expect(
+      filterOthers(others, "アルファ 03-1111-0002").map((o) => o.id),
+    ).toEqual([2]);
+    expect(
+      filterIndexedOthers(
+        buildOtherSearchIndex(others),
+        "sato@beta.example.com",
+      ).map((o) => o.id),
+    ).toEqual([10]);
+
+    expect(sortOthers(others, "registered").map((o) => o.id)).toEqual([
+      2, 5, 10,
+    ]);
+    expect(sortOthers(others, "companyName").map((o) => o.id)).toEqual([
+      5, 2, 10,
+    ]);
+    expect(sortOthers(others, "contactName").map((o) => o.id)).toEqual([
+      10, 5, 2,
+    ]);
   });
 });

@@ -7,10 +7,23 @@
 
 .hubaddress-shell__tabs {
   @include ext.extension-shell-bar;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }
 
 .hubaddress-shell__tab-btn {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  --wa-form-control-padding-inline: var(--wa-space-xs);
+}
+
+.hubaddress-shell__tab-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wa-space-2xs);
+  min-width: 0;
 }
 
 .hubaddress-shell__tab-actions {
@@ -65,6 +78,10 @@
 
 .hubaddress-shell__column-heading {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--wa-font-size-m);
   font-weight: var(--wa-font-weight-semibold);
   color: var(--wa-color-text-normal);
@@ -102,10 +119,31 @@
   @include ext.extension-shell-toast;
 }
 
+@media (max-width: 400px) {
+  .hubaddress-shell__tabs {
+    gap: var(--wa-space-2xs);
+    padding: var(--wa-space-xs);
+  }
+
+  .hubaddress-shell__tab-btn {
+    --wa-form-control-padding-inline: var(--wa-space-2xs);
+  }
+
+  .hubaddress-shell__tab-label {
+    display: none;
+  }
+}
+
+@media (min-width: 401px) {
+  .hubaddress-shell__tab-tooltip {
+    display: none;
+  }
+}
+
 @media (min-width: 680px) {
   .hubaddress-shell__split-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: var(--wa-space-m);

@@ -2,11 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
   formatOrganizationForClipboard,
   formatOrganizationListAsTsv,
+  formatOtherForClipboard,
+  formatOtherListAsTsv,
   formatStaffForClipboard,
   formatStaffListAsTsv,
 } from "./directory-clipboard.utils";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -39,6 +42,7 @@ const SAMPLE_ORG: OrganizationRecord = {
  * - 仕様2: formatOrganizationForClipboard で組織1件を「ラベル付きテキスト」と「見出し付きTSV」へ整形でき、空項目も含めて全項目出力されること
  * - 仕様3: formatStaffListAsTsv / formatOrganizationListAsTsv で複数件を見出し付きTSVへ整形でき、空配列時は空文字を返すこと
  * - 仕様4: TSV出力時にタブ・改行・ダブルクォートを含むセルがExcel互換で適切にエスケープされ、末尾の空列タブが保持されること
+ * - 仕様5: formatOtherForClipboard / formatOtherListAsTsv でその他1件および複数件をラベル付きテキスト・見出し付きTSVへ整形できること
  */
 describe("Directory Clipboard Utils Tests", () => {
   it("formatStaffForClipboard で職員1件をラベル付きテキストと見出し付きTSVへ整形できること", () => {
@@ -131,5 +135,40 @@ describe("Directory Clipboard Utils Tests", () => {
         '総務部 総務課\t本庁舎\t3階 3F-A\t課長席\t2101\t03-1234-2101\t03-1234-2109\t"1行目\n""特別""\t窓口"',
       ].join("\n"),
     );
+  });
+
+  it("formatOtherForClipboard / formatOtherListAsTsv でその他レコードを整形できること", () => {
+    const sampleOther: OtherRecord = {
+      id: 1,
+      companyName: "株式会社ベンダー",
+      contactName: "山本 一郎",
+      department: "サポート部",
+      title: "担当",
+      phoneNumber: "03-7777-8888",
+      faxNumber: "",
+      emails: ["yamamoto@vendor.example.com", "info@vendor.example.com"],
+    };
+
+    expect(formatOtherForClipboard(sampleOther, "labeled")).toBe(
+      [
+        "会社名: 株式会社ベンダー",
+        "担当者名: 山本 一郎",
+        "所属: サポート部",
+        "役職: 担当",
+        "電話番号: 03-7777-8888",
+        "FAX番号: ",
+        "メールアドレス: yamamoto@vendor.example.com, info@vendor.example.com",
+      ].join("\n"),
+    );
+
+    expect(formatOtherForClipboard(sampleOther, "tsv")).toBe(
+      [
+        "会社名\t担当者名\t所属\t役職\t電話番号\tFAX番号\tメールアドレス",
+        "株式会社ベンダー\t山本 一郎\tサポート部\t担当\t03-7777-8888\t\tyamamoto@vendor.example.com, info@vendor.example.com",
+      ].join("\n"),
+    );
+
+    expect(formatOtherListAsTsv([])).toBe("");
+    expect(formatOtherListAsTsv([sampleOther]).split("\n")).toHaveLength(2);
   });
 });

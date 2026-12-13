@@ -1,8 +1,13 @@
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
-import { ORGANIZATION_CSV_HEADERS, STAFF_CSV_HEADERS } from "./csv-codec";
+import {
+  ORGANIZATION_CSV_HEADERS,
+  OTHER_CSV_HEADERS,
+  STAFF_CSV_HEADERS,
+} from "./csv-codec";
 
 /**
  * 1件レコードコピー時の出力フォーマット型
@@ -61,6 +66,18 @@ function toOrganizationCells(org: OrganizationRecord): string[] {
   ];
 }
 
+function toOtherCells(other: OtherRecord): string[] {
+  return [
+    other.companyName,
+    other.contactName,
+    other.department,
+    other.title,
+    other.phoneNumber,
+    other.faxNumber,
+    other.emails.join(", "),
+  ];
+}
+
 /**
  * 職員レコード1件をクリップボード出力用テキスト（ラベル付き / 見出し付きTSV）へ整形する
  */
@@ -106,4 +123,25 @@ export function formatOrganizationListAsTsv(
     ORGANIZATION_CSV_HEADERS,
     records.map(toOrganizationCells),
   );
+}
+
+/**
+ * その他レコード1件をクリップボード出力用テキスト（ラベル付き / 見出し付きTSV）へ整形する
+ */
+export function formatOtherForClipboard(
+  other: OtherRecord,
+  format: RecordCopyFormat,
+): string {
+  const cells = toOtherCells(other);
+  if (format === "labeled") {
+    return formatLabeledRecord(OTHER_CSV_HEADERS, cells);
+  }
+  return formatRecordsAsTsv(OTHER_CSV_HEADERS, [cells]);
+}
+
+/**
+ * その他レコード配列を見出し付きTSVテキストへ整形する（空配列時は空文字）
+ */
+export function formatOtherListAsTsv(records: readonly OtherRecord[]): string {
+  return formatRecordsAsTsv(OTHER_CSV_HEADERS, records.map(toOtherCells));
 }

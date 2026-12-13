@@ -17,12 +17,14 @@ export function ensureSettingsViewLoaded(): Promise<void> {
 export interface SettingsViewProps {
   staffCount: number;
   organizationCount: number;
+  otherCount: number;
   themeMode: ThemeMode;
   appVersion?: string;
   onChangeTheme: (mode: ThemeMode) => void;
   onRequestImport: (kind: ImportKind) => void;
   onExportStaffCsv: () => void;
   onExportOrgCsv: () => void;
+  onExportOtherCsv: () => void;
   onExportJson: () => void;
   onRequestClearAll: () => void;
 }
@@ -55,6 +57,15 @@ function renderImportButtons(
       </wa-button>
       <wa-button
         size="s"
+        variant="neutral"
+        appearance="outlined"
+        @click=${() => onRequestImport("other-csv")}
+      >
+        <wa-icon slot="start" name="upload-solid-full"></wa-icon>
+        その他 CSV をインポート
+      </wa-button>
+      <wa-button
+        size="s"
         variant="brand"
         appearance="outlined"
         @click=${() => onRequestImport("json")}
@@ -66,45 +77,54 @@ function renderImportButtons(
   `;
 }
 
+function renderExportButton(
+  label: string,
+  iconName: string,
+  onClick: () => void,
+  variant: "neutral" | "danger" = "neutral",
+): TemplateResult {
+  return html`
+    <wa-button
+      size="s"
+      variant=${variant}
+      appearance="outlined"
+      @click=${onClick}
+    >
+      <wa-icon slot="start" name=${iconName}></wa-icon>
+      ${label}
+    </wa-button>
+  `;
+}
+
 function renderExportButtons(props: SettingsViewProps): TemplateResult {
   return html`
     <div class="settings-view__btn-grid">
-      <wa-button
-        size="s"
-        variant="neutral"
-        appearance="outlined"
-        @click=${props.onExportStaffCsv}
-      >
-        <wa-icon slot="start" name="download-solid-full"></wa-icon>
-        職員 CSV をエクスポート（BOM付 UTF-8）
-      </wa-button>
-      <wa-button
-        size="s"
-        variant="neutral"
-        appearance="outlined"
-        @click=${props.onExportOrgCsv}
-      >
-        <wa-icon slot="start" name="download-solid-full"></wa-icon>
-        組織 CSV をエクスポート（BOM付 UTF-8）
-      </wa-button>
-      <wa-button
-        size="s"
-        variant="neutral"
-        appearance="outlined"
-        @click=${props.onExportJson}
-      >
-        <wa-icon slot="start" name="download-solid-full"></wa-icon>
-        一括 JSON をエクスポート
-      </wa-button>
-      <wa-button
-        size="s"
-        variant="danger"
-        appearance="outlined"
-        @click=${props.onRequestClearAll}
-      >
-        <wa-icon slot="start" name="trash-solid-full"></wa-icon>
-        すべての登録データを削除
-      </wa-button>
+      ${renderExportButton(
+        "職員 CSV をエクスポート（BOM付 UTF-8）",
+        "download-solid-full",
+        props.onExportStaffCsv,
+      )}
+      ${renderExportButton(
+        "組織 CSV をエクスポート（BOM付 UTF-8）",
+        "download-solid-full",
+        props.onExportOrgCsv,
+      )}
+      ${renderExportButton(
+        "その他 CSV をエクスポート（BOM付 UTF-8）",
+        "download-solid-full",
+        props.onExportOtherCsv,
+      )}
+      ${renderExportButton(
+        "一括 JSON をエクスポート",
+        "download-solid-full",
+        props.onExportJson,
+      )}
+      ${renderExportButton(
+        "すべての登録データを削除",
+        "trash-solid-full",
+        props.onRequestClearAll,
+        "danger",
+      )}
     </div>
   `;
 }
@@ -116,6 +136,7 @@ function renderImportExportSection(props: SettingsViewProps): TemplateResult {
       <div class="settings-view__stats">
         <wa-tag size="s">職員: ${props.staffCount} 件</wa-tag>
         <wa-tag size="s">組織: ${props.organizationCount} 件</wa-tag>
+        <wa-tag size="s">その他: ${props.otherCount} 件</wa-tag>
       </div>
       ${renderImportButtons(props.onRequestImport)}
       <wa-divider></wa-divider>

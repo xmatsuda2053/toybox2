@@ -1,6 +1,8 @@
 import type {
   OrganizationRecord,
   OrganizationSortMode,
+  OtherRecord,
+  OtherSortMode,
   StaffRecord,
   StaffSortMode,
 } from "../models/directory.model";
@@ -52,6 +54,15 @@ export function getOrganizationKey(
   return `org:${org.department.trim()}::${org.title.trim()}`;
 }
 
+/**
+ * その他レコード用の一意な識別キーを生成する
+ */
+export function getOtherKey(
+  other: Pick<OtherRecord, "companyName" | "contactName" | "department">,
+): string {
+  return `other:${other.companyName.trim()}::${other.contactName.trim()}::${other.department.trim()}`;
+}
+
 function normalizeSearchText(text: string): string {
   return text
     .toLowerCase()
@@ -96,6 +107,20 @@ function buildOrganizationHaystack(org: OrganizationRecord): string {
   );
 }
 
+function buildOtherHaystack(other: OtherRecord): string {
+  return normalizeSearchText(
+    [
+      other.companyName,
+      other.contactName,
+      other.department,
+      other.title,
+      other.phoneNumber,
+      other.faxNumber,
+      ...other.emails,
+    ].join(" "),
+  );
+}
+
 /**
  * 職員レコード配列から事前正規化済み検索インデックスを構築する
  */
@@ -117,6 +142,18 @@ export function buildOrganizationSearchIndex(
   return records.map((record) => ({
     record,
     haystack: buildOrganizationHaystack(record),
+  }));
+}
+
+/**
+ * その他レコード配列から事前正規化済み検索インデックスを構築する
+ */
+export function buildOtherSearchIndex(
+  records: readonly OtherRecord[],
+): IndexedSearchItem<OtherRecord>[] {
+  return records.map((record) => ({
+    record,
+    haystack: buildOtherHaystack(record),
   }));
 }
 
@@ -159,6 +196,16 @@ export function filterIndexedOrganizations(
 }
 
 /**
+ * 事前正規化インデックスを用いてその他レコードをフリーワード AND 検索で絞り込む
+ */
+export function filterIndexedOthers(
+  indexed: readonly IndexedSearchItem<OtherRecord>[],
+  query: string,
+): OtherRecord[] {
+  return filterIndexedRecords(indexed, query);
+}
+
+/**
  * 職員レコードをフリーワード AND 検索で絞り込む
  */
 export function filterStaff(
@@ -190,6 +237,24 @@ export function filterOrganizations(
 
   return records.filter((org) => {
     const haystack = buildOrganizationHaystack(org);
+    return tokens.every((token) => haystack.includes(token));
+  });
+}
+
+/**
+ * その他レコードをフリーワード AND 検索で絞り込む
+ */
+export function filterOthers(
+  records: OtherRecord[],
+  query: string,
+): OtherRecord[] {
+  const tokens = splitSearchTokens(query);
+  if (tokens.length === 0) {
+    return records;
+  }
+
+  return records.filter((other) => {
+    const haystack = buildOtherHaystack(other);
     return tokens.every((token) => haystack.includes(token));
   });
 }
@@ -365,6 +430,76 @@ export function sortOrganizations(
 ): OrganizationRecord[] {
   const comparator = ORGANIZATION_SORT_COMPARATORS[sortMode];
   const entries = records.map(buildOrganizationSortEntry);
+  entries.sort(comparator);
+  return entries.map((entry) => entry.record);
+}
+
+interface OtherSortEntry {
+  readonly record: OtherRecord;
+  readonly companyName: string;
+  readonly contactName: string;
+  readonly id: number | undefined;
+}
+
+function buildOtherSortEntry(record: OtherRecord): OtherSortEntry {
+  return {
+    record,
+    companyName: record.companyName.trim(),
+    contactName: record.contactName.trim(),
+    id: record.id,
+  };
+}
+
+function compareOtherEntryByRegistered(
+  a: OtherSortEntry,
+  b: OtherSortEntry,
+): number {
+  return (
+    compareIdAsc(a.id, b.id) ||
+    compareNormalizedTextEmptyLast(a.companyName, b.companyName)
+  );
+}
+
+function compareOtherEntryByCompanyName(
+  a: OtherSortEntry,
+  b: OtherSortEntry,
+): number {
+  return (
+    compareNormalizedTextEmptyLast(a.companyName, b.companyName) ||
+    compareNormalizedTextEmptyLast(a.contactName, b.contactName) ||
+    compareIdAsc(a.id, b.id)
+  );
+}
+
+function compareOtherEntryByContactName(
+  a: OtherSortEntry,
+  b: OtherSortEntry,
+): number {
+  return (
+    compareNormalizedTextEmptyLast(a.contactName, b.contactName) ||
+    compareNormalizedTextEmptyLast(a.companyName, b.companyName) ||
+    compareIdAsc(a.id, b.id)
+  );
+}
+
+const OTHER_SORT_COMPARATORS: Record<
+  OtherSortMode,
+  (a: OtherSortEntry, b: OtherSortEntry) => number
+> = {
+  registered: compareOtherEntryByRegistered,
+  companyName: compareOtherEntryByCompanyName,
+  contactName: compareOtherEntryByContactName,
+};
+
+/**
+ * その他レコードを指定されたソート順（昇順、デフォルトは登録順）でソートする
+ */
+export function sortOthers(
+  records: OtherRecord[],
+  sortMode: OtherSortMode = "registered",
+): OtherRecord[] {
+  const comparator = OTHER_SORT_COMPARATORS[sortMode];
+  const entries = records.map(buildOtherSortEntry);
   entries.sort(comparator);
   return entries.map((entry) => entry.record);
 }

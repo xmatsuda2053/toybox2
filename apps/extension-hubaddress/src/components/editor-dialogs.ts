@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 import { parseEmailsInput } from "../utils/directory-validation.utils";
@@ -43,8 +44,20 @@ export interface OrganizationFormState {
   error: string | null;
 }
 
+export interface OtherFormState {
+  editingId?: number;
+  companyName: string;
+  contactName: string;
+  department: string;
+  title: string;
+  phoneNumber: string;
+  faxNumber: string;
+  emailsText: string;
+  error: string | null;
+}
+
 export interface DeleteTargetState {
-  kind: "staff" | "organization";
+  kind: "staff" | "organization" | "other";
   id: number;
   label: string;
 }
@@ -52,6 +65,7 @@ export interface DeleteTargetState {
 export interface EditorDialogsProps {
   staffForm: StaffFormState | null;
   orgForm: OrganizationFormState | null;
+  otherForm: OtherFormState | null;
   deleteTarget: DeleteTargetState | null;
   pendingImport: ImportPreview | null;
   isClearAllConfirmOpen: boolean;
@@ -61,6 +75,9 @@ export interface EditorDialogsProps {
   onUpdateOrgForm: (patch: Partial<OrganizationFormState>) => void;
   onSaveOrgForm: () => void;
   onCloseOrgForm: () => void;
+  onUpdateOtherForm: (patch: Partial<OtherFormState>) => void;
+  onSaveOtherForm: () => void;
+  onCloseOtherForm: () => void;
   onConfirmDelete: () => void;
   onCancelDelete: () => void;
   onConfirmImport: () => void;
@@ -74,6 +91,7 @@ export function hasActiveEditorDialog(
     EditorDialogsProps,
     | "staffForm"
     | "orgForm"
+    | "otherForm"
     | "deleteTarget"
     | "pendingImport"
     | "isClearAllConfirmOpen"
@@ -82,6 +100,7 @@ export function hasActiveEditorDialog(
   return Boolean(
     state.staffForm ||
     state.orgForm ||
+    state.otherForm ||
     state.deleteTarget ||
     state.pendingImport ||
     state.isClearAllConfirmOpen,
@@ -142,6 +161,34 @@ export function createOrganizationFormState(
     phoneNumber: org?.phoneNumber ?? "",
     faxNumber: org?.faxNumber ?? "",
     notes: org?.notes ?? "",
+    error: null,
+  };
+}
+
+export function toOtherRecordInput(
+  form: OtherFormState,
+): Omit<OtherRecord, "id"> {
+  return {
+    companyName: form.companyName,
+    contactName: form.contactName,
+    department: form.department,
+    title: form.title,
+    phoneNumber: form.phoneNumber,
+    faxNumber: form.faxNumber,
+    emails: parseEmailsInput(form.emailsText),
+  };
+}
+
+export function createOtherFormState(other?: OtherRecord): OtherFormState {
+  return {
+    editingId: other?.id,
+    companyName: other?.companyName ?? "",
+    contactName: other?.contactName ?? "",
+    department: other?.department ?? "",
+    title: other?.title ?? "",
+    phoneNumber: other?.phoneNumber ?? "",
+    faxNumber: other?.faxNumber ?? "",
+    emailsText: other ? other.emails.join(", ") : "",
     error: null,
   };
 }
@@ -341,6 +388,104 @@ function renderOrgDialog(
   `;
 }
 
+function renderOtherBasicFields(
+  form: OtherFormState,
+  onUpdate: (patch: Partial<OtherFormState>) => void,
+): TemplateResult {
+  return html`
+    <wa-input
+      label="会社名 *"
+      size="s"
+      .value=${form.companyName}
+      @input=${(e: Event) =>
+        onUpdate({ companyName: readInputValue(e), error: null })}
+    ></wa-input>
+    <wa-input
+      label="担当者名"
+      size="s"
+      .value=${form.contactName}
+      @input=${(e: Event) => onUpdate({ contactName: readInputValue(e) })}
+    ></wa-input>
+    <wa-input
+      label="所属"
+      size="s"
+      .value=${form.department}
+      @input=${(e: Event) => onUpdate({ department: readInputValue(e) })}
+    ></wa-input>
+    <wa-input
+      label="役職"
+      size="s"
+      .value=${form.title}
+      @input=${(e: Event) => onUpdate({ title: readInputValue(e) })}
+    ></wa-input>
+  `;
+}
+
+function renderOtherContactFields(
+  form: OtherFormState,
+  onUpdate: (patch: Partial<OtherFormState>) => void,
+): TemplateResult {
+  return html`
+    <wa-input
+      label="電話番号"
+      size="s"
+      .value=${form.phoneNumber}
+      @input=${(e: Event) => onUpdate({ phoneNumber: readInputValue(e) })}
+    ></wa-input>
+    <wa-input
+      label="FAX番号"
+      size="s"
+      .value=${form.faxNumber}
+      @input=${(e: Event) => onUpdate({ faxNumber: readInputValue(e) })}
+    ></wa-input>
+    <wa-textarea
+      label="メールアドレス（カンマ区切りで複数入力可）"
+      size="s"
+      rows="2"
+      .value=${form.emailsText}
+      @input=${(e: Event) => onUpdate({ emailsText: readInputValue(e) })}
+    ></wa-textarea>
+  `;
+}
+
+function renderOtherDialog(
+  props: EditorDialogsProps,
+): TemplateResult | typeof nothing {
+  const form = props.otherForm;
+  if (!form) {
+    return nothing;
+  }
+
+  const dialogTitle =
+    typeof form.editingId === "number" ? "その他情報を編集" : "その他を追加";
+
+  return html`
+    <wa-dialog
+      label=${dialogTitle}
+      open
+      @wa-after-hide=${props.onCloseOtherForm}
+    >
+      <div class="editor-dialog__form">
+        ${renderOtherBasicFields(form, props.onUpdateOtherForm)}
+        ${renderOtherContactFields(form, props.onUpdateOtherForm)}
+        ${
+          form.error
+            ? html`<p class="editor-dialog__error">${form.error}</p>`
+            : nothing
+        }
+      </div>
+      <div slot="footer" class="editor-dialog__footer">
+        <wa-button size="s" @click=${props.onCloseOtherForm}>
+          キャンセル
+        </wa-button>
+        <wa-button size="s" variant="brand" @click=${props.onSaveOtherForm}>
+          保存
+        </wa-button>
+      </div>
+    </wa-dialog>
+  `;
+}
+
 function renderDeleteDialog(
   props: EditorDialogsProps,
 ): TemplateResult | typeof nothing {
@@ -367,6 +512,10 @@ function renderDeleteDialog(
 }
 
 function renderImportPreviewBody(preview: ImportPreview): TemplateResult {
+  const showStaff = preview.kind === "staff-csv" || preview.kind === "json";
+  const showOrg = preview.kind === "org-csv" || preview.kind === "json";
+  const showOther = preview.kind === "other-csv" || preview.kind === "json";
+
   return html`
     <div class="editor-dialog__form">
       <p class="editor-dialog__summary">
@@ -380,7 +529,7 @@ function renderImportPreviewBody(preview: ImportPreview): TemplateResult {
           : nothing
       }
       ${
-        preview.kind !== "org-csv"
+        showStaff
           ? html`<p class="editor-dialog__meta">
               職員データ: 現在 ${preview.currentStaffCount} 件 → 取込後
               ${preview.staffCount} 件
@@ -388,10 +537,18 @@ function renderImportPreviewBody(preview: ImportPreview): TemplateResult {
           : nothing
       }
       ${
-        preview.kind !== "staff-csv"
+        showOrg
           ? html`<p class="editor-dialog__meta">
               組織データ: 現在 ${preview.currentOrganizationCount} 件 → 取込後
               ${preview.organizationCount} 件
+            </p>`
+          : nothing
+      }
+      ${
+        showOther
+          ? html`<p class="editor-dialog__meta">
+              その他データ: 現在 ${preview.currentOtherCount} 件 → 取込後
+              ${preview.otherCount} 件
             </p>`
           : nothing
       }
@@ -440,7 +597,7 @@ function renderClearAllDialog(
       @wa-after-hide=${props.onCancelClearAll}
     >
       <p class="editor-dialog__summary">
-        登録されているすべての職員・組織データを削除しますか？この操作は元に戻せません。
+        登録されているすべての職員・組織・その他データを削除しますか？この操作は元に戻せません。
       </p>
       <div slot="footer" class="editor-dialog__footer">
         <wa-button size="s" @click=${props.onCancelClearAll}>
@@ -460,7 +617,7 @@ function renderClearAllDialog(
 export function renderEditorDialogs(props: EditorDialogsProps): TemplateResult {
   return html`
     ${renderStaffDialog(props)} ${renderOrgDialog(props)}
-    ${renderDeleteDialog(props)} ${renderImportConfirmDialog(props)}
-    ${renderClearAllDialog(props)}
+    ${renderOtherDialog(props)} ${renderDeleteDialog(props)}
+    ${renderImportConfirmDialog(props)} ${renderClearAllDialog(props)}
   `;
 }

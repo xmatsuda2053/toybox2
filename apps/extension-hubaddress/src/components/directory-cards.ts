@@ -11,8 +11,17 @@ import {
   renderStaffCard,
   type StaffCardCallbacks,
 } from "./staff-card.template";
+import {
+  renderOtherCard,
+  type OtherCardCallbacks,
+} from "./other-card.template";
 
-export { renderStaffCard, type StaffCardCallbacks };
+export {
+  renderOtherCard,
+  renderStaffCard,
+  type OtherCardCallbacks,
+  type StaffCardCallbacks,
+};
 
 export interface OrganizationCardCallbacks {
   onCopy: (label: string, value: string) => void;

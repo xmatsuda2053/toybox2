@@ -15,41 +15,57 @@ import dialogStyles from "./components/editor-dialogs.scss?inline";
 import { DirectoryController } from "./controllers/directory.controller";
 import {
   renderOrganizationCard,
+  renderOtherCard,
   renderStaffCard,
 } from "./components/directory-cards";
-import { renderSettingsBodyTemplate } from "./hubaddress-app.templates";
+import type {
+  OrganizationRecord,
+  OtherRecord,
+  StaffRecord,
+} from "./models/directory.model";
+import {
+  renderOrganizationColumn,
+  renderOtherColumn,
+  renderSettingsBodyTemplate,
+  renderStaffColumn,
+  renderTabButtonsTemplate,
+} from "./hubaddress-app.templates";
 import { ensureSettingsViewLoaded } from "./components/settings-view";
 import {
   createOrganizationFormState,
+  createOtherFormState,
   createStaffFormState,
   ensureEditorDialogsLoaded,
   hasActiveEditorDialog,
   renderEditorDialogs,
   toOrganizationRecordInput,
+  toOtherRecordInput,
   toStaffRecordInput,
   type DeleteTargetState,
   type OrganizationFormState,
+  type OtherFormState,
   type StaffFormState,
 } from "./components/editor-dialogs";
 import {
   getOrganizationKey,
+  getOtherKey,
   getStaffKey,
 } from "./utils/directory-filter.utils";
 import type { ImportKind } from "./utils/import-preview.utils";
-import type {
-  OrganizationRecord,
-  OrganizationSortMode,
-  StaffRecord,
-  StaffSortMode,
-} from "./models/directory.model";
-import {
-  ORGANIZATION_SORT_OPTIONS,
-  STAFF_SORT_OPTIONS,
-  renderDirectoryColumnTemplate,
-  renderTabButtonsTemplate,
-} from "./hubaddress-app.templates";
 
 const WIDE_LAYOUT_MEDIA_QUERY = "(min-width: 680px)";
+
+type CachedItemRenderer<T> = {
+  version: number;
+  fn: (item: T, idx: number) => TemplateResult;
+};
+
+function keyById<T extends { id?: number }>(
+  item: T,
+  fallback: (item: T) => string,
+): string {
+  return typeof item.id === "number" ? `id:${item.id}` : fallback(item);
+}
 
 /**
  * HubAddress Side Panel アプリケーションルートコンポーネント
@@ -67,15 +83,14 @@ export class HubAddressApp extends LitElement {
 
   @state() private staffForm: StaffFormState | null = null;
   @state() private orgForm: OrganizationFormState | null = null;
+  @state() private otherForm: OtherFormState | null = null;
   @state() private deleteTarget: DeleteTargetState | null = null;
   @state() private isClearAllConfirmOpen = false;
   @state() private pendingFileKind: ImportKind = "json";
   @state() private isWideLayout = false;
 
   private wideMediaQuery: MediaQueryList | undefined;
-  private cachedStaffRendererVersion = -1;
-  private cachedStaffRenderer:
-    ((staff: StaffRecord, index: number) => TemplateResult) | undefined;
+  private cachedStaffRenderer: CachedItemRenderer<StaffRecord> | undefined;
 
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
@@ -91,6 +106,7 @@ export class HubAddressApp extends LitElement {
     return {
       staffForm: this.staffForm,
       orgForm: this.orgForm,
+      otherForm: this.otherForm,
       deleteTarget: this.deleteTarget,
       pendingImport: this.controller.pendingImport,
       isClearAllConfirmOpen: this.isClearAllConfirmOpen,
@@ -103,14 +119,6 @@ export class HubAddressApp extends LitElement {
     this.isWideLayout = event.matches;
   };
 
-  private readonly staffKeyFunction = (staff: StaffRecord): string =>
-    typeof staff.id === "number" ? `id:${staff.id}` : getStaffKey(staff);
-
-  private readonly organizationKeyFunction = (
-    org: OrganizationRecord,
-  ): string =>
-    typeof org.id === "number" ? `id:${org.id}` : getOrganizationKey(org);
-
   private readonly renderOrganizationItem = (
     org: OrganizationRecord,
     idx: number,
@@ -120,21 +128,20 @@ export class HubAddressApp extends LitElement {
         onCopy: (label, value) => void this.controller.copyField(label, value),
         onCopyRecord: (target, format) =>
           void this.controller.copyOrganizationRecord(target, format),
-        onEdit: (target) => {
-          this.orgForm = createOrganizationFormState(target);
-        },
-        onDelete: (target) => this.openDeleteOrganization(target),
+        onEdit: (target) =>
+          (this.orgForm = createOrganizationFormState(target)),
+        onDelete: (t) =>
+          this.openDeleteTarget("organization", t.id, t.department || "組織"),
       })}
     </div>
   `;
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (
-      typeof globalThis.window !== "undefined" &&
-      typeof globalThis.window.matchMedia === "function"
-    ) {
-      this.wideMediaQuery = globalThis.window.matchMedia(
+    const matchMedia = globalThis.window?.matchMedia;
+    if (typeof matchMedia === "function") {
+      this.wideMediaQuery = matchMedia.call(
+        globalThis.window,
         WIDE_LAYOUT_MEDIA_QUERY,
       );
       this.isWideLayout = this.wideMediaQuery.matches;
@@ -153,64 +160,66 @@ export class HubAddressApp extends LitElement {
     );
   }
 
-  private getStaffItemRenderer(): (
-    staff: StaffRecord,
+  private getCachedRenderer<T>(
+    cache: CachedItemRenderer<T> | undefined,
+    version: number,
+    build: () => (item: T, idx: number) => TemplateResult,
+  ): CachedItemRenderer<T> {
+    return cache?.version === version ? cache : { version, fn: build() };
+  }
+
+  private getStaffItemRenderer() {
+    this.cachedStaffRenderer = this.getCachedRenderer(
+      this.cachedStaffRenderer,
+      this.controller.expandedStaffVersion,
+      () => (staff, idx) => html`
+        <div class="directory-card-list__item">
+          ${renderStaffCard(staff, idx, {
+            isEmailsExpanded: this.controller.isStaffEmailsExpanded(staff),
+            onToggleEmails: (target) =>
+              this.controller.toggleStaffEmails(target),
+            onJumpToDepartment: (dept) =>
+              this.controller.jumpToOrganization(dept),
+            onCopy: (label, value) =>
+              void this.controller.copyField(label, value),
+            onCopyRecord: (target, format) =>
+              void this.controller.copyStaffRecord(target, format),
+            onEdit: (target) => (this.staffForm = createStaffFormState(target)),
+            onDelete: (t) =>
+              this.openDeleteTarget(
+                "staff",
+                t.id,
+                t.name || t.staffId || "職員",
+              ),
+          })}
+        </div>
+      `,
+    );
+    return this.cachedStaffRenderer.fn;
+  }
+
+  private readonly renderOtherItem = (
+    other: OtherRecord,
     idx: number,
-  ) => TemplateResult {
-    const version = this.controller.expandedStaffVersion;
-    if (
-      this.cachedStaffRenderer &&
-      this.cachedStaffRendererVersion === version
-    ) {
-      return this.cachedStaffRenderer;
-    }
-
-    this.cachedStaffRendererVersion = version;
-    this.cachedStaffRenderer = (
-      staff: StaffRecord,
-      idx: number,
-    ): TemplateResult => html`
-      <div class="directory-card-list__item">
-        ${renderStaffCard(staff, idx, {
-          isEmailsExpanded: this.controller.isStaffEmailsExpanded(staff),
-          onToggleEmails: (target) => this.controller.toggleStaffEmails(target),
-          onJumpToDepartment: (dept) =>
-            this.controller.jumpToOrganization(dept),
-          onCopy: (label, value) =>
-            void this.controller.copyField(label, value),
-          onCopyRecord: (target, format) =>
-            void this.controller.copyStaffRecord(target, format),
-          onEdit: (target) => {
-            this.staffForm = createStaffFormState(target);
-          },
-          onDelete: (target) => this.openDeleteStaff(target),
-        })}
-      </div>
-    `;
-    return this.cachedStaffRenderer;
-  }
-
-  private renderTabButtons(): TemplateResult {
-    const {
-      activeTab,
-      hasActiveSearchFilter,
-      filteredStaff,
-      filteredOrganizations,
-    } = this.controller;
-
-    return renderTabButtonsTemplate({
-      activeTab,
-      hasActiveSearchFilter,
-      staffCount: filteredStaff.length,
-      organizationCount: filteredOrganizations.length,
-      onSelectTab: (tab) => this.controller.setActiveTab(tab),
-      onClearAllFilters: () => this.controller.clearAllSearchQueries(),
-      onToggleSettings: () => this.controller.toggleSettingsTab(),
-    });
-  }
+  ): TemplateResult => html`
+    <div class="directory-card-list__item">
+      ${renderOtherCard(other, idx, {
+        onCopy: (label, value) => void this.controller.copyField(label, value),
+        onCopyRecord: (target, format) =>
+          void this.controller.copyOtherRecord(target, format),
+        onEdit: (target) => (this.otherForm = createOtherFormState(target)),
+        onDelete: (t) =>
+          this.openDeleteTarget(
+            "other",
+            t.id,
+            t.companyName || t.contactName || "その他",
+          ),
+      })}
+    </div>
+  `;
 
   private openDeleteTarget(
-    kind: "staff" | "organization",
+    kind: DeleteTargetState["kind"],
     id: number | undefined,
     label: string,
   ): void {
@@ -219,111 +228,80 @@ export class HubAddressApp extends LitElement {
     }
   }
 
-  private openDeleteStaff(staff: StaffRecord): void {
-    this.openDeleteTarget(
-      "staff",
-      staff.id,
-      staff.name || staff.staffId || "職員",
-    );
-  }
-
-  private openDeleteOrganization(org: OrganizationRecord): void {
-    this.openDeleteTarget("organization", org.id, org.department || "組織");
-  }
-
-  private handleStaffSortSelect(
+  private applySortSelect<T extends string>(
     event: CustomEvent<{ item?: { value?: string } }>,
+    allowed: readonly T[],
+    apply: (mode: T) => Promise<void>,
   ): void {
-    const value = event.detail?.item?.value;
-    if (value === "department" || value === "name" || value === "staffId") {
-      void this.controller.setStaffSortMode(value);
+    const value = event.detail?.item?.value as T | undefined;
+    if (value && allowed.includes(value)) {
+      void apply(value);
     }
   }
 
-  private handleOrganizationSortSelect(
-    event: CustomEvent<{ item?: { value?: string } }>,
-  ): void {
-    const value = event.detail?.item?.value;
-    if (
-      value === "registered" ||
-      value === "department" ||
-      value === "location"
-    ) {
-      void this.controller.setOrganizationSortMode(value);
-    }
-  }
-
-  private renderStaffColumn(): TemplateResult {
-    const items = this.controller.filteredStaff;
-    const isActive = this.controller.activeTab === "staff";
-
-    return renderDirectoryColumnTemplate<StaffRecord, StaffSortMode>({
-      isActive,
-      shouldRenderList: this.isWideLayout || isActive,
+  private renderStaffCol(): TemplateResult {
+    return renderStaffColumn({
+      isActive: this.controller.activeTab === "staff",
+      isWideLayout: this.isWideLayout,
       isLoading: this.controller.isLoading,
-      items,
-      headingTitle: `職員一覧 (${items.length})`,
-      emptyMessage: "該当する職員データがありません。",
-      copyAllBtnId: "copy-all-staff-btn",
-      copyAllAriaLabel: "表示中の職員をTSV形式でコピー",
-      copyAllTooltip: `表示中の職員をコピー (${items.length}件)`,
-      sortBtnId: "sort-staff-btn",
-      sortAriaLabel: "職員一覧の並び順を切り替え",
-      sortOptions: STAFF_SORT_OPTIONS,
+      items: this.controller.filteredStaff,
       sortMode: this.controller.staffSortMode,
-      sortFallbackLabel: "所属部署・氏名",
-      addBtnId: "add-staff-btn",
-      addLabel: "職員を追加",
-      searchPlaceholder: "職員番号・氏名・所属・役職を検索...",
       searchValue: this.controller.staffSearchQuery,
-      keyFunction: this.staffKeyFunction,
+      keyFunction: (s) => keyById(s, getStaffKey),
       renderItem: this.getStaffItemRenderer(),
       onCopyAll: () => void this.controller.copyFilteredStaff(),
-      onSortSelect: (e) => this.handleStaffSortSelect(e),
-      onAdd: () => {
-        this.staffForm = createStaffFormState();
-      },
+      onSortSelect: (e) =>
+        this.applySortSelect(e, ["department", "name", "staffId"], (m) =>
+          this.controller.setStaffSortMode(m),
+        ),
+      onAdd: () => (this.staffForm = createStaffFormState()),
       onSearchInput: (val) => this.controller.scheduleStaffSearchQuery(val),
       onSearchClear: () => this.controller.setStaffSearchQuery(""),
     });
   }
 
-  private renderOrganizationColumn(): TemplateResult {
-    const items = this.controller.filteredOrganizations;
-    const isActive = this.controller.activeTab === "organizations";
-
-    return renderDirectoryColumnTemplate<
-      OrganizationRecord,
-      OrganizationSortMode
-    >({
-      isActive,
-      shouldRenderList: this.isWideLayout || isActive,
+  private renderOrganizationCol(): TemplateResult {
+    return renderOrganizationColumn({
+      isActive: this.controller.activeTab === "organizations",
+      isWideLayout: this.isWideLayout,
       isLoading: this.controller.isLoading,
-      items,
-      headingTitle: `組織一覧 (${items.length})`,
-      emptyMessage: "該当する組織データがありません。",
-      copyAllBtnId: "copy-all-organizations-btn",
-      copyAllAriaLabel: "表示中の組織をTSV形式でコピー",
-      copyAllTooltip: `表示中の組織をコピー (${items.length}件)`,
-      sortBtnId: "sort-organization-btn",
-      sortAriaLabel: "組織一覧の並び順を切り替え",
-      sortOptions: ORGANIZATION_SORT_OPTIONS,
+      items: this.controller.filteredOrganizations,
       sortMode: this.controller.organizationSortMode,
-      sortFallbackLabel: "登録順",
-      addBtnId: "add-organization-btn",
-      addLabel: "組織を追加",
-      searchPlaceholder: "所属・内線・外線・場所・備考を検索...",
       searchValue: this.controller.organizationSearchQuery,
-      keyFunction: this.organizationKeyFunction,
+      keyFunction: (o) => keyById(o, getOrganizationKey),
       renderItem: this.renderOrganizationItem,
       onCopyAll: () => void this.controller.copyFilteredOrganizations(),
-      onSortSelect: (e) => this.handleOrganizationSortSelect(e),
-      onAdd: () => {
-        this.orgForm = createOrganizationFormState();
-      },
+      onSortSelect: (e) =>
+        this.applySortSelect(e, ["registered", "department", "location"], (m) =>
+          this.controller.setOrganizationSortMode(m),
+        ),
+      onAdd: () => (this.orgForm = createOrganizationFormState()),
       onSearchInput: (val) =>
         this.controller.scheduleOrganizationSearchQuery(val),
       onSearchClear: () => this.controller.setOrganizationSearchQuery(""),
+    });
+  }
+
+  private renderOtherCol(): TemplateResult {
+    return renderOtherColumn({
+      isActive: this.controller.activeTab === "others",
+      isWideLayout: this.isWideLayout,
+      isLoading: this.controller.isLoading,
+      items: this.controller.filteredOthers,
+      sortMode: this.controller.otherSortMode,
+      searchValue: this.controller.otherSearchQuery,
+      keyFunction: (o) => keyById(o, getOtherKey),
+      renderItem: this.renderOtherItem,
+      onCopyAll: () => void this.controller.copyFilteredOthers(),
+      onSortSelect: (e) =>
+        this.applySortSelect(
+          e,
+          ["registered", "companyName", "contactName"],
+          (m) => this.controller.setOtherSortMode(m),
+        ),
+      onAdd: () => (this.otherForm = createOtherFormState()),
+      onSearchInput: (val) => this.controller.scheduleOtherSearchQuery(val),
+      onSearchClear: () => this.controller.setOtherSearchQuery(""),
     });
   }
 
@@ -377,35 +355,16 @@ export class HubAddressApp extends LitElement {
     }
   }
 
-  private saveStaffForm = () =>
-    this.submitForm(
-      this.staffForm,
-      (f) => this.controller.saveStaff(toStaffRecordInput(f), f.editingId),
-      (next) => (this.staffForm = next),
-    );
-
-  private saveOrgForm = () =>
-    this.submitForm(
-      this.orgForm,
-      (f) =>
-        this.controller.saveOrganization(
-          toOrganizationRecordInput(f),
-          f.editingId,
-        ),
-      (next) => (this.orgForm = next),
-    );
-
   private async handleConfirmDelete(): Promise<void> {
     const target = this.deleteTarget;
-    if (!target) {
-      return;
-    }
+    if (!target) return;
     this.deleteTarget = null;
-    if (target.kind === "staff") {
-      await this.controller.removeStaff(target.id);
-    } else {
-      await this.controller.removeOrganization(target.id);
-    }
+    const removers = {
+      staff: (id: number) => this.controller.removeStaff(id),
+      organization: (id: number) => this.controller.removeOrganization(id),
+      other: (id: number) => this.controller.removeOther(id),
+    };
+    await removers[target.kind](target.id);
   }
 
   private renderBody(): TemplateResult {
@@ -413,22 +372,23 @@ export class HubAddressApp extends LitElement {
       return renderSettingsBodyTemplate({
         staffCount: this.controller.staff.length,
         organizationCount: this.controller.organizations.length,
+        otherCount: this.controller.others.length,
         themeMode: this.controller.themeMode,
         onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
         onRequestImport: (kind) => this.openFilePicker(kind),
         onExportStaffCsv: () => this.controller.exportStaffCsvBytes(),
         onExportOrgCsv: () => this.controller.exportOrganizationCsvBytes(),
+        onExportOtherCsv: () => this.controller.exportOtherCsvBytes(),
         onExportJson: () => this.controller.exportDirectoryJsonText(),
-        onRequestClearAll: () => {
-          this.isClearAllConfirmOpen = true;
-        },
+        onRequestClearAll: () => (this.isClearAllConfirmOpen = true),
       });
     }
 
     return html`
       <main class="hubaddress-shell__body">
         <div class="hubaddress-shell__split-grid">
-          ${this.renderStaffColumn()} ${this.renderOrganizationColumn()}
+          ${this.renderStaffCol()} ${this.renderOrganizationCol()}
+          ${this.renderOtherCol()}
         </div>
       </main>
     `;
@@ -438,19 +398,39 @@ export class HubAddressApp extends LitElement {
     return renderEditorDialogs({
       ...this.buildDialogState(),
       onUpdateStaffForm: (patch) => {
-        if (this.staffForm) {
-          this.staffForm = { ...this.staffForm, ...patch };
-        }
+        if (this.staffForm) this.staffForm = { ...this.staffForm, ...patch };
       },
-      onSaveStaffForm: () => void this.saveStaffForm(),
+      onSaveStaffForm: () =>
+        void this.submitForm(
+          this.staffForm,
+          (f) => this.controller.saveStaff(toStaffRecordInput(f), f.editingId),
+          (next) => (this.staffForm = next),
+        ),
       onCloseStaffForm: () => (this.staffForm = null),
       onUpdateOrgForm: (patch) => {
-        if (this.orgForm) {
-          this.orgForm = { ...this.orgForm, ...patch };
-        }
+        if (this.orgForm) this.orgForm = { ...this.orgForm, ...patch };
       },
-      onSaveOrgForm: () => void this.saveOrgForm(),
+      onSaveOrgForm: () =>
+        void this.submitForm(
+          this.orgForm,
+          (f) =>
+            this.controller.saveOrganization(
+              toOrganizationRecordInput(f),
+              f.editingId,
+            ),
+          (next) => (this.orgForm = next),
+        ),
       onCloseOrgForm: () => (this.orgForm = null),
+      onUpdateOtherForm: (patch) => {
+        if (this.otherForm) this.otherForm = { ...this.otherForm, ...patch };
+      },
+      onSaveOtherForm: () =>
+        void this.submitForm(
+          this.otherForm,
+          (f) => this.controller.saveOther(toOtherRecordInput(f), f.editingId),
+          (next) => (this.otherForm = next),
+        ),
+      onCloseOtherForm: () => (this.otherForm = null),
       onConfirmDelete: () => void this.handleConfirmDelete(),
       onCancelDelete: () => (this.deleteTarget = null),
       onConfirmImport: () => void this.controller.confirmImport(),
@@ -473,7 +453,14 @@ export class HubAddressApp extends LitElement {
         type="file"
         @change=${(e: Event) => void this.handleFileSelected(e)}
       />
-      ${this.renderTabButtons()} ${this.renderBody()} ${this.renderDialogs()}
+      ${renderTabButtonsTemplate({
+        activeTab: this.controller.activeTab,
+        hasActiveSearchFilter: this.controller.hasActiveSearchFilter,
+        onSelectTab: (tab) => this.controller.setActiveTab(tab),
+        onClearAllFilters: () => this.controller.clearAllSearchQueries(),
+        onToggleSettings: () => this.controller.toggleSettingsTab(),
+      })}
+      ${this.renderBody()} ${this.renderDialogs()}
       ${
         toastMessage
           ? html`<div class="hubaddress-shell__toast" role="status">

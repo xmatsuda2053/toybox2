@@ -34,6 +34,7 @@ function createMemoryStorage(): StorageAreaLike {
  * - 仕様3: prepareImport -> confirmImport で確認後に洗い替えインポートが実行され、cancelImport で中断できること
  * - 仕様4: exportStaffCsvBytes / exportOrganizationCsvBytes / exportDirectoryJsonText でエクスポートデータを生成できること
  * - 仕様5: setThemeMode でテーマ変更と永続化が行われること
+ * - 仕様6: saveOther / removeOther および exportOtherCsvBytes / other-csv インポート・JSON・clearAll がその他データに対応すること
  */
 describe("DirectoryController Phase 3 Tests", () => {
   beforeEach(async () => {
@@ -188,5 +189,45 @@ describe("DirectoryController Phase 3 Tests", () => {
     await controller.setThemeMode("dark");
     expect(controller.themeMode).toBe("dark");
     expect(storage.set).toHaveBeenCalled();
+  });
+
+  it("saveOther / removeOther / exportOtherCsvBytes / other-csv インポートが動作すること", async () => {
+    const controller = new DirectoryController(createMockHost(), {
+      storage: createMemoryStorage(),
+    });
+    await controller.loadInitialData();
+
+    await controller.saveOther({
+      companyName: "株式会社外部",
+      contactName: "山本 一郎",
+      department: "サポート",
+      title: "担当",
+      phoneNumber: "03-7777-0000",
+      faxNumber: "",
+      emails: ["yamamoto@ext.example.com"],
+    });
+    expect(controller.others).toHaveLength(1);
+    const createdId = controller.others[0].id!;
+
+    const otherCsv = controller.exportOtherCsvBytes();
+    expect(otherCsv.filename).toBe("hubaddress-others.csv");
+    expect(new TextDecoder().decode(otherCsv.bytes)).toContain("株式会社外部");
+
+    await controller.saveOther(
+      {
+        companyName: "株式会社外部改",
+        contactName: "山本 一郎",
+        department: "サポート",
+        title: "課長",
+        phoneNumber: "03-7777-0000",
+        faxNumber: "",
+        emails: ["yamamoto@ext.example.com"],
+      },
+      createdId,
+    );
+    expect(controller.others[0].companyName).toBe("株式会社外部改");
+
+    await controller.removeOther(createdId);
+    expect(controller.others).toHaveLength(0);
   });
 });

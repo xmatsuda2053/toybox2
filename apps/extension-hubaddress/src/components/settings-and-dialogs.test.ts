@@ -6,6 +6,7 @@ import { renderSettingsView } from "./settings-view";
 import { ExtensionSettingsView } from "@shared/components/extension-settings";
 import {
   createOrganizationFormState,
+  createOtherFormState,
   createStaffFormState,
   renderEditorDialogs,
 } from "./editor-dialogs";
@@ -24,6 +25,7 @@ import {
  * - 仕様9: 組織追加・編集ダイアログで「場所（建物・施設など）」が「その他（階・部屋など）」より先に配置されていること
  * - 仕様10: 設定画面に「アプリ情報」セクションがあり、HubAddress のバージョン表記が表示されること
  * - 仕様11: package.json と public/manifest.json の version が一致していること
+ * - 仕様12: 設定画面に「その他」件数タグとその他 CSV インポート/エクスポートボタンが含まれ、編集ダイアログでその他フォーム（会社名 * 等）を描画できること
  */
 describe("Settings View & Editor Dialogs Compliance Tests", () => {
   const srcRoot = resolve(__dirname, "..");
@@ -80,11 +82,13 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
       renderSettingsView({
         staffCount: 1,
         organizationCount: 1,
+        otherCount: 0,
         themeMode: "system",
         onChangeTheme: () => {},
         onRequestImport: () => {},
         onExportStaffCsv: () => {},
         onExportOrgCsv: () => {},
+        onExportOtherCsv: () => {},
         onExportJson: () => {},
         onRequestClearAll: () => {},
       }),
@@ -125,6 +129,7 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
       renderEditorDialogs({
         staffForm: form,
         orgForm: null,
+        otherForm: null,
         deleteTarget: null,
         pendingImport: null,
         isClearAllConfirmOpen: false,
@@ -134,6 +139,9 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
         onUpdateOrgForm: () => {},
         onSaveOrgForm: () => {},
         onCloseOrgForm: () => {},
+        onUpdateOtherForm: () => {},
+        onSaveOtherForm: () => {},
+        onCloseOtherForm: () => {},
         onConfirmDelete: () => {},
         onCancelDelete: () => {},
         onConfirmImport: () => {},
@@ -172,11 +180,13 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
       renderSettingsView({
         staffCount: 0,
         organizationCount: 0,
+        otherCount: 0,
         themeMode: "system",
         onChangeTheme: () => {},
         onRequestImport: () => {},
         onExportStaffCsv: () => {},
         onExportOrgCsv: () => {},
+        onExportOtherCsv: () => {},
         onExportJson: () => {},
         onRequestClearAll: () => {},
       }),
@@ -205,11 +215,13 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
       renderSettingsView({
         staffCount: 0,
         organizationCount: 0,
+        otherCount: 0,
         themeMode: "system",
         onChangeTheme: () => {},
         onRequestImport: () => {},
         onExportStaffCsv: () => {},
         onExportOrgCsv: () => {},
+        onExportOtherCsv: () => {},
         onExportJson: () => {},
         onRequestClearAll: () => {},
       }),
@@ -239,6 +251,7 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
       renderEditorDialogs({
         staffForm: null,
         orgForm: form,
+        otherForm: null,
         deleteTarget: null,
         pendingImport: null,
         isClearAllConfirmOpen: false,
@@ -248,6 +261,9 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
         onUpdateOrgForm: () => {},
         onSaveOrgForm: () => {},
         onCloseOrgForm: () => {},
+        onUpdateOtherForm: () => {},
+        onSaveOtherForm: () => {},
+        onCloseOtherForm: () => {},
         onConfirmDelete: () => {},
         onCancelDelete: () => {},
         onConfirmImport: () => {},
@@ -268,12 +284,14 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
       renderSettingsView({
         staffCount: 0,
         organizationCount: 0,
+        otherCount: 0,
         themeMode: "system",
         appVersion: "1.2.3",
         onChangeTheme: () => {},
         onRequestImport: () => {},
         onExportStaffCsv: () => {},
         onExportOrgCsv: () => {},
+        onExportOtherCsv: () => {},
         onExportJson: () => {},
         onRequestClearAll: () => {},
       }),
@@ -299,5 +317,75 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
     const pkg = JSON.parse(pkgRaw) as { version: string };
     const manifest = JSON.parse(manifestRaw) as { version: string };
     expect(manifest.version).toBe(pkg.version);
+  });
+
+  it("設定画面にその他件数とその他CSV入出力があり、その他編集ダイアログに全入力項目が描画されること", () => {
+    const settingsHtml = flattenTemplate(
+      renderSettingsView({
+        staffCount: 1,
+        organizationCount: 2,
+        otherCount: 3,
+        themeMode: "system",
+        onChangeTheme: () => {},
+        onRequestImport: () => {},
+        onExportStaffCsv: () => {},
+        onExportOrgCsv: () => {},
+        onExportOtherCsv: () => {},
+        onExportJson: () => {},
+        onRequestClearAll: () => {},
+      }),
+    );
+    expect(settingsHtml).toContain("その他: 3 件");
+    expect(settingsHtml).toContain("その他 CSV をインポート");
+    expect(settingsHtml).toContain("その他 CSV をエクスポート");
+
+    const otherForm = createOtherFormState({
+      id: 1,
+      companyName: "株式会社パートナー",
+      contactName: "高橋 健一",
+      department: "システム部",
+      title: "マネージャ",
+      phoneNumber: "03-1234-9999",
+      faxNumber: "03-1234-9998",
+      emails: ["takahashi@partner.example.com"],
+    });
+    expect(otherForm.companyName).toBe("株式会社パートナー");
+    expect(otherForm.emailsText).toBe("takahashi@partner.example.com");
+
+    const dialogHtml = flattenTemplate(
+      renderEditorDialogs({
+        staffForm: null,
+        orgForm: null,
+        otherForm,
+        deleteTarget: null,
+        pendingImport: null,
+        isClearAllConfirmOpen: false,
+        onUpdateStaffForm: () => {},
+        onSaveStaffForm: () => {},
+        onCloseStaffForm: () => {},
+        onUpdateOrgForm: () => {},
+        onSaveOrgForm: () => {},
+        onCloseOrgForm: () => {},
+        onUpdateOtherForm: () => {},
+        onSaveOtherForm: () => {},
+        onCloseOtherForm: () => {},
+        onConfirmDelete: () => {},
+        onCancelDelete: () => {},
+        onConfirmImport: () => {},
+        onCancelImport: () => {},
+        onConfirmClearAll: () => {},
+        onCancelClearAll: () => {},
+      }),
+    );
+    expect(dialogHtml).toContain("その他情報を編集");
+    expect(dialogHtml).toContain('label="会社名 *"');
+    expect(dialogHtml).toContain('label="担当者名"');
+    expect(dialogHtml).toContain('label="所属"');
+    expect(dialogHtml).toContain('label="役職"');
+    expect(dialogHtml).toContain('label="電話番号"');
+    expect(dialogHtml).toContain('label="FAX番号"');
+    expect(dialogHtml).toContain(
+      'label="メールアドレス（カンマ区切りで複数入力可）"',
+    );
   });
 });
