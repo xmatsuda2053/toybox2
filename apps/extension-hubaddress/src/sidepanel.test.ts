@@ -43,6 +43,8 @@ import {
  * - 仕様28: 各カード右上のハンバーガーメニュー左隣に1件コピー（ラベル付き／見出し付きTSV選択）ボタン、各一覧ヘッダーのソートボタン左隣に表示中全件TSVコピーボタンが配置されていること
  * - 仕様29: 上部タブバーの設定ボタンがラベルなしのアイコンのみ（ホバーツールチップ付き）になり、左隣に職員・組織フィルタ一括クリアボタンが右寄せアクション群として配置されていること
  * - 仕様30: 職員カード（フリガナ・役職・所属）および組織カード（役職タグ・場所・備考）がクリップボードコピー可能であり、所属クリックによる組織検索機能も維持されていること
+ * - 仕様31: 680px以上で3列並列表示（職員・組織・その他）となり、その他一覧（追加・ソート・全件コピーボタン）およびタブ件数非表示が実装されていること
+ * - 仕様32: 最小幅付近（400px以下）ではタブをアイコンのみ表示にして文字をツールチップで案内し、設定ボタンがはみ出さないこと
  */
 describe("Side Panel Shell & SCSS Compliance Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -789,7 +791,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
       "utf-8",
     );
     expect(shellScss).toMatch(
-      /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\)/,
+      /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\)/,
     );
   });
 
@@ -1015,9 +1017,7 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
       /<wa-button[^>]*id="clear-all-filters-btn"[^>]*>([\s\S]*?)<\/wa-button>/,
     );
     expect(clearBtnMatch).not.toBeNull();
-    expect(clearBtnMatch?.[0]).toContain(
-      'aria-label="職員・組織のフィルタをクリア"',
-    );
+    expect(clearBtnMatch?.[0]).toContain('aria-label="検索フィルタをクリア"');
     expect(appSource).toContain(
       "?disabled=${params.isSettings || !params.hasActiveSearchFilter}",
     );
@@ -1186,5 +1186,59 @@ describe("Side Panel Shell & SCSS Compliance Tests", () => {
       fn();
     }
     expect(onPartialPlaceCopy).toHaveBeenCalledWith("場所", "本庁舎");
+  });
+
+  it("その他一覧の追加・ソート・全件コピーボタンと上部タブの件数非表示が満たされていること", () => {
+    const rendered = flattenTemplate(new HubAddressApp().render());
+
+    const tabsNavMatch = rendered.match(
+      /<nav class="hubaddress-shell__tabs"[^>]*>([\s\S]*?)<\/nav>/,
+    );
+    expect(tabsNavMatch).not.toBeNull();
+    expect(tabsNavMatch?.[1]).toContain("職員");
+    expect(tabsNavMatch?.[1]).toContain("組織");
+    expect(tabsNavMatch?.[1]).toContain("その他");
+    expect(tabsNavMatch?.[1]).not.toMatch(/\(\d+\)/);
+
+    expect(rendered).toContain("その他一覧 (0)");
+    expect(rendered).toMatch(/id=["']?copy-all-others-btn["']?/);
+    expect(rendered).toMatch(/id=["']?sort-other-btn["']?/);
+    expect(rendered).toMatch(/id=["']?add-other-btn["']?/);
+  });
+
+  it("最小幅付近（400px以下）ではタブをアイコンのみ表示にしてツールチップで案内し、設定ボタンがはみ出さないスタイルを持つこと", () => {
+    const rendered = flattenTemplate(new HubAddressApp().render());
+    const shellScss = readFileSync(
+      resolve(srcRoot, "hubaddress-app.scss"),
+      "utf-8",
+    );
+
+    expect(shellScss).toMatch(/@media\s*\(\s*max-width:\s*400px\s*\)/);
+    expect(shellScss).toMatch(
+      /\.hubaddress-shell__tab-btn\s*\{[^}]*min-width:\s*0/s,
+    );
+    expect(shellScss).toMatch(
+      /\.hubaddress-shell__tab-label\s*\{[^}]*display:\s*none/s,
+    );
+
+    const tabsNavMatch = rendered.match(
+      /<nav class="hubaddress-shell__tabs"[^>]*>([\s\S]*?)<\/nav>/,
+    );
+    expect(tabsNavMatch).not.toBeNull();
+    const tabsHtml = tabsNavMatch?.[1] ?? "";
+    for (const [id, label] of [
+      ["tab-staff-btn", "職員"],
+      ["tab-organizations-btn", "組織"],
+      ["tab-others-btn", "その他"],
+    ]) {
+      expect(tabsHtml).toMatch(new RegExp(`id=["']?${id}["']?`));
+      expect(tabsHtml).toMatch(new RegExp(`aria-label=["']?${label}["']?`));
+      expect(tabsHtml).toContain(`class="hubaddress-shell__tab-label"`);
+      expect(tabsHtml).toMatch(
+        new RegExp(
+          `<wa-tooltip[^>]*for=["']?${id}["']?[^>]*trigger="hover"[^>]*>\\s*${label}\\s*</wa-tooltip\\s*>`,
+        ),
+      );
+    }
   });
 });

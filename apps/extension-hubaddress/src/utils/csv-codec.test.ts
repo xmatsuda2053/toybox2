@@ -4,11 +4,14 @@ import { resolve } from "path";
 import {
   parseStaffCsv,
   parseOrganizationCsv,
+  parseOtherCsv,
   serializeStaffCsv,
   serializeOrganizationCsv,
+  serializeOtherCsv,
 } from "./csv-codec";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -20,6 +23,7 @@ import type {
  * - 仕様3: 空文字やヘッダーのみの CSV に対して空配列を返すこと
  * - 仕様4: serializeStaffCsv / serializeOrganizationCsv でエクスポートした CSV を再パースして元のデータを復元できること
  * - 仕様5: テスト用サンプル CSV (sample-staff.csv, sample-organizations.csv) を全件正しくパースできること
+ * - 仕様6: parseOtherCsv / serializeOtherCsv でその他 CSV のパースおよびラウンドトリップができること
  */
 describe("CSV Codec Tests", () => {
   describe("parseStaffCsv", () => {
@@ -244,6 +248,62 @@ describe("CSV Codec Tests", () => {
       expect(result[0].location).toBe("本庁舎");
       expect(result[0].extra).toBe("3階 3F-A");
       expect(result[0].extensionNumber).toBe("2101");
+    });
+  });
+
+  describe("Other CSV Parse & Serialize", () => {
+    it("parseOtherCsv と serializeOtherCsv でその他データのラウンドトリップができること", () => {
+      const others: OtherRecord[] = [
+        {
+          id: 1,
+          companyName: "株式会社A",
+          contactName: "山田 太郎",
+          department: "法人営業部",
+          title: "部長",
+          phoneNumber: "03-1111-2222",
+          faxNumber: "03-1111-2223",
+          emails: ["yamada@a.example.com", "support@a.example.com"],
+        },
+        {
+          id: 2,
+          companyName: "有限会社B",
+          contactName: "鈴木 花子",
+          department: "",
+          title: "",
+          phoneNumber: "03-3333-4444",
+          faxNumber: "",
+          emails: [],
+        },
+      ];
+
+      const csv = serializeOtherCsv(others);
+      expect(
+        csv.startsWith(
+          "会社名,担当者名,所属,役職,電話番号,FAX番号,メールアドレス",
+        ),
+      ).toBe(true);
+
+      const restored = parseOtherCsv(csv);
+      expect(restored).toEqual([
+        {
+          companyName: "株式会社A",
+          contactName: "山田 太郎",
+          department: "法人営業部",
+          title: "部長",
+          phoneNumber: "03-1111-2222",
+          faxNumber: "03-1111-2223",
+          emails: ["yamada@a.example.com", "support@a.example.com"],
+        },
+        {
+          companyName: "有限会社B",
+          contactName: "鈴木 花子",
+          department: "",
+          title: "",
+          phoneNumber: "03-3333-4444",
+          faxNumber: "",
+          emails: [],
+        },
+      ]);
     });
   });
 });

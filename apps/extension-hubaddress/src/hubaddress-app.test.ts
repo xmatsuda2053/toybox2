@@ -8,7 +8,7 @@ import { HubAddressApp } from "./hubaddress-app";
  * テスト仕様: HubAddressApp コンポーネント・テンプレート分割仕様 (hubaddress-app.test.ts)
  *
  * 1. シェルUI基本描画（HubAddressApp）
- *    - 1-1. 初期描画で職員タブ・組織タブ・設定ボタン・全体検索バーが描画されること
+ *    - 1-1. 初期描画で職員・組織・その他タブ（データ件数非表示）、設定ボタン・全体検索バーが描画されること
  *    - 1-2. 設定表示切替（settingsActive）時に設定画面（extension-settings-view）が描画されること
  *
  * 2. 肥大モジュール分割規約（REF-233）
@@ -20,14 +20,23 @@ import { HubAddressApp } from "./hubaddress-app";
  */
 
 describe("HubAddressApp コンポーネントおよび分割仕様", () => {
-  it("1-1. 初期描画で職員/組織タブ・設定ボタン・検索バーが描画されること", () => {
+  it("1-1. 初期描画で職員/組織/その他タブ（件数非表示）・設定ボタン・検索バーが描画されること", () => {
     const app = new HubAddressApp();
     const htmlStr = flattenTemplate(app.render());
 
     expect(htmlStr).toContain("職員");
     expect(htmlStr).toContain("組織");
+    expect(htmlStr).toContain("その他");
     expect(htmlStr).toContain("設定");
     expect(htmlStr).toContain("hubaddress-shell__body");
+
+    const tabsNavMatch = htmlStr.match(
+      /<nav class="hubaddress-shell__tabs"[^>]*>([\s\S]*?)<\/nav>/,
+    );
+    expect(tabsNavMatch).not.toBeNull();
+    expect(tabsNavMatch?.[1]).not.toMatch(/職員\s*\(\d+\)/);
+    expect(tabsNavMatch?.[1]).not.toMatch(/組織\s*\(\d+\)/);
+    expect(tabsNavMatch?.[1]).not.toMatch(/その他\s*\(\d+\)/);
   });
 
   it("1-2. toggleSettingsTab で設定表示へ切り替えたとき設定画面（extension-settings-view）が描画されること", () => {

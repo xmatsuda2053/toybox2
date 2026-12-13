@@ -103,6 +103,11 @@
   box-shadow: 0 0 0 var(--wa-border-width-s) var(--wa-color-brand-border-normal);
 }
 
+.directory-card__inline-copy-btn--center {
+  align-items: center;
+  align-self: center;
+}
+
 .directory-card__name-copy-btn {
   @include mixins.inline-text-link;
   color: inherit;
@@ -160,6 +165,13 @@
   color: var(--wa-color-text-quiet);
 }
 
+.directory-card__sub--inline {
+  align-self: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  line-height: 1.2;
+}
+
 .directory-card__meta-row {
   display: flex;
   flex-wrap: nowrap;
@@ -176,6 +188,11 @@
   min-width: 0;
   max-width: 100%;
   gap: var(--wa-space-2xs);
+}
+
+.directory-card__dept-group--other {
+  flex-wrap: nowrap;
+  align-items: center;
 }
 
 .directory-card__dept-btn {

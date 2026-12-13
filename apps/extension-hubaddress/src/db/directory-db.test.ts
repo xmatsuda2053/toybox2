@@ -3,6 +3,7 @@ import "fake-indexeddb/auto";
 import { directoryDb } from "./directory-db";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -13,8 +14,9 @@ import type {
  * - 仕様2: addOrganization / getAllOrganizations / updateOrganization / deleteOrganization で組織レコードの CRUD ができること
  * - 仕様3: bulkReplaceStaff で職員データを全件洗い替えできること（組織データには影響しないこと）
  * - 仕様4: bulkReplaceOrganizations で組織データを全件洗い替えできること（職員データには影響しないこと）
- * - 仕様5: bulkReplaceAll で職員および組織データを一括洗い替えできること
- * - 仕様6: clearAll で職員および組織テーブルの全データをクリアできること
+ * - 仕様5: bulkReplaceAll で職員・組織・その他データを一括洗い替えできること
+ * - 仕様6: clearAll で職員・組織・その他テーブルの全データをクリアできること
+ * - 仕様7: addOther / getAllOthers / updateOther / deleteOther / bulkReplaceOthers でその他レコードの CRUD と全件洗い替えができること
  */
 describe("DirectoryDatabase Tests", () => {
   beforeEach(async () => {
@@ -245,5 +247,44 @@ describe("DirectoryDatabase Tests", () => {
 
     expect(await directoryDb.getAllStaff()).toHaveLength(0);
     expect(await directoryDb.getAllOrganizations()).toHaveLength(0);
+  });
+
+  it("addOther / getAllOthers / updateOther / deleteOther / bulkReplaceOthers / clearAll でその他レコードを操作できること", async () => {
+    const other: Omit<OtherRecord, "id"> = {
+      companyName: "株式会社サポート",
+      contactName: "山田 太郎",
+      department: "法人部",
+      title: "課長",
+      phoneNumber: "03-5555-1234",
+      faxNumber: "03-5555-1235",
+      emails: ["yamada@support.example.com"],
+    };
+
+    const id = await directoryDb.addOther(other);
+    expect(id).toBeTypeOf("number");
+    expect(await directoryDb.getAllOthers()).toHaveLength(1);
+
+    await directoryDb.updateOther(id, { title: "部長" });
+    expect((await directoryDb.getAllOthers())[0].title).toBe("部長");
+
+    await directoryDb.bulkReplaceOthers([
+      {
+        companyName: "有限会社テスト",
+        contactName: "佐藤 花子",
+        department: "",
+        title: "",
+        phoneNumber: "03-6666-0000",
+        faxNumber: "",
+        emails: [],
+      },
+    ]);
+    const replaced = await directoryDb.getAllOthers();
+    expect(replaced).toHaveLength(1);
+    expect(replaced[0].companyName).toBe("有限会社テスト");
+
+    await directoryDb.clearAll();
+    expect(await directoryDb.getAllOthers()).toHaveLength(0);
+
+    await directoryDb.deleteOther(id);
   });
 });

@@ -2,16 +2,21 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 import { directoryDb } from "../db/directory-db";
 import type {
   ActiveTab,
+  DirectoryTab,
   OrganizationRecord,
   OrganizationSortMode,
+  OtherRecord,
+  OtherSortMode,
   StaffRecord,
   StaffSortMode,
   ThemeMode,
 } from "../models/directory.model";
 import {
   loadOrganizationSortMode,
+  loadOtherSortMode,
   loadStaffSortMode,
   saveOrganizationSortMode,
+  saveOtherSortMode,
   saveStaffSortMode,
 } from "../storage/sort-storage";
 import {
@@ -35,28 +40,36 @@ import {
 import {
   formatOrganizationForClipboard,
   formatOrganizationListAsTsv,
+  formatOtherForClipboard,
+  formatOtherListAsTsv,
   formatStaffForClipboard,
   formatStaffListAsTsv,
   type RecordCopyFormat,
 } from "../utils/directory-clipboard.utils";
 import {
   serializeOrganizationCsv,
+  serializeOtherCsv,
   serializeStaffCsv,
 } from "../utils/csv-codec";
 import {
   buildOrganizationSearchIndex,
+  buildOtherSearchIndex,
   buildStaffSearchIndex,
   filterIndexedOrganizations,
+  filterIndexedOthers,
   filterIndexedStaff,
   getStaffKey,
   sortOrganizations,
+  sortOthers,
   sortStaff,
   type IndexedSearchItem,
 } from "../utils/directory-filter.utils";
 import {
   normalizeOrganizationInput,
+  normalizeOtherInput,
   normalizeStaffInput,
   validateOrganizationInput,
+  validateOtherInput,
   validateStaffInput,
 } from "../utils/directory-validation.utils";
 import { encodeUtf8WithBom } from "../utils/encoding.utils";
@@ -91,15 +104,19 @@ export class DirectoryController implements ReactiveController {
   private toastTimerId: ReturnType<typeof setTimeout> | undefined;
   private staffSearchTimerId: ReturnType<typeof setTimeout> | undefined;
   private organizationSearchTimerId: ReturnType<typeof setTimeout> | undefined;
+  private otherSearchTimerId: ReturnType<typeof setTimeout> | undefined;
   private unsubscribePendingSearch: (() => void) | undefined;
   private mediaQuery: MediaQueryList | undefined;
   private indexedStaff: IndexedSearchItem<StaffRecord>[] = [];
   private indexedOrganizations: IndexedSearchItem<OrganizationRecord>[] = [];
+  private indexedOthers: IndexedSearchItem<OtherRecord>[] = [];
   private appliedStaffSearchQuery = "";
   private appliedOrganizationSearchQuery = "";
+  private appliedOtherSearchQuery = "";
   private staffFilterCache: FilterCache<StaffRecord> | null = null;
   private organizationFilterCache: FilterCache<OrganizationRecord> | null =
     null;
+  private otherFilterCache: FilterCache<OtherRecord> | null = null;
 
   private readonly handleSystemThemeChange = (): void => {
     if (this.themeMode === "system") {
@@ -109,16 +126,19 @@ export class DirectoryController implements ReactiveController {
 
   staff: StaffRecord[] = [];
   organizations: OrganizationRecord[] = [];
+  others: OtherRecord[] = [];
   activeTab: ActiveTab = "staff";
-  private lastDirectoryTab: "staff" | "organizations" = "staff";
+  private lastDirectoryTab: DirectoryTab = "staff";
   staffSearchQuery = "";
   organizationSearchQuery = "";
+  otherSearchQuery = "";
   expandedStaffKeys = new Set<string>();
   expandedStaffVersion = 0;
   toastMessage: string | null = null;
   themeMode: ThemeMode = "system";
   staffSortMode: StaffSortMode = "department";
   organizationSortMode: OrganizationSortMode = "registered";
+  otherSortMode: OtherSortMode = "registered";
   pendingImport: ImportPreview | null = null;
   isLoading = false;
 
@@ -143,6 +163,7 @@ export class DirectoryController implements ReactiveController {
     }
     this.clearStaffSearchTimer();
     this.clearOrganizationSearchTimer();
+    this.clearOtherSearchTimer();
     this.unsubscribePendingSearch?.();
     this.unsubscribePendingSearch = undefined;
     this.mediaQuery?.removeEventListener(
@@ -162,6 +183,13 @@ export class DirectoryController implements ReactiveController {
     if (this.organizationSearchTimerId !== undefined) {
       clearTimeout(this.organizationSearchTimerId);
       this.organizationSearchTimerId = undefined;
+    }
+  }
+
+  private clearOtherSearchTimer(): void {
+    if (this.otherSearchTimerId !== undefined) {
+      clearTimeout(this.otherSearchTimerId);
+      this.otherSearchTimerId = undefined;
     }
   }
 
@@ -206,6 +234,13 @@ export class DirectoryController implements ReactiveController {
     this.organizationFilterCache = null;
   }
 
+  private updateOtherStore(records: OtherRecord[]): void {
+    const sorted = sortOthers(records, this.otherSortMode);
+    this.others = sorted;
+    this.indexedOthers = buildOtherSearchIndex(sorted);
+    this.otherFilterCache = null;
+  }
+
   /**
    * IndexedDB とローカルストレージから初期データを読み込む
    */
@@ -217,20 +252,26 @@ export class DirectoryController implements ReactiveController {
       const [
         staff,
         organizations,
+        others,
         themeMode,
         staffSortMode,
         organizationSortMode,
+        otherSortMode,
       ] = await Promise.all([
         directoryDb.getAllStaff(),
         directoryDb.getAllOrganizations(),
+        directoryDb.getAllOthers(),
         loadTheme(this.deps.storage),
         loadStaffSortMode(this.deps.storage),
         loadOrganizationSortMode(this.deps.storage),
+        loadOtherSortMode(this.deps.storage),
       ]);
       this.staffSortMode = staffSortMode;
       this.organizationSortMode = organizationSortMode;
+      this.otherSortMode = otherSortMode;
       this.updateStaffStore(staff);
       this.updateOrganizationStore(organizations);
+      this.updateOtherStore(others);
       this.themeMode = themeMode;
       applyThemeToRoot(themeMode);
       const pending = await consumePendingSearch(this.deps.sessionStorage);
@@ -255,13 +296,21 @@ export class DirectoryController implements ReactiveController {
     this.host.requestUpdate();
   }
 
+  private async reloadOtherRecords(): Promise<void> {
+    const others = await directoryDb.getAllOthers();
+    this.updateOtherStore(others);
+    this.host.requestUpdate();
+  }
+
   private async reloadRecords(): Promise<void> {
-    const [staff, organizations] = await Promise.all([
+    const [staff, organizations, others] = await Promise.all([
       directoryDb.getAllStaff(),
       directoryDb.getAllOrganizations(),
+      directoryDb.getAllOthers(),
     ]);
     this.updateStaffStore(staff);
     this.updateOrganizationStore(organizations);
+    this.updateOtherStore(others);
     this.host.requestUpdate();
   }
 
@@ -312,6 +361,28 @@ export class DirectoryController implements ReactiveController {
     return result;
   }
 
+  get filteredOthers(): OtherRecord[] {
+    const cache = this.otherFilterCache;
+    if (
+      cache &&
+      cache.source === this.others &&
+      cache.query === this.appliedOtherSearchQuery
+    ) {
+      return cache.result;
+    }
+
+    const result =
+      this.appliedOtherSearchQuery.trim().length === 0
+        ? this.others
+        : filterIndexedOthers(this.indexedOthers, this.appliedOtherSearchQuery);
+    this.otherFilterCache = {
+      source: this.others,
+      query: this.appliedOtherSearchQuery,
+      result,
+    };
+    return result;
+  }
+
   setActiveTab(tab: ActiveTab): void {
     if (tab !== "settings") {
       this.lastDirectoryTab = tab;
@@ -334,9 +405,32 @@ export class DirectoryController implements ReactiveController {
     return (
       this.staffSearchQuery.length > 0 ||
       this.organizationSearchQuery.length > 0 ||
+      this.otherSearchQuery.length > 0 ||
       this.appliedStaffSearchQuery.length > 0 ||
-      this.appliedOrganizationSearchQuery.length > 0
+      this.appliedOrganizationSearchQuery.length > 0 ||
+      this.appliedOtherSearchQuery.length > 0
     );
+  }
+
+  private resetStaffSearchState(): void {
+    this.clearStaffSearchTimer();
+    this.staffSearchQuery = "";
+    this.appliedStaffSearchQuery = "";
+    this.staffFilterCache = null;
+  }
+
+  private resetOrganizationSearchState(): void {
+    this.clearOrganizationSearchTimer();
+    this.organizationSearchQuery = "";
+    this.appliedOrganizationSearchQuery = "";
+    this.organizationFilterCache = null;
+  }
+
+  private resetOtherSearchState(): void {
+    this.clearOtherSearchTimer();
+    this.otherSearchQuery = "";
+    this.appliedOtherSearchQuery = "";
+    this.otherFilterCache = null;
   }
 
   setStaffSearchQuery(query: string): void {
@@ -369,36 +463,45 @@ export class DirectoryController implements ReactiveController {
     this.host.requestUpdate();
   }
 
+  setOtherSearchQuery(query: string): void {
+    this.clearOtherSearchTimer();
+    this.otherSearchQuery = query;
+    this.appliedOtherSearchQuery = query;
+    this.otherFilterCache = null;
+    this.host.requestUpdate();
+  }
+
+  scheduleOtherSearchQuery(
+    query: string,
+    delayMs = DEFAULT_SEARCH_DEBOUNCE_MS,
+  ): void {
+    this.otherSearchQuery = query;
+    this.clearOtherSearchTimer();
+    this.otherSearchTimerId = setTimeout(() => {
+      this.otherSearchTimerId = undefined;
+      this.appliedOtherSearchQuery = query;
+      this.otherFilterCache = null;
+      this.host.requestUpdate();
+    }, delayMs);
+  }
+
   /**
-   * 職員・組織双方の検索フィルタと待機中デバウンスタイマーを一括クリアする
+   * 職員・組織・その他すべての検索フィルタと待機中デバウンスタイマーを一括クリアする
    */
   clearAllSearchQueries(): void {
     if (!this.hasActiveSearchFilter) {
       return;
     }
-    this.clearStaffSearchTimer();
-    this.clearOrganizationSearchTimer();
-    this.staffSearchQuery = "";
-    this.appliedStaffSearchQuery = "";
-    this.staffFilterCache = null;
-    this.organizationSearchQuery = "";
-    this.appliedOrganizationSearchQuery = "";
-    this.organizationFilterCache = null;
+    this.resetStaffSearchState();
+    this.resetOrganizationSearchState();
+    this.resetOtherSearchState();
     this.showToast("検索フィルタをクリアしました");
   }
 
-  /**
-   * 右クリックメニュー等の外部入力クエリを職員・組織の両検索欄へ即時適用し、
-   * 片側のみヒット時はヒット側のタブを表示しつつ反対側の検索条件をクリアする
-   */
-  applyExternalSearchQuery(rawQuery: string): void {
-    const query = normalizeSelectionSearchQuery(rawQuery);
-    if (!query) {
-      return;
-    }
-
+  private applyQueryToAllCategories(query: string): void {
     this.clearStaffSearchTimer();
     this.clearOrganizationSearchTimer();
+    this.clearOtherSearchTimer();
 
     this.staffSearchQuery = query;
     this.appliedStaffSearchQuery = query;
@@ -408,23 +511,43 @@ export class DirectoryController implements ReactiveController {
     this.appliedOrganizationSearchQuery = query;
     this.organizationFilterCache = null;
 
-    const hasStaffHit = this.filteredStaff.length > 0;
-    const hasOrganizationHit = this.filteredOrganizations.length > 0;
+    this.otherSearchQuery = query;
+    this.appliedOtherSearchQuery = query;
+    this.otherFilterCache = null;
+  }
 
-    if (!hasStaffHit && hasOrganizationHit) {
-      this.activeTab = "organizations";
-      this.lastDirectoryTab = "organizations";
-      this.staffSearchQuery = "";
-      this.appliedStaffSearchQuery = "";
-      this.staffFilterCache = null;
-    } else {
-      this.activeTab = "staff";
-      this.lastDirectoryTab = "staff";
-      if (hasStaffHit && !hasOrganizationHit) {
-        this.organizationSearchQuery = "";
-        this.appliedOrganizationSearchQuery = "";
-        this.organizationFilterCache = null;
-      }
+  /**
+   * 右クリックメニュー等の外部入力クエリを全検索欄へ即時適用し、
+   * ヒットした分類のタブへ遷移しつつ未ヒット分類の検索条件をクリアする
+   */
+  applyExternalSearchQuery(rawQuery: string): void {
+    const query = normalizeSelectionSearchQuery(rawQuery);
+    if (!query) {
+      return;
+    }
+
+    this.applyQueryToAllCategories(query);
+
+    const hasStaffHit = this.filteredStaff.length > 0;
+    const hasOrgHit = this.filteredOrganizations.length > 0;
+    const hasOtherHit = this.filteredOthers.length > 0;
+    const hasAnyHit = hasStaffHit || hasOrgHit || hasOtherHit;
+
+    const targetTab: DirectoryTab = hasStaffHit
+      ? "staff"
+      : hasOrgHit
+        ? "organizations"
+        : hasOtherHit
+          ? "others"
+          : "staff";
+
+    this.activeTab = targetTab;
+    this.lastDirectoryTab = targetTab;
+
+    if (hasAnyHit) {
+      if (!hasStaffHit) this.resetStaffSearchState();
+      if (!hasOrgHit) this.resetOrganizationSearchState();
+      if (!hasOtherHit) this.resetOtherSearchState();
     }
 
     this.host.requestUpdate();
@@ -524,12 +647,45 @@ export class DirectoryController implements ReactiveController {
   }
 
   /**
+   * その他レコードを追加または更新する
+   */
+  async saveOther(
+    input: Omit<OtherRecord, "id">,
+    editingId?: number,
+  ): Promise<void> {
+    const errors = validateOtherInput(input);
+    if (errors.length > 0) {
+      throw new Error(errors.join(" "));
+    }
+
+    const normalized = normalizeOtherInput(input);
+    if (typeof editingId === "number") {
+      await directoryDb.updateOther(editingId, normalized);
+      this.showToast(`その他「${normalized.companyName}」を更新しました`);
+    } else {
+      await directoryDb.addOther(normalized);
+      this.showToast(`その他「${normalized.companyName}」を追加しました`);
+    }
+    await this.reloadOtherRecords();
+  }
+
+  /**
+   * その他レコードを削除する
+   */
+  async removeOther(id: number): Promise<void> {
+    await directoryDb.deleteOther(id);
+    await this.reloadOtherRecords();
+    this.showToast("その他レコードを削除しました");
+  }
+
+  /**
    * インポートファイルを解析し確認ダイアログ用プレビューを準備する
    */
   prepareImport(kind: ImportKind, fileName: string, bytes: Uint8Array): void {
     this.pendingImport = prepareImportPreview(fileName, bytes, kind, {
       staff: this.staff.length,
       organizations: this.organizations.length,
+      others: this.others.length,
     });
     this.host.requestUpdate();
   }
@@ -559,13 +715,20 @@ export class DirectoryController implements ReactiveController {
         `組織データを ${preview.organizationCount} 件インポートしました`,
       );
       await this.reloadOrganizationRecords();
+    } else if (preview.kind === "other-csv" && preview.otherRecords) {
+      await directoryDb.bulkReplaceOthers(preview.otherRecords);
+      this.showToast(
+        `その他データを ${preview.otherCount} 件インポートしました`,
+      );
+      await this.reloadOtherRecords();
     } else if (preview.kind === "json") {
       await directoryDb.bulkReplaceAll(
         preview.staffRecords ?? [],
         preview.organizationRecords ?? [],
+        preview.otherRecords ?? [],
       );
       this.showToast(
-        `JSON（職員 ${preview.staffCount} 件・組織 ${preview.organizationCount} 件）をインポートしました`,
+        `JSON（職員 ${preview.staffCount} 件・組織 ${preview.organizationCount} 件・その他 ${preview.otherCount} 件）をインポートしました`,
       );
       await this.reloadRecords();
     }
@@ -587,17 +750,25 @@ export class DirectoryController implements ReactiveController {
     };
   }
 
+  exportOtherCsvBytes(): { filename: string; bytes: Uint8Array } {
+    const csv = serializeOtherCsv(this.others);
+    return {
+      filename: "hubaddress-others.csv",
+      bytes: encodeUtf8WithBom(csv),
+    };
+  }
+
   exportDirectoryJsonText(): { filename: string; text: string } {
     return {
       filename: "hubaddress-directory.json",
-      text: serializeDirectoryJson(this.staff, this.organizations),
+      text: serializeDirectoryJson(this.staff, this.organizations, this.others),
     };
   }
 
   async clearAllDirectoryData(): Promise<void> {
     await directoryDb.clearAll();
     await this.reloadRecords();
-    this.showToast("すべての職員・組織データを削除しました");
+    this.showToast("すべての職員・組織・その他データを削除しました");
   }
 
   /**
@@ -628,6 +799,16 @@ export class DirectoryController implements ReactiveController {
     this.updateOrganizationStore(this.organizations);
     this.host.requestUpdate();
     await saveOrganizationSortMode(mode, this.deps.storage);
+  }
+
+  /**
+   * その他一覧のソート順を切り替え、即時再並替とストレージ保存を行う
+   */
+  async setOtherSortMode(mode: OtherSortMode): Promise<void> {
+    this.otherSortMode = mode;
+    this.updateOtherStore(this.others);
+    this.host.requestUpdate();
+    await saveOtherSortMode(mode, this.deps.storage);
   }
 
   /**
@@ -734,6 +915,40 @@ export class DirectoryController implements ReactiveController {
       text,
       `表示中の組織 ${records.length} 件をTSV形式でコピーしました`,
       "組織データのコピーに失敗しました",
+    );
+  }
+
+  /**
+   * その他レコード1件を指定形式（ラベル付き / 見出し付きTSV）でコピーする
+   */
+  async copyOtherRecord(
+    other: OtherRecord,
+    format: RecordCopyFormat,
+  ): Promise<boolean> {
+    const text = formatOtherForClipboard(other, format);
+    const label =
+      other.companyName.trim() || other.contactName.trim() || "その他";
+    const formatName = format === "tsv" ? "TSV形式" : "ラベル付きテキスト";
+    return this.copyFormattedText(
+      text,
+      `その他「${label}」を${formatName}でコピーしました`,
+      `その他「${label}」のコピーに失敗しました`,
+    );
+  }
+
+  /**
+   * 現在表示中（フィルタ・ソート適用後）のその他全件を見出し付きTSV形式でコピーする
+   */
+  async copyFilteredOthers(): Promise<boolean> {
+    const records = this.filteredOthers;
+    if (records.length === 0) {
+      return false;
+    }
+    const text = formatOtherListAsTsv(records);
+    return this.copyFormattedText(
+      text,
+      `表示中のその他 ${records.length} 件をTSV形式でコピーしました`,
+      "その他データのコピーに失敗しました",
     );
   }
 

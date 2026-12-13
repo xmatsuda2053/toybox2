@@ -44,6 +44,7 @@ function createMemoryStorage(): StorageAreaLike {
  * - 仕様13: organizationSortMode のデフォルトが registered であり、setOrganizationSortMode で即時並替・永続化・復元および追加後の並び順維持ができること
  * - 仕様14: copyStaffRecord / copyOrganizationRecord で1件を labeled / tsv 形式でコピーでき、copyFilteredStaff / copyFilteredOrganizations で表示中（フィルタ・ソート適用後）の全データを見出し付きTSVでコピーできること
  * - 仕様15: hasActiveSearchFilter が職員・組織いずれかの検索フィルタ入力中を判定し、clearAllSearchQueries が待機中タイマーを含め両検索クエリを一括クリアしてソート順維持＋トースト通知すること
+ * - 仕様16: その他分類の独立検索・ソート順（registered / companyName / contactName）・レコードコピー・表示中TSVコピー・全フィルタクリアが動作すること
  */
 describe("DirectoryController Tests", () => {
   beforeEach(async () => {
@@ -554,5 +555,64 @@ describe("DirectoryController Tests", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("その他分類の検索・ソート・コピー・全フィルタクリアが動作すること", async () => {
+    await directoryDb.bulkReplaceOthers([
+      {
+        companyName: "株式会社ベータ",
+        contactName: "佐藤 次郎",
+        department: "保守部",
+        title: "主任",
+        phoneNumber: "03-2222-0001",
+        faxNumber: "",
+        emails: ["sato@beta.example.com"],
+      },
+      {
+        companyName: "株式会社アルファ",
+        contactName: "田中 太郎",
+        department: "営業部",
+        title: "課長",
+        phoneNumber: "03-1111-0001",
+        faxNumber: "03-1111-0002",
+        emails: ["tanaka@alpha.example.com"],
+      },
+    ]);
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const controller = new DirectoryController(createMockHost(), {
+      storage: createMemoryStorage(),
+      clipboard: { writeText },
+    });
+    await controller.loadInitialData();
+
+    expect(controller.others).toHaveLength(2);
+    expect(controller.otherSortMode).toBe("registered");
+
+    await controller.setOtherSortMode("companyName");
+    expect(controller.others.map((o) => o.companyName)).toEqual([
+      "株式会社アルファ",
+      "株式会社ベータ",
+    ]);
+
+    controller.setOtherSearchQuery("ベータ");
+    expect(controller.filteredOthers).toHaveLength(1);
+    expect(controller.hasActiveSearchFilter).toBe(true);
+
+    expect(
+      await controller.copyOtherRecord(controller.filteredOthers[0], "labeled"),
+    ).toBe(true);
+    expect(writeText).toHaveBeenLastCalledWith(
+      expect.stringContaining("会社名: 株式会社ベータ"),
+    );
+
+    expect(await controller.copyFilteredOthers()).toBe(true);
+    expect(writeText).toHaveBeenLastCalledWith(
+      expect.stringContaining("会社名\t担当者名\t所属"),
+    );
+
+    controller.clearAllSearchQueries();
+    expect(controller.otherSearchQuery).toBe("");
+    expect(controller.filteredOthers).toHaveLength(2);
   });
 });

@@ -1,7 +1,12 @@
 import { html, nothing, type TemplateResult } from "lit";
 import type {
   ActiveTab,
+  DirectoryTab,
+  OrganizationRecord,
   OrganizationSortMode,
+  OtherRecord,
+  OtherSortMode,
+  StaffRecord,
   StaffSortMode,
   ThemeMode,
 } from "./models/directory.model";
@@ -27,6 +32,12 @@ export const ORGANIZATION_SORT_OPTIONS: readonly SortOption<OrganizationSortMode
     { value: "location", label: "場所" },
   ] as const;
 
+export const OTHER_SORT_OPTIONS: readonly SortOption<OtherSortMode>[] = [
+  { value: "registered", label: "登録順" },
+  { value: "companyName", label: "会社名" },
+  { value: "contactName", label: "担当者名" },
+] as const;
+
 export function getSortOptionLabel<T extends string>(
   options: readonly SortOption<T>[],
   mode: T,
@@ -49,13 +60,13 @@ function renderTabActionsTemplate(params: {
         variant="neutral"
         appearance="outlined"
         ?disabled=${params.isSettings || !params.hasActiveSearchFilter}
-        aria-label="職員・組織のフィルタをクリア"
+        aria-label="検索フィルタをクリア"
         @click=${params.onClearAllFilters}
       >
         <wa-icon name="xmark-solid-full"></wa-icon>
       </wa-button>
       <wa-tooltip for="clear-all-filters-btn" trigger="hover"
-        >職員・組織のフィルタをクリア</wa-tooltip
+        >検索フィルタをクリア</wa-tooltip
       >
       <wa-button
         id="hubaddress-settings-btn"
@@ -75,43 +86,76 @@ function renderTabActionsTemplate(params: {
   `;
 }
 
+const DIRECTORY_TABS: readonly {
+  readonly id: DirectoryTab;
+  readonly buttonId: string;
+  readonly label: string;
+  readonly icon: string;
+}[] = [
+  {
+    id: "staff",
+    buttonId: "tab-staff-btn",
+    label: "職員",
+    icon: "user-solid-full",
+  },
+  {
+    id: "organizations",
+    buttonId: "tab-organizations-btn",
+    label: "組織",
+    icon: "building-solid-full",
+  },
+  {
+    id: "others",
+    buttonId: "tab-others-btn",
+    label: "その他",
+    icon: "ellipsis-solid-full",
+  },
+];
+
+function renderDirectoryTabButton(
+  tab: (typeof DIRECTORY_TABS)[number],
+  activeTab: ActiveTab,
+  onSelectTab: (tab: DirectoryTab) => void,
+): TemplateResult {
+  const isActive = activeTab === tab.id;
+  return html`
+    <wa-button
+      id=${tab.buttonId}
+      class="hubaddress-shell__tab-btn hubaddress-shell__tab-btn--directory"
+      size="s"
+      variant=${isActive ? "brand" : "neutral"}
+      appearance=${isActive ? "filled" : "outlined"}
+      aria-label=${tab.label}
+      @click=${() => onSelectTab(tab.id)}
+    >
+      <span class="hubaddress-shell__tab-content">
+        <wa-icon name=${tab.icon}></wa-icon>
+        <span class="hubaddress-shell__tab-label">${tab.label}</span>
+      </span>
+    </wa-button>
+    <wa-tooltip
+      class="hubaddress-shell__tab-tooltip"
+      for=${tab.buttonId}
+      trigger="hover"
+      >${tab.label}</wa-tooltip
+    >
+  `;
+}
+
 export function renderTabButtonsTemplate(params: {
   activeTab: ActiveTab;
   hasActiveSearchFilter: boolean;
-  staffCount: number;
-  organizationCount: number;
-  onSelectTab: (tab: "staff" | "organizations") => void;
+  onSelectTab: (tab: DirectoryTab) => void;
   onClearAllFilters: () => void;
   onToggleSettings: () => void;
 }): TemplateResult {
   const isSettings = params.activeTab === "settings";
-  const tabVariant = (tab: ActiveTab) =>
-    params.activeTab === tab ? "brand" : "neutral";
-  const tabAppearance = (tab: ActiveTab) =>
-    params.activeTab === tab ? "filled" : "outlined";
 
   return html`
     <nav class="hubaddress-shell__tabs" aria-label="表示切り替え">
-      <wa-button
-        class="hubaddress-shell__tab-btn hubaddress-shell__tab-btn--directory"
-        size="s"
-        variant=${tabVariant("staff")}
-        appearance=${tabAppearance("staff")}
-        @click=${() => params.onSelectTab("staff")}
-      >
-        <wa-icon slot="start" name="user-solid-full"></wa-icon>
-        職員 (${params.staffCount})
-      </wa-button>
-      <wa-button
-        class="hubaddress-shell__tab-btn hubaddress-shell__tab-btn--directory"
-        size="s"
-        variant=${tabVariant("organizations")}
-        appearance=${tabAppearance("organizations")}
-        @click=${() => params.onSelectTab("organizations")}
-      >
-        <wa-icon slot="start" name="building-solid-full"></wa-icon>
-        組織 (${params.organizationCount})
-      </wa-button>
+      ${DIRECTORY_TABS.map((tab) =>
+        renderDirectoryTabButton(tab, params.activeTab, params.onSelectTab),
+      )}
       ${renderTabActionsTemplate({
         isSettings,
         hasActiveSearchFilter: params.hasActiveSearchFilter,
@@ -304,14 +348,108 @@ export function renderDirectoryColumnTemplate<TItem, TSort extends string>(
   `;
 }
 
+export interface DirectoryColumnBinding<TItem, TSort extends string> {
+  isActive: boolean;
+  isWideLayout: boolean;
+  isLoading: boolean;
+  items: readonly TItem[];
+  sortMode: TSort;
+  searchValue: string;
+  keyFunction: (item: TItem) => string;
+  renderItem: (item: TItem, index: number) => TemplateResult;
+  onCopyAll: () => void;
+  onSortSelect: (e: CustomEvent<{ item?: { value?: string } }>) => void;
+  onAdd: () => void;
+  onSearchInput: (value: string) => void;
+  onSearchClear: () => void;
+}
+
+export function renderStaffColumn(
+  binding: DirectoryColumnBinding<StaffRecord, StaffSortMode>,
+): TemplateResult {
+  const count = binding.items.length;
+  return renderDirectoryColumnTemplate<StaffRecord, StaffSortMode>({
+    ...binding,
+    shouldRenderList: binding.isWideLayout || binding.isActive,
+    headingTitle: `職員一覧 (${count})`,
+    emptyMessage: "該当する職員データがありません。",
+    copyAllBtnId: "copy-all-staff-btn",
+    copyAllAriaLabel: "表示中の職員をTSV形式でコピー",
+    copyAllTooltip: `表示中の職員をコピー (${count}件)`,
+    sortBtnId: "sort-staff-btn",
+    sortAriaLabel: "職員一覧の並び順を切り替え",
+    sortOptions: STAFF_SORT_OPTIONS,
+    sortFallbackLabel: "所属部署・氏名",
+    addBtnId: "add-staff-btn",
+    addLabel: "職員を追加",
+    searchPlaceholder: "職員番号・氏名・所属・役職を検索...",
+  });
+}
+
+export function renderOrganizationColumn(
+  binding: DirectoryColumnBinding<OrganizationRecord, OrganizationSortMode>,
+): TemplateResult {
+  const count = binding.items.length;
+  return renderDirectoryColumnTemplate<
+    OrganizationRecord,
+    OrganizationSortMode
+  >({
+    ...binding,
+    shouldRenderList: binding.isWideLayout || binding.isActive,
+    headingTitle: `組織一覧 (${count})`,
+    emptyMessage: "該当する組織データがありません。",
+    copyAllBtnId: "copy-all-organizations-btn",
+    copyAllAriaLabel: "表示中の組織をTSV形式でコピー",
+    copyAllTooltip: `表示中の組織をコピー (${count}件)`,
+    sortBtnId: "sort-organization-btn",
+    sortAriaLabel: "組織一覧の並び順を切り替え",
+    sortOptions: ORGANIZATION_SORT_OPTIONS,
+    sortFallbackLabel: "登録順",
+    addBtnId: "add-organization-btn",
+    addLabel: "組織を追加",
+    searchPlaceholder: "所属・内線・外線・場所・備考を検索...",
+  });
+}
+
+export function renderOtherColumn(
+  binding: DirectoryColumnBinding<OtherRecord, OtherSortMode>,
+): TemplateResult {
+  const count = binding.items.length;
+  return renderDirectoryColumnTemplate<OtherRecord, OtherSortMode>({
+    ...binding,
+    shouldRenderList: binding.isWideLayout || binding.isActive,
+    headingTitle: `その他一覧 (${count})`,
+    emptyMessage: "該当するその他データがありません。",
+    copyAllBtnId: "copy-all-others-btn",
+    copyAllAriaLabel: "表示中のその他をTSV形式でコピー",
+    copyAllTooltip: `表示中のその他をコピー (${count}件)`,
+    sortBtnId: "sort-other-btn",
+    sortAriaLabel: "その他一覧の並び順を切り替え",
+    sortOptions: OTHER_SORT_OPTIONS,
+    sortFallbackLabel: "登録順",
+    addBtnId: "add-other-btn",
+    addLabel: "その他を追加",
+    searchPlaceholder: "会社名・担当者名・所属・電話番号を検索...",
+  });
+}
+
+function runCsvDownload(
+  exportFn: () => { filename: string; bytes: Uint8Array },
+): void {
+  const out = exportFn();
+  triggerFileDownload(out.filename, out.bytes, "text/csv;charset=utf-8");
+}
+
 export function renderSettingsBodyTemplate(params: {
   staffCount: number;
   organizationCount: number;
+  otherCount: number;
   themeMode: ThemeMode;
   onChangeTheme: (mode: ThemeMode) => void;
   onRequestImport: (kind: ImportKind) => void;
   onExportStaffCsv: () => { filename: string; bytes: Uint8Array };
   onExportOrgCsv: () => { filename: string; bytes: Uint8Array };
+  onExportOtherCsv: () => { filename: string; bytes: Uint8Array };
   onExportJson: () => { filename: string; text: string };
   onRequestClearAll: () => void;
 }): TemplateResult {
@@ -320,25 +458,13 @@ export function renderSettingsBodyTemplate(params: {
       ${renderSettingsView({
         staffCount: params.staffCount,
         organizationCount: params.organizationCount,
+        otherCount: params.otherCount,
         themeMode: params.themeMode,
         onChangeTheme: params.onChangeTheme,
         onRequestImport: params.onRequestImport,
-        onExportStaffCsv: () => {
-          const out = params.onExportStaffCsv();
-          triggerFileDownload(
-            out.filename,
-            out.bytes,
-            "text/csv;charset=utf-8",
-          );
-        },
-        onExportOrgCsv: () => {
-          const out = params.onExportOrgCsv();
-          triggerFileDownload(
-            out.filename,
-            out.bytes,
-            "text/csv;charset=utf-8",
-          );
-        },
+        onExportStaffCsv: () => runCsvDownload(params.onExportStaffCsv),
+        onExportOrgCsv: () => runCsvDownload(params.onExportOrgCsv),
+        onExportOtherCsv: () => runCsvDownload(params.onExportOtherCsv),
         onExportJson: () => {
           const out = params.onExportJson();
           triggerFileDownload(out.filename, out.text, "application/json");

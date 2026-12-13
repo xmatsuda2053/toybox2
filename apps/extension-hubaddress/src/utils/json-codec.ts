@@ -1,10 +1,11 @@
 import type {
   DirectorySnapshot,
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
-export const DIRECTORY_JSON_VERSION = 1;
+export const DIRECTORY_JSON_VERSION = 2;
 
 function isRecordObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -55,6 +56,20 @@ function toCleanOrganizationRecord(
   };
 }
 
+function toCleanOtherRecord(record: OtherRecord): Omit<OtherRecord, "id"> {
+  return {
+    companyName: record.companyName.trim(),
+    contactName: record.contactName.trim(),
+    department: record.department.trim(),
+    title: record.title.trim(),
+    phoneNumber: record.phoneNumber.trim(),
+    faxNumber: record.faxNumber.trim(),
+    emails: record.emails
+      .map((email) => email.trim())
+      .filter((email) => email.length > 0),
+  };
+}
+
 function parseStaffItem(item: unknown, index: number): Omit<StaffRecord, "id"> {
   if (!isRecordObject(item)) {
     throw new Error(`staff[${index}] の形式が不正です。`);
@@ -90,30 +105,53 @@ function parseOrganizationItem(
   };
 }
 
+function parseOtherItem(item: unknown, index: number): Omit<OtherRecord, "id"> {
+  if (!isRecordObject(item)) {
+    throw new Error(`others[${index}] の形式が不正です。`);
+  }
+
+  return {
+    companyName: readTrimmedString(item, "companyName"),
+    contactName: readTrimmedString(item, "contactName"),
+    department: readTrimmedString(item, "department"),
+    title: readTrimmedString(item, "title"),
+    phoneNumber: readTrimmedString(item, "phoneNumber"),
+    faxNumber: readTrimmedString(item, "faxNumber"),
+    emails: readEmails(item),
+  };
+}
+
 /**
- * 職員・組織データを一括 JSON 文字列へシリアライズする（内部 ID は除外）
+ * 職員・組織・その他データを一括 JSON 文字列へシリアライズする（内部 ID は除外）
  */
 export function serializeDirectoryJson(
   staff: StaffRecord[],
   organizations: OrganizationRecord[],
+  othersOrExportedAt: OtherRecord[] | string = [],
   exportedAt = new Date().toISOString(),
 ): string {
+  const others = Array.isArray(othersOrExportedAt) ? othersOrExportedAt : [];
+  const resolvedExportedAt =
+    typeof othersOrExportedAt === "string" ? othersOrExportedAt : exportedAt;
+
   const snapshot: DirectorySnapshot = {
     version: DIRECTORY_JSON_VERSION,
-    exportedAt,
+    exportedAt: resolvedExportedAt,
     staff: staff.map(toCleanStaffRecord),
     organizations: organizations.map(toCleanOrganizationRecord),
+    others: others.map(toCleanOtherRecord),
   };
 
   return JSON.stringify(snapshot, null, 2);
 }
 
 /**
- * 一括 JSON 文字列を検証・パースして職員・組織レコード配列へ復元する
+ * 一括 JSON 文字列を検証・パースして職員・組織・その他レコード配列へ復元する
  */
 export function parseDirectoryJson(jsonText: string): {
   staff: Omit<StaffRecord, "id">[];
   organizations: Omit<OrganizationRecord, "id">[];
+  others: Omit<OtherRecord, "id">[];
 } {
   let parsed: unknown;
   try {
@@ -132,8 +170,15 @@ export function parseDirectoryJson(jsonText: string): {
     );
   }
 
+  if (parsed.others !== undefined && !Array.isArray(parsed.others)) {
+    throw new Error("JSON の others は配列である必要があります。");
+  }
+
   return {
     staff: parsed.staff.map(parseStaffItem),
     organizations: parsed.organizations.map(parseOrganizationItem),
+    others: Array.isArray(parsed.others)
+      ? parsed.others.map(parseOtherItem)
+      : [],
   };
 }

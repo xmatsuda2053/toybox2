@@ -1,6 +1,7 @@
 import Papa from "papaparse";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -22,6 +23,16 @@ export const ORGANIZATION_CSV_HEADERS = [
   "外線番号",
   "FAX番号",
   "備考",
+] as const;
+
+export const OTHER_CSV_HEADERS = [
+  "会社名",
+  "担当者名",
+  "所属",
+  "役職",
+  "電話番号",
+  "FAX番号",
+  "メールアドレス",
 ] as const;
 
 type CsvRow = Record<string, string | undefined>;
@@ -90,6 +101,21 @@ export function parseOrganizationCsv(
 }
 
 /**
+ * その他 CSV テキストを OtherRecord 配列へ変換する
+ */
+export function parseOtherCsv(csvText: string): Omit<OtherRecord, "id">[] {
+  return parseCsvRows(csvText).map((row) => ({
+    companyName: normalizeCell(row["会社名"]),
+    contactName: normalizeCell(row["担当者名"]),
+    department: normalizeCell(row["所属"]),
+    title: normalizeCell(row["役職"]),
+    phoneNumber: normalizeCell(row["電話番号"]),
+    faxNumber: normalizeCell(row["FAX番号"]),
+    emails: splitEmails(row["メールアドレス"]),
+  }));
+}
+
+/**
  * 職員レコード配列を CSV テキストへシリアライズする
  */
 export function serializeStaffCsv(records: StaffRecord[]): string {
@@ -127,6 +153,26 @@ export function serializeOrganizationCsv(
 
   return Papa.unparse({
     fields: [...ORGANIZATION_CSV_HEADERS],
+    data: rows,
+  });
+}
+
+/**
+ * その他レコード配列を CSV テキストへシリアライズする
+ */
+export function serializeOtherCsv(records: OtherRecord[]): string {
+  const rows = records.map((record) => [
+    record.companyName,
+    record.contactName,
+    record.department,
+    record.title,
+    record.phoneNumber,
+    record.faxNumber,
+    record.emails.join(", "),
+  ]);
+
+  return Papa.unparse({
+    fields: [...OTHER_CSV_HEADERS],
     data: rows,
   });
 }

@@ -6,16 +6,18 @@ import {
 } from "./json-codec";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
 /**
  * テスト仕様: JSON シリアライザー・パーサー (json-codec.ts)
  *
- * - 仕様1: 職員・組織レコードを version / exportedAt / staff / organizations を持つ一括 JSON にシリアライズできること
+ * - 仕様1: 職員・組織・その他レコードを version / exportedAt / staff / organizations / others を持つ一括 JSON にシリアライズできること
  * - 仕様2: シリアライズ結果から内部 ID (id) が除外されること
- * - 仕様3: parseDirectoryJson で正常な JSON から職員・組織配列を復元でき、ラウンドトリップが成立すること
+ * - 仕様3: parseDirectoryJson で正常な JSON から職員・組織・その他配列を復元でき、ラウンドトリップが成立すること
  * - 仕様4: 不正な JSON 文字列や必須配列が欠損したオブジェクトが渡された場合に明確なエラーをスローすること
+ * - 仕様5: 既存の others 配列を持たない旧バージョン JSON も互換読み込みでき、others は空配列になること
  */
 describe("JSON Codec Tests", () => {
   it("職員・組織を一括 JSON にシリアライズでき、内部 id が除外されること", () => {
@@ -120,5 +122,49 @@ describe("JSON Codec Tests", () => {
     expect(() =>
       parseDirectoryJson(JSON.stringify({ organizations: [] })),
     ).toThrow();
+  });
+
+  it("others 配列を含む JSON のラウンドトリップと、others 未定義の旧 JSON 互換読み込みができること", () => {
+    const others: OtherRecord[] = [
+      {
+        id: 9,
+        companyName: " 株式会社サポート ",
+        contactName: " 高橋 次郎 ",
+        department: " 保守課 ",
+        title: " 係長 ",
+        phoneNumber: " 03-4444-5555 ",
+        faxNumber: " 03-4444-5556 ",
+        emails: [" support@example.com ", ""],
+      },
+    ];
+
+    const json = serializeDirectoryJson([], [], others);
+    const parsedRaw = JSON.parse(json) as Record<string, unknown>;
+    expect(
+      (parsedRaw.others as Record<string, unknown>[])[0],
+    ).not.toHaveProperty("id");
+
+    const restored = parseDirectoryJson(json);
+    expect(restored.others).toEqual([
+      {
+        companyName: "株式会社サポート",
+        contactName: "高橋 次郎",
+        department: "保守課",
+        title: "係長",
+        phoneNumber: "03-4444-5555",
+        faxNumber: "03-4444-5556",
+        emails: ["support@example.com"],
+      },
+    ]);
+
+    const legacyRestored = parseDirectoryJson(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-11-23T00:00:00.000Z",
+        staff: [],
+        organizations: [],
+      }),
+    );
+    expect(legacyRestored.others).toEqual([]);
   });
 });

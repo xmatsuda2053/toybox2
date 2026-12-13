@@ -89,6 +89,7 @@ function createMockStorageEvents(): StorageOnChangedLike & {
  * - 仕様7: loadInitialData 完了時に保留検索が sessionStorage にあればデータ読み込み完了後に自動適用・消費されること
  * - 仕様8: パネル接続中（hostConnected）にストレージ変更イベントを受信すると即座に検索が反映され、hostDisconnected で購読解除されること
  * - 仕様9: public/manifest.json に contextMenus 権限が宣言されていること
+ * - 仕様10: applyExternalSearchQuery でその他のみヒット時は others タブへ切り替わり、職員・組織の検索条件がクリアされること
  */
 describe("DirectoryController Context Menu Search Tests", () => {
   beforeEach(async () => {
@@ -323,5 +324,36 @@ describe("DirectoryController Context Menu Search Tests", () => {
       permissions?: string[];
     };
     expect(manifest.permissions).toContain("contextMenus");
+  });
+
+  it("その他のみヒット時は others タブへ自動切替し、職員・組織の検索条件をクリアすること", async () => {
+    await directoryDb.bulkReplaceOthers([
+      {
+        companyName: "株式会社テストベンダー",
+        contactName: "高橋 三郎",
+        department: "保守課",
+        title: "主任",
+        phoneNumber: "03-9999-1111",
+        faxNumber: "",
+        emails: ["takahashi@vendor.example.com"],
+      },
+    ]);
+
+    const host = createMockHost();
+    const controller = new DirectoryController(host, {
+      storage: createMemoryStorage(),
+      sessionStorage: createMemorySessionStorage(),
+    });
+    await controller.loadInitialData();
+    controller.setStaffSearchQuery("田中");
+    controller.setOrganizationSearchQuery("総務");
+
+    controller.applyExternalSearchQuery("テストベンダー");
+
+    expect(controller.activeTab).toBe("others");
+    expect(controller.otherSearchQuery).toBe("テストベンダー");
+    expect(controller.filteredOthers).toHaveLength(1);
+    expect(controller.staffSearchQuery).toBe("");
+    expect(controller.organizationSearchQuery).toBe("");
   });
 });

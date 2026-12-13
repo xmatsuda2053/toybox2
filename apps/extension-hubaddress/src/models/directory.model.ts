@@ -43,6 +43,28 @@ export interface OrganizationRecord {
 }
 
 /**
+ * その他（外部業者等）エンティティ型定義
+ */
+export interface OtherRecord {
+  /** 内部主キー (IndexedDB autoIncrement) */
+  id?: number;
+  /** 会社名 */
+  companyName: string;
+  /** 担当者名 */
+  contactName: string;
+  /** 所属 */
+  department: string;
+  /** 役職 */
+  title: string;
+  /** 電話番号 */
+  phoneNumber: string;
+  /** FAX番号（オプション） */
+  faxNumber: string;
+  /** メールアドレス一覧 (複数対応) */
+  emails: string[];
+}
+
+/**
  * JSON 一括エクスポート・インポート用スナップショット型
  */
 export interface DirectorySnapshot {
@@ -54,6 +76,8 @@ export interface DirectorySnapshot {
   staff: Omit<StaffRecord, "id">[];
   /** 組織データ一覧 */
   organizations: Omit<OrganizationRecord, "id">[];
+  /** その他データ一覧 */
+  others?: Omit<OtherRecord, "id">[];
 }
 
 /**
@@ -62,9 +86,14 @@ export interface DirectorySnapshot {
 export type ThemeMode = "light" | "dark" | "system";
 
 /**
+ * ディレクトリ一覧タブ種別型
+ */
+export type DirectoryTab = "staff" | "organizations" | "others";
+
+/**
  * Side Panel アクティブタブ型
  */
-export type ActiveTab = "staff" | "organizations" | "settings";
+export type ActiveTab = DirectoryTab | "settings";
 
 /**
  * 職員一覧ソート順モード型（昇順）
@@ -75,3 +104,8 @@ export type StaffSortMode = "department" | "name" | "staffId";
  * 組織一覧ソート順モード型（昇順）
  */
 export type OrganizationSortMode = "registered" | "department" | "location";
+
+/**
+ * その他一覧ソート順モード型（昇順）
+ */
+export type OtherSortMode = "registered" | "companyName" | "contactName";

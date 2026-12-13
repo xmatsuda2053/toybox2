@@ -1,6 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -10,12 +11,18 @@ import type {
 export class DirectoryDatabase extends Dexie {
   staff!: Table<StaffRecord, number>;
   organizations!: Table<OrganizationRecord, number>;
+  others!: Table<OtherRecord, number>;
 
   constructor() {
     super("HubAddressDirectoryDB");
     this.version(1).stores({
       staff: "++id, staffId, name, department",
       organizations: "++id, department, extensionNumber, phoneNumber",
+    });
+    this.version(2).stores({
+      staff: "++id, staffId, name, department",
+      organizations: "++id, department, extensionNumber, phoneNumber",
+      others: "++id, companyName, contactName, department, phoneNumber",
     });
   }
 
@@ -31,6 +38,13 @@ export class DirectoryDatabase extends Dexie {
    */
   async getAllOrganizations(): Promise<OrganizationRecord[]> {
     return this.organizations.toArray();
+  }
+
+  /**
+   * 登録済みその他データを全件取得する
+   */
+  async getAllOthers(): Promise<OtherRecord[]> {
+    return this.others.toArray();
   }
 
   /**
@@ -84,6 +98,30 @@ export class DirectoryDatabase extends Dexie {
   }
 
   /**
+   * その他レコードを1件追加する
+   */
+  async addOther(record: Omit<OtherRecord, "id">): Promise<number> {
+    return this.others.add(record);
+  }
+
+  /**
+   * その他レコードを1件更新する
+   */
+  async updateOther(
+    id: number,
+    changes: Partial<Omit<OtherRecord, "id">>,
+  ): Promise<number> {
+    return this.others.update(id, changes);
+  }
+
+  /**
+   * その他レコードを1件削除する
+   */
+  async deleteOther(id: number): Promise<void> {
+    return this.others.delete(id);
+  }
+
+  /**
    * 職員データを全件洗い替えする（単一トランザクション）
    */
   async bulkReplaceStaff(records: Omit<StaffRecord, "id">[]): Promise<void> {
@@ -110,32 +148,62 @@ export class DirectoryDatabase extends Dexie {
   }
 
   /**
-   * 職員・組織データを一括で全件洗い替えする（単一トランザクション）
+   * その他データを全件洗い替えする（単一トランザクション）
    */
-  async bulkReplaceAll(
-    staffRecords: Omit<StaffRecord, "id">[],
-    organizationRecords: Omit<OrganizationRecord, "id">[],
-  ): Promise<void> {
-    await this.transaction("rw", this.staff, this.organizations, async () => {
-      await this.staff.clear();
-      await this.organizations.clear();
-      if (staffRecords.length > 0) {
-        await this.staff.bulkAdd(staffRecords);
-      }
-      if (organizationRecords.length > 0) {
-        await this.organizations.bulkAdd(organizationRecords);
+  async bulkReplaceOthers(records: Omit<OtherRecord, "id">[]): Promise<void> {
+    await this.transaction("rw", this.others, async () => {
+      await this.others.clear();
+      if (records.length > 0) {
+        await this.others.bulkAdd(records);
       }
     });
   }
 
   /**
-   * 職員・組織の全テーブルデータをクリアする
+   * 職員・組織・その他データを一括で全件洗い替えする（単一トランザクション）
+   */
+  async bulkReplaceAll(
+    staffRecords: Omit<StaffRecord, "id">[],
+    organizationRecords: Omit<OrganizationRecord, "id">[],
+    otherRecords: Omit<OtherRecord, "id">[] = [],
+  ): Promise<void> {
+    await this.transaction(
+      "rw",
+      this.staff,
+      this.organizations,
+      this.others,
+      async () => {
+        await this.staff.clear();
+        await this.organizations.clear();
+        await this.others.clear();
+        if (staffRecords.length > 0) {
+          await this.staff.bulkAdd(staffRecords);
+        }
+        if (organizationRecords.length > 0) {
+          await this.organizations.bulkAdd(organizationRecords);
+        }
+        if (otherRecords.length > 0) {
+          await this.others.bulkAdd(otherRecords);
+        }
+      },
+    );
+  }
+
+  /**
+   * 職員・組織・その他の全テーブルデータをクリアする
    */
   async clearAll(): Promise<void> {
-    await this.transaction("rw", this.staff, this.organizations, async () => {
-      await this.staff.clear();
-      await this.organizations.clear();
-    });
+    await this.transaction(
+      "rw",
+      this.staff,
+      this.organizations,
+      this.others,
+      async () => {
+        await this.staff.clear();
+        await this.organizations.clear();
+        await this.others.clear();
+      },
+    );
   }
 }
 

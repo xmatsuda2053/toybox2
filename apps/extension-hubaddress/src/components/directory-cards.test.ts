@@ -2,9 +2,14 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import { flattenTemplate } from "@shared/utils";
-import { renderOrganizationCard, renderStaffCard } from "./directory-cards";
+import {
+  renderOrganizationCard,
+  renderOtherCard,
+  renderStaffCard,
+} from "./directory-cards";
 import type {
   OrganizationRecord,
+  OtherRecord,
   StaffRecord,
 } from "../models/directory.model";
 
@@ -21,6 +26,9 @@ import type {
  * 3. 分割および SCSS 共通 Mixin 規約（REF-233, SCSS-028）
  *    - 3-1. apps/extension-hubaddress/src/styles/mixins.scss が存在し、カードアイコンボタン・チップ・インラインテキスト用の共通 Mixin が定義されていること
  *    - 3-2. directory-cards.scss が共通 styles/mixins.scss を @use し、@include で重複スタイルを削減していること
+ *
+ * 4. その他カード描画（renderOtherCard）
+ *    - 4-1. 会社名・担当者名・所属・役職・電話番号・FAX番号（任意）・メールアドレス（常時表示）・編集削除メニューが描画されること
  */
 
 const BASE_STAFF: StaffRecord = {
@@ -126,5 +134,53 @@ describe("DirectoryCards 描画および分割・SCSS Mixin 仕様", () => {
     const scssContent = fs.readFileSync(scssPath, "utf-8");
     expect(scssContent).toMatch(/@use\s+["']\.\.\/styles\/mixins\.scss["']/);
     expect(scssContent).toContain("@include ");
+  });
+
+  it("4-1. その他カードに会社名・担当者名・所属・役職・電話・FAX・常時表示のメール・編集削除メニューが描画されること", () => {
+    const baseOther: OtherRecord = {
+      id: 20,
+      companyName: "株式会社外部業者",
+      contactName: "佐藤 三郎",
+      department: "保守サービス部",
+      title: "主任",
+      phoneNumber: "03-8888-1111",
+      faxNumber: "03-8888-1112",
+      emails: ["sato@vendor.example.com", "support@vendor.example.com"],
+    };
+
+    const htmlStr = flattenTemplate(
+      renderOtherCard(baseOther, 0, {
+        onCopy: vi.fn(),
+        onCopyRecord: vi.fn(),
+        onEdit: vi.fn(),
+        onDelete: vi.fn(),
+      }),
+    );
+
+    expect(htmlStr).toContain("株式会社外部業者");
+    expect(htmlStr).toContain("佐藤 三郎");
+    expect(htmlStr).toContain("保守サービス部");
+    expect(htmlStr).toContain("主任");
+    expect(htmlStr).toContain("03-8888-1111");
+    expect(htmlStr).toContain("03-8888-1112");
+    expect(htmlStr).toContain("sato@vendor.example.com");
+    expect(htmlStr).toContain("support@vendor.example.com");
+    expect(htmlStr).not.toContain("メールを表示");
+    expect(htmlStr).toContain("編集");
+    expect(htmlStr).toContain("削除");
+    expect(htmlStr).toContain("directory-card__dept-group--other");
+    expect(htmlStr).toContain("directory-card__sub--inline");
+    expect(htmlStr).toContain("directory-card__inline-copy-btn--center");
+
+    const cardScss = fs.readFileSync(
+      path.resolve(__dirname, "directory-cards.scss"),
+      "utf-8",
+    );
+    expect(cardScss).toMatch(
+      /\.directory-card__sub--inline\s*\{[^}]*align-self:\s*center/s,
+    );
+    expect(cardScss).toMatch(
+      /\.directory-card__inline-copy-btn--center\s*\{[^}]*align-self:\s*center/s,
+    );
   });
 });

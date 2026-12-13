@@ -8,6 +8,7 @@ import { prepareImportPreview } from "./import-preview.utils";
  * - 仕様2: 組織 CSV バイト列から件数付きプレビューを生成できること
  * - 仕様3: 一括 JSON バイト列から職員・組織両方の件数付きプレビューを生成できること
  * - 仕様4: 0件データや不正 JSON の場合にエラーをスローすること
+ * - 仕様5: その他 CSV および others を含む一括 JSON から件数付きプレビューを生成できること
  */
 describe("Import Preview Utils Tests", () => {
   it("職員 CSV からプレビュー情報（エンコーディングと件数）を生成できること", () => {
@@ -98,5 +99,46 @@ describe("Import Preview Utils Tests", () => {
         organizations: 0,
       }),
     ).toThrow();
+  });
+
+  it("その他 CSV および others を含む一括 JSON からプレビュー情報を生成できること", () => {
+    const csv = `会社名,担当者名,所属,役職,電話番号,FAX番号,メールアドレス\n株式会社テスト,山田,営業部,課長,03-1111-2222,,yamada@example.com`;
+    const csvPreview = prepareImportPreview(
+      "others.csv",
+      new TextEncoder().encode(csv),
+      "other-csv",
+      { staff: 1, organizations: 2, others: 3 },
+    );
+
+    expect(csvPreview.kind).toBe("other-csv");
+    expect(csvPreview.otherCount).toBe(1);
+    expect(csvPreview.currentOtherCount).toBe(3);
+    expect(csvPreview.otherRecords?.[0].companyName).toBe("株式会社テスト");
+
+    const json = JSON.stringify({
+      version: 2,
+      exportedAt: "2026-12-13T00:00:00.000Z",
+      staff: [],
+      organizations: [],
+      others: [
+        {
+          companyName: "株式会社テスト",
+          contactName: "山田",
+          department: "",
+          title: "",
+          phoneNumber: "03-1111-2222",
+          faxNumber: "",
+          emails: [],
+        },
+      ],
+    });
+    const jsonPreview = prepareImportPreview(
+      "all.json",
+      new TextEncoder().encode(json),
+      "json",
+      { staff: 1, organizations: 2, others: 5 },
+    );
+    expect(jsonPreview.otherCount).toBe(1);
+    expect(jsonPreview.currentOtherCount).toBe(5);
   });
 });
