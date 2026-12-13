@@ -7,16 +7,19 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import "@awesome.me/webawesome/dist/components/skeleton/skeleton.js";
 import "@shared/components/datepicker-input";
 import type { DatePickerChangeEventDetail } from "@shared/components/datepicker-input";
 import type { ExternalToolInputRequest } from "../../storage/pending-tool-storage";
 import {
   buildCopyFormatGroups,
+  buildSkeletonCopyFormatGroups,
   convertSeirekiToWareki,
   parseFlexibleDateInput,
   parseWarekiInput,
   type CopyFormatGroup,
   type CopyFormatItem,
+  type SkeletonFormatGroup,
   type WarekiConversionValue,
 } from "./wareki-converter.utils";
 import {
@@ -182,41 +185,84 @@ export class WarekiConverterTool extends LitElement {
     `;
   }
 
-  private renderGroupCard(group: CopyFormatGroup): TemplateResult {
+  private renderSkeletonCopyRow(label: string): TemplateResult {
     return html`
-      <div class="wareki-tool__group" aria-label="${group.title}の変換結果">
+      <div class="wareki-tool__copy-row wareki-tool__copy-row--skeleton">
+        <span class="wareki-tool__copy-label">${label}</span>
+        <wa-skeleton
+          effect="none"
+          class="wareki-tool__skeleton-value"
+        ></wa-skeleton>
+        <wa-skeleton
+          effect="none"
+          class="wareki-tool__skeleton-icon"
+        ></wa-skeleton>
+      </div>
+    `;
+  }
+
+  private renderGroupCardShell(
+    title: string,
+    count: number,
+    ariaLabel: string,
+    rows: TemplateResult[],
+    isSkeleton = false,
+  ): TemplateResult {
+    return html`
+      <div class="wareki-tool__group" aria-label="${ariaLabel}">
         <div class="wareki-tool__group-header">
-          <h3 class="wareki-tool__group-title">${group.title}</h3>
-          <span class="wareki-tool__group-count">${group.items.length}件</span>
+          <h3 class="wareki-tool__group-title">${title}</h3>
+          <span class="wareki-tool__group-count">${count}件</span>
         </div>
-        <div class="wareki-tool__copy-list">
-          ${group.items.map((item) => this.renderCopyRow(item))}
+        <div
+          class="wareki-tool__copy-list"
+          aria-hidden=${isSkeleton ? "true" : nothing}
+        >
+          ${rows}
         </div>
       </div>
     `;
   }
 
-  private renderResultSection(): TemplateResult {
-    if (!this.result) {
-      return html`
-        <p class="wareki-tool__hint">
-          西暦カレンダー選択、または和暦入力（例: 令和8年11月27日 / R8.11.27 /
-          R081127 / 令8年4月 / S55）で即座に変換します。
-        </p>
-      `;
-    }
+  private renderGroupCard(group: CopyFormatGroup): TemplateResult {
+    return this.renderGroupCardShell(
+      group.title,
+      group.items.length,
+      `${group.title}の変換結果`,
+      group.items.map((item) => this.renderCopyRow(item)),
+    );
+  }
 
-    const groups = buildCopyFormatGroups(this.result);
+  private renderSkeletonGroupCard(group: SkeletonFormatGroup): TemplateResult {
+    return this.renderGroupCardShell(
+      group.title,
+      group.labels.length,
+      `${group.title}の変換パターン（未入力）`,
+      group.labels.map((label) => this.renderSkeletonCopyRow(label)),
+      true,
+    );
+  }
+
+  private renderResultSection(): TemplateResult {
+    const isPreview = !this.result;
+    const heading = isPreview
+      ? "変換結果パターン（入力後にクリックでコピー）"
+      : "変換結果（クリックでコピー）";
+    const sectionAria = isPreview
+      ? "変換パターンのプレビュー（未変換）"
+      : "変換結果";
+    const groupCards = this.result
+      ? buildCopyFormatGroups(this.result).map((g) => this.renderGroupCard(g))
+      : buildSkeletonCopyFormatGroups().map((g) =>
+          this.renderSkeletonGroupCard(g),
+        );
+
     return html`
-      <section class="wareki-tool__results" aria-label="変換結果">
+      <section class="wareki-tool__results" aria-label=${sectionAria}>
         <div class="wareki-tool__results-header">
-          <h2 class="wareki-tool__section-heading">
-            変換結果（クリックでコピー）
-          </h2>
+          <h2 class="wareki-tool__section-heading">${heading}</h2>
         </div>
-        <div class="wareki-tool__groups">
-          ${groups.map((group) => this.renderGroupCard(group))}
-        </div>
+        <div class="wareki-tool__groups">${groupCards}</div>
       </section>
     `;
   }
@@ -264,7 +310,12 @@ export class WarekiConverterTool extends LitElement {
           </div>
         </section>
 
-        ${this.renderNotices()} ${this.renderResultSection()}
+        ${this.renderNotices()}
+        <p class="wareki-tool__hint">
+          西暦カレンダー選択、または和暦入力（例: 令和8年11月27日 / R8.11.27 /
+          R081127 / 令8年4月 / S55）で即座に変換します。
+        </p>
+        ${this.renderResultSection()}
       </div>
     `;
   }

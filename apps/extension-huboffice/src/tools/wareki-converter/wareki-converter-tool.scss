@@ -76,20 +76,44 @@
 
 .wareki-tool__copy-row {
   @include surface-row-card;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 9.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--wa-space-xs);
   width: 100%;
+  min-width: 0;
   color: var(--wa-color-text-normal);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.wareki-tool__copy-row:hover {
+.wareki-tool__copy-row:not(.wareki-tool__copy-row--skeleton):hover {
   background-color: var(--wa-color-surface-lowered);
   border-color: var(--wa-color-brand-border-normal);
+}
+
+.wareki-tool__copy-row--skeleton {
+  cursor: default;
+}
+
+.wareki-tool__skeleton-value {
+  display: block;
+  width: min(11rem, 100%);
+  min-width: 0;
+  height: 1rem;
+}
+
+.wareki-tool__skeleton-icon {
+  display: block;
+  width: var(--wa-font-size-xs);
+  height: var(--wa-font-size-xs);
+}
+
+.wareki-tool__skeleton-value::part(indicator),
+.wareki-tool__skeleton-icon::part(indicator) {
+  border-radius: var(--wa-border-radius-s);
 }
 
 .wareki-tool__copy-row:focus-visible {

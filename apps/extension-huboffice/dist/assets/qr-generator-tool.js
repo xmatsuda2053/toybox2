@@ -1,4 +1,4 @@
-import{n as e,t}from"./skeleton.js";import{a as n,i as r,o as i}from"./directive.js";import{a,c as o,d as s,f as c,i as l,n as u,r as d,t as f}from"./decorators.js";import{n as p}from"./pending-tool-storage.js";import{c as m,t as h}from"./huboffice.js";import{n as g,r as _}from"./tool-host.utils.js";function v(e,t){let n=URL.createObjectURL(t),r=document.createElement(`a`);r.href=n,r.download=e,document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(n)}var y=s`
+import{n as e,t}from"./rolldown-runtime.js";import{a as n,i as r,o as i}from"./directive.js";import{a,c as o,d as s,f as c,i as l,n as u,r as d,t as f}from"./decorators.js";import{n as p}from"./pending-tool-storage.js";import{c as m,t as h}from"./huboffice.js";import"./skeleton.js";import{n as g,r as _}from"./tool-host.utils.js";function v(e,t){let n=URL.createObjectURL(t),r=document.createElement(`a`);r.href=n,r.download=e,document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(n)}var y=s`
   :host {
     display: inline-flex;
     align-items: center;

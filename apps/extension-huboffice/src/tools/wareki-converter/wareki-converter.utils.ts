@@ -6,6 +6,7 @@ import {
   type CopyFormatItem,
   type EraCode,
   type EraDefinition,
+  type SkeletonFormatGroup,
   type WarekiConversionResult,
   type WarekiConversionValue,
 } from "./wareki-era.utils";
@@ -17,16 +18,19 @@ import {
   buildSeirekiDayResult,
   buildSeirekiMonthResult,
   buildSeirekiYearResult,
+  buildSkeletonCopyFormatGroups,
 } from "./wareki-result.utils";
 
 export {
   ERAS,
   buildCopyFormatGroups,
+  buildSkeletonCopyFormatGroups,
   type ConversionPrecision,
   type CopyFormatGroup,
   type CopyFormatItem,
   type EraCode,
   type EraDefinition,
+  type SkeletonFormatGroup,
   type WarekiConversionResult,
   type WarekiConversionValue,
 };
