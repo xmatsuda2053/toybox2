@@ -26,9 +26,19 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
   },
   {
     id: "qr-generator",
-    name: "QRコード生成",
-    description: "入力テキストをS/M/Lの3サイズPNG画像へ変換・コピー",
-    keywords: ["qr", "qrcode", "バーコード", "画像", "png", "url"],
+    name: "QR・バーコード生成",
+    description:
+      "入力テキストからQRコード・CODE128バーコードを生成しPNG保存・コピー",
+    keywords: [
+      "qr",
+      "qrcode",
+      "バーコード",
+      "barcode",
+      "code128",
+      "画像",
+      "png",
+      "url",
+    ],
     icon: "qrcode-solid-full",
   },
   {
