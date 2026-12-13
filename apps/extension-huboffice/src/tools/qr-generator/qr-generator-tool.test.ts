@@ -32,18 +32,40 @@ describe("QrGeneratorTool コンポーネント仕様", () => {
     expect(htmlStr).toContain("256 × 256 px");
   });
 
-  it("1-2. emitToast 呼び出し時に huboffice-toast カスタムイベントが配送されること", () => {
+  it("1-2. emitToast 呼び出し時に huboffice-toast カスタムイベントが variant 付きで配送されること", () => {
     const tool = new QrGeneratorTool();
     const handler = vi.fn();
     tool.addEventListener("huboffice-toast", handler);
 
-    (tool as unknown as { emitToast: (message: string) => void }).emitToast(
-      "QR画像を保存しました",
-    );
+    (
+      tool as unknown as {
+        emitToast: (message: string, variant?: string) => void;
+      }
+    ).emitToast("QR画像を保存しました", "success");
 
     expect(handler).toHaveBeenCalledTimes(1);
     expect((handler.mock.calls[0][0] as CustomEvent).detail).toEqual({
       message: "QR画像を保存しました",
+      variant: "success",
+    });
+
+    const warnHandler = vi.fn();
+    tool.addEventListener("huboffice-toast", warnHandler);
+    void (
+      tool as unknown as {
+        handleDownload: (preset: {
+          id: string;
+          label: string;
+          size: number;
+          description: string;
+        }) => Promise<void>;
+      }
+    ).handleDownload({ id: "s", label: "S", size: 128, description: "test" });
+
+    expect(warnHandler).toHaveBeenCalledTimes(1);
+    expect((warnHandler.mock.calls[0][0] as CustomEvent).detail).toEqual({
+      message: "QRコードの生成を待ってから再度お試しください。",
+      variant: "warning",
     });
   });
 

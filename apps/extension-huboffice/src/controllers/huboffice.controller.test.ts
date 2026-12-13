@@ -47,6 +47,7 @@ function createMemoryStorage(
  * - 仕様5: setFilterQuery で表示ツール一覧を絞り込めること
  * - 仕様6: setThemeMode でテーマ設定を更新・永続化できること
  * - 仕様7: 初期化時に QR 読取ログ保持件数を復元し、setQrLogMaxCount で更新・永続化・超過ログ切り詰めを行うこと
+ * - 仕様8: showToast / copyText で onToast コールバックへ種別（success / danger / brand）・アイコン・2200ms を含む通知リクエストを渡すこと
  */
 describe("HubOffice Controller Tests", () => {
   it("初期化時に前回画面・ピン留め・テーマをストレージから復元すること", async () => {
@@ -193,5 +194,61 @@ describe("HubOffice Controller Tests", () => {
         },
       ],
     });
+  });
+
+  it("showToast でメッセージ・variant・アイコン・2200ms を含む通知リクエストを配信すること", () => {
+    const host = createMockHost();
+    const onToast = vi.fn();
+    const controller = new HubOfficeController(host, {
+      onToast,
+    } as never);
+
+    controller.showToast("保存しました", "success");
+    expect(onToast).toHaveBeenCalledWith({
+      message: "保存しました",
+      variant: "success",
+      duration: 2200,
+      icon: "circle-check-solid-full",
+    });
+
+    controller.showToast("案内です");
+    expect(onToast).toHaveBeenLastCalledWith({
+      message: "案内です",
+      variant: "brand",
+      duration: 2200,
+      icon: "circle-info-solid-full",
+    });
+  });
+
+  it("copyText で成功時は success・失敗時は danger の通知リクエストを配信すること", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+
+    try {
+      const host = createMockHost();
+      const onToast = vi.fn();
+      const controller = new HubOfficeController(host, {
+        onToast,
+      } as never);
+
+      await controller.copyText("和暦", "令和6年");
+      expect(onToast).toHaveBeenCalledWith({
+        message: "和暦をコピーしました: 令和6年",
+        variant: "success",
+        duration: 2200,
+        icon: "circle-check-solid-full",
+      });
+
+      writeText.mockRejectedValueOnce(new Error("clipboard error"));
+      await controller.copyText("和暦", "令和6年");
+      expect(onToast).toHaveBeenLastCalledWith({
+        message: "クリップボードへのコピーに失敗しました。",
+        variant: "danger",
+        duration: 2200,
+        icon: "circle-exclamation-solid-full",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

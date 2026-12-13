@@ -7,7 +7,8 @@ import {
   findTextEditorPreset,
   type TextEditorPresetId,
 } from "./text-editor.utils";
-import { dispatchHubOfficeEvent } from "../shared/tool-host.utils";
+import type { ToastVariant } from "../../models/huboffice.model";
+import { emitHubOfficeToast } from "../shared/tool-host.utils";
 import styles from "./text-editor-tool.scss?inline";
 
 /**
@@ -24,8 +25,8 @@ export class TextEditorTool extends LitElement {
   @state() outputLineCount = 0;
   @state() hasTransformed = false;
 
-  private emitToast(message: string): void {
-    dispatchHubOfficeEvent(this, "huboffice-toast", { message });
+  private emitToast(message: string, variant?: ToastVariant): void {
+    emitHubOfficeToast(this, message, variant);
   }
 
   /**
@@ -37,7 +38,7 @@ export class TextEditorTool extends LitElement {
     this.inputLineCount = result.inputLineCount;
     this.outputLineCount = result.outputLineCount;
     this.hasTransformed = true;
-    this.emitToast("テキストを変換しました。");
+    this.emitToast("テキストを変換しました。", "success");
   }
 
   /**
@@ -57,9 +58,9 @@ export class TextEditorTool extends LitElement {
     }
     try {
       await navigator.clipboard.writeText(this.outputText);
-      this.emitToast("変換結果をコピーしました。");
+      this.emitToast("変換結果をコピーしました。", "success");
     } catch {
-      this.emitToast("クリップボードへのコピーに失敗しました。");
+      this.emitToast("クリップボードへのコピーに失敗しました。", "danger");
     }
   }
 

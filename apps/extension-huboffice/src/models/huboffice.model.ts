@@ -57,3 +57,27 @@ export interface QrReadLogEntry {
 export interface QrReaderSettings {
   readonly maxLogCount: number;
 }
+
+/**
+ * HubOffice トースト通知（wa-toast）の種別バリアント
+ */
+export type ToastVariant =
+  "brand" | "neutral" | "success" | "warning" | "danger";
+
+/**
+ * huboffice-toast カスタムイベントのペイロード
+ */
+export interface HubOfficeToastPayload {
+  readonly message: string;
+  readonly variant?: ToastVariant;
+}
+
+/**
+ * wa-toast.create() へ渡す正規化済み通知リクエスト
+ */
+export interface HubOfficeToastRequest {
+  readonly message: string;
+  readonly variant: ToastVariant;
+  readonly duration: number;
+  readonly icon: string;
+}

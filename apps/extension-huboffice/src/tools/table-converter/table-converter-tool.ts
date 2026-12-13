@@ -28,8 +28,9 @@ import {
   type TableAlignment,
   type TableData,
 } from "./table-converter.utils";
+import type { ToastVariant } from "../../models/huboffice.model";
 import {
-  dispatchHubOfficeEvent,
+  emitHubOfficeToast,
   syncExternalToolRequest,
 } from "../shared/tool-host.utils";
 import styles from "./table-converter-tool.scss?inline";
@@ -70,8 +71,8 @@ export class TableConverterTool extends LitElement {
     this.handleMarkdownInput(restoreFlattenedMarkdownTable(normalized));
   }
 
-  private emitToast(message: string): void {
-    dispatchHubOfficeEvent(this, "huboffice-toast", { message });
+  private emitToast(message: string, variant?: ToastVariant): void {
+    emitHubOfficeToast(this, message, variant);
   }
 
   private resetAll(): void {
@@ -141,7 +142,7 @@ export class TableConverterTool extends LitElement {
     this.markdownText = formatTableToMarkdown(this.previewTable, {
       padColumns: true,
     });
-    this.emitToast("Markdownテーブルを整形しました。");
+    this.emitToast("Markdownテーブルを整形しました。", "success");
   }
 
   private applyTableEdit(nextTable: TableData): void {
@@ -211,9 +212,9 @@ export class TableConverterTool extends LitElement {
     }
     try {
       await navigator.clipboard.writeText(value);
-      this.emitToast(`${label}をコピーしました。`);
+      this.emitToast(`${label}をコピーしました。`, "success");
     } catch {
-      this.emitToast("クリップボードへのコピーに失敗しました。");
+      this.emitToast("クリップボードへのコピーに失敗しました。", "danger");
     }
   }
 

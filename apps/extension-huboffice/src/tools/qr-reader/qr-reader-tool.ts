@@ -14,6 +14,7 @@ import type {
   QrReadLogEntry,
   QrReadSource,
   QrTextEncoding,
+  ToastVariant,
 } from "../../models/huboffice.model";
 import {
   DEFAULT_QR_LOG_MAX_COUNT,
@@ -24,7 +25,7 @@ import {
   saveQrReadLogs,
 } from "../../storage/qr-reader-storage";
 import type { StorageAreaLike } from "../../storage/theme-storage";
-import { dispatchHubOfficeEvent } from "../shared/tool-host.utils";
+import { emitHubOfficeToast } from "../shared/tool-host.utils";
 import {
   decodeQrFromBlob,
   formatQrLogTimestamp,
@@ -151,8 +152,8 @@ export class QrReaderTool extends LitElement {
     }
   }
 
-  private emitToast(message: string): void {
-    dispatchHubOfficeEvent(this, "huboffice-toast", { message });
+  private emitToast(message: string, variant?: ToastVariant): void {
+    emitHubOfficeToast(this, message, variant);
   }
 
   private pruneSelection(): void {
@@ -223,7 +224,7 @@ export class QrReaderTool extends LitElement {
         source,
         appliedStrategy: result.appliedStrategy,
       });
-      this.emitToast("QRコードを読み取りました。");
+      this.emitToast("QRコードを読み取りました。", "success");
     } catch {
       this.errorMessage = "画像の読み込みまたは解析に失敗しました。";
     } finally {
@@ -258,9 +259,9 @@ export class QrReaderTool extends LitElement {
     }
     try {
       await navigator.clipboard.writeText(text);
-      this.emitToast(message);
+      this.emitToast(message, "success");
     } catch {
-      this.emitToast("クリップボードへのコピーに失敗しました。");
+      this.emitToast("クリップボードへのコピーに失敗しました。", "danger");
     }
   }
 
@@ -285,7 +286,7 @@ export class QrReaderTool extends LitElement {
   async copySelectedLogs(): Promise<void> {
     const text = formatQrLogsForCopy(this.logs, this.selectedLogIds);
     if (!text) {
-      this.emitToast("コピーするログを選択してください。");
+      this.emitToast("コピーするログを選択してください。", "warning");
       return;
     }
     await this.copyTextValue(
@@ -304,7 +305,7 @@ export class QrReaderTool extends LitElement {
     this.logs = next;
     this.selectedLogIds = new Set();
     await saveQrReadLogs(next, this.storageArea);
-    this.emitToast("選択したログを削除しました。");
+    this.emitToast("選択したログを削除しました。", "success");
   }
 
   private renderPreviewFrame(): TemplateResult {

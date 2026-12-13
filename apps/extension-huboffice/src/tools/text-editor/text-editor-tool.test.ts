@@ -51,18 +51,29 @@ describe("TextEditorTool コンポーネント仕様", () => {
     expect(tool.outputText).toBe("");
   });
 
-  it("emitToast 呼び出しで huboffice-toast カスタムイベントが配送されること", () => {
+  it("emitToast および変換実行で variant 付き huboffice-toast カスタムイベントが配送されること", () => {
     const tool = new TextEditorTool();
     const handler = vi.fn();
     tool.addEventListener("huboffice-toast", handler);
 
-    (tool as unknown as { emitToast: (message: string) => void }).emitToast(
-      "変換しました",
-    );
+    (
+      tool as unknown as {
+        emitToast: (message: string, variant?: string) => void;
+      }
+    ).emitToast("変換しました", "success");
 
     expect(handler).toHaveBeenCalledTimes(1);
     expect((handler.mock.calls[0][0] as CustomEvent).detail).toEqual({
       message: "変換しました",
+      variant: "success",
+    });
+
+    tool.inputText = "A\t\tB";
+    tool.executeTransform();
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect((handler.mock.calls[1][0] as CustomEvent).detail).toEqual({
+      message: "テキストを変換しました。",
+      variant: "success",
     });
   });
 

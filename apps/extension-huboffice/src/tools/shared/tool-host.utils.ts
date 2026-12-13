@@ -1,5 +1,10 @@
 import type { PropertyValues } from "lit";
+import type {
+  HubOfficeToastPayload,
+  ToastVariant,
+} from "../../models/huboffice.model";
 import type { ExternalToolInputRequest } from "../../storage/pending-tool-storage";
+import { normalizeToastVariant } from "../../utils/toast.utils";
 
 /**
  * 外部ツール入力リクエストの変更を判定し、未処理のリクエストテキストがあれば適用する
@@ -35,4 +40,18 @@ export function dispatchHubOfficeEvent<T>(
       composed: true,
     }),
   );
+}
+
+/**
+ * HubOffice シェル向けに種別付きトースト通知イベント（huboffice-toast）を発行する
+ */
+export function emitHubOfficeToast(
+  target: EventTarget,
+  message: string,
+  variant?: ToastVariant,
+): void {
+  dispatchHubOfficeEvent<HubOfficeToastPayload>(target, "huboffice-toast", {
+    message,
+    variant: normalizeToastVariant(variant),
+  });
 }

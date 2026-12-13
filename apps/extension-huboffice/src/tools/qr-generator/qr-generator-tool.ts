@@ -24,8 +24,9 @@ import {
   validateQrInput,
   type QrSizePreset,
 } from "./qr-generator.utils";
+import type { ToastVariant } from "../../models/huboffice.model";
 import {
-  dispatchHubOfficeEvent,
+  emitHubOfficeToast,
   syncExternalToolRequest,
 } from "../shared/tool-host.utils";
 import styles from "./qr-generator-tool.scss?inline";
@@ -64,8 +65,8 @@ export class QrGeneratorTool extends LitElement {
     this.inputText = normalizeQrSelectionText(rawText);
   }
 
-  private emitToast(message: string): void {
-    dispatchHubOfficeEvent(this, "huboffice-toast", { message });
+  private emitToast(message: string, variant?: ToastVariant): void {
+    emitHubOfficeToast(this, message, variant);
   }
 
   private getSourceCanvas(): HTMLCanvasElement | null {
@@ -75,7 +76,10 @@ export class QrGeneratorTool extends LitElement {
   private async handleDownload(preset: QrSizePreset): Promise<void> {
     const source = this.getSourceCanvas();
     if (!source) {
-      this.emitToast("QRコードの生成を待ってから再度お試しください。");
+      this.emitToast(
+        "QRコードの生成を待ってから再度お試しください。",
+        "warning",
+      );
       return;
     }
 
@@ -83,16 +87,22 @@ export class QrGeneratorTool extends LitElement {
       const blob = await exportQrPngBlob(source, preset.size);
       const filename = buildQrFilename(preset.size);
       triggerBlobDownload(filename, blob);
-      this.emitToast(`${preset.label}（${preset.size}px）を保存しました。`);
+      this.emitToast(
+        `${preset.label}（${preset.size}px）を保存しました。`,
+        "success",
+      );
     } catch {
-      this.emitToast("QRコード画像の保存に失敗しました。");
+      this.emitToast("QRコード画像の保存に失敗しました。", "danger");
     }
   }
 
   private async handleCopyImage(preset: QrSizePreset): Promise<void> {
     const source = this.getSourceCanvas();
     if (!source) {
-      this.emitToast("QRコードの生成を待ってから再度お試しください。");
+      this.emitToast(
+        "QRコードの生成を待ってから再度お試しください。",
+        "warning",
+      );
       return;
     }
 
@@ -102,6 +112,7 @@ export class QrGeneratorTool extends LitElement {
     ) {
       this.emitToast(
         "この環境では画像のクリップボードコピーに対応していません。",
+        "warning",
       );
       return;
     }
@@ -113,9 +124,10 @@ export class QrGeneratorTool extends LitElement {
       ]);
       this.emitToast(
         `${preset.label}（${preset.size}px）の画像をコピーしました。`,
+        "success",
       );
     } catch {
-      this.emitToast("画像のクリップボードコピーに失敗しました。");
+      this.emitToast("画像のクリップボードコピーに失敗しました。", "danger");
     }
   }
 

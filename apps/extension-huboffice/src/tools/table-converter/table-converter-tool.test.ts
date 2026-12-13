@@ -44,18 +44,29 @@ describe("TableConverterTool コンポーネント仕様", () => {
     expect(tool.errorMessage).toBe("");
   });
 
-  it("1-3. emitToast 呼び出しで huboffice-toast イベントが配送されること", () => {
+  it("1-3. emitToast および整形操作で variant 付き huboffice-toast イベントが配送されること", () => {
     const tool = new TableConverterTool();
     const handler = vi.fn();
     tool.addEventListener("huboffice-toast", handler);
 
-    (tool as unknown as { emitToast: (message: string) => void }).emitToast(
-      "コピーしました",
-    );
+    (
+      tool as unknown as {
+        emitToast: (message: string, variant?: string) => void;
+      }
+    ).emitToast("コピーしました", "success");
 
     expect(handler).toHaveBeenCalledTimes(1);
     expect((handler.mock.calls[0][0] as CustomEvent).detail).toEqual({
       message: "コピーしました",
+      variant: "success",
+    });
+
+    tool.applyExternalInput("| A | B |\n| --- | --- |\n| 1 | 2 |");
+    tool.formatMarkdown();
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect((handler.mock.calls[1][0] as CustomEvent).detail).toEqual({
+      message: "Markdownテーブルを整形しました。",
+      variant: "success",
     });
   });
 
