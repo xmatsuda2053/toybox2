@@ -20,9 +20,13 @@ export interface DigitalSegmentRenderParams {
   isActive: boolean;
   isDraggingActive: boolean;
   disabled: boolean;
+  onPointerDown: (input: HTMLInputElement) => void;
+  onMouseUp: (e: MouseEvent) => void;
   onFocusSelect: (unit: ClockSelectMode, input: HTMLInputElement) => void;
-  onInput: (value: string) => void;
-  onBlur: () => void;
+  onCompositionStart: () => void;
+  onCompositionEnd: (unit: ClockSelectMode, input: HTMLInputElement) => void;
+  onInput: (input: HTMLInputElement, e: InputEvent) => void;
+  onBlur: (unit: ClockSelectMode) => void;
   onKeyDown: (e: KeyboardEvent) => void;
 }
 
@@ -117,17 +121,27 @@ export function renderDigitalSegmentTemplate(
       id=${isHour ? "input-time-hour" : "input-time-minute"}
       type="text"
       inputmode="numeric"
-      maxlength="2"
+      enterkeyhint=${isHour ? "next" : "done"}
+      autocomplete="off"
       aria-label=${isHour ? "時" : "分"}
       placeholder="--"
       class=${classes}
       .value=${params.displayText}
       ?disabled=${params.disabled}
+      @pointerdown=${(e: PointerEvent) =>
+        params.onPointerDown(e.currentTarget as HTMLInputElement)}
+      @mouseup=${params.onMouseUp}
       @focus=${(e: FocusEvent) =>
-        params.onFocusSelect(params.unit, e.target as HTMLInputElement)}
-      @input=${(e: Event) =>
-        params.onInput((e.target as HTMLInputElement).value)}
-      @blur=${params.onBlur}
+        params.onFocusSelect(params.unit, e.currentTarget as HTMLInputElement)}
+      @compositionstart=${params.onCompositionStart}
+      @compositionend=${(e: CompositionEvent) =>
+        params.onCompositionEnd(
+          params.unit,
+          e.currentTarget as HTMLInputElement,
+        )}
+      @input=${(e: InputEvent) =>
+        params.onInput(e.currentTarget as HTMLInputElement, e)}
+      @blur=${() => params.onBlur(params.unit)}
       @keydown=${params.onKeyDown}
     />
   `;

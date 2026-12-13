@@ -40,10 +40,12 @@ import {
 import {
   MAX_PICKER_YEAR,
   MIN_PICKER_YEAR,
+  canMoveDigitalSegment,
   clampYearRangeStart,
   formatDateTimeValue,
   formatDisplayDateTime,
   getYearRangeStart,
+  isDigitalInputDeletion,
   parseDateTimeValue,
   parseYearInput,
   resolveClockValueFromPoint,
@@ -70,6 +72,7 @@ import {
   renderDigitalSegmentTemplate,
   renderTimeActionsTemplate,
   renderTimeHeaderTemplate,
+  type DigitalSegmentRenderParams,
 } from "./datepicker-clock.templates";
 
 export type DatePickerInputSize = ComponentSize;
@@ -311,6 +314,16 @@ export class DatePickerInput extends LitElement {
    */
   @state()
   private _isDraggingClock: boolean = false;
+
+  /**
+   * デジタル時刻欄で初回クリック時の全選択解除を抑止する対象 input
+   */
+  private _pendingSelectInput: HTMLInputElement | null = null;
+
+  /**
+   * デジタル時刻欄で IME 変換中かどうか
+   */
+  private _isComposingDigitalInput: boolean = false;
 
   /**
    * ポップオーバー要素の参照
@@ -755,59 +768,116 @@ export class DatePickerInput extends LitElement {
     this._hoverClockValue = null;
   };
 
+  private focusDigitalSegment(unit: ClockSelectMode): void {
+    this.handleClockModeChange(unit);
+    const selector =
+      unit === "hour" ? "#input-time-hour" : "#input-time-minute";
+    const target = this.shadowRoot?.querySelector(
+      selector,
+    ) as HTMLInputElement | null;
+    target?.focus();
+    target?.select();
+  }
+
   /**
-   * デジタル時入力欄の入力ハンドラ
+   * デジタル時刻欄のポインター押下時に初回クリックの選択解除抑止を予約する
    */
-  public handleDigitalHourInput = (raw: string): void => {
+  public handleDigitalSegmentPointerDown = (input: HTMLInputElement): void => {
     if (this.disabled) return;
-    const result = resolveDigitalSegmentInput(raw, 23, 3);
-    if (result.value === null) {
-      this._hourInputBuffer = "";
-      this._draftHour = null;
+    const activeEl = this.shadowRoot?.activeElement;
+    this._pendingSelectInput = activeEl === input ? null : input;
+  };
+
+  /**
+   * デジタル時刻欄の初回クリック直後の mouseup で全選択維持を優先する
+   */
+  public handleDigitalSegmentMouseUp = (event: MouseEvent): void => {
+    if (!this._pendingSelectInput) return;
+    this._pendingSelectInput = null;
+    event.preventDefault?.();
+  };
+
+  /**
+   * デジタル時刻欄のフォーカスアウト時に編集バッファを確定表示へ戻す
+   */
+  public handleDigitalSegmentBlur = (unit: ClockSelectMode): void => {
+    this._pendingSelectInput = null;
+    this._isComposingDigitalInput = false;
+    if (unit === "hour") {
+      this._hourInputBuffer = null;
+      return;
+    }
+    this._minuteInputBuffer = null;
+  };
+
+  private applyDigitalSegmentResult(
+    unit: ClockSelectMode,
+    raw: string,
+    event?: InputEvent,
+  ): void {
+    const max = unit === "hour" ? 23 : 59;
+    const isDeletion = isDigitalInputDeletion(event);
+    const result = resolveDigitalSegmentInput(raw, max, isDeletion);
+
+    if (unit === "hour") {
+      this._hourInputBuffer = result.value === null ? "" : result.buffer;
+      if (result.value === null) {
+        this._draftHour = null;
+        return;
+      }
+      this.handleTimeHourChange(result.value);
+      if (result.shouldAdvance) {
+        this.focusDigitalSegment("minute");
+      }
       return;
     }
 
-    this._hourInputBuffer = result.buffer;
-    this.handleTimeHourChange(result.value);
-    if (result.shouldAdvance) {
-      this._clockMode = "minute";
-      const minInput = this.shadowRoot?.querySelector(
-        "#input-time-minute",
-      ) as HTMLInputElement | null;
-      minInput?.focus();
+    this._minuteInputBuffer = result.value === null ? "" : result.buffer;
+    if (result.value === null) {
+      this._draftMinute = null;
+      return;
     }
+    this.handleTimeMinuteChange(result.value);
+  }
+
+  private handleDigitalSegmentInputElement(
+    unit: ClockSelectMode,
+    input: HTMLInputElement,
+    event?: InputEvent,
+  ): void {
+    if (this.disabled || this._isComposingDigitalInput || event?.isComposing) {
+      return;
+    }
+    this.applyDigitalSegmentResult(unit, input.value, event);
+    const nextText = getDigitalDisplayText(
+      unit,
+      this._draftHour,
+      this._draftMinute,
+      this._hourInputBuffer,
+      this._minuteInputBuffer,
+    );
+    if (input.value !== nextText) {
+      input.value = nextText;
+    }
+  }
+
+  /**
+   * デジタル時入力欄の入力ハンドラ
+   */
+  public handleDigitalHourInput = (raw: string, event?: InputEvent): void => {
+    if (this.disabled) return;
+    this.applyDigitalSegmentResult("hour", raw, event);
   };
 
   /**
    * デジタル分入力欄の入力ハンドラ
    */
-  public handleDigitalMinuteInput = (raw: string): void => {
+  public handleDigitalMinuteInput = (raw: string, event?: InputEvent): void => {
     if (this.disabled) return;
-    const result = resolveDigitalSegmentInput(raw, 59, 6);
-    if (result.value === null) {
-      this._minuteInputBuffer = "";
-      this._draftMinute = null;
-      return;
-    }
-
-    this._minuteInputBuffer = result.buffer;
-    this.handleTimeMinuteChange(result.value);
+    this.applyDigitalSegmentResult("minute", raw, event);
   };
 
-  private handleDigitalSegmentKeyDown(
-    unit: ClockSelectMode,
-    event: KeyboardEvent,
-  ): void {
-    if (this.disabled) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      this.handleTimeConfirm();
-      return;
-    }
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-
-    event.preventDefault();
-    const delta = event.key === "ArrowUp" ? 1 : -1;
+  private stepDigitalSegmentValue(unit: ClockSelectMode, delta: 1 | -1): void {
     const modulo = unit === "hour" ? 24 : 60;
     const base =
       unit === "hour" ? (this._draftHour ?? 0) : (this._draftMinute ?? 0);
@@ -820,6 +890,58 @@ export class DatePickerInput extends LitElement {
     }
     this._minuteInputBuffer = null;
     this.handleTimeMinuteChange(next);
+  }
+
+  private tryMoveDigitalSegmentByKey(
+    unit: ClockSelectMode,
+    event: KeyboardEvent,
+  ): boolean {
+    const input = event.target as HTMLInputElement | null;
+    if (unit === "hour" && (event.key === ":" || event.key === "：")) {
+      event.preventDefault();
+      this.focusDigitalSegment("minute");
+      return true;
+    }
+    if (
+      unit === "hour" &&
+      event.key === "ArrowRight" &&
+      canMoveDigitalSegment("next", input)
+    ) {
+      event.preventDefault();
+      this.focusDigitalSegment("minute");
+      return true;
+    }
+    if (
+      unit === "minute" &&
+      event.key === "ArrowLeft" &&
+      canMoveDigitalSegment("prev", input)
+    ) {
+      event.preventDefault();
+      this.focusDigitalSegment("hour");
+      return true;
+    }
+    return false;
+  }
+
+  private handleDigitalSegmentKeyDown(
+    unit: ClockSelectMode,
+    event: KeyboardEvent,
+  ): void {
+    if (this.disabled || event.isComposing || this._isComposingDigitalInput) {
+      return;
+    }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      this.handleTimeConfirm();
+      return;
+    }
+    if (this.tryMoveDigitalSegmentByKey(unit, event)) {
+      return;
+    }
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+
+    event.preventDefault();
+    this.stepDigitalSegmentValue(unit, event.key === "ArrowUp" ? 1 : -1);
   }
 
   /**
@@ -1054,48 +1176,57 @@ export class DatePickerInput extends LitElement {
     );
   }
 
+  private buildDigitalSegmentParams(
+    unit: ClockSelectMode,
+  ): DigitalSegmentRenderParams {
+    return {
+      unit,
+      displayText: getDigitalDisplayText(
+        unit,
+        this._draftHour,
+        this._draftMinute,
+        this._hourInputBuffer,
+        this._minuteInputBuffer,
+      ),
+      isActive: this._clockMode === unit,
+      isDraggingActive: this._clockMode === unit && this._isDraggingClock,
+      disabled: this.disabled,
+      onPointerDown: this.handleDigitalSegmentPointerDown,
+      onMouseUp: this.handleDigitalSegmentMouseUp,
+      onFocusSelect: (u, input) => {
+        this.handleClockModeChange(u);
+        input.select();
+      },
+      onCompositionStart: () => {
+        this._isComposingDigitalInput = true;
+      },
+      onCompositionEnd: (u, input) => {
+        this._isComposingDigitalInput = false;
+        this.handleDigitalSegmentInputElement(u, input);
+      },
+      onInput: (input, event) =>
+        this.handleDigitalSegmentInputElement(unit, input, event),
+      onBlur: this.handleDigitalSegmentBlur,
+      onKeyDown:
+        unit === "hour"
+          ? this.handleDigitalHourKeyDown
+          : this.handleDigitalMinuteKeyDown,
+    };
+  }
+
   /**
    * デジタル時刻表示・直接入力ヘッダーを描画する
    */
   private renderDigitalTimeDisplay(): HTMLTemplateResult {
-    const renderSegment = (unit: ClockSelectMode) =>
-      renderDigitalSegmentTemplate({
-        unit,
-        displayText: getDigitalDisplayText(
-          unit,
-          this._draftHour,
-          this._draftMinute,
-          this._hourInputBuffer,
-          this._minuteInputBuffer,
-        ),
-        isActive: this._clockMode === unit,
-        isDraggingActive: this._clockMode === unit && this._isDraggingClock,
-        disabled: this.disabled,
-        onFocusSelect: (u, input) => {
-          this.handleClockModeChange(u);
-          input.select();
-        },
-        onInput: (val) =>
-          unit === "hour"
-            ? this.handleDigitalHourInput(val)
-            : this.handleDigitalMinuteInput(val),
-        onBlur: () => {
-          if (unit === "hour") this._hourInputBuffer = null;
-          else this._minuteInputBuffer = null;
-        },
-        onKeyDown:
-          unit === "hour"
-            ? this.handleDigitalHourKeyDown
-            : this.handleDigitalMinuteKeyDown,
-      });
-
     return html`
       <div class="datepicker-calendar__time-display">
-        ${renderSegment("hour")}
+        ${renderDigitalSegmentTemplate(this.buildDigitalSegmentParams("hour"))}
         <span class="datepicker-calendar__time-colon" aria-hidden="true"
           >:</span
         >
-        ${renderSegment("minute")}
+        ${renderDigitalSegmentTemplate(
+          this.buildDigitalSegmentParams("minute"),
+        )}
       </div>
     `;
   }
