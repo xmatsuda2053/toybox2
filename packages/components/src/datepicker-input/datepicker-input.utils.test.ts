@@ -18,6 +18,7 @@ import {
   getClockHandGeometry,
   resolveClockValueFromPoint,
   parseClockSegmentInput,
+  resolveDigitalSegmentInput,
 } from "./datepicker-input.utils";
 
 /**
@@ -53,6 +54,7 @@ import {
  *    - 6-3. getClockHandGeometry が時モード（外周/内周長さ・角度）および分モード（6度刻み・5分以外のフラグ）を正しく算出すること
  *    - 6-4. resolveClockValueFromPoint が中心からの角度・距離に応じて時（外周0..11 / 内周12..23）および1分単位の分（0..59）を判定すること
  *    - 6-5. parseClockSegmentInput が全角・半角数字を検証し、範囲外・非数値に対して null を返すこと
+ *    - 6-6. resolveDigitalSegmentInput が 2桁入力完了時のみ自動遷移フラグを true とし、1桁入力および削除操作時はバッファを保持して自動遷移しないこと
  */
 
 describe("datepicker-input.utils", () => {
@@ -392,6 +394,76 @@ describe("datepicker-input.utils", () => {
       expect(parseClockSegmentInput("60", 59)).toBeNull();
       expect(parseClockSegmentInput("", 23)).toBeNull();
       expect(parseClockSegmentInput("ab", 23)).toBeNull();
+    });
+
+    it("6-6. resolveDigitalSegmentInput が 2桁入力完了時のみ自動遷移フラグを true とし、1桁入力および削除操作時はバッファを保持して自動遷移しないこと", () => {
+      // 1桁入力では「時3以上 / 分6以上」でも自動遷移せずバッファを保持すること
+      expect(resolveDigitalSegmentInput("1", 23)).toEqual({
+        value: 1,
+        buffer: "1",
+        shouldAdvance: false,
+      });
+      expect(resolveDigitalSegmentInput("9", 23)).toEqual({
+        value: 9,
+        buffer: "9",
+        shouldAdvance: false,
+      });
+      expect(resolveDigitalSegmentInput("6", 59)).toEqual({
+        value: 6,
+        buffer: "6",
+        shouldAdvance: false,
+      });
+
+      // 2桁入力完了時はバッファを確定（null）し自動遷移すること（範囲外はクランプ、全角数字許容）
+      expect(resolveDigitalSegmentInput("03", 23)).toEqual({
+        value: 3,
+        buffer: null,
+        shouldAdvance: true,
+      });
+      expect(resolveDigitalSegmentInput("１８", 23)).toEqual({
+        value: 18,
+        buffer: null,
+        shouldAdvance: true,
+      });
+      expect(resolveDigitalSegmentInput("29", 23)).toEqual({
+        value: 23,
+        buffer: null,
+        shouldAdvance: true,
+      });
+      expect(resolveDigitalSegmentInput("59", 59)).toEqual({
+        value: 59,
+        buffer: null,
+        shouldAdvance: true,
+      });
+      expect(resolveDigitalSegmentInput("75", 59)).toEqual({
+        value: 59,
+        buffer: null,
+        shouldAdvance: true,
+      });
+
+      // 削除操作中（isDeletion = true）は2桁・1桁に関わらず自動遷移しないこと
+      expect(resolveDigitalSegmentInput("9", 23, true)).toEqual({
+        value: 9,
+        buffer: "9",
+        shouldAdvance: false,
+      });
+      expect(resolveDigitalSegmentInput("12", 23, true)).toEqual({
+        value: 12,
+        buffer: "12",
+        shouldAdvance: false,
+      });
+
+      // 空文字・非数字は null / 空バッファを返すこと
+      expect(resolveDigitalSegmentInput("", 23)).toEqual({
+        value: null,
+        buffer: "",
+        shouldAdvance: false,
+      });
+      expect(resolveDigitalSegmentInput("ab", 59)).toEqual({
+        value: null,
+        buffer: "",
+        shouldAdvance: false,
+      });
     });
   });
 });

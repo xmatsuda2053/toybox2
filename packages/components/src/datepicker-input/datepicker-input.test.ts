@@ -89,6 +89,9 @@ import {
  *    - 8-13. SCSSスタイルシートにアナログ文字盤用の簡易BEMセレクタ（&__time / &__time-display / &__time-digit / &__clock / &__clock-face / &__clock-number / &__time-actions / &__time-confirm）が定義され、旧 &__time-input が存在しないこと
  *    - 8-14. 時刻選択画面でマウスホバー時（handleClockPointerMove / handleClockPointerLeave）にホバープレビュー針・先端円・数字ハイライトが描画され、SCSSにデジタル欄・文字盤のホバースタイルが定義されていること
  *    - 8-15. 文字盤の左ボタン押下ドラッグ中（handleClockPointerDown / Move / Up）に、ドラッグ状態クラス（--dragging）・ハロー円（--clock-drag-halo）・grabbingカーソル・数字追従が描画され、右クリック抑止およびボタン解放検出（buttons=0）が行われること
+ *    - 8-16. デジタル時刻欄の初回クリック／フォーカス時に全選択状態が維持され、1桁入力や削除操作では自動遷移せず2桁入力完了時のみ分欄へ移動すること
+ *    - 8-17. デジタル時刻欄で「:」・左右矢印キーによる時分移動、IME変換中Enter抑止、および上書き・ペーストを妨げない入力属性・値同期が機能すること
+ *    - 8-18. SCSSスタイルシートの &__time-digit に cursor: text; および user-select: text; が定義されていること
  */
 
 describe("DatePickerInput Component", () => {
@@ -1282,6 +1285,179 @@ describe("DatePickerInput Component", () => {
         }
       ).renderClockHandElements(15, 30);
       expect(handTpl._$litType$).toBe(2);
+    });
+
+    it("8-16. デジタル時刻欄の初回クリック／フォーカス時に全選択状態が維持され、1桁入力や削除操作では自動遷移せず2桁入力完了時のみ分欄へ移動すること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+
+      // 初回クリック時は pointerdown → focus → mouseup で全選択解除を防ぐため mouseup.preventDefault() が呼ばれること
+      const mockHourInput = {
+        value: "09",
+        select: vi.fn(),
+        focus: vi.fn(),
+      } as unknown as HTMLInputElement;
+      const selectOnMouseUp = vi.fn();
+
+      const internal = picker as unknown as {
+        handleDigitalSegmentPointerDown: (input: HTMLInputElement) => void;
+        handleDigitalSegmentMouseUp: (event: MouseEvent) => void;
+        handleDigitalHourInput: (raw: string, event?: InputEvent) => void;
+        handleDigitalSegmentBlur: (unit: "hour" | "minute") => void;
+      };
+
+      // 未フォーカス状態からのクリック（shadowRoot?.activeElement !== mockHourInput）
+      internal.handleDigitalSegmentPointerDown(mockHourInput);
+      internal.handleDigitalSegmentMouseUp({
+        preventDefault: selectOnMouseUp,
+      } as unknown as MouseEvent);
+      expect(selectOnMouseUp).toHaveBeenCalledTimes(1);
+
+      // 2回目以降の mouseup（フラグ消費後）では preventDefault が呼ばれないこと
+      selectOnMouseUp.mockClear();
+      internal.handleDigitalSegmentMouseUp({
+        preventDefault: selectOnMouseUp,
+      } as unknown as MouseEvent);
+      expect(selectOnMouseUp).not.toHaveBeenCalled();
+
+      // 時欄で「9」（3以上）の1桁だけ入力しても分欄へ自動遷移しないこと
+      picker.handleClockModeChange("hour");
+      internal.handleDigitalHourInput("9");
+      let rendered = flattenTemplate(picker.render());
+      expect(rendered).toMatch(/>\s*23\s*</); // 時文字盤（23表示）のままであること
+      expect(rendered).not.toMatch(/>\s*55\s*</);
+
+      // 削除操作（deleteContentBackward）で「19」→「9」になった場合も分欄へ遷移しないこと
+      internal.handleDigitalHourInput("9", {
+        inputType: "deleteContentBackward",
+        isComposing: false,
+      } as unknown as InputEvent);
+      rendered = flattenTemplate(picker.render());
+      expect(rendered).toMatch(/>\s*23\s*</);
+
+      // フォーカスアウト時はバッファがクリアされ「09」に確定表示されること
+      internal.handleDigitalSegmentBlur("hour");
+      picker.handleTimeConfirm();
+      expect(picker.value).toBe("2026-04-20 09:05");
+    });
+
+    it("8-17. デジタル時刻欄で「:」・左右矢印キーによる時分移動、IME変換中Enter抑止、および上書きを妨げない属性設定が機能すること", () => {
+      const picker = new DatePickerInput();
+      picker.enableTime = true;
+      picker.value = "2026-04-15 09:05";
+      picker.handleDateClick("2026-04-20");
+
+      const mockHourInput = {
+        value: "09",
+        selectionStart: 2,
+        selectionEnd: 2,
+        focus: vi.fn(),
+        select: vi.fn(),
+      } as unknown as HTMLInputElement;
+      const mockMinuteInput = {
+        value: "05",
+        selectionStart: 0,
+        selectionEnd: 0,
+        focus: vi.fn(),
+        select: vi.fn(),
+      } as unknown as HTMLInputElement;
+
+      Object.defineProperty(picker, "shadowRoot", {
+        value: {
+          querySelector: (selector: string) => {
+            if (selector === "#input-time-hour") return mockHourInput;
+            if (selector === "#input-time-minute") return mockMinuteInput;
+            return null;
+          },
+        },
+        configurable: true,
+      });
+
+      // 時欄で「:」を押すと分欄へ移動し分モードになること
+      const colonPrevent = vi.fn();
+      picker.handleDigitalHourKeyDown({
+        key: ":",
+        isComposing: false,
+        preventDefault: colonPrevent,
+        target: mockHourInput,
+      } as unknown as KeyboardEvent);
+      expect(colonPrevent).toHaveBeenCalled();
+      expect(mockMinuteInput.focus).toHaveBeenCalled();
+      expect(flattenTemplate(picker.render())).toMatch(/>\s*55\s*</);
+
+      // 分欄の先頭で ArrowLeft を押すと時欄へ戻り時モードになること
+      const leftPrevent = vi.fn();
+      picker.handleDigitalMinuteKeyDown({
+        key: "ArrowLeft",
+        isComposing: false,
+        preventDefault: leftPrevent,
+        target: mockMinuteInput,
+      } as unknown as KeyboardEvent);
+      expect(leftPrevent).toHaveBeenCalled();
+      expect(mockHourInput.focus).toHaveBeenCalled();
+      expect(flattenTemplate(picker.render())).not.toMatch(/>\s*55\s*</);
+
+      // 時欄の末尾で ArrowRight を押すと分欄へ移動すること
+      vi.mocked(mockMinuteInput.focus).mockClear();
+      const rightPrevent = vi.fn();
+      picker.handleDigitalHourKeyDown({
+        key: "ArrowRight",
+        isComposing: false,
+        preventDefault: rightPrevent,
+        target: mockHourInput,
+      } as unknown as KeyboardEvent);
+      expect(rightPrevent).toHaveBeenCalled();
+      expect(mockMinuteInput.focus).toHaveBeenCalled();
+
+      // IME 変換中（isComposing: true）の Enter では確定されないこと
+      picker.handleDigitalHourInput("14");
+      picker.handleDigitalMinuteKeyDown({
+        key: "Enter",
+        isComposing: true,
+        preventDefault: vi.fn(),
+        target: mockMinuteInput,
+      } as unknown as KeyboardEvent);
+      expect(picker.value).toBe("2026-04-15 09:05");
+
+      // デジタル入力欄に maxlength="2" による入力ブロックがなく、enterkeyhint が付与されていること
+      const timeHtml = flattenTemplate(picker.render());
+      expect(timeHtml).not.toMatch(
+        /<input[^>]*id=["']?input-time-hour["']?[^>]*maxlength=["']?2["']?/,
+      );
+      expect(timeHtml).not.toMatch(
+        /<input[^>]*id=["']?input-time-minute["']?[^>]*maxlength=["']?2["']?/,
+      );
+      expect(timeHtml).toMatch(/enterkeyhint=["']?next["']?/);
+      expect(timeHtml).toMatch(/enterkeyhint=["']?done["']?/);
+
+      // 非数字入力時に input.value がサニタイズ結果へ同期されること
+      const dummyMinuteDom = { value: "ab" } as unknown as HTMLInputElement;
+      (
+        picker as unknown as {
+          handleDigitalSegmentInputElement: (
+            u: "hour" | "minute",
+            el: HTMLInputElement,
+            e?: InputEvent,
+          ) => void;
+        }
+      ).handleDigitalSegmentInputElement("minute", dummyMinuteDom, {
+        isComposing: false,
+        inputType: "insertText",
+      } as unknown as InputEvent);
+      expect(dummyMinuteDom.value).toBe("");
+    });
+
+    it("8-18. SCSSスタイルシートの &__time-digit に cursor: text; および user-select: text; が定義されていること", () => {
+      const scssPath = new URL("./datepicker-input.scss", import.meta.url);
+      const scssContent = fs.readFileSync(scssPath, "utf-8");
+      const digitBlockMatch = scssContent.match(/&__time-digit\s*\{[^}]*\}/);
+      expect(digitBlockMatch).not.toBeNull();
+      const digitBlock = digitBlockMatch![0];
+      expect(digitBlock).toContain("cursor: text;");
+      expect(digitBlock).toContain("user-select: text;");
+      expect(digitBlock).not.toContain("cursor: pointer;");
     });
   });
 });

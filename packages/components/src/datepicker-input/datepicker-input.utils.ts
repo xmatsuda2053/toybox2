@@ -512,12 +512,37 @@ export interface DigitalSegmentResult {
 }
 
 /**
+ * InputEvent が削除操作に該当するかを判定する
+ */
+export function isDigitalInputDeletion(event?: InputEvent): boolean {
+  return event?.inputType?.startsWith("delete") ?? false;
+}
+
+/**
+ * 左右矢印キーによるデジタル時刻セグメント間移動が可能かを判定する
+ */
+export function canMoveDigitalSegment(
+  direction: "prev" | "next",
+  input: HTMLInputElement | null,
+): boolean {
+  if (!input) return false;
+  const len = input.value.length;
+  const start = input.selectionStart;
+  const end = input.selectionEnd;
+  if (len === 0 || start === null || end === null) return true;
+  if (start === 0 && end === len) return true;
+  return direction === "next"
+    ? start === len && end === len
+    : start === 0 && end === 0;
+}
+
+/**
  * デジタル時刻入力（1〜2桁・全角許容）を解釈し、確定値・バッファ・自動遷移フラグを返す
  */
 export function resolveDigitalSegmentInput(
   raw: string,
   max: number,
-  autoAdvanceFirstDigitThreshold: number,
+  isDeletion: boolean = false,
 ): DigitalSegmentResult {
   const digits = raw
     .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
@@ -530,7 +555,7 @@ export function resolveDigitalSegmentInput(
 
   const parsed = clampInt(Number.parseInt(digits, 10), 0, max);
   const isTwoDigits = digits.length >= 2;
-  const shouldAdvance = isTwoDigits || parsed >= autoAdvanceFirstDigitThreshold;
+  const shouldAdvance = !isDeletion && isTwoDigits;
 
   return {
     value: parsed,
