@@ -1,9 +1,12 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 import type {
   ActiveView,
+  HubOfficeToastRequest,
   ThemeMode,
+  ToastVariant,
   ToolDefinition,
 } from "../models/huboffice.model";
+import { createToastRequest } from "../utils/toast.utils";
 import { TOOL_REGISTRY, findToolById } from "../tools/tool-registry";
 import {
   filterAndSortTools,
@@ -41,9 +44,8 @@ export interface HubOfficeControllerOptions {
   sessionStorage?: SessionStorageAreaLike;
   storageOnChanged?: StorageOnChangedLike;
   tools?: readonly ToolDefinition[];
+  onToast?: (request: HubOfficeToastRequest) => void;
 }
-
-const TOAST_DURATION_MS = 2200;
 
 /**
  * HubOffice の画面遷移・フィルタ・ピン留め・テーマ・トーストを一元管理する Reactive Controller
@@ -54,6 +56,7 @@ export class HubOfficeController implements ReactiveController {
   private readonly sessionStorage?: SessionStorageAreaLike;
   private readonly storageOnChanged?: StorageOnChangedLike;
   private readonly tools: readonly ToolDefinition[];
+  private readonly onToast?: (request: HubOfficeToastRequest) => void;
 
   activeView: ActiveView = "home";
   isSettingsOpen = false;
@@ -61,9 +64,7 @@ export class HubOfficeController implements ReactiveController {
   pinnedToolIds: string[] = [];
   themeMode: ThemeMode = "system";
   qrLogMaxCount = DEFAULT_QR_LOG_MAX_COUNT;
-  toastMessage = "";
 
-  private toastTimerId: ReturnType<typeof setTimeout> | undefined;
   private mediaQuery: MediaQueryList | undefined;
   private unsubscribePendingAction: (() => void) | undefined;
   private isInitializing = false;
@@ -88,6 +89,7 @@ export class HubOfficeController implements ReactiveController {
     this.sessionStorage = options.sessionStorage;
     this.storageOnChanged = options.storageOnChanged;
     this.tools = options.tools ?? TOOL_REGISTRY;
+    this.onToast = options.onToast;
     this.host.addController(this);
   }
 
@@ -112,10 +114,6 @@ export class HubOfficeController implements ReactiveController {
     );
     this.unsubscribePendingAction?.();
     this.unsubscribePendingAction = undefined;
-    if (this.toastTimerId !== undefined) {
-      clearTimeout(this.toastTimerId);
-      this.toastTimerId = undefined;
-    }
   }
 
   private attachPendingActionListener(): void {
@@ -254,17 +252,8 @@ export class HubOfficeController implements ReactiveController {
     this.host.requestUpdate();
   }
 
-  showToast(message: string): void {
-    this.toastMessage = message;
-    this.host.requestUpdate();
-    if (this.toastTimerId !== undefined) {
-      clearTimeout(this.toastTimerId);
-    }
-    this.toastTimerId = setTimeout(() => {
-      this.toastMessage = "";
-      this.toastTimerId = undefined;
-      this.host.requestUpdate();
-    }, TOAST_DURATION_MS);
+  showToast(message: string, variant?: ToastVariant): void {
+    this.onToast?.(createToastRequest(message, variant));
   }
 
   async copyText(label: string, value: string): Promise<void> {
@@ -273,9 +262,9 @@ export class HubOfficeController implements ReactiveController {
     }
     try {
       await navigator.clipboard.writeText(value);
-      this.showToast(`${label}をコピーしました: ${value}`);
+      this.showToast(`${label}をコピーしました: ${value}`, "success");
     } catch {
-      this.showToast("クリップボードへのコピーに失敗しました。");
+      this.showToast("クリップボードへのコピーに失敗しました。", "danger");
     }
   }
 }

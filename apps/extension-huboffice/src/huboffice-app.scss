@@ -121,12 +121,6 @@
   color: var(--wa-color-text-quiet);
 }
 
-.huboffice-shell__toast {
-  @include ext.extension-shell-toast;
-  max-width: 480px;
-  margin-inline: auto;
-}
-
 wa-drawer:not(:defined),
 extension-settings-view:not(:defined) {
   display: none;

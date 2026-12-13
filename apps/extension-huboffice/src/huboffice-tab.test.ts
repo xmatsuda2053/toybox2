@@ -21,6 +21,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様8: バレル @shared/components を使用せず、webawesome.ts に未使用コンポーネントが含まれず、ツール・設定画面・qr-code の動的インポートが維持されていること
  * - 仕様9: ダークモードでも QR コードの色反転しない不変トークン、設定画面のログ保持件数設定、配布用 ZIP 構造が維持されていること
  * - 仕様10: ヘッダタイトルの text-box: trim-both cap alphabetic 適用と、リーディング領域・左右アイコンボタンの 32×32px サイズ統一が維持されていること
+ * - 仕様11: 処理結果通知が独自実装・wa-callout ではなく Web Awesome の wa-toast（placement="bottom-end"・種別/アイコン/2200ms指定）に統一されていること (#748)
  */
 describe("HubOffice Standalone Tab Shell & Responsive Layout Tests", () => {
   const srcRoot = resolve(__dirname);
@@ -427,5 +428,54 @@ describe("HubOffice Standalone Tab Shell & Responsive Layout Tests", () => {
     const toolHtml = flattenTemplate(app.render());
     expect(toolHtml).toContain('id="huboffice-home-btn"');
     expect(toolHtml).toContain("huboffice-shell__bar-btn");
+  });
+
+  it("処理結果通知が wa-toast（placement='bottom-end'・種別/アイコン/2200ms）に統一され独自実装が廃止されていること", () => {
+    const app = new HubOfficeApp();
+    const htmlStr = flattenTemplate(app.render());
+    expect(htmlStr).toContain('<wa-toast placement="bottom-end"></wa-toast>');
+    expect(htmlStr).not.toContain("huboffice-shell__toast");
+    expect(htmlStr).not.toContain("<wa-callout");
+
+    const create = vi.fn();
+    Object.defineProperty(app, "renderRoot", {
+      value: {
+        querySelector: vi.fn((selector: string) =>
+          selector === "wa-toast" ? { create } : null,
+        ),
+      },
+      configurable: true,
+    });
+
+    app.controller.showToast("変換しました", "success");
+    expect(create).toHaveBeenCalledWith("変換しました", {
+      variant: "success",
+      duration: 2200,
+      size: "m",
+      icon: "circle-check-solid-full",
+    });
+
+    const webawesomeSource = readFileSync(
+      resolve(srcRoot, "webawesome.ts"),
+      "utf-8",
+    );
+    expect(webawesomeSource).toContain(
+      "@awesome.me/webawesome/dist/components/toast/toast.js",
+    );
+    expect(webawesomeSource).toContain('"toast"');
+
+    const appSource = readFileSync(
+      resolve(srcRoot, "huboffice-app.ts"),
+      "utf-8",
+    );
+    expect(appSource).toContain("e.detail.variant");
+    expect(appSource).not.toContain("huboffice-shell__toast");
+
+    const appScss = readFileSync(
+      resolve(srcRoot, "huboffice-app.scss"),
+      "utf-8",
+    );
+    expect(appScss).not.toContain("extension-shell-toast");
+    expect(appScss).not.toContain("huboffice-shell__toast");
   });
 });

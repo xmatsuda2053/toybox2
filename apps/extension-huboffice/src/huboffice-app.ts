@@ -6,8 +6,13 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement, query } from "lit/decorators.js";
+import type WaToast from "@awesome.me/webawesome/dist/components/toast/toast.js";
 import { HubOfficeController } from "./controllers/huboffice.controller";
+import type {
+  HubOfficeToastPayload,
+  HubOfficeToastRequest,
+} from "./models/huboffice.model";
 import { renderHomeView } from "./components/home-view";
 import {
   ensureSettingsViewLoaded,
@@ -39,7 +44,13 @@ export class HubOfficeApp extends LitElement {
     unsafeCSS(settingsStyles),
   ];
 
-  readonly controller = new HubOfficeController(this);
+  readonly controller = new HubOfficeController(this, {
+    onToast: (request) => {
+      this.presentToast(request);
+    },
+  });
+  @query("wa-toast")
+  private toastElement?: WaToast;
   private readonly loadedViews = new Set<string>();
   private readonly loadingViews = new Map<string, Promise<void>>();
 
@@ -263,8 +274,8 @@ export class HubOfficeApp extends LitElement {
         ) => {
           void this.controller.copyText(e.detail.label, e.detail.value);
         }}
-        @huboffice-toast=${(e: CustomEvent<{ message: string }>) => {
-          this.controller.showToast(e.detail.message);
+        @huboffice-toast=${(e: CustomEvent<HubOfficeToastPayload>) => {
+          this.controller.showToast(e.detail.message, e.detail.variant);
         }}
       >
         <div class="huboffice-shell__content">
@@ -274,18 +285,25 @@ export class HubOfficeApp extends LitElement {
     `;
   }
 
-  override render(): TemplateResult {
-    const { toastMessage } = this.controller;
+  private presentToast(request: HubOfficeToastRequest): void {
+    const toast =
+      this.toastElement ??
+      this.renderRoot?.querySelector<WaToast>("wa-toast") ??
+      undefined;
+    if (toast && typeof toast.create === "function") {
+      void toast.create(request.message, {
+        variant: request.variant,
+        duration: request.duration,
+        size: "m",
+        icon: request.icon,
+      });
+    }
+  }
 
+  override render(): TemplateResult {
     return html`
       ${this.renderTopBar()} ${this.renderBody()} ${this.renderSettingsDrawer()}
-      ${
-        toastMessage
-          ? html`<div class="huboffice-shell__toast" role="status">
-              ${toastMessage}
-            </div>`
-          : nothing
-      }
+      <wa-toast placement="bottom-end"></wa-toast>
     `;
   }
 }

@@ -124,6 +124,18 @@ describe("QrReaderTool コンポーネント仕様", () => {
 
     expect(writeText).toHaveBeenCalledWith("2行目テキスト");
     expect(toastHandler).toHaveBeenCalledTimes(1);
+    expect((toastHandler.mock.calls[0][0] as CustomEvent).detail).toEqual({
+      message: "選択した 1 件のログをコピーしました。",
+      variant: "success",
+    });
+
+    tool.toggleLogSelection("log-2", false);
+    await tool.copySelectedLogs();
+    expect(toastHandler).toHaveBeenCalledTimes(2);
+    expect((toastHandler.mock.calls[1][0] as CustomEvent).detail).toEqual({
+      message: "コピーするログを選択してください。",
+      variant: "warning",
+    });
   });
 
   it("テーブルヘッダー選択欄に全選択チェックボックスがあり、全選択・選択削除と 0 件時案内が機能すること", async () => {

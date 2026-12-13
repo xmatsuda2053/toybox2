@@ -7,6 +7,7 @@ import "@awesome.me/webawesome/dist/components/option/option.js";
 import "@awesome.me/webawesome/dist/components/select/select.js";
 import "@awesome.me/webawesome/dist/components/switch/switch.js";
 import "@awesome.me/webawesome/dist/components/textarea/textarea.js";
+import "@awesome.me/webawesome/dist/components/toast/toast.js";
 import "@awesome.me/webawesome/dist/components/tooltip/tooltip.js";
 import { registerIconLibrary } from "@awesome.me/webawesome/dist/webawesome.js";
 import {
@@ -47,6 +48,7 @@ export const WEB_AWESOME_COMPONENTS = [
   "select",
   "switch",
   "textarea",
+  "toast",
   "tooltip",
 ] as const;
 
