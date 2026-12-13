@@ -21,7 +21,7 @@ import {
  * 【ReminderPanelController 仕様 (Side Panel 状態管理)】
  *
  * 1. 初期化・右クリック選択文字列の引き継ぎ
- *    - 1-1. 初期化時に pending-draft-storage の選択文字列を消費し、新規登録画面を開いて初期値へ反映すること
+ *    - 1-1. 初期化時に pending-draft-storage の選択文字列を消費し、新規登録画面を開いて初期値へ反映すること（設定ドロワーが開いていれば閉じること）
  *    - 1-2. 起動後に storage.onChanged で選択文字列ドラフトが届いた場合も新規登録画面を開くこと
  *
  * 2. 一覧管理・フォーム操作・設定・カンバンD&D移動
@@ -31,6 +31,7 @@ import {
  *    - 2-5. 設定更新（スヌーズ分数・論理削除日数・完全削除日数）を保存・反映できること
  *    - 2-6. 初期化時に reminder:settings のストレージ読み込みが 1 回のみで完了し重複取得されないこと
  *    - 2-7. ペイン間D&D移動（moveReminderByDrop）で、通知済/ゴミ箱への移動は即確定し、予定への移動は編集ダイアログが開き保存後に確定すること
+ *    - 2-8. toggleSettings / openSettings / closeSettings で設定ドロワーを開閉でき、編集ダイアログ起動時に閉じること
  */
 
 function createHostStub(): ReactiveControllerHost {
@@ -75,11 +76,11 @@ describe("Reminder Controllers", () => {
         sessionStorage,
         now: () => baseNow,
       });
-      controller.activeView = "settings";
+      controller.openSettings();
 
       await controller.initialize();
 
-      expect(controller.activeView).toBe("list");
+      expect(controller.isSettingsOpen).toBe(false);
       expect(controller.isEditorOpen).toBe(true);
       expect(controller.editingId).toBeNull();
       expect(controller.editorDescription).toBe("資料送付\n田中様宛");
@@ -339,6 +340,32 @@ describe("Reminder Controllers", () => {
       );
       expect(controller.deletedReminders).toHaveLength(0);
       expect(controller.notifiedReminders).toHaveLength(1);
+    });
+
+    it("2-8. toggleSettings / openSettings / closeSettings で設定ドロワーを開閉でき、編集ダイアログ起動時に閉じること", async () => {
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+      });
+      await controller.initialize();
+
+      expect(controller.isSettingsOpen).toBe(false);
+
+      controller.toggleSettings();
+      expect(controller.isSettingsOpen).toBe(true);
+
+      controller.toggleSettings();
+      expect(controller.isSettingsOpen).toBe(false);
+
+      controller.openSettings();
+      expect(controller.isSettingsOpen).toBe(true);
+
+      controller.openCreateEditor();
+      expect(controller.isSettingsOpen).toBe(false);
+
+      controller.openSettings();
+      expect(controller.isSettingsOpen).toBe(true);
+      controller.closeSettings();
+      expect(controller.isSettingsOpen).toBe(false);
     });
   });
 });

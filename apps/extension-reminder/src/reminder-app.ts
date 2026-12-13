@@ -65,7 +65,7 @@ export class ReminderApp extends LitElement {
 
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    if (this.controller.activeView === "settings") {
+    if (this.controller.isSettingsOpen) {
       void ensureSettingsViewLoaded();
     }
     if (this.controller.isEditorOpen) {
@@ -239,17 +239,8 @@ export class ReminderApp extends LitElement {
     `;
   }
 
-  private renderHeader(isSettings: boolean): TemplateResult {
-    if (isSettings) {
-      return html`
-        <header class="reminder-shell__bar">
-          <span class="reminder-shell__title">設定</span>
-          <div class="reminder-shell__bar-actions">
-            ${this.renderSettingsButton(true)}
-          </div>
-        </header>
-      `;
-    }
+  private renderHeader(): TemplateResult {
+    const isSettings = this.controller.isSettingsOpen;
 
     return html`
       <header class="reminder-shell__bar">
@@ -274,7 +265,7 @@ export class ReminderApp extends LitElement {
           }}
         ></search-input>
         <div class="reminder-shell__bar-actions">
-          ${this.renderAddButton()} ${this.renderSettingsButton(false)}
+          ${this.renderAddButton()} ${this.renderSettingsButton(isSettings)}
         </div>
       </header>
     `;
@@ -510,26 +501,38 @@ export class ReminderApp extends LitElement {
     `;
   }
 
-  private renderBody(): TemplateResult {
-    if (this.controller.activeView === "settings") {
-      return html`
-        ${this.renderHeader(true)}
-        <main class="reminder-shell__body reminder-shell__body--settings">
-          <div class="reminder-shell__settings-container">
-            ${renderSettingsView({
-              settings: this.controller.settings,
-              themeMode: this.controller.themeMode,
-              onSaveSettings: (next) =>
-                void this.controller.updateSettings(next),
-              onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
-            })}
-          </div>
-        </main>
-      `;
+  private renderSettingsDrawer(): TemplateResult | typeof nothing {
+    if (!this.controller.isSettingsOpen) {
+      return nothing;
     }
 
     return html`
-      ${this.renderHeader(false)}
+      <wa-drawer
+        class="reminder-shell__settings-drawer"
+        label="設定"
+        placement="end"
+        light-dismiss
+        ?open=${this.controller.isSettingsOpen}
+        @wa-after-hide=${(e: Event) => {
+          if (e.target !== e.currentTarget) {
+            return;
+          }
+          this.controller.closeSettings();
+        }}
+      >
+        ${renderSettingsView({
+          settings: this.controller.settings,
+          themeMode: this.controller.themeMode,
+          onSaveSettings: (next) => void this.controller.updateSettings(next),
+          onChangeTheme: (mode) => void this.controller.setThemeMode(mode),
+        })}
+      </wa-drawer>
+    `;
+  }
+
+  private renderBody(): TemplateResult {
+    return html`
+      ${this.renderHeader()}
       <main class="reminder-shell__body">${this.renderBoard()}</main>
     `;
   }
@@ -543,7 +546,7 @@ export class ReminderApp extends LitElement {
     return html`
       <div class=${shellClass}>
         ${this.renderBody()} ${this.renderDragOverlay()}
-        ${this.renderEditorDialog()}
+        ${this.renderEditorDialog()} ${this.renderSettingsDrawer()}
       </div>
     `;
   }

@@ -29,9 +29,9 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  * 4. 登録・編集ダイアログおよび3ペインカンバンボード・D&D（ReminderApp）
  *    - 4-1. 初期状態（isEditorOpen=false）ではダイアログ内容がDOMへ露出せず、編集開始後のみキャンセル・登録ボタン（trigger="hover"付き）が描画されること
  *    - 4-2. タブ切り替えを廃止し、画面内に「予定」「通知済」「ゴミ箱」の3ペインが横並びで同時表示され、検索・新規登録・設定ボタンが描画されること
- *    - 4-3. ドラッグ中（draggingId / dropTargetStatus）にカードとドロップ先ペインへ状態クラスが付与され、設定画面表示中はカンバンボードが非表示になること
+ *    - 4-3. ドラッグ中（draggingId / dropTargetStatus）にカードとドロップ先ペインへ状態クラスが付与され、設定は画面切り替えではなく wa-drawer（placement="end" / light-dismiss）として開閉しカンバンボードとヘッダが維持されること
  *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素露出防止スタイルが定義されていること
- *    - 4-5. 通常画面と設定画面のヘッダバーが共通高さ（54px）・左右余白に揃っていること
+ *    - 4-5. 通常ヘッダバーの高さ（54px）・左右余白と設定ドロワー用スタイル（--size・--spacing・FOUC ガード）が定義され、旧全画面設定用クラスが除去されていること
  *    - 4-6. 管理画面の通常表示ヘッダーにタイトル「Re:Minder」が表示され、設定画面のアプリ名表記・タブタイトル・マニフェスト名は「Reminder」で維持されること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
@@ -42,7 +42,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 6-2. webawesome.ts から未使用の Web Awesome コンポーネント（button-group 含む）が排除されていること
  *
  * 7. 高速化（遅延ロード・初期テーマ/シェル）
- *    - 7-1. datepicker-input / wa-dialog / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること
+ *    - 7-1. datepicker-input / wa-dialog / wa-drawer / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること
  */
 
 describe("Reminder UI Views", () => {
@@ -181,6 +181,7 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).toContain("スヌーズ時間");
     expect(htmlStr).toContain("通知後の自動論理削除");
     expect(htmlStr).toContain("論理削除後の自動完全削除");
+    expect(htmlStr).not.toContain('class="settings-view"');
     expect(htmlStr).not.toContain("shortcut-key");
     expect(htmlStr).not.toContain("shortcut-mode");
     expect(htmlStr).not.toContain("Alt+Shift+R");
@@ -295,7 +296,7 @@ describe("Reminder UI Views", () => {
     expect(badges).toHaveLength(3);
   });
 
-  it("4-3. ドラッグ中のドロップ先ペインへ状態クラスが付与され、設定画面表示中はカンバンと新規登録ボタンが非表示になること", async () => {
+  it("4-3. ドラッグ中のドロップ先ペインへ状態クラスが付与され、設定は wa-drawer として開閉しつつカンバンとヘッダが維持されること", async () => {
     const { ReminderApp } = await import("../reminder-app");
     const app = new ReminderApp();
     app.controller.reminders = [
@@ -339,11 +340,18 @@ describe("Reminder UI Views", () => {
     const endedHtml = flattenTemplate(app.render());
     expect(endedHtml).not.toContain("reminder-card--dragging");
     expect(endedHtml).not.toContain("reminder-card-overlay");
+    expect(endedHtml).not.toContain("<wa-drawer");
 
     app.controller.toggleSettings();
     const settingsHtml = flattenTemplate(app.render());
-    expect(settingsHtml).not.toContain("reminder-add-btn");
-    expect(settingsHtml).not.toContain('class="reminder-board"');
+    expect(settingsHtml).toContain("<wa-drawer");
+    expect(settingsHtml).toContain('class="reminder-shell__settings-drawer"');
+    expect(settingsHtml).toContain('placement="end"');
+    expect(settingsHtml).toContain("light-dismiss");
+    expect(settingsHtml).toContain("<extension-settings-view");
+    expect(settingsHtml).toContain("reminder-add-btn");
+    expect(settingsHtml).toContain('class="reminder-board"');
+    expect(settingsHtml).toMatch(/aria-pressed=["']?true["']?/);
   });
 
   it("4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素非表示ガードがあること", async () => {
@@ -365,7 +373,7 @@ describe("Reminder UI Views", () => {
     expect(appScss).toMatch(/wa-dialog:not\(:defined\)[^}]*display:\s*none/s);
   });
 
-  it("4-5. 通常画面と設定画面のヘッダバーが同じ高さ（54px）・左右余白に揃っていること", () => {
+  it("4-5. ヘッダバーの高さ（54px）・左右余白と設定ドロワー用スタイル（--size・--spacing・FOUC ガード）が定義されていること", () => {
     const scssPath = fileURLToPath(
       new URL("../reminder-app.scss", import.meta.url),
     );
@@ -379,6 +387,17 @@ describe("Reminder UI Views", () => {
     expect(barRule).toMatch(/height:\s*54px/);
     expect(barRule).toMatch(/padding:\s*0\s+var\(--wa-space-s\)/);
     expect(barRule).toMatch(/align-items:\s*center/);
+
+    const appScss = fs.readFileSync(scssPath, "utf-8");
+    expect(appScss).not.toContain("reminder-shell__body--settings");
+    expect(appScss).not.toContain("reminder-shell__settings-container");
+    expect(compiled).toMatch(
+      /\.reminder-shell__settings-drawer\s*\{[^}]*--size:\s*min\(440px,\s*100%\)/s,
+    );
+    expect(compiled).toMatch(
+      /\.reminder-shell__settings-drawer\s*\{[^}]*--spacing:\s*var\(--wa-space-m\)/s,
+    );
+    expect(appScss).toMatch(/wa-drawer:not\(:defined\)[^}]*display:\s*none/s);
   });
 
   it("4-6. 管理画面の通常表示ヘッダーにタイトル「Re:Minder」が表示され、設定画面のアプリ名表記・タブタイトル・マニフェスト名は「Reminder」で維持されること", async () => {
@@ -492,13 +511,14 @@ describe("Reminder UI Views", () => {
     }
   });
 
-  it("7-1. datepicker-input / wa-dialog / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること", () => {
+  it("7-1. datepicker-input / wa-dialog / wa-drawer / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること", () => {
     const srcRoot = fileURLToPath(new URL("..", import.meta.url));
     const webawesomeSource = fs.readFileSync(
       path.resolve(srcRoot, "webawesome.ts"),
       "utf-8",
     );
     expect(webawesomeSource).not.toContain("/dialog.js");
+    expect(webawesomeSource).not.toContain("/drawer.js");
     expect(webawesomeSource).not.toContain(
       "@shared/components/datepicker-input",
     );
@@ -520,6 +540,12 @@ describe("Reminder UI Views", () => {
     );
     expect(settingsSource).not.toMatch(
       /^\s*import\s+["']@shared\/components\/extension-settings["']/m,
+    );
+    expect(settingsSource).not.toMatch(
+      /^\s*import\s+["']@awesome\.me\/webawesome\/dist\/components\/drawer\/drawer\.js["']/m,
+    );
+    expect(settingsSource).toContain(
+      'import("@awesome.me/webawesome/dist/components/drawer/drawer.js")',
     );
     expect(settingsSource).toContain(
       'import("@shared/components/extension-settings")',

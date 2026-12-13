@@ -5,11 +5,13 @@ import type { ReminderSettings, ThemeMode } from "../models/reminder.model";
 let settingsViewLoadPromise: Promise<void> | undefined;
 
 /**
- * 設定画面の共通カスタム要素を遅延ロードする
+ * 設定画面の共通カスタム要素と Drawer を遅延ロードする
  */
 export function ensureSettingsViewLoaded(): Promise<void> {
-  settingsViewLoadPromise ??=
-    import("@shared/components/extension-settings").then(() => undefined);
+  settingsViewLoadPromise ??= Promise.all([
+    import("@awesome.me/webawesome/dist/components/drawer/drawer.js"),
+    import("@shared/components/extension-settings"),
+  ]).then(() => undefined);
   return settingsViewLoadPromise;
 }
 
@@ -129,17 +131,15 @@ function renderLifecycleSection(props: SettingsViewProps): TemplateResult {
 export function renderSettingsView(props: SettingsViewProps): TemplateResult {
   const version = props.appVersion ?? DEFAULT_APP_VERSION;
   return html`
-    <div class="settings-view">
-      <extension-settings-view
-        theme-mode=${props.themeMode}
-        app-name="Reminder"
-        app-version=${version}
-        @extension-theme-change=${(
-          e: CustomEvent<ExtensionThemeChangeEventDetail>,
-        ) => props.onChangeTheme(e.detail.mode)}
-      >
-        ${renderLifecycleSection(props)}
-      </extension-settings-view>
-    </div>
+    <extension-settings-view
+      theme-mode=${props.themeMode}
+      app-name="Reminder"
+      app-version=${version}
+      @extension-theme-change=${(
+        e: CustomEvent<ExtensionThemeChangeEventDetail>,
+      ) => props.onChangeTheme(e.detail.mode)}
+    >
+      ${renderLifecycleSection(props)}
+    </extension-settings-view>
   `;
 }

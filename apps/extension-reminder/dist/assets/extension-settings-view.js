@@ -195,4 +195,4 @@ import{c as e,i as t}from"./theme-storage.js";import{A as n,D as r,E as i,F as a
                 ${this.renderAppInfoSection()}
               `}
       </div>
-    `}};t([l({type:String,attribute:`theme-mode`})],v.prototype,`themeMode`,void 0),t([l({type:String,attribute:`app-name`})],v.prototype,`appName`,void 0),t([l({type:String,attribute:`app-version`})],v.prototype,`appVersion`,void 0),t([l({type:String,attribute:`shortcut-key`})],v.prototype,`shortcutKey`,void 0),t([l({type:String,attribute:`shortcut-mode`})],v.prototype,`shortcutMode`,void 0),v=t([f(`extension-settings-view`)],v);
+    `}};t([l({type:String,attribute:`theme-mode`})],v.prototype,`themeMode`,void 0),t([l({type:String,attribute:`app-name`})],v.prototype,`appName`,void 0),t([l({type:String,attribute:`app-version`})],v.prototype,`appVersion`,void 0),t([l({type:String,attribute:`shortcut-key`})],v.prototype,`shortcutKey`,void 0),t([l({type:String,attribute:`shortcut-mode`})],v.prototype,`shortcutMode`,void 0),v=t([f(`extension-settings-view`)],v);export{v as ExtensionSettingsView};

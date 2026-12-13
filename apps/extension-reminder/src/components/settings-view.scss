@@ -1,9 +1,6 @@
 @use "../styles/mixins.scss" as mixins;
 
 .settings-view {
-  padding: var(--wa-space-m);
-  --extension-settings-gap: var(--wa-space-m);
-
   &__section {
     @include mixins.surface-card(var(--wa-space-s));
   }
