@@ -40,8 +40,6 @@ import {
   sortReminders,
 } from "../utils/reminder.utils";
 
-export type PanelViewMode = "list" | "settings";
-
 export interface DragOverlayState {
   readonly record: ReminderRecord;
   readonly status: ReminderStatus;
@@ -73,7 +71,7 @@ export class ReminderPanelController implements ReactiveController {
   public reminders: ReminderRecord[] = [];
   public settings: ReminderSettings = { ...DEFAULT_REMINDER_SETTINGS };
   public themeMode: ThemeMode = "system";
-  public activeView: PanelViewMode = "list";
+  public isSettingsOpen: boolean = false;
   public searchQuery: string = "";
 
   public draggingId: string | null = null;
@@ -260,8 +258,18 @@ export class ReminderPanelController implements ReactiveController {
     await this.moveReminderByDrop(targetId, targetStatus);
   }
 
+  openSettings(): void {
+    this.isSettingsOpen = true;
+    this.host.requestUpdate();
+  }
+
+  closeSettings(): void {
+    this.isSettingsOpen = false;
+    this.host.requestUpdate();
+  }
+
   toggleSettings(): void {
-    this.activeView = this.activeView === "settings" ? "list" : "settings";
+    this.isSettingsOpen = !this.isSettingsOpen;
     this.host.requestUpdate();
   }
 
@@ -272,7 +280,7 @@ export class ReminderPanelController implements ReactiveController {
 
   openCreateEditor(initialDescription: string = ""): void {
     const now = (this.deps.now ?? Date.now)();
-    this.activeView = "list";
+    this.isSettingsOpen = false;
     this.editingId = null;
     this.editorDescription = initialDescription;
     this.editorDateTimeValue = formatReminderDateTimeValue(now);
@@ -282,6 +290,7 @@ export class ReminderPanelController implements ReactiveController {
   }
 
   openEditEditor(record: ReminderRecord, formattedDateTime: string): void {
+    this.isSettingsOpen = false;
     this.editingId = record.id;
     this.editorDescription = record.description;
     this.editorDateTimeValue = formattedDateTime;

@@ -58,15 +58,9 @@ $reminder-header-height: 54px;
     background-color: var(--wa-color-surface-default);
   }
 
-  &__body--settings {
-    overflow-y: auto;
-    background-color: var(--wa-color-surface-lowered);
-  }
-
-  &__settings-container {
-    width: 100%;
-    max-width: 640px;
-    margin-inline: auto;
+  &__settings-drawer {
+    --size: min(440px, 100%);
+    --spacing: var(--wa-space-m);
   }
 }
 
@@ -263,6 +257,7 @@ $reminder-header-height: 54px;
 }
 
 wa-dialog:not(:defined),
+wa-drawer:not(:defined),
 extension-settings-view:not(:defined) {
   display: none;
 }
