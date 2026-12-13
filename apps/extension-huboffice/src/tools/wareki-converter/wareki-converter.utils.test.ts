@@ -4,6 +4,7 @@ import {
   convertSeirekiToWareki,
   buildCopyFormats,
   buildCopyFormatGroups,
+  buildSkeletonCopyFormatGroups,
 } from "./wareki-converter.utils";
 
 /**
@@ -20,6 +21,7 @@ import {
  * - 仕様9: 西暦（yyyy-MM-dd）から和暦へ相互変換でき、明治以前（1868-09-07以前）は対象外エラーとなること
  * - 仕様10: 変換結果から1クリックコピー用フォーマット一覧（日付/年月/年それぞれの形式・年度）を生成できること
  * - 仕様11: 西暦グループ・和暦グループに分かれた拡張コピーフォーマット一覧（ゼロ埋めなし・8桁数値・英字6桁・漢字1文字略記等）を生成できること
+ * - 仕様12: 未変換時のスケルトン表示用に年月日変換結果と同一のグループ・ラベル順を返すこと
  */
 describe("Wareki Converter Utils Tests", () => {
   it("漢字フル表記（元年・全角・空白・曜日付き）を西暦日付へ変換できること", () => {
@@ -309,6 +311,24 @@ describe("Wareki Converter Utils Tests", () => {
       expect(groups[0].items.map((i) => i.value)).toContain("2026");
       expect(groups[1].items.map((i) => i.value)).toContain("R08");
       expect(groups[1].items.map((i) => i.value)).toContain("令8年");
+    }
+  });
+
+  it("buildSkeletonCopyFormatGroups が年月日変換結果と同一のグループ・ラベル順を返すこと", () => {
+    const skeletonGroups = buildSkeletonCopyFormatGroups();
+    const dayRes = convertSeirekiToWareki("2026-04-01");
+    expect(dayRes.ok).toBe(true);
+    if (dayRes.ok) {
+      const actualGroups = buildCopyFormatGroups(dayRes.value);
+      expect(skeletonGroups.map((g) => g.title)).toEqual(
+        actualGroups.map((g) => g.title),
+      );
+      expect(skeletonGroups[0].labels).toEqual(
+        actualGroups[0].items.map((i) => i.label),
+      );
+      expect(skeletonGroups[1].labels).toEqual(
+        actualGroups[1].items.map((i) => i.label),
+      );
     }
   });
 });

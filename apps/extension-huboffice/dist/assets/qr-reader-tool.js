@@ -1,4 +1,4 @@
-import{n as e,t}from"./skeleton.js";import{a as n,o as r}from"./directive.js";import{a as i,c as a,d as o,f as s,i as c,n as l,r as u,t as d}from"./decorators.js";import{A as f,C as p,E as m,M as h,O as g,T as _,a as v,i as y,j as b,k as x,n as S,o as C,p as w,r as T,t as E,w as D}from"./huboffice.js";import{n as O}from"./tool-host.utils.js";var k=o`
+import{n as e,t}from"./rolldown-runtime.js";import{a as n,o as r}from"./directive.js";import{a as i,c as a,d as o,f as s,i as c,n as l,r as u,t as d}from"./decorators.js";import{A as f,C as p,E as m,M as h,O as g,T as _,a as v,i as y,j as b,k as x,n as S,o as C,p as w,r as T,t as E,w as D}from"./huboffice.js";import"./skeleton.js";import{n as O}from"./tool-host.utils.js";var k=o`
   :host {
     --checked-icon-color: var(--wa-color-brand-on-loud);
     --checked-icon-scale: 0.8;

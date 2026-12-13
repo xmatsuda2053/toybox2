@@ -45,6 +45,12 @@ export interface CopyFormatGroup {
   readonly items: CopyFormatItem[];
 }
 
+export interface SkeletonFormatGroup {
+  readonly id: "seireki" | "wareki";
+  readonly title: string;
+  readonly labels: readonly string[];
+}
+
 export const ERAS: readonly EraDefinition[] = [
   {
     code: "M",
