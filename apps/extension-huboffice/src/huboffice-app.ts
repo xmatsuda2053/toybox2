@@ -266,6 +266,11 @@ export class HubOfficeApp extends LitElement {
       return this.renderHomeBody();
     }
 
+    const contentClass =
+      activeView === "text-editor"
+        ? "huboffice-shell__content huboffice-shell__content--fill"
+        : "huboffice-shell__content";
+
     return html`
       <main
         class="huboffice-shell__body"
@@ -278,9 +283,7 @@ export class HubOfficeApp extends LitElement {
           this.controller.showToast(e.detail.message, e.detail.variant);
         }}
       >
-        <div class="huboffice-shell__content">
-          ${this.renderActiveTool(activeView)}
-        </div>
+        <div class=${contentClass}>${this.renderActiveTool(activeView)}</div>
       </main>
     `;
   }

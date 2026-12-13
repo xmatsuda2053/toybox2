@@ -1,7 +1,7 @@
 /**
  * テキスト編集ツールのプリセット識別子
  */
-export type TextEditorPresetId = "grid-paper-tsv";
+export type TextEditorPresetId = "grid-paper-tsv" | "remove-blank-lines";
 
 /**
  * テキスト編集プリセット定義
@@ -31,6 +31,12 @@ export const TEXT_EDITOR_PRESETS: readonly TextEditorPreset[] = [
     description:
       "連続するTabを1つのTabに集約し、行頭・行末のTabと空白行をすべて削除します。",
   },
+  {
+    id: "remove-blank-lines",
+    name: "空白行を削除",
+    description:
+      "空行およびスペース（半角・全角）・タブのみで構成された行をすべて削除します。",
+  },
 ] as const;
 
 /**
@@ -38,6 +44,10 @@ export const TEXT_EDITOR_PRESETS: readonly TextEditorPreset[] = [
  */
 export function findTextEditorPreset(id: string): TextEditorPreset | undefined {
   return TEXT_EDITOR_PRESETS.find((preset) => preset.id === id);
+}
+
+function splitNormalizedLines(text: string): string[] {
+  return text.replace(/\r\n?/g, "\n").split("\n");
 }
 
 /**
@@ -51,7 +61,7 @@ export function simplifyGridPaperTsv(raw: string): string {
     return "";
   }
 
-  const lines = raw.replace(/\r\n?/g, "\n").split("\n");
+  const lines = splitNormalizedLines(raw);
   const resultLines: string[] = [];
 
   for (const line of lines) {
@@ -64,15 +74,31 @@ export function simplifyGridPaperTsv(raw: string): string {
   return resultLines.join("\n");
 }
 
+/**
+ * 空行および半角スペース・全角スペース・タブのみで構成される空白行をすべて削除する
+ * - 改行コードを LF (\n) に正規化
+ * - 文字を含む行の前後スペースや行内スペースはそのまま保持する
+ */
+export function removeBlankLines(raw: string): string {
+  if (!raw) {
+    return "";
+  }
+
+  return splitNormalizedLines(raw)
+    .filter((line) => !/^\s*$/.test(line))
+    .join("\n");
+}
+
 const PRESET_HANDLERS: Record<TextEditorPresetId, (raw: string) => string> = {
   "grid-paper-tsv": simplifyGridPaperTsv,
+  "remove-blank-lines": removeBlankLines,
 };
 
 function countLines(text: string): number {
   if (text === "") {
     return 0;
   }
-  return text.replace(/\r\n?/g, "\n").split("\n").length;
+  return splitNormalizedLines(text).length;
 }
 
 /**

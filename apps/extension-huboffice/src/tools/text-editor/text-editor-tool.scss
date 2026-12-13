@@ -1,13 +1,18 @@
 @use "../../styles/mixins.scss" as *;
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   container-type: inline-size;
 }
 
 .text-editor-tool {
   @include tool-container;
   @include tool-direction-indicator;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
@@ -19,6 +24,8 @@
 
 .text-editor-tool__card {
   @include surface-card(var(--wa-space-m));
+  flex: 1;
+  min-height: 0;
 }
 
 .text-editor-tool__controls {
@@ -51,12 +58,16 @@
 .text-editor-tool__panes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
   gap: var(--wa-space-m);
 }
 
 .text-editor-tool__field {
   @include tool-stack(var(--wa-space-2xs));
+  flex: 1;
   min-width: 0;
+  min-height: 0;
 }
 
 .text-editor-tool__field-header {
@@ -84,15 +95,18 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   width: 100%;
   min-width: 0;
 }
 
 .text-editor-tool__textarea::part(textarea-wrapper) {
   flex: 1;
+  min-height: 0;
   width: 100%;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -128,6 +142,7 @@
 
   .text-editor-tool__panes {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: var(--wa-space-s);
   }
@@ -149,6 +164,6 @@
   }
 
   .text-editor-tool__textarea::part(textarea) {
-    min-height: clamp(280px, 46dvh, 520px);
+    min-height: 240px;
   }
 }
