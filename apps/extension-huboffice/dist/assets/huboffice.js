@@ -3809,7 +3809,7 @@ import{a as e,i as t,n,o as r,r as i,t as a}from"./directive.js";import{a as o,c
               ${qa(n.length>0?`その他のツール`:`ツール一覧`,r,t,e)}
             `}
     </div>
-  `}var Ya;function Xa(){return Ya??=Promise.all([Xr(()=>import(`./drawer.js`),__vite__mapDeps([0,1,2])),Xr(()=>import(`./extension-settings-view.js`),__vite__mapDeps([3,1,2,4]))]).then(()=>void 0),Ya}var Za=`1.3.1`;function Qa(e){let t=e.qrLogMaxCount??20;return s`
+  `}var Ya;function Xa(){return Ya??=Promise.all([Xr(()=>import(`./drawer.js`),__vite__mapDeps([0,1,2])),Xr(()=>import(`./extension-settings-view.js`),__vite__mapDeps([3,1,2,4]))]).then(()=>void 0),Ya}var Za=`1.4.0`;function Qa(e){let t=e.qrLogMaxCount??20;return s`
     <section class="settings-view__section">
       <h2 class="settings-view__heading">QRコード読取ログ</h2>
       <div class="settings-view__field">

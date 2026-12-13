@@ -3264,7 +3264,7 @@ import{i as e,n as t,t as n}from"./pending-search-storage.js";var r=Object.creat
       ${Ul(e,n.onCopy)}
       ${Wl(e.notes,n.onCopy)}
     </article>
-  `}var Kl;function ql(){return Kl??=sa(()=>import(`./extension-settings-view.js`).then(()=>void 0),[]),Kl}var Jl=`1.3.3`;function Yl(e){return j`
+  `}var Kl;function ql(){return Kl??=sa(()=>import(`./extension-settings-view.js`).then(()=>void 0),[]),Kl}var Jl=`1.4.0`;function Yl(e){return j`
     <div class="settings-view__btn-grid">
       <wa-button
         size="s"
