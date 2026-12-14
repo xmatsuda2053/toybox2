@@ -2,7 +2,10 @@ import type {
   ContextMenusApiLike,
   ContextMenuClickInfoLike,
 } from "@shared/utils";
-import { REMINDER_NOTIFICATION_PREFIX } from "./models/reminder.model";
+import {
+  REMINDER_NOTIFICATION_PREFIX,
+  type ReminderRecord,
+} from "./models/reminder.model";
 import {
   appendPopupIds,
   clearPopupIds,
@@ -173,7 +176,10 @@ export async function syncNextAlarm(deps?: BackgroundDeps): Promise<void> {
 
   const reminders = await loadReminders(localStorage);
   const scheduledTimes = reminders
-    .filter((item) => item.status === "scheduled")
+    .filter(
+      (item): item is ReminderRecord & { scheduledAt: number } =>
+        item.status === "scheduled" && item.scheduledAt !== null,
+    )
     .map((item) => item.scheduledAt);
 
   if (scheduledTimes.length === 0) {

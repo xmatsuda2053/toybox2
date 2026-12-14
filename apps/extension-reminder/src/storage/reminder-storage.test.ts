@@ -121,6 +121,27 @@ describe("reminder-storage", () => {
       expect(updated?.notifiedAt).toBeNull();
       expect(updated?.deletedAt).toBeNull();
     });
+
+    it("1-4. scheduledAt が null の保留（Pending）リマインダーを作成・読込し、後から日時を設定できること", async () => {
+      const pending = await addReminder(
+        { description: "日時未設定メモ", scheduledAt: null },
+        { storage, now: 10_000, createId: () => "pending-1" },
+      );
+
+      expect(pending.scheduledAt).toBeNull();
+      expect(pending.status).toBe("scheduled");
+
+      const loaded = await loadReminders(storage);
+      expect(loaded).toHaveLength(1);
+      expect(loaded[0].scheduledAt).toBeNull();
+
+      const updated = await updateReminder(
+        "pending-1",
+        { description: "日時設定済みメモ", scheduledAt: 500_000 },
+        { storage, now: 20_000 },
+      );
+      expect(updated?.scheduledAt).toBe(500_000);
+    });
   });
 
   describe("2. 通知・スヌーズ状態遷移", () => {

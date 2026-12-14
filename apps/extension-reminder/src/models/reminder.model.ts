@@ -13,7 +13,7 @@ export type ReminderStatus = "scheduled" | "notified" | "deleted";
 export interface ReminderRecord {
   readonly id: string;
   readonly description: string;
-  readonly scheduledAt: number;
+  readonly scheduledAt: number | null;
   readonly notifiedAt: number | null;
   readonly snoozedCount: number;
   readonly createdAt: number;

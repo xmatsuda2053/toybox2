@@ -119,8 +119,25 @@ export function findDueReminders(
   now: number = Date.now(),
 ): ReminderRecord[] {
   return reminders
-    .filter((item) => item.status === "scheduled" && item.scheduledAt <= now)
+    .filter(
+      (item): item is ReminderRecord & { scheduledAt: number } =>
+        item.status === "scheduled" &&
+        item.scheduledAt !== null &&
+        item.scheduledAt <= now,
+    )
     .sort((a, b) => a.scheduledAt - b.scheduledAt);
+}
+
+function compareScheduledReminders(
+  a: ReminderRecord,
+  b: ReminderRecord,
+): number {
+  if (a.scheduledAt === null && b.scheduledAt === null) {
+    return b.createdAt - a.createdAt;
+  }
+  if (a.scheduledAt === null) return -1;
+  if (b.scheduledAt === null) return 1;
+  return a.scheduledAt - b.scheduledAt;
 }
 
 /**
@@ -132,7 +149,7 @@ export function sortReminders(
 ): ReminderRecord[] {
   const copy = [...reminders];
   if (status === "scheduled") {
-    return copy.sort((a, b) => a.scheduledAt - b.scheduledAt);
+    return copy.sort(compareScheduledReminders);
   }
   if (status === "notified") {
     return copy.sort(
@@ -289,6 +306,7 @@ export function resolvePopupReminderItems(
     .sort(
       (a, b) =>
         (b.notifiedAt ?? b.updatedAt) - (a.notifiedAt ?? a.updatedAt) ||
-        a.scheduledAt - b.scheduledAt,
+        (a.scheduledAt ?? Number.MAX_SAFE_INTEGER) -
+          (b.scheduledAt ?? Number.MAX_SAFE_INTEGER),
     );
 }

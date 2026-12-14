@@ -138,26 +138,48 @@ function renderCardActions(
   return renderActiveCardActions(record, props);
 }
 
+function resolveCardDateInfo(
+  record: ReminderRecord,
+  status: ReminderStatus,
+): { readonly label: string; readonly isPending: boolean } {
+  if (status === "notified") {
+    const targetTs = record.notifiedAt ?? record.scheduledAt;
+    return {
+      label:
+        targetTs !== null
+          ? `通知: ${formatReminderDisplayDateTime(targetTs)}`
+          : "日時未設定",
+      isPending: targetTs === null,
+    };
+  }
+  if (status === "deleted") {
+    const targetTs = record.deletedAt ?? record.updatedAt;
+    return {
+      label: `完了: ${formatReminderDisplayDateTime(targetTs)}`,
+      isPending: false,
+    };
+  }
+  if (record.scheduledAt === null) {
+    return { label: "日時未設定", isPending: true };
+  }
+  return {
+    label: formatReminderDisplayDateTime(record.scheduledAt),
+    isPending: false,
+  };
+}
+
 function renderCardMeta(
   record: ReminderRecord,
   status: ReminderStatus,
 ): TemplateResult {
-  const targetTs =
-    status === "notified"
-      ? (record.notifiedAt ?? record.scheduledAt)
-      : status === "deleted"
-        ? (record.deletedAt ?? record.updatedAt)
-        : record.scheduledAt;
-  const dateLabel =
-    status === "notified"
-      ? `通知: ${formatReminderDisplayDateTime(targetTs)}`
-      : status === "deleted"
-        ? `完了: ${formatReminderDisplayDateTime(targetTs)}`
-        : formatReminderDisplayDateTime(targetTs);
+  const { label: dateLabel, isPending } = resolveCardDateInfo(record, status);
+  const dateClass = isPending
+    ? "reminder-card__date reminder-card__date--pending"
+    : "reminder-card__date";
 
   return html`
     <div class="reminder-card__meta">
-      <span class="reminder-card__date">${dateLabel}</span>
+      <span class=${dateClass}>${dateLabel}</span>
       ${
         record.snoozedCount > 0
           ? html`
@@ -243,6 +265,44 @@ function getEmptyMessage(status: ReminderStatus): string {
   return "予定されているリマインダーはありません。";
 }
 
+function renderReminderGroup(
+  title: string,
+  items: readonly ReminderRecord[],
+  props: ReminderListViewProps,
+): TemplateResult | typeof nothing {
+  if (items.length === 0) {
+    return nothing;
+  }
+
+  return html`
+    <section class="reminder-list__group" aria-label=${title}>
+      <h3 class="reminder-list__group-title">${title}</h3>
+      <div class="reminder-list__group-items">
+        ${items.map((item) => renderReminderCard(item, props))}
+      </div>
+    </section>
+  `;
+}
+
+function renderScheduledGroups(props: ReminderListViewProps): TemplateResult {
+  const pendingItems = props.items.filter((item) => item.scheduledAt === null);
+  if (pendingItems.length === 0) {
+    return html`
+      <div class="reminder-list">
+        ${props.items.map((item) => renderReminderCard(item, props))}
+      </div>
+    `;
+  }
+
+  const datedItems = props.items.filter((item) => item.scheduledAt !== null);
+  return html`
+    <div class="reminder-list">
+      ${renderReminderGroup("未設定", pendingItems, props)}
+      ${renderReminderGroup("期日あり", datedItems, props)}
+    </div>
+  `;
+}
+
 /**
  * カンバンペイン内のリマインダー一覧を描画する
  */
@@ -257,6 +317,10 @@ export function renderReminderListView(
         </p>
       </div>
     `;
+  }
+
+  if (props.status === "scheduled") {
+    return renderScheduledGroups(props);
   }
 
   return html`

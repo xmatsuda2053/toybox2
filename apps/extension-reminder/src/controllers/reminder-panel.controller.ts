@@ -279,11 +279,10 @@ export class ReminderPanelController implements ReactiveController {
   }
 
   openCreateEditor(initialDescription: string = ""): void {
-    const now = (this.deps.now ?? Date.now)();
     this.isSettingsOpen = false;
     this.editingId = null;
     this.editorDescription = initialDescription;
-    this.editorDateTimeValue = formatReminderDateTimeValue(now);
+    this.editorDateTimeValue = "";
     this.editorError = "";
     this.isEditorOpen = true;
     this.host.requestUpdate();
@@ -342,8 +341,12 @@ export class ReminderPanelController implements ReactiveController {
       return false;
     }
 
-    const scheduledAt = parseReminderDateTimeValue(form.dateTimeValue);
-    if (scheduledAt === null) {
+    const trimmedDateTime = form.dateTimeValue.trim();
+    const scheduledAt =
+      trimmedDateTime === ""
+        ? null
+        : parseReminderDateTimeValue(trimmedDateTime);
+    if (trimmedDateTime !== "" && scheduledAt === null) {
       this.editorError = "有効な日時を選択してください";
       this.host.requestUpdate();
       return false;
@@ -396,10 +399,11 @@ export class ReminderPanelController implements ReactiveController {
       await this.refresh();
       return "moved";
     }
-    this.openEditEditor(
-      record,
-      formatReminderDateTimeValue(record.scheduledAt),
-    );
+    const initialDateTime =
+      record.scheduledAt !== null
+        ? formatReminderDateTimeValue(record.scheduledAt)
+        : "";
+    this.openEditEditor(record, initialDateTime);
     return "edit";
   }
 

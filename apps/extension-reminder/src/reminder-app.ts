@@ -282,7 +282,9 @@ export class ReminderApp extends LitElement {
       onEdit: (record) =>
         this.controller.openEditEditor(
           record,
-          formatReminderDateTimeValue(record.scheduledAt),
+          record.scheduledAt !== null
+            ? formatReminderDateTimeValue(record.scheduledAt)
+            : "",
         ),
       onSnooze: (id) => void this.controller.snoozeByDefault(id),
       onDelete: (id) => void this.controller.moveToTrash(id),
@@ -403,8 +405,7 @@ export class ReminderApp extends LitElement {
             label="通知日時"
             enable-time
             default-now
-            required
-            placeholder="日時を選択..."
+            placeholder="未設定（メモとして保存可）"
             .value=${editorDateTimeValue}
             @datepicker-change=${(e: Event) => {
               const detail = (e as CustomEvent<DatePickerChangeEventDetail>)

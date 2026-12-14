@@ -116,6 +116,11 @@ describe("reminder.utils", () => {
     it('3-1. findDueReminders が status === "scheduled" かつ scheduledAt <= now のみ抽出し、scheduledAt 昇順で返すこと', () => {
       const now = 5_000;
       const items: ReminderRecord[] = [
+        createRecord({
+          id: "pending",
+          scheduledAt: null,
+          status: "scheduled",
+        }),
         createRecord({ id: "future", scheduledAt: 6_000, status: "scheduled" }),
         createRecord({
           id: "due-late",
@@ -151,11 +156,28 @@ describe("reminder.utils", () => {
       const scheduled = sortReminders(
         [
           createRecord({ id: "s2", scheduledAt: 200, status: "scheduled" }),
+          createRecord({
+            id: "s-pending-1",
+            scheduledAt: null,
+            createdAt: 10,
+            status: "scheduled",
+          }),
           createRecord({ id: "s1", scheduledAt: 100, status: "scheduled" }),
+          createRecord({
+            id: "s-pending-2",
+            scheduledAt: null,
+            createdAt: 20,
+            status: "scheduled",
+          }),
         ],
         "scheduled",
       );
-      expect(scheduled.map((x) => x.id)).toEqual(["s1", "s2"]);
+      expect(scheduled.map((x) => x.id)).toEqual([
+        "s-pending-2",
+        "s-pending-1",
+        "s1",
+        "s2",
+      ]);
 
       const notified = sortReminders(
         [

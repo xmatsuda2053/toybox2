@@ -189,6 +189,13 @@ describe("background Service Worker", () => {
       expect(clearAlarm).toHaveBeenCalledWith(REMINDER_DUE_ALARM_NAME);
 
       await addReminder(
+        { description: "日時未設定メモ", scheduledAt: null },
+        { storage: localStorage, now: 1_000, createId: () => "pending" },
+      );
+      await syncNextAlarm(deps);
+      expect(clearAlarm).toHaveBeenCalledTimes(2);
+
+      await addReminder(
         { description: "遅い予定", scheduledAt: 50_000 },
         { storage: localStorage, now: 1_000, createId: () => "late" },
       );
@@ -207,6 +214,10 @@ describe("background Service Worker", () => {
       await saveSettings(
         { snoozeMinutes: 15, autoTrashDays: 7, autoPurgeDays: 14 },
         localStorage,
+      );
+      await addReminder(
+        { description: "保留メモ", scheduledAt: null },
+        { storage: localStorage, now: 1_000, createId: () => "pending-1" },
       );
       await addReminder(
         { description: "会議A\n資料準備", scheduledAt: 10_000 },
@@ -259,6 +270,10 @@ describe("background Service Worker", () => {
       expect(stored.find((r) => r.id === "due-1")?.status).toBe("notified");
       expect(stored.find((r) => r.id === "due-2")?.status).toBe("notified");
       expect(stored.find((r) => r.id === "future-1")?.status).toBe("scheduled");
+      expect(stored.find((r) => r.id === "pending-1")?.status).toBe(
+        "scheduled",
+      );
+      expect(stored.find((r) => r.id === "pending-1")?.scheduledAt).toBeNull();
       expect(createAlarm).toHaveBeenCalledWith(REMINDER_DUE_ALARM_NAME, {
         when: 90_000,
       });
