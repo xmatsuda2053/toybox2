@@ -68,7 +68,7 @@ function isReminderRecord(value: unknown): value is ReminderRecord {
   return (
     typeof r.id === "string" &&
     typeof r.description === "string" &&
-    typeof r.scheduledAt === "number" &&
+    (typeof r.scheduledAt === "number" || r.scheduledAt === null) &&
     typeof r.status === "string"
   );
 }
@@ -118,7 +118,7 @@ async function mutateReminders(
  * リマインダーを新規作成して保存する
  */
 export async function addReminder(
-  input: { readonly description: string; readonly scheduledAt: number },
+  input: { readonly description: string; readonly scheduledAt: number | null },
   options?: ReminderStorageOptions,
 ): Promise<ReminderRecord> {
   const now = options?.now ?? Date.now();
@@ -165,7 +165,10 @@ async function updateSingleReminder(
  */
 export async function updateReminder(
   id: string,
-  changes: { readonly description: string; readonly scheduledAt: number },
+  changes: {
+    readonly description: string;
+    readonly scheduledAt: number | null;
+  },
   options?: ReminderStorageOptions,
 ): Promise<ReminderRecord | null> {
   return updateSingleReminder(

@@ -116,7 +116,11 @@ export class NotificationPopupApp extends LitElement {
   private renderCard(record: ReminderRecord): TemplateResult {
     const title = extractReminderTitle(record.description);
     const body = extractNotificationBody(record.description);
-    const timeLabel = formatReminderDisplayDateTime(record.scheduledAt);
+    const targetTs = record.notifiedAt ?? record.scheduledAt;
+    const timeLabel =
+      targetTs !== null
+        ? formatReminderDisplayDateTime(targetTs)
+        : "日時未設定";
 
     return html`
       <article class="notification-card">

@@ -30,11 +30,12 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-1. 初期状態（isEditorOpen=false）ではダイアログ内容がDOMへ露出せず、編集開始後のみキャンセル・登録ボタン（trigger="hover"付き）が描画されること
  *    - 4-2. タブ切り替えを廃止し、画面内に「予定」「通知済」「完了」の3ペインが横並びで同時表示され、件数バッジがブランドカラー（variant="brand"）で描画されること
  *    - 4-3. ドラッグ中（draggingId / dropTargetStatus）にカードとドロップ先ペインへ状態クラスが付与され、設定は画面切り替えではなく wa-drawer（placement="end" / light-dismiss）として開閉しカンバンボードとヘッダが維持されること
- *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素露出防止スタイルが定義されていること
+ *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, default-now が付与され required が外れており、未定義要素露出防止スタイルが定義されていること
  *    - 4-5. 通常ヘッダバーの高さ（54px）・左右余白と設定ドロワー用スタイル（--size・--spacing・FOUC ガード）が定義され、旧全画面設定用クラスが除去されていること
  *    - 4-6. 管理画面の通常表示ヘッダーにタイトル「Re:Minder」が表示され、設定画面のアプリ名表記・タブタイトル・マニフェスト名は「Reminder」で維持されること
  *    - 4-7. カンバンカード内のタイトル・概要プレビュー・日時の文字サイズがそれぞれ m / s / s に設定され、スヌーズ回数タグ（size="s"）が維持されること
  *    - 4-8. カンバン各ペインのヘッダアイコンに状態別クラス（scheduled / notified / deleted）が付与され、brand / warning / success の色が定義されていること
+ *    - 4-9. 予定ペインに日時未設定カードが含まれる場合は「未設定（上）」「期日あり（下）」のグループに分けて表示され、未設定が0件の場合はグループ見出しを表示しないこと
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -379,7 +380,7 @@ describe("Reminder UI Views", () => {
     expect(settingsHtml).toMatch(/aria-pressed=["']?true["']?/);
   });
 
-  it("4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素非表示ガードがあること", async () => {
+  it("4-4. 編集ダイアログ展開時の datepicker-input に enable-time, default-now が付与され required が外れており、未定義要素非表示ガードがあること", async () => {
     const { ReminderApp } = await import("../reminder-app");
     const app = new ReminderApp();
     expect(flattenTemplate(app.render())).not.toContain("<datepicker-input");
@@ -388,7 +389,7 @@ describe("Reminder UI Views", () => {
     const htmlStr = flattenTemplate(app.render());
 
     expect(htmlStr).toMatch(/<datepicker-input[^>]*enable-time/);
-    expect(htmlStr).toMatch(/<datepicker-input[^>]*required/);
+    expect(htmlStr).not.toMatch(/<datepicker-input[^>]*\srequired\b/);
     expect(htmlStr).toMatch(/<datepicker-input[^>]*default-now/);
 
     const appScss = fs.readFileSync(
@@ -549,6 +550,84 @@ describe("Reminder UI Views", () => {
     expect(deletedIconMatch![1]).toMatch(
       /color:\s*var\(--wa-color-success-fill-loud\)/,
     );
+  });
+
+  it("4-9. 予定ペインに日時未設定カードが含まれる場合は「未設定（上）」「期日あり（下）」のグループに分けて表示され、未設定が0件の場合はグループ見出しを表示しないこと", () => {
+    const baseCallbacks = {
+      snoozeMinutes: 10,
+      onEdit: vi.fn(),
+      onSnooze: vi.fn(),
+      onDelete: vi.fn(),
+      onRestore: vi.fn(),
+      onPurge: vi.fn(),
+    };
+
+    const datedOnlyHtml = flattenTemplate(
+      renderReminderListView({
+        ...baseCallbacks,
+        status: "scheduled",
+        items: [
+          {
+            id: "d-1",
+            description: "期日ありのみ",
+            scheduledAt: new Date(2026, 11, 5, 10, 0).getTime(),
+            notifiedAt: null,
+            snoozedCount: 0,
+            createdAt: 1,
+            updatedAt: 1,
+            deletedAt: null,
+            status: "scheduled",
+          },
+        ],
+      }),
+    );
+    expect(datedOnlyHtml).not.toContain("reminder-list__group-title");
+    expect(datedOnlyHtml).not.toContain("日時未設定");
+
+    const mixedHtml = flattenTemplate(
+      renderReminderListView({
+        ...baseCallbacks,
+        status: "scheduled",
+        items: [
+          {
+            id: "p-1",
+            description: "保留メモカード",
+            scheduledAt: null,
+            notifiedAt: null,
+            snoozedCount: 0,
+            createdAt: 1,
+            updatedAt: 1,
+            deletedAt: null,
+            status: "scheduled",
+          },
+          {
+            id: "d-2",
+            description: "期日ありカード",
+            scheduledAt: new Date(2026, 11, 5, 10, 0).getTime(),
+            notifiedAt: null,
+            snoozedCount: 0,
+            createdAt: 2,
+            updatedAt: 2,
+            deletedAt: null,
+            status: "scheduled",
+          },
+        ],
+      }),
+    );
+
+    expect(mixedHtml).toContain("reminder-list__group-title");
+    expect(mixedHtml).toContain("未設定");
+    expect(mixedHtml).toContain("期日あり");
+    expect(mixedHtml).toContain("日時未設定");
+
+    const pendingIdx = mixedHtml.indexOf("未設定");
+    const pendingCardIdx = mixedHtml.indexOf("保留メモカード");
+    const datedIdx = mixedHtml.indexOf("期日あり");
+    const datedCardIdx = mixedHtml.indexOf("期日ありカード");
+    expect(pendingIdx).toBeGreaterThan(-1);
+    expect(pendingCardIdx).toBeGreaterThan(pendingIdx);
+    expect(datedIdx).toBeGreaterThan(pendingCardIdx);
+    expect(datedCardIdx).toBeGreaterThan(datedIdx);
   });
 
   it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {

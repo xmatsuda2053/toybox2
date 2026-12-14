@@ -67,12 +67,12 @@ import{i as e,o as t,s as n,t as r}from"./theme-storage.js";import{F as i,M as a
           完了へ移動
         </wa-tooltip>
       </div>
-    `}renderCard(e){let t=u(e.description),n=b(e.description),r=c(e.scheduledAt);return i`
+    `}renderCard(e){let t=u(e.description),n=b(e.description),r=e.notifiedAt??e.scheduledAt,a=r===null?`日時未設定`:c(r);return i`
       <article class="notification-card">
         <div class="notification-card__header">
           <div class="notification-card__title">${t}</div>
           <div class="notification-card__meta">
-            <span>${r}</span>
+            <span>${a}</span>
             ${e.snoozedCount>0?i`<wa-tag size="s" variant="warning">
                     スヌーズ ${e.snoozedCount}回
                   </wa-tag>`:``}

@@ -68,7 +68,7 @@ describe("Reminder Controllers", () => {
   });
 
   describe("1. 初期化・右クリック選択文字列の引き継ぎ", () => {
-    it("1-1. 初期化時に選択文字列を消費し、現在日時を初期設定して新規登録画面を開くこと", async () => {
+    it("1-1. 初期化時に選択文字列を消費し、日時未設定（空欄）を初期状態として新規登録画面を開くこと", async () => {
       const baseNow = new Date(2026, 11, 3, 9, 45).getTime();
       await savePendingDraftText("資料送付\n田中様宛", sessionStorage);
       const controller = new ReminderPanelController(createHostStub(), {
@@ -84,7 +84,7 @@ describe("Reminder Controllers", () => {
       expect(controller.isEditorOpen).toBe(true);
       expect(controller.editingId).toBeNull();
       expect(controller.editorDescription).toBe("資料送付\n田中様宛");
-      expect(controller.editorDateTimeValue).toBe("2026-12-03 09:45");
+      expect(controller.editorDateTimeValue).toBe("");
     });
 
     it("1-2. 起動後に storage.onChanged で選択文字列ドラフトが届いた場合も新規登録画面を開くこと", async () => {
@@ -165,7 +165,7 @@ describe("Reminder Controllers", () => {
       expect(controller.deletedReminders).toHaveLength(0);
     });
 
-    it("2-3. 新規登録時に現在日時が初期設定され、プリセット変更および不正入力検証が行えること", async () => {
+    it("2-3. 新規登録時に日時未設定が初期値となり、日時未設定での保存・プリセット変更・不正日時検証・後追い日時設定が行えること", async () => {
       const baseNow = new Date(2026, 11, 3, 14, 15).getTime();
       const controller = new ReminderPanelController(createHostStub(), {
         localStorage,
@@ -174,20 +174,53 @@ describe("Reminder Controllers", () => {
       await controller.initialize();
 
       controller.openCreateEditor();
-      expect(controller.editorDateTimeValue).toBe("2026-12-03 14:15");
+      expect(controller.editorDateTimeValue).toBe("");
+
+      // 日時未設定のまま保存（Pending作成）
+      const pendingSaved = await controller.saveReminderForm({
+        description: "保留メモ",
+        dateTimeValue: "",
+      });
+      expect(pendingSaved).toBe(true);
+      expect(controller.scheduledReminders).toHaveLength(1);
+      expect(controller.scheduledReminders[0].scheduledAt).toBeNull();
+
+      // 後追い編集でプリセット日時を設定
+      const pendingId = controller.scheduledReminders[0].id;
+      controller.openEditEditor(controller.scheduledReminders[0], "");
       controller.applyEditorPresetMinutes(10);
       expect(controller.editorDateTimeValue).toBe("2026-12-03 14:25");
 
       controller.applyEditorTomorrowNine();
       expect(controller.editorDateTimeValue).toBe("2026-12-04 09:00");
 
-      const ok = await controller.saveReminderForm({
-        description: "",
-        dateTimeValue: controller.editorDateTimeValue,
+      const updatedSaved = await controller.saveReminderForm(
+        {
+          description: "保留メモ",
+          dateTimeValue: controller.editorDateTimeValue,
+        },
+        pendingId,
+      );
+      expect(updatedSaved).toBe(true);
+      expect(controller.scheduledReminders[0].scheduledAt).toBe(
+        new Date(2026, 11, 4, 9, 0).getTime(),
+      );
+
+      // 不正な日時文字列および空説明は保存不可
+      const invalidDateOk = await controller.saveReminderForm({
+        description: "不正日時テスト",
+        dateTimeValue: "2026-99-99 99:99",
       });
-      expect(ok).toBe(false);
+      expect(invalidDateOk).toBe(false);
       expect(controller.editorError).not.toBe("");
-      expect(await loadReminders(localStorage)).toHaveLength(0);
+
+      const emptyDescOk = await controller.saveReminderForm({
+        description: "",
+        dateTimeValue: "",
+      });
+      expect(emptyDescOk).toBe(false);
+      expect(controller.editorError).not.toBe("");
+      expect(await loadReminders(localStorage)).toHaveLength(1);
     });
 
     it("2-4. 検索クエリにより3ペインの一覧表示対象を横断フィルタリングできること", async () => {
