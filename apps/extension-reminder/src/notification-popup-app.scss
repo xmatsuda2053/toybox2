@@ -38,6 +38,7 @@
     min-height: 0;
     overflow-y: auto;
     padding: var(--wa-space-m);
+    @include mixins.custom-scrollbar;
   }
 
   &__empty {
