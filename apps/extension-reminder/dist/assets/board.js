@@ -127,7 +127,7 @@ import{i as e,n as t,o as n,r,s as i,t as a}from"./theme-storage.js";import{F as
     <div class="reminder-list">
       ${e.items.map(t=>H(t,e))}
     </div>
-  `}var J;function Y(){return J??=Promise.all([r(()=>import(`./drawer.js`),__vite__mapDeps([0,1,2])),r(()=>import(`./extension-settings-view.js`),__vite__mapDeps([3,4,1,5]))]).then(()=>void 0),J}var X=`1.1.0`;function Z(e){return o`
+  `}var J;function Y(){return J??=Promise.all([r(()=>import(`./drawer.js`),__vite__mapDeps([0,1,2])),r(()=>import(`./extension-settings-view.js`),__vite__mapDeps([3,4,1,5]))]).then(()=>void 0),J}var X=`1.2.0`;function Z(e){return o`
     <div class="settings-view__field">
       <label class="settings-view__label" for=${e.id}>
         ${e.label}

@@ -38,7 +38,7 @@ toybox2/
 | `stepnote-migrator`    | `apps/stepnote-migrator`    | `1.0.1`    | 単一 HTML Web アプリ    | Step-Note データ移行ツール（SnDB to StepNote）                                      | `@shared/components`, `@shared/utils`                  | `vite-plugin-singlefile` 出力                                           |
 | `extension-hubaddress` | `apps/extension-hubaddress` | `1.4.0`    | ブラウザ拡張機能（MV3） | 職員情報・組織情報をサイドパネルで素早く検索・参照できる拡張機能「HubAddress」      | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-hubaddress/dist-zip/hubaddress-extension.zip` |
 | `extension-huboffice`  | `apps/extension-huboffice`  | `1.4.0`    | ブラウザ拡張機能（MV3） | 事務作業で役立つオフラインツールをサイドパネルで一元利用できる拡張機能「HubOffice」 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-huboffice/dist-zip/huboffice-extension.zip`   |
-| `extension-reminder`   | `apps/extension-reminder`   | `1.1.0`    | ブラウザ拡張機能（MV3） | OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー拡張機能「Reminder」 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-reminder/dist-zip/reminder-extension.zip`     |
+| `extension-reminder`   | `apps/extension-reminder`   | `1.2.0`    | ブラウザ拡張機能（MV3） | OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー拡張機能「Reminder」 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-reminder/dist-zip/reminder-extension.zip`     |
 
 ### 共有パッケージ（`packages/*`）
 
