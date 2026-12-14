@@ -41,9 +41,10 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
  *
- * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除）
+ * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除） & アイコン最適化
  *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
  *    - 6-2. webawesome.ts から未使用の Web Awesome コンポーネント（button-group 含む）が排除されていること
+ *    - 6-3. buildReminderIcons で編集・完了アイコン（pen-to-square / circle-check）の viewBox が実パス領域へ最適化されていること
  *
  * 7. 高速化（遅延ロード・初期テーマ/シェル）
  *    - 7-1. datepicker-input / wa-dialog / wa-drawer / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること
@@ -781,6 +782,49 @@ describe("Reminder UI Views", () => {
     ]) {
       expect(webawesomeSource).not.toContain(`/${unused}.js`);
     }
+  });
+
+  it("6-3. buildReminderIcons で編集・完了アイコンの viewBox が余白を詰めた実パス領域へ最適化されていること", async () => {
+    const { buildReminderIcons } = await import("../reminder-icons");
+    const repoRoot = fileURLToPath(new URL("../../../..", import.meta.url));
+    const iconDir = path.resolve(repoRoot, "packages/icons/src/assets/icons");
+    const merged = buildReminderIcons({
+      "circle-check-solid-full": fs.readFileSync(
+        path.join(iconDir, "circle-check-solid-full.svg"),
+        "utf-8",
+      ),
+      "pen-to-square-solid-full": fs.readFileSync(
+        path.join(iconDir, "pen-to-square-solid-full.svg"),
+        "utf-8",
+      ),
+      "clock-rotate-left-solid-full": fs.readFileSync(
+        path.join(iconDir, "clock-rotate-left-solid-full.svg"),
+        "utf-8",
+      ),
+    });
+
+    expect(merged["circle-check-solid-full"]).toContain(
+      'viewBox="64 64 512 512"',
+    );
+    expect(merged["circle-check-solid-full"]).not.toContain(
+      'viewBox="0 0 640 640"',
+    );
+    expect(merged["pen-to-square-solid-full"]).toContain(
+      'viewBox="64 63 513 513"',
+    );
+    expect(merged["pen-to-square-solid-full"]).not.toContain(
+      'viewBox="0 0 640 640"',
+    );
+    expect(merged["clock-rotate-left-solid-full"]).toContain(
+      'viewBox="48 64 528 512"',
+    );
+    expect(merged["rotate-left-solid-full"]).toContain('viewBox="0 0 512 512"');
+
+    const webawesomeSource = fs.readFileSync(
+      fileURLToPath(new URL("../webawesome.ts", import.meta.url)),
+      "utf-8",
+    );
+    expect(webawesomeSource).toContain("buildReminderIcons(icons)");
   });
 
   it("7-1. datepicker-input / wa-dialog / wa-drawer / extension-settings が動的インポート化され、初期テーマスクリプトと初期シェルが備わっていること", () => {
