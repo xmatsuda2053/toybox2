@@ -51,7 +51,7 @@ function renderDeletedCardActions(
         <wa-icon name="rotate-left-solid-full"></wa-icon>
       </wa-button>
       <wa-tooltip for="restore-${record.id}" trigger="hover">
-        ゴミ箱から復元
+        完了から復元
       </wa-tooltip>
       <wa-button
         id="purge-${record.id}"
@@ -115,14 +115,14 @@ function renderActiveCardActions(
         id="delete-${record.id}"
         size="xs"
         appearance="outlined"
-        variant="danger"
-        aria-label="削除"
+        variant="neutral"
+        aria-label="完了"
         @click=${() => props.onDelete(record.id)}
       >
-        <wa-icon name="trash-solid-full"></wa-icon>
+        <wa-icon name="circle-check-solid-full"></wa-icon>
       </wa-button>
       <wa-tooltip for="delete-${record.id}" trigger="hover">
-        ゴミ箱へ移動
+        完了へ移動
       </wa-tooltip>
     </div>
   `;
@@ -152,7 +152,7 @@ function renderCardMeta(
     status === "notified"
       ? `通知: ${formatReminderDisplayDateTime(targetTs)}`
       : status === "deleted"
-        ? `削除: ${formatReminderDisplayDateTime(targetTs)}`
+        ? `完了: ${formatReminderDisplayDateTime(targetTs)}`
         : formatReminderDisplayDateTime(targetTs);
 
   return html`
@@ -238,7 +238,7 @@ function getEmptyMessage(status: ReminderStatus): string {
     return "通知済みのリマインダーはありません。";
   }
   if (status === "deleted") {
-    return "ゴミ箱は空です。";
+    return "完了したリマインダーはありません。";
   }
   return "予定されているリマインダーはありません。";
 }
