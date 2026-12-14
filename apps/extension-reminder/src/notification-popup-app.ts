@@ -98,16 +98,16 @@ export class NotificationPopupApp extends LitElement {
           id="popup-delete-${record.id}"
           size="s"
           appearance="outlined"
-          variant="danger"
-          aria-label="ゴミ箱へ移動"
+          variant="neutral"
+          aria-label="完了へ移動"
           @click=${() => {
             void this.controller.deleteItem(record.id);
           }}
         >
-          <wa-icon name="trash-solid-full"></wa-icon>
+          <wa-icon name="circle-check-solid-full"></wa-icon>
         </wa-button>
         <wa-tooltip for="popup-delete-${record.id}" trigger="hover">
-          ゴミ箱へ移動
+          完了へ移動
         </wa-tooltip>
       </div>
     `;

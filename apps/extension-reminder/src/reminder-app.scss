@@ -115,6 +115,18 @@ $reminder-header-height: 54px;
     flex-shrink: 0;
   }
 
+  &__icon--scheduled {
+    color: var(--wa-color-brand-fill-loud);
+  }
+
+  &__icon--notified {
+    color: var(--wa-color-warning-fill-loud);
+  }
+
+  &__icon--deleted {
+    color: var(--wa-color-success-fill-loud);
+  }
+
   &__title {
     margin: 0;
     font-size: var(--wa-font-size-m);

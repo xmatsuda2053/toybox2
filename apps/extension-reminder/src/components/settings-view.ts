@@ -95,14 +95,14 @@ function renderLifecycleSection(props: SettingsViewProps): TemplateResult {
       })}
       ${renderNumberSettingField({
         id: "setting-auto-trash-days",
-        label: "通知後の自動論理削除までの日数（日）",
+        label: "通知後の自動完了までの日数（日）",
         value: settings.autoTrashDays,
         max: 365,
         onChange: (val) => onSaveSettings({ ...settings, autoTrashDays: val }),
       })}
       ${renderNumberSettingField({
         id: "setting-auto-purge-days",
-        label: "論理削除後の自動完全削除までの日数（日）",
+        label: "完了後の自動完全削除までの日数（日）",
         value: settings.autoPurgeDays,
         max: 365,
         onChange: (val) => onSaveSettings({ ...settings, autoPurgeDays: val }),

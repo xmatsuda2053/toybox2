@@ -299,6 +299,7 @@ export class ReminderApp extends LitElement {
     const columnClass = isDropTarget
       ? "kanban-column kanban-column--drop-target"
       : "kanban-column";
+    const iconClass = `kanban-column__icon kanban-column__icon--${column.status}`;
 
     return html`
       <section
@@ -308,10 +309,10 @@ export class ReminderApp extends LitElement {
       >
         <header class="kanban-column__header">
           <div class="kanban-column__title-group">
-            <wa-icon class="kanban-column__icon" name=${column.icon}></wa-icon>
+            <wa-icon class=${iconClass} name=${column.icon}></wa-icon>
             <h2 class="kanban-column__title">${column.label}</h2>
           </div>
-          <wa-badge class="kanban-column__count" variant="neutral" pill>
+          <wa-badge class="kanban-column__count" variant="brand" pill>
             ${column.items.length}
           </wa-badge>
         </header>
@@ -336,8 +337,8 @@ export class ReminderApp extends LitElement {
       },
       {
         status: "deleted",
-        label: "ゴミ箱",
-        icon: "trash-solid-full",
+        label: "完了",
+        icon: "circle-check-solid-full",
         items: this.controller.filteredDeletedReminders,
       },
     ];
