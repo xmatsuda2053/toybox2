@@ -36,6 +36,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-7. カンバンカード内のタイトル・概要プレビュー・日時の文字サイズがそれぞれ m / s / s に設定され、スヌーズ回数タグ（size="s"）が維持されること
  *    - 4-8. カンバン各ペインのヘッダアイコンに状態別クラス（scheduled / notified / deleted）が付与され、brand / warning / success の色が定義されていること
  *    - 4-9. 予定ペインに日時未設定カードが含まれる場合は「未設定（上）」「期日あり（下）」のグループに分けて表示され、未設定が0件の場合はグループ見出しを表示しないこと
+ *    - 4-10. カード内アクションボタンが size="s" へ統一され、ペイン・ボード・通知ポップアップにテーマ調和型カスタムスクロールバーが適用されていること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -628,6 +629,74 @@ describe("Reminder UI Views", () => {
     expect(pendingCardIdx).toBeGreaterThan(pendingIdx);
     expect(datedIdx).toBeGreaterThan(pendingCardIdx);
     expect(datedCardIdx).toBeGreaterThan(datedIdx);
+  });
+
+  it('4-10. カード内アクションボタンが size="s" へ統一され、ペイン・ボード・通知ポップアップにテーマ調和型カスタムスクロールバーが適用されていること', () => {
+    const baseCallbacks = {
+      snoozeMinutes: 10,
+      onEdit: vi.fn(),
+      onSnooze: vi.fn(),
+      onDelete: vi.fn(),
+      onRestore: vi.fn(),
+      onPurge: vi.fn(),
+    };
+    const sampleItem = {
+      id: "btn-size-1",
+      description: "ボタンサイズ確認",
+      scheduledAt: new Date(2026, 11, 5, 10, 0).getTime(),
+      notifiedAt: new Date(2026, 11, 5, 10, 0).getTime(),
+      snoozedCount: 0,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: new Date(2026, 11, 5, 11, 0).getTime(),
+    };
+
+    for (const status of ["scheduled", "notified", "deleted"] as const) {
+      const htmlStr = flattenTemplate(
+        renderReminderListView({
+          ...baseCallbacks,
+          status,
+          items: [{ ...sampleItem, status }],
+        }),
+      );
+      const buttons = htmlStr.match(/<wa-button[^>]*>/g) || [];
+      expect(buttons.length).toBeGreaterThan(0);
+      for (const btn of buttons) {
+        expect(btn).toMatch(/size=["']s["']/);
+        expect(btn).not.toMatch(/size=["']xs["']/);
+      }
+    }
+
+    const appScssPath = fileURLToPath(
+      new URL("../reminder-app.scss", import.meta.url),
+    );
+    const compiledApp = sass.compile(appScssPath).css;
+    const boardMatch = compiledApp.match(/\.reminder-board\s*\{([^}]+)\}/);
+    expect(boardMatch).not.toBeNull();
+    expect(boardMatch![1]).toMatch(/scrollbar-width:\s*thin/);
+    expect(boardMatch![1]).toMatch(
+      /scrollbar-color:\s*var\(--scrollbar-thumb-color\)\s+var\(--scrollbar-track-color\)/,
+    );
+
+    const bodyMatch = compiledApp.match(/\.kanban-column__body\s*\{([^}]+)\}/);
+    expect(bodyMatch).not.toBeNull();
+    expect(bodyMatch![1]).toMatch(/scrollbar-width:\s*thin/);
+    expect(bodyMatch![1]).toMatch(
+      /scrollbar-color:\s*var\(--scrollbar-thumb-color\)\s+var\(--scrollbar-track-color\)/,
+    );
+
+    const popupScssPath = fileURLToPath(
+      new URL("../notification-popup-app.scss", import.meta.url),
+    );
+    const compiledPopup = sass.compile(popupScssPath).css;
+    const popupListMatch = compiledPopup.match(
+      /\.notification-popup__list\s*\{([^}]+)\}/,
+    );
+    expect(popupListMatch).not.toBeNull();
+    expect(popupListMatch![1]).toMatch(/scrollbar-width:\s*thin/);
+    expect(popupListMatch![1]).toMatch(
+      /scrollbar-color:\s*var\(--scrollbar-thumb-color\)\s+var\(--scrollbar-track-color\)/,
+    );
   });
 
   it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {

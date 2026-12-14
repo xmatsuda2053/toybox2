@@ -42,7 +42,7 @@ function renderDeletedCardActions(
     <div class="reminder-card__actions">
       <wa-button
         id="restore-${record.id}"
-        size="xs"
+        size="s"
         appearance="outlined"
         variant="neutral"
         aria-label="復元"
@@ -55,7 +55,7 @@ function renderDeletedCardActions(
       </wa-tooltip>
       <wa-button
         id="purge-${record.id}"
-        size="xs"
+        size="s"
         appearance="outlined"
         variant="danger"
         aria-label="完全削除"
@@ -77,7 +77,7 @@ function renderSnoozeActionButton(
   return html`
     <wa-button
       id="snooze-${record.id}"
-      size="xs"
+      size="s"
       appearance="outlined"
       variant="neutral"
       aria-label="スヌーズ"
@@ -102,7 +102,7 @@ function renderActiveCardActions(
       ${showSnooze ? renderSnoozeActionButton(record, props) : ""}
       <wa-button
         id="edit-${record.id}"
-        size="xs"
+        size="s"
         appearance="outlined"
         variant="neutral"
         aria-label="編集"
@@ -113,7 +113,7 @@ function renderActiveCardActions(
       <wa-tooltip for="edit-${record.id}" trigger="hover">編集</wa-tooltip>
       <wa-button
         id="delete-${record.id}"
-        size="xs"
+        size="s"
         appearance="outlined"
         variant="neutral"
         aria-label="完了"

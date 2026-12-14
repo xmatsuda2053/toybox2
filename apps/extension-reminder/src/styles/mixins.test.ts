@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest";
  * テスト仕様: Reminder SCSS 共通 Mixin およびモジュール分割仕様 (mixins.test.ts)
  *
  * 1. SCSS 共通 Mixin 適用（SCSS-028）
- *    - 1-1. reminder-app.scss および notification-popup-app.scss が styles/mixins.scss の shell-host / shell-bar を @include していること
+ *    - 1-1. reminder-app.scss および notification-popup-app.scss が styles/mixins.scss の shell-host / shell-bar / custom-scrollbar を @include していること
  *    - 1-2. 拡張アプリ配下の全 SCSS で !important / @extend / カラー直値（Hex / RGB）が 0 件であること
  *
  * 2. Background モジュール分離（REF-235）
@@ -27,7 +27,9 @@ describe("Reminder SCSS Mixins & Background 分割仕様", () => {
     );
 
     expect(reminderScss).toContain("@include mixins.shell-host");
+    expect(reminderScss).toContain("@include mixins.custom-scrollbar");
     expect(popupScss).toContain("@include mixins.shell-host");
+    expect(popupScss).toContain("@include mixins.custom-scrollbar");
   });
 
   it("1-2. Reminder 配下の SCSS で !important / @extend / カラー直値が 0 件であること", () => {

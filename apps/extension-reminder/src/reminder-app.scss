@@ -72,6 +72,7 @@ $reminder-header-height: 54px;
   min-height: 0;
   padding: var(--wa-space-m);
   overflow-x: auto;
+  @include mixins.custom-scrollbar;
 }
 
 .kanban-column {
@@ -143,6 +144,7 @@ $reminder-header-height: 54px;
     min-height: 0;
     overflow-y: auto;
     padding: var(--wa-space-s);
+    @include mixins.custom-scrollbar;
   }
 }
 
