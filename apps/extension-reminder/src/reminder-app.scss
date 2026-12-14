@@ -186,7 +186,7 @@ $reminder-header-height: 54px;
 
   &__title {
     margin: 0;
-    font-size: var(--wa-font-size-s);
+    font-size: var(--wa-font-size-m);
     font-weight: var(--wa-font-weight-semibold);
     color: var(--wa-color-text-normal);
     word-break: break-word;
@@ -198,7 +198,7 @@ $reminder-header-height: 54px;
 
   &__preview {
     margin: 0;
-    font-size: var(--wa-font-size-xs);
+    font-size: var(--wa-font-size-s);
     color: var(--wa-color-text-quiet);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -215,7 +215,7 @@ $reminder-header-height: 54px;
   }
 
   &__date {
-    font-size: var(--wa-font-size-xs);
+    font-size: var(--wa-font-size-s);
     color: var(--wa-color-text-quiet);
   }
 }

@@ -33,6 +33,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-4. 編集ダイアログ展開時の datepicker-input に enable-time, required, default-now が付与され、未定義要素露出防止スタイルが定義されていること
  *    - 4-5. 通常ヘッダバーの高さ（54px）・左右余白と設定ドロワー用スタイル（--size・--spacing・FOUC ガード）が定義され、旧全画面設定用クラスが除去されていること
  *    - 4-6. 管理画面の通常表示ヘッダーにタイトル「Re:Minder」が表示され、設定画面のアプリ名表記・タブタイトル・マニフェスト名は「Reminder」で維持されること
+ *    - 4-7. カンバンカード内のタイトル・概要プレビュー・日時の文字サイズがそれぞれ m / s / s に設定され、スヌーズ回数タグ（size="s"）が維持されること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/削除）が描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -430,6 +431,55 @@ describe("Reminder UI Views", () => {
       fs.readFileSync(path.resolve(extRoot, "public/manifest.json"), "utf-8"),
     ) as { name?: string };
     expect(manifestJson.name).toBe("Reminder");
+  });
+
+  it('4-7. カンバンカード内のタイトル・概要プレビュー・日時の文字サイズがそれぞれ m / s / s に設定され、スヌーズ回数タグ（size="s"）が維持されること', () => {
+    const scssPath = fileURLToPath(
+      new URL("../reminder-app.scss", import.meta.url),
+    );
+    const compiled = sass.compile(scssPath).css;
+
+    const titleMatch = compiled.match(/\.reminder-card__title\s*\{([^}]+)\}/);
+    expect(titleMatch).not.toBeNull();
+    expect(titleMatch![1]).toMatch(/font-size:\s*var\(--wa-font-size-m\)/);
+
+    const previewMatch = compiled.match(
+      /\.reminder-card__preview\s*\{([^}]+)\}/,
+    );
+    expect(previewMatch).not.toBeNull();
+    expect(previewMatch![1]).toMatch(/font-size:\s*var\(--wa-font-size-s\)/);
+
+    const dateMatch = compiled.match(/\.reminder-card__date\s*\{([^}]+)\}/);
+    expect(dateMatch).not.toBeNull();
+    expect(dateMatch![1]).toMatch(/font-size:\s*var\(--wa-font-size-s\)/);
+
+    const scheduledHtml = flattenTemplate(
+      renderReminderListView({
+        status: "scheduled",
+        items: [
+          {
+            id: "r-font-check",
+            description: "フォントサイズ確認\n概要テキスト",
+            scheduledAt: new Date(2026, 11, 3, 14, 0).getTime(),
+            notifiedAt: null,
+            snoozedCount: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            deletedAt: null,
+            status: "scheduled",
+          },
+        ],
+        snoozeMinutes: 10,
+        onEdit: vi.fn(),
+        onSnooze: vi.fn(),
+        onDelete: vi.fn(),
+        onRestore: vi.fn(),
+        onPurge: vi.fn(),
+      }),
+    );
+    expect(scheduledHtml).toMatch(
+      /<wa-tag[^>]*size=["']s["'][^>]*variant=["']warning["']/,
+    );
   });
 
   it("5-1. 常駐通知ポップアップ画面でヘッダー・すべて閉じる・カード操作ボタンが描画され trigger=hover が指定されていること", async () => {
