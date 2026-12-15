@@ -61,6 +61,16 @@ export class TransferDialog extends WithFillCraftController(
     this.layoutUiController?.closeTransferDialog();
   };
 
+  private handleDialogAfterHide = (e: Event): void => {
+    // 子要素（wa-select 等）のポップアップ閉鎖に伴うバブリングを無視する
+    if (e.target !== e.currentTarget) return;
+    this.handleClose();
+  };
+
+  private stopPopupPropagation = (e: Event): void => {
+    e.stopPropagation();
+  };
+
   private handleFileChange = async (e: Event): Promise<void> => {
     const input = e.target as HTMLInputElement | null;
     const file = input?.files?.[0];
@@ -132,7 +142,7 @@ export class TransferDialog extends WithFillCraftController(
     }
   };
 
-  private renderExportBody(): HTMLTemplateResult {
+  private renderSingleExportSelect(): HTMLTemplateResult {
     const templates = this.fillCraftController?.state.templates ?? [];
     const effectiveId =
       this.exportTemplateId ??
@@ -140,6 +150,32 @@ export class TransferDialog extends WithFillCraftController(
       templates[0]?.id ??
       null;
 
+    return html`
+      <wa-select
+        label="対象の定型文"
+        size="s"
+        .value=${effectiveId !== null ? String(effectiveId) : ""}
+        @change=${(e: Event) => {
+          const num = Number(readTargetValue(e));
+          this.exportTemplateId = Number.isFinite(num) ? num : null;
+        }}
+        @wa-hide=${this.stopPopupPropagation}
+        @wa-after-hide=${this.stopPopupPropagation}
+      >
+        ${templates.map(
+          (tpl) =>
+            html`<wa-option value="${String(tpl.id ?? "")}"
+              >${tpl.title}</wa-option
+            >`,
+        )}
+      </wa-select>
+      <p class="transfer-dialog__hint">
+        タグ付け情報は含めず、選択肢設定を自己完結させて出力します。
+      </p>
+    `;
+  }
+
+  private renderExportBody(): HTMLTemplateResult {
     return html`
       <div class="transfer-dialog__body">
         <wa-radio-group
@@ -157,27 +193,7 @@ export class TransferDialog extends WithFillCraftController(
         </wa-radio-group>
         ${
           this.exportScope === "single"
-            ? html`
-                <wa-select
-                  label="対象の定型文"
-                  size="s"
-                  .value=${effectiveId !== null ? String(effectiveId) : ""}
-                  @change=${(e: Event) => {
-                    const num = Number(readTargetValue(e));
-                    this.exportTemplateId = Number.isFinite(num) ? num : null;
-                  }}
-                >
-                  ${templates.map(
-                    (tpl) =>
-                      html`<wa-option value="${String(tpl.id ?? "")}"
-                        >${tpl.title}</wa-option
-                      >`,
-                  )}
-                </wa-select>
-                <p class="transfer-dialog__hint">
-                  タグ付け情報は含めず、選択肢設定を自己完結させて出力します。
-                </p>
-              `
+            ? this.renderSingleExportSelect()
             : nothing
         }
       </div>
@@ -249,7 +265,7 @@ export class TransferDialog extends WithFillCraftController(
         class="transfer-dialog"
         label="${isExport ? "データのエクスポート" : "データのインポート"}"
         ?open=${isOpen}
-        @wa-after-hide=${this.handleClose}
+        @wa-after-hide=${this.handleDialogAfterHide}
       >
         ${isExport ? this.renderExportBody() : this.renderImportBody()}
         <wa-button slot="footer" variant="neutral" @click=${this.handleClose}>
