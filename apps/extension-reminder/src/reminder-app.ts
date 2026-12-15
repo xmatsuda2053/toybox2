@@ -418,7 +418,7 @@ export class ReminderApp extends LitElement {
         <wa-textarea
           label="説明"
           hint="1行目がタイトルとして表示されます"
-          rows="4"
+          rows="6"
           resize="vertical"
           placeholder="リマインド内容を入力..."
           .value=${editorDescription}
@@ -491,6 +491,7 @@ export class ReminderApp extends LitElement {
 
     return html`
       <wa-dialog
+        class="reminder-shell__editor-dialog"
         label=${isEdit ? "リマインダーを編集" : "リマインダーを新規登録"}
         ?open=${this.controller.isEditorOpen}
         @wa-after-hide=${(e: Event) => {

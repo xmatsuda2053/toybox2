@@ -58,6 +58,10 @@ $reminder-header-height: 54px;
     background-color: var(--wa-color-surface-default);
   }
 
+  &__editor-dialog {
+    --width: 640px;
+  }
+
   &__settings-drawer {
     --size: min(440px, 100%);
     --spacing: var(--wa-space-m);
