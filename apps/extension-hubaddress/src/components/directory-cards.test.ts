@@ -28,7 +28,8 @@ import type {
  *    - 3-2. directory-cards.scss が共通 styles/mixins.scss を @use し、@include で重複スタイルを削減していること
  *
  * 4. その他カード描画（renderOtherCard）
- *    - 4-1. 会社名・担当者名・所属・役職・電話番号・FAX番号（任意）・メールアドレス（常時表示）・編集削除メニューが描画されること
+ *    - 4-1. 担当者名（見出し）・会社名（サブ）・所属・役職・電話番号・FAX番号（任意）・メールアドレス（常時表示）・編集削除メニューが描画されること
+ *    - 4-2. 担当者名が未入力の場合はフォールバック見出しが表示され、会社名が未入力の場合はサブボタンが省略されること
  */
 
 const BASE_STAFF: StaffRecord = {
@@ -136,7 +137,7 @@ describe("DirectoryCards 描画および分割・SCSS Mixin 仕様", () => {
     expect(scssContent).toContain("@include ");
   });
 
-  it("4-1. その他カードに会社名・担当者名・所属・役職・電話・FAX・常時表示のメール・編集削除メニューが描画されること", () => {
+  it("4-1. その他カードに担当者名（見出し）・会社名（サブ）・所属・役職・電話・FAX・常時表示のメール・編集削除メニューが描画されること", () => {
     const baseOther: OtherRecord = {
       id: 20,
       companyName: "株式会社外部業者",
@@ -159,6 +160,11 @@ describe("DirectoryCards 描画および分割・SCSS Mixin 仕様", () => {
 
     expect(htmlStr).toContain("株式会社外部業者");
     expect(htmlStr).toContain("佐藤 三郎");
+    expect(htmlStr).toContain("title=担当者名をコピー");
+    expect(htmlStr).toContain("title=株式会社外部業者（会社名をコピー）");
+    expect(htmlStr.indexOf("佐藤 三郎")).toBeLessThan(
+      htmlStr.indexOf("株式会社外部業者"),
+    );
     expect(htmlStr).toContain("保守サービス部");
     expect(htmlStr).toContain("主任");
     expect(htmlStr).toContain("03-8888-1111");
@@ -182,5 +188,28 @@ describe("DirectoryCards 描画および分割・SCSS Mixin 仕様", () => {
     expect(cardScss).toMatch(
       /\.directory-card__inline-copy-btn--center\s*\{[^}]*align-self:\s*center/s,
     );
+  });
+
+  it("4-2. その他カードで担当者名が未設定の場合にフォールバック表示となり、会社名が空の場合はサブ行が省略されること", () => {
+    const emptyOther: OtherRecord = {
+      id: 21,
+      companyName: "   ",
+      contactName: "   ",
+      department: "",
+      title: "",
+      phoneNumber: "",
+      faxNumber: "",
+      emails: [],
+    };
+
+    const htmlStr = flattenTemplate(
+      renderOtherCard(emptyOther, 0, {
+        onCopy: vi.fn(),
+      }),
+    );
+
+    expect(htmlStr).toContain("（担当者名未設定）");
+    expect(htmlStr).not.toContain("（会社名未設定）");
+    expect(htmlStr).not.toContain("directory-card__sub");
   });
 });

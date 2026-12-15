@@ -401,10 +401,11 @@ function renderOtherBasicFields(
         onUpdate({ companyName: readInputValue(e), error: null })}
     ></wa-input>
     <wa-input
-      label="担当者名"
+      label="担当者名 *"
       size="s"
       .value=${form.contactName}
-      @input=${(e: Event) => onUpdate({ contactName: readInputValue(e) })}
+      @input=${(e: Event) =>
+        onUpdate({ contactName: readInputValue(e), error: null })}
     ></wa-input>
     <wa-input
       label="所属"

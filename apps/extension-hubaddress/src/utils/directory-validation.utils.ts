@@ -114,6 +114,9 @@ export function validateOtherInput(input: Omit<OtherRecord, "id">): string[] {
   if (normalized.companyName.length === 0) {
     errors.push("会社名は必須です。");
   }
+  if (normalized.contactName.length === 0) {
+    errors.push("担当者名は必須です。");
+  }
 
   return errors;
 }

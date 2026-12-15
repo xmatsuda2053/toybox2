@@ -109,25 +109,25 @@ export function renderOtherCard(
   const onDelete = callbacks.onDelete
     ? () => callbacks.onDelete?.(other)
     : undefined;
-  const trimmedContact = other.contactName.trim();
+  const trimmedCompany = other.companyName.trim();
 
   return html`
     <article class="directory-card">
       <div class="directory-card__header">
         <div class="directory-card__name-stack">
           ${renderCardNameHeading(
-            other.companyName.trim(),
-            "（会社名未設定）",
-            "会社名",
-            "会社名をコピー",
+            other.contactName.trim(),
+            "（担当者名未設定）",
+            "担当者名",
+            "担当者名をコピー",
             callbacks.onCopy,
           )}
           ${renderTextCopyButton(
             "directory-card__sub",
-            "担当者名",
-            trimmedContact,
+            "会社名",
+            trimmedCompany,
             callbacks.onCopy,
-            `${trimmedContact}（担当者名をコピー）`,
+            `${trimmedCompany}（会社名をコピー）`,
           )}
         </div>
         ${renderCardActions(onEdit, onDelete, onCopyRecord)}
