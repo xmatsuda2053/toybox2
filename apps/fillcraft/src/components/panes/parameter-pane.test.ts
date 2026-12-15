@@ -18,15 +18,15 @@ import { shouldBlurParamOnFocusOut } from "./parameter-pane.templates";
  *    - parameter-pane.scss にカード共通のホバー（--fillcraft-border-hover）および編集中・フォーカス中（:focus-within / .parameter-pane__card--active）強調スタイルが定義されていること
  *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用し、右隣に現在日付／現在日時リセットボタン（trigger="hover"ツールチップ付き）を描画すること
  *    - 箇条書き有効な date / datetime では複数行の入力 UI、各行のリセット・削除ボタン（1行のみ時は削除不可、trigger="hover"ツールチップ付き）、および行追加ボタンを描画し、各操作ハンドラがコントローラーを呼ぶこと
- *    - リストセット紐づけとインライン選択肢の両方の選択肢を描画すること
- * 2. 編集モード（templateMode="edit"）:
- *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット呼び出しダイアログ・日付初期値切替 UI を描画すること
+ *    - リストセット紐づけ時はセット登録項目のみ選択肢に描画し、未使用時はインライン選択肢を描画すること
+ *    - 編集モード（templateMode="edit"）:
+ *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット紐づけ／変更／解除・日付初期値切替 UI を描画すること
  *    - date / datetime の属性設定が「初期値」「出力形式」「出力オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、「箇条書き」「範囲指定」スイッチ、範囲指定有効時の日数・時間数値入力欄（.parameter-pane__sub-option）、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
  *    - 文字列パラメータ（1行／複数行）の属性設定が「入力設定」「文字種変換」「整形オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
  *    - 各サブカードに見出し（.parameter-pane__group-title）のみが描画され（ヒント文は描画しない）、parameter-pane.scss で .parameter-pane__group にサブ背景色・境界線・theme-transition が適用されていること
  *    - 文字列整形オプションの全選択肢が .parameter-pane__checkbox-row で統一され、parameter-pane.scss で行高と共通数値入力欄（.parameter-pane__number-input）の高さが 28px に統一されていること
  *    - 文字列整形オプションの数値入力欄の水平位置を揃えるため、単位ラベルに .parameter-pane__unit--fixed が付与され、parameter-pane.scss で固定最小幅が定義されていること
- *    - リストセット呼び出しダイアログで複数セットを選択して確定すると、既存選択肢と重複を除外して一括追加されること
+ *    - リストセット選択ダイアログで単一セットを選択して確定すると listSetId が紐づき、解除操作でクリアされること
  */
 
 function createSampleTemplate(): TemplateRecord {
@@ -176,7 +176,10 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain("通常");
     expect(htmlStr).toContain("<wa-select");
     expect(htmlStr).toContain("高");
-    expect(htmlStr).toContain("最優先");
+    const selectMatch = htmlStr.match(
+      /<wa-select[^>]*aria-label="優先度"[^>]*>([\s\S]*?)<\/wa-select>/,
+    );
+    expect(selectMatch?.[1] ?? "").not.toContain("最優先");
     expect(htmlStr).toContain("<datepicker-input");
     expect(htmlStr).toContain('data-param-name="件名"');
     expect(htmlStr).toContain('data-param-name="日時"');
@@ -226,7 +229,7 @@ describe("ParameterPane Component", () => {
     expect(scrollSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("編集モードで各パラメータの属性設定UI（箇条書き・リストセット呼び出しボタン・当日/空欄選択）を描画し、リセットボタンを表示しないこと", () => {
+  it("編集モードで各パラメータの属性設定UI（インライン編集・リストセット紐づけ表示・当日/空欄選択）を描画し、リセットボタンを表示しないこと", () => {
     mockLayout.state.templateMode = "edit";
     const htmlStr = flattenTemplate(pane.render());
     expect(htmlStr).toContain("パラメータ属性設定");
@@ -237,27 +240,23 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain("parameter-pane__default-input");
     expect(htmlStr).toContain("parameter-pane__options-section");
     expect(htmlStr).toContain("選択肢を追加");
-    expect(htmlStr).toContain('id="btn-add-inline-opt-優先度"');
-    expect(htmlStr).toContain(
-      'for="btn-add-inline-opt-優先度" trigger="hover"',
-    );
+    expect(htmlStr).toContain('id="btn-add-inline-opt-区分"');
+    expect(htmlStr).toContain('for="btn-add-inline-opt-区分" trigger="hover"');
     expect(htmlStr).toContain("plus-solid-full");
-    expect(htmlStr).toContain("parameter-pane__options-section");
-    expect(htmlStr).toContain("選択肢を追加");
-    expect(htmlStr).toContain('id="btn-add-inline-opt-優先度"');
-    expect(htmlStr).toContain(
-      'for="btn-add-inline-opt-優先度" trigger="hover"',
-    );
-    expect(htmlStr).toContain("plus-solid-full");
-    expect(htmlStr).toContain('id="btn-open-listset-優先度"');
-    expect(htmlStr).toContain('for="btn-open-listset-優先度" trigger="hover"');
+    expect(htmlStr).toContain('id="btn-open-listset-区分"');
+    expect(htmlStr).toContain('for="btn-open-listset-区分" trigger="hover"');
     expect(htmlStr).toContain("list-ul-solid-full");
-    expect(htmlStr).not.toContain('label="リストセット"');
-    expect(htmlStr).toContain("優先度セット");
-    expect(htmlStr).toContain("高 / 中 / 低");
-    expect(htmlStr).toContain("inline-opt-input-優先度");
+    expect(htmlStr).toContain("inline-opt-input-区分");
     expect(htmlStr).toContain("parameter-pane__options-list");
     expect(htmlStr).toContain("parameter-pane__delete-btn");
+    expect(htmlStr).not.toContain("inline-opt-input-優先度");
+    expect(htmlStr).not.toContain('id="btn-add-inline-opt-優先度"');
+    expect(htmlStr).toContain("parameter-pane__listset-box");
+    expect(htmlStr).toContain('id="btn-change-listset-優先度"');
+    expect(htmlStr).toContain('id="btn-unbind-listset-優先度"');
+    expect(htmlStr).toContain("parameter-pane__option-item--readonly");
+    expect(htmlStr).toContain("優先度セット");
+    expect(htmlStr).toContain("高 / 中 / 低");
     expect(htmlStr).toContain("初期選択値");
     expect(htmlStr).not.toContain("選択肢の定義方法");
     expect(htmlStr).toContain("当日");
@@ -271,21 +270,52 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain("タイムスタンプ");
   });
 
-  it("リストセット呼び出しダイアログで複数セットを選択して追加すると重複を除いて選択肢へ追加されること", async () => {
+  it("リストセット選択ダイアログはラジオボタン単一選択を描画し、確定で listSetId 紐づけ、解除でリセットされること", async () => {
     mockLayout.state.templateMode = "edit";
     pane.handleOpenListSetDialog("優先度");
-    pane.handleToggleListSet(5, true);
-    pane.handleToggleListSet(6, true);
-    await pane.handleConfirmListSetAppend();
+    const dialogHtml = flattenTemplate(pane.render());
+    const dialogMatch = dialogHtml.match(
+      /<wa-dialog[^>]*label="リストセット呼び出し"[^>]*>([\s\S]*?)<\/wa-dialog>/,
+    );
+    const dialogBody = dialogMatch?.[1] ?? "";
+    expect(dialogBody).toContain("<wa-radio-group");
+    expect(dialogBody).toContain("<wa-radio");
+    expect(dialogBody).not.toContain("<wa-checkbox");
+
+    (
+      pane as unknown as { handleSelectListSet: (id: number) => void }
+    ).handleSelectListSet(6);
+    await (
+      pane as unknown as { handleConfirmListSetBind: () => Promise<void> }
+    ).handleConfirmListSetBind();
 
     expect(mockFillCraft.updateTemplateDraft).toHaveBeenCalledTimes(1);
     const updatedParams = mockFillCraft.updateTemplateDraft.mock.calls[0]?.[0]
       .parameters as TemplateRecord["parameters"];
-    const target = updatedParams.find((p) => p.name === "優先度");
-    expect(target).toMatchObject({
+    const bound = updatedParams.find((p) => p.name === "優先度");
+    expect(bound).toEqual({
       name: "優先度",
       type: "select",
-      inlineOptions: ["最優先", "高", "中", "低", "保留"],
+      listSetId: 6,
+      inlineOptions: [],
+      defaultValue: "",
+    });
+
+    mockFillCraft.updateTemplateDraft.mockClear();
+    await (
+      pane as unknown as {
+        handleUnbindListSet: (name: string) => Promise<void>;
+      }
+    ).handleUnbindListSet("優先度");
+    const unboundParams = mockFillCraft.updateTemplateDraft.mock.calls[0]?.[0]
+      .parameters as TemplateRecord["parameters"];
+    const unbound = unboundParams.find((p) => p.name === "優先度");
+    expect(unbound).toEqual({
+      name: "優先度",
+      type: "select",
+      listSetId: undefined,
+      inlineOptions: [],
+      defaultValue: "",
     });
   });
 

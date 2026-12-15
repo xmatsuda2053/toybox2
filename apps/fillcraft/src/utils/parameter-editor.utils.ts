@@ -65,12 +65,13 @@ export function addInlineOption(
 }
 
 /**
- * インライン選択肢へ複数の項目を一括追加する（空文字・既存重複・配列内重複は無視）
+ * インライン選択肢へ複数の項目を一括追加する（空文字・既存重複・配列内重複は無視。リストセット紐づけ中は変更しない）
  */
 export function appendInlineOptions(
   param: ChoiceParameterDefinition,
   optionLabels: readonly string[],
 ): ChoiceParameterDefinition {
+  if (param.listSetId !== undefined) return param;
   const seen = new Set(param.inlineOptions);
   const appended: string[] = [];
   for (const raw of optionLabels) {
@@ -87,12 +88,13 @@ export function appendInlineOptions(
 }
 
 /**
- * 指定インデックスのインライン選択肢を削除する（defaultValue と一致時は空文字へ補正）
+ * 指定インデックスのインライン選択肢を削除する（defaultValue と一致時は空文字へ補正。リストセット紐づけ中は変更しない）
  */
 export function removeInlineOption(
   param: ChoiceParameterDefinition,
   index: number,
 ): ChoiceParameterDefinition {
+  if (param.listSetId !== undefined) return param;
   if (index < 0 || index >= param.inlineOptions.length) {
     return param;
   }
@@ -107,13 +109,14 @@ export function removeInlineOption(
 }
 
 /**
- * インライン選択肢を指定方向（-1: 上 / 1: 下）へ移動する
+ * インライン選択肢を指定方向（-1: 上 / 1: 下）へ移動する（リストセット紐づけ中は変更しない）
  */
 export function moveInlineOption(
   param: ChoiceParameterDefinition,
   index: number,
   direction: -1 | 1,
 ): ChoiceParameterDefinition {
+  if (param.listSetId !== undefined) return param;
   const targetIndex = index + direction;
   const count = param.inlineOptions.length;
   if (index < 0 || index >= count || targetIndex < 0 || targetIndex >= count) {
@@ -129,24 +132,63 @@ export function moveInlineOption(
   };
 }
 
+function dedupeNonEmptyOptions(items: readonly string[]): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (item && !seen.has(item)) {
+      seen.add(item);
+      result.push(item);
+    }
+  }
+  return result;
+}
+
 /**
- * 選択肢系パラメータ（radio / select）の有効な選択肢配列を解決する（リストセット＋追加項目を重複除去結合）
+ * リストセットをパラメータへ単一紐づけする（インライン選択肢をクリアし、無効な defaultValue は空文字へ補正）
+ */
+export function bindListSet(
+  param: ChoiceParameterDefinition,
+  listSet: ListSetRecord,
+): ChoiceParameterDefinition {
+  if (listSet.id === undefined) return param;
+  const validOptions = dedupeNonEmptyOptions(listSet.options);
+  const nextDefault = validOptions.includes(param.defaultValue)
+    ? param.defaultValue
+    : "";
+  return {
+    ...param,
+    listSetId: listSet.id,
+    inlineOptions: [],
+    defaultValue: nextDefault,
+  };
+}
+
+/**
+ * パラメータのリストセット紐づけを解除し、インライン選択肢および defaultValue をリセットする
+ */
+export function unbindListSet(
+  param: ChoiceParameterDefinition,
+): ChoiceParameterDefinition {
+  return {
+    ...param,
+    listSetId: undefined,
+    inlineOptions: [],
+    defaultValue: "",
+  };
+}
+
+/**
+ * 選択肢系パラメータ（radio / select）の有効な選択肢配列を解決する（リストセット使用時はセット項目のみ）
  */
 export function resolveChoiceOptions(
   param: ChoiceParameterDefinition,
   listSets: readonly ListSetRecord[],
 ): readonly string[] {
-  const listSetOptions =
-    param.listSetId !== undefined
-      ? (listSets.find((ls) => ls.id === param.listSetId)?.options ?? [])
-      : [];
-  const merged: string[] = [];
-  const seen = new Set<string>();
-  for (const opt of [...listSetOptions, ...param.inlineOptions]) {
-    if (opt && !seen.has(opt)) {
-      seen.add(opt);
-      merged.push(opt);
-    }
+  if (param.listSetId !== undefined) {
+    const boundOptions =
+      listSets.find((ls) => ls.id === param.listSetId)?.options ?? [];
+    return dedupeNonEmptyOptions(boundOptions);
   }
-  return merged;
+  return dedupeNonEmptyOptions(param.inlineOptions);
 }

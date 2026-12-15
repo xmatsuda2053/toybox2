@@ -43,6 +43,7 @@ export interface ParameterConfigCallbacks {
   onRemoveInlineOption: (name: string, index: number) => void;
   onMoveInlineOption: (name: string, index: number, direction: -1 | 1) => void;
   onOpenListSetDialog: (name: string) => void;
+  onUnbindListSet: (name: string) => void;
 }
 
 function readInputValue(e: Event): string {
@@ -749,6 +750,73 @@ function renderInlineOptionsEditor(
   `;
 }
 
+function renderBoundListSetOptions(
+  options: readonly string[],
+): HTMLTemplateResult {
+  if (options.length === 0) {
+    return html`<p class="parameter-pane__dialog-empty">
+      リストセットに項目が登録されていません
+    </p>`;
+  }
+  return html`
+    <div class="parameter-pane__options-list">
+      ${options.map(
+        (opt) => html`
+          <div
+            class="parameter-pane__option-item parameter-pane__option-item--readonly"
+          >
+            <span>${opt}</span>
+          </div>
+        `,
+      )}
+    </div>
+  `;
+}
+
+function renderBoundListSetSection(
+  param: ChoiceParameterDefinition,
+  listSets: readonly ListSetRecord[],
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const boundSet = listSets.find((ls) => ls.id === param.listSetId);
+  const options = resolveChoiceOptions(param, listSets);
+  const changeBtnId = `btn-change-listset-${param.name}`;
+  const unbindBtnId = `btn-unbind-listset-${param.name}`;
+
+  return html`
+    <div class="parameter-pane__listset-box">
+      <div class="parameter-pane__listset-header">
+        <div class="parameter-pane__listset-info">
+          <wa-icon name="list-ul-solid-full"></wa-icon>
+          <span class="parameter-pane__listset-name">
+            ${boundSet?.name ?? "未登録のリストセット"}
+          </span>
+        </div>
+        <div class="parameter-pane__listset-actions">
+          <wa-button
+            id="${changeBtnId}"
+            size="s"
+            variant="neutral"
+            @click=${() => cb.onOpenListSetDialog(param.name)}
+          >
+            変更
+          </wa-button>
+          <wa-button
+            id="${unbindBtnId}"
+            class="parameter-pane__delete-btn"
+            size="s"
+            variant="neutral"
+            @click=${() => cb.onUnbindListSet(param.name)}
+          >
+            解除
+          </wa-button>
+        </div>
+      </div>
+      ${renderBoundListSetOptions(options)}
+    </div>
+  `;
+}
+
 function renderChoiceConfigBody(
   param: ChoiceParameterDefinition,
   listSets: readonly ListSetRecord[],
@@ -756,7 +824,11 @@ function renderChoiceConfigBody(
 ): HTMLTemplateResult {
   const options = resolveChoiceOptions(param, listSets);
   return html`
-    ${renderInlineOptionsEditor(param, cb)}
+    ${
+      param.listSetId !== undefined
+        ? renderBoundListSetSection(param, listSets, cb)
+        : renderInlineOptionsEditor(param, cb)
+    }
     <wa-select
       class="parameter-pane__default-input"
       label="初期選択値"
@@ -781,16 +853,16 @@ function renderChoiceConfigBody(
 export interface ListSetDialogRenderOptions {
   targetParamName: string | null;
   listSets: readonly ListSetRecord[];
-  selectedIds: readonly number[];
-  onToggle: (listSetId: number, checked: boolean) => void;
+  selectedId: number | null;
+  onSelect: (listSetId: number | null) => void;
   onClose: () => void;
   onConfirm: () => void;
 }
 
 function renderListSetDialogBody(
   listSets: readonly ListSetRecord[],
-  selectedIds: readonly number[],
-  onToggle: (listSetId: number, checked: boolean) => void,
+  selectedId: number | null,
+  onSelect: (listSetId: number | null) => void,
 ): HTMLTemplateResult {
   if (listSets.length === 0) {
     return html`<p class="parameter-pane__dialog-empty">
@@ -798,26 +870,31 @@ function renderListSetDialogBody(
     </p>`;
   }
   return html`
-    <div class="parameter-pane__dialog-list">
-      ${listSets.map((ls) => {
-        const id = ls.id;
-        if (id === undefined) return nothing;
-        return html`
-          <div class="parameter-pane__dialog-item">
-            <wa-checkbox
-              size="s"
-              ?checked=${selectedIds.includes(id)}
-              @change=${(e: Event) => onToggle(id, readChecked(e))}
-            >
-              ${ls.name}
-            </wa-checkbox>
-            <div class="parameter-pane__dialog-options">
-              ${ls.options.join(" / ")}
+    <wa-radio-group
+      label="使用するリストセット"
+      size="s"
+      .value=${selectedId !== null ? String(selectedId) : ""}
+      @change=${(e: Event) => {
+        const raw = readInputValue(e);
+        const parsed = Number(raw);
+        onSelect(raw !== "" && Number.isFinite(parsed) ? parsed : null);
+      }}
+    >
+      <div class="parameter-pane__dialog-list">
+        ${listSets.map((ls) => {
+          const id = ls.id;
+          if (id === undefined) return nothing;
+          return html`
+            <div class="parameter-pane__dialog-item">
+              <wa-radio value="${String(id)}">${ls.name}</wa-radio>
+              <div class="parameter-pane__dialog-options">
+                ${ls.options.join(" / ")}
+              </div>
             </div>
-          </div>
-        `;
-      })}
-    </div>
+          `;
+        })}
+      </div>
+    </wa-radio-group>
   `;
 }
 
@@ -828,8 +905,8 @@ export function renderListSetPickerDialog(
   const {
     targetParamName,
     listSets,
-    selectedIds,
-    onToggle,
+    selectedId,
+    onSelect,
     onClose,
     onConfirm,
   } = opts;
@@ -838,19 +915,22 @@ export function renderListSetPickerDialog(
       class="parameter-pane__dialog"
       label="リストセット呼び出し"
       ?open=${targetParamName !== null}
-      @wa-after-hide=${onClose}
+      @wa-after-hide=${(e: Event) => {
+        if (e.target !== e.currentTarget) return;
+        onClose();
+      }}
     >
-      ${renderListSetDialogBody(listSets, selectedIds, onToggle)}
+      ${renderListSetDialogBody(listSets, selectedId, onSelect)}
       <wa-button slot="footer" variant="neutral" @click=${onClose}>
         キャンセル
       </wa-button>
       <wa-button
         slot="footer"
         variant="brand"
-        ?disabled=${selectedIds.length === 0}
+        ?disabled=${selectedId === null}
         @click=${onConfirm}
       >
-        追加
+        適用
       </wa-button>
     </wa-dialog>
   `;
