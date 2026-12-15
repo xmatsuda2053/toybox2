@@ -61,7 +61,7 @@ import{i as e,o as t,s as n,t as r}from"./theme-storage.js";import{F as i,M as a
           aria-label="完了へ移動"
           @click=${()=>{this.controller.deleteItem(e.id)}}
         >
-          <wa-icon name="circle-check-solid-full"></wa-icon>
+          <wa-icon name="calendar-check-solid-full"></wa-icon>
         </wa-button>
         <wa-tooltip for="popup-delete-${e.id}" trigger="hover">
           完了へ移動

@@ -340,7 +340,7 @@ export class ReminderApp extends LitElement {
       {
         status: "deleted",
         label: "完了",
-        icon: "circle-check-solid-full",
+        icon: "calendar-check-solid-full",
         items: this.controller.filteredDeletedReminders,
       },
     ];

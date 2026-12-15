@@ -64,7 +64,7 @@ import{i as e,n as t,o as n,r,s as i,t as a}from"./theme-storage.js";import{F as
         aria-label="完了"
         @click=${()=>t.onDelete(e.id)}
       >
-        <wa-icon name="circle-check-solid-full"></wa-icon>
+        <wa-icon name="calendar-check-solid-full"></wa-icon>
       </wa-button>
       <wa-tooltip for="delete-${e.id}" trigger="hover">
         完了へ移動
@@ -239,7 +239,7 @@ import{i as e,n as t,o as n,r,s as i,t as a}from"./theme-storage.js";import{F as
         </header>
         <div class="kanban-column__body">${this.renderColumnList(e)}</div>
       </section>
-    `}renderBoard(){let e=[{status:`scheduled`,label:`予定`,icon:`calendar-solid-full`,items:this.controller.filteredScheduledReminders},{status:`notified`,label:`通知済`,icon:`bell-solid-full`,items:this.controller.filteredNotifiedReminders},{status:`deleted`,label:`完了`,icon:`circle-check-solid-full`,items:this.controller.filteredDeletedReminders}];return o`
+    `}renderBoard(){let e=[{status:`scheduled`,label:`予定`,icon:`calendar-solid-full`,items:this.controller.filteredScheduledReminders},{status:`notified`,label:`通知済`,icon:`bell-solid-full`,items:this.controller.filteredNotifiedReminders},{status:`deleted`,label:`完了`,icon:`calendar-check-solid-full`,items:this.controller.filteredDeletedReminders}];return o`
       <div class="reminder-board">
         ${e.map(e=>this.renderKanbanColumn(e))}
       </div>

@@ -104,7 +104,7 @@ export class NotificationPopupApp extends LitElement {
             void this.controller.deleteItem(record.id);
           }}
         >
-          <wa-icon name="circle-check-solid-full"></wa-icon>
+          <wa-icon name="calendar-check-solid-full"></wa-icon>
         </wa-button>
         <wa-tooltip for="popup-delete-${record.id}" trigger="hover">
           完了へ移動
