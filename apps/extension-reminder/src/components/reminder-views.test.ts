@@ -37,6 +37,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-8. カンバン各ペインのヘッダアイコンに状態別クラス（scheduled / notified / deleted）が付与され、brand / warning / success の色が定義されていること
  *    - 4-9. 予定ペインに日時未設定カードが含まれる場合は「未設定（上）」「期日あり（下）」のグループに分けて表示され、未設定が0件の場合はグループ見出しを表示しないこと
  *    - 4-10. カード内アクションボタンが size="s" へ統一され、ペイン・ボード・通知ポップアップにテーマ調和型カスタムスクロールバーが適用されていること
+ *    - 4-11. 編集・登録ダイアログにクラス reminder-shell__editor-dialog（--width: 640px）と説明欄 rows="6" が設定されていること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
@@ -700,6 +701,26 @@ describe("Reminder UI Views", () => {
     expect(popupListMatch![1]).toMatch(/scrollbar-width:\s*thin/);
     expect(popupListMatch![1]).toMatch(
       /scrollbar-color:\s*var\(--scrollbar-thumb-color\)\s+var\(--scrollbar-track-color\)/,
+    );
+  });
+
+  it('4-11. 編集・登録ダイアログに reminder-shell__editor-dialog（--width: 640px）と説明欄 rows="6" が設定されていること', async () => {
+    const { ReminderApp } = await import("../reminder-app");
+    const app = new ReminderApp();
+    app.controller.openCreateEditor();
+    const htmlStr = flattenTemplate(app.render());
+
+    expect(htmlStr).toMatch(
+      /<wa-dialog[^>]*class="reminder-shell__editor-dialog"/,
+    );
+    expect(htmlStr).toMatch(/<wa-textarea[^>]*rows="6"/);
+
+    const scssPath = fileURLToPath(
+      new URL("../reminder-app.scss", import.meta.url),
+    );
+    const compiled = sass.compile(scssPath).css;
+    expect(compiled).toMatch(
+      /\.reminder-shell__editor-dialog\s*\{[^}]*--width:\s*640px/s,
     );
   });
 
