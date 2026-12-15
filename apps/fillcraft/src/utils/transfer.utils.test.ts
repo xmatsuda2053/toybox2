@@ -91,7 +91,7 @@ describe("transfer.utils", () => {
     expect(payload.template.parameters[0]).toEqual({
       name: "優先度",
       type: "select",
-      inlineOptions: ["高", "中", "低", "最優先"],
+      inlineOptions: ["高", "中", "低"],
       defaultValue: "中",
     });
   });
@@ -306,7 +306,7 @@ describe("transfer.utils", () => {
     expect(normalized[0]).toEqual({
       name: "優先度",
       type: "select",
-      inlineOptions: ["高", "中", "低", "最優先"],
+      inlineOptions: ["高", "中", "低"],
       defaultValue: "中",
     });
   });

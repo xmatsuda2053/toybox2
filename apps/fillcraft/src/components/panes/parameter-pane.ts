@@ -12,10 +12,11 @@ import {
 } from "../../utils/controller-consumers.mixin";
 import {
   addInlineOption,
-  appendInlineOptions,
+  bindListSet,
   changeParameterType,
   moveInlineOption,
   removeInlineOption,
+  unbindListSet,
 } from "../../utils/parameter-editor.utils";
 import {
   renderListSetPickerDialog,
@@ -39,7 +40,7 @@ export class ParameterPane extends WithFillCraftController(
   private listSetTargetParam: string | null = null;
 
   @state()
-  private selectedListSetIds: number[] = [];
+  private selectedListSetId: number | null = null;
 
   private readonly inputCallbacks: ParameterInputCallbacks = {
     onChangeValue: (name, value) =>
@@ -71,43 +72,45 @@ export class ParameterPane extends WithFillCraftController(
         moveInlineOption(p, index, dir),
       ),
     onOpenListSetDialog: (name) => this.handleOpenListSetDialog(name),
+    onUnbindListSet: (name) => void this.handleUnbindListSet(name),
   };
 
   public handleOpenListSetDialog = (paramName: string): void => {
+    const param = this.fillCraftController?.selectedTemplate?.parameters.find(
+      (p) => p.name === paramName,
+    );
     this.listSetTargetParam = paramName;
-    this.selectedListSetIds = [];
+    this.selectedListSetId =
+      param && (param.type === "radio" || param.type === "select")
+        ? (param.listSetId ?? null)
+        : null;
   };
 
   public handleCloseListSetDialog = (): void => {
     this.listSetTargetParam = null;
-    this.selectedListSetIds = [];
+    this.selectedListSetId = null;
   };
 
-  public handleToggleListSet = (listSetId: number, checked: boolean): void => {
-    if (checked) {
-      if (!this.selectedListSetIds.includes(listSetId)) {
-        this.selectedListSetIds = [...this.selectedListSetIds, listSetId];
-      }
-      return;
-    }
-    this.selectedListSetIds = this.selectedListSetIds.filter(
-      (id) => id !== listSetId,
-    );
+  public handleSelectListSet = (listSetId: number | null): void => {
+    this.selectedListSetId = listSetId;
   };
 
-  public handleConfirmListSetAppend = async (): Promise<void> => {
+  public handleConfirmListSetBind = async (): Promise<void> => {
     const targetParam = this.listSetTargetParam;
-    const selectedIds = new Set(this.selectedListSetIds);
+    const selectedId = this.selectedListSetId;
     const listSets = this.fillCraftController?.state.listSets ?? [];
     this.handleCloseListSetDialog();
-    if (!targetParam || selectedIds.size === 0) return;
+    if (!targetParam || selectedId === null) return;
 
-    const mergedOptions = listSets
-      .filter((ls) => ls.id !== undefined && selectedIds.has(ls.id))
-      .flatMap((ls) => ls.options);
+    const targetListSet = listSets.find((ls) => ls.id === selectedId);
+    if (!targetListSet) return;
     await this.handleInlineChoiceUpdate(targetParam, (p) =>
-      appendInlineOptions(p, mergedOptions),
+      bindListSet(p, targetListSet),
     );
+  };
+
+  public handleUnbindListSet = async (paramName: string): Promise<void> => {
+    await this.handleInlineChoiceUpdate(paramName, (p) => unbindListSet(p));
   };
 
   private async handleChangeType(
@@ -298,10 +301,10 @@ export class ParameterPane extends WithFillCraftController(
       ${renderListSetPickerDialog({
         targetParamName: this.listSetTargetParam,
         listSets,
-        selectedIds: this.selectedListSetIds,
-        onToggle: this.handleToggleListSet,
+        selectedId: this.selectedListSetId,
+        onSelect: this.handleSelectListSet,
         onClose: this.handleCloseListSetDialog,
-        onConfirm: () => void this.handleConfirmListSetAppend(),
+        onConfirm: () => void this.handleConfirmListSetBind(),
       })}
     `;
   }

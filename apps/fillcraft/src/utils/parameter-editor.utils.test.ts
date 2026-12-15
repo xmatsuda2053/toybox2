@@ -6,6 +6,8 @@ import {
   removeInlineOption,
   moveInlineOption,
   resolveChoiceOptions,
+  bindListSet,
+  unbindListSet,
 } from "./parameter-editor.utils";
 import type { ListSetRecord } from "../db/models/index";
 import type {
@@ -24,9 +26,13 @@ import type {
  *    - 空文字・重複を除外して単一または複数の選択肢を追加すること
  *    - 指定インデックスの選択肢を削除し、defaultValue が削除された場合は空文字に補正すること
  *    - 上下方向（-1 / +1）に選択肢を安全に並び替えること
- * 3. resolveChoiceOptions:
- *    - listSetId と inlineOptions の両方が設定されている場合、リストセット項目＋追加項目を重複除去して結合すること
- *    - listSetId 未設定または未発見時は inlineOptions のみを返すこと
+ *    - リストセット紐づけ中（listSetId !== undefined）は編集操作を受け付けないこと
+ * 3. bindListSet / unbindListSet:
+ *    - リストセット紐づけ時に listSetId を設定して inlineOptions をクリアし、無効な defaultValue をリセットすること
+ *    - リストセット解除時に listSetId・inlineOptions・defaultValue をリセットすること
+ * 4. resolveChoiceOptions:
+ *    - listSetId が設定されている場合、リストセット項目のみを重複除去して返すこと（inlineOptions は含めない）
+ *    - listSetId 未設定時は inlineOptions のみを返すこと
  */
 
 describe("parameter-editor.utils", () => {
@@ -162,10 +168,74 @@ describe("parameter-editor.utils", () => {
         "中",
       ]);
     });
+
+    it("リストセット紐づけ中はインライン選択肢の追加・削除・並び替えを行わないこと", () => {
+      const boundChoice: ChoiceParameterDefinition = {
+        name: "優先度",
+        type: "select",
+        listSetId: 5,
+        inlineOptions: ["仮"],
+        defaultValue: "高",
+      };
+      expect(addInlineOption(boundChoice, "低")).toBe(boundChoice);
+      expect(appendInlineOptions(boundChoice, ["低"])).toBe(boundChoice);
+      expect(removeInlineOption(boundChoice, 0)).toBe(boundChoice);
+      expect(moveInlineOption(boundChoice, 0, 1)).toBe(boundChoice);
+    });
+  });
+
+  describe("bindListSet / unbindListSet", () => {
+    const now = new Date();
+    const listSet: ListSetRecord = {
+      id: 10,
+      name: "部署",
+      options: ["開発", "営業", "開発"],
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    it("bindListSet で listSetId を設定し inlineOptions を空にし、有効な defaultValue のみ保持すること", () => {
+      const base: ChoiceParameterDefinition = {
+        name: "部署",
+        type: "select",
+        inlineOptions: ["総務"],
+        defaultValue: "開発",
+      };
+      expect(bindListSet(base, listSet)).toEqual({
+        name: "部署",
+        type: "select",
+        listSetId: 10,
+        inlineOptions: [],
+        defaultValue: "開発",
+      });
+
+      const invalidDefault: ChoiceParameterDefinition = {
+        ...base,
+        defaultValue: "総務",
+      };
+      expect(bindListSet(invalidDefault, listSet).defaultValue).toBe("");
+    });
+
+    it("unbindListSet で listSetId・inlineOptions・defaultValue をリセットすること", () => {
+      const bound: ChoiceParameterDefinition = {
+        name: "部署",
+        type: "select",
+        listSetId: 10,
+        inlineOptions: ["残骸"],
+        defaultValue: "開発",
+      };
+      expect(unbindListSet(bound)).toEqual({
+        name: "部署",
+        type: "select",
+        listSetId: undefined,
+        inlineOptions: [],
+        defaultValue: "",
+      });
+    });
   });
 
   describe("resolveChoiceOptions", () => {
-    it("リストセット項目とインライン追加項目を重複除去して結合すること", () => {
+    it("リストセット紐づけ時はセット内の項目のみ返し、未紐づけ時はインライン選択肢のみ返すこと", () => {
       const now = new Date();
       const listSets: ListSetRecord[] = [
         {
@@ -177,17 +247,16 @@ describe("parameter-editor.utils", () => {
         },
       ];
 
-      const combinedParam: ChoiceParameterDefinition = {
+      const boundParam: ChoiceParameterDefinition = {
         name: "部署",
         type: "select",
         listSetId: 10,
         inlineOptions: ["営業", "企画"],
         defaultValue: "",
       };
-      expect(resolveChoiceOptions(combinedParam, listSets)).toEqual([
+      expect(resolveChoiceOptions(boundParam, listSets)).toEqual([
         "開発",
         "営業",
-        "企画",
       ]);
 
       const inlineOnlyParam: ChoiceParameterDefinition = {

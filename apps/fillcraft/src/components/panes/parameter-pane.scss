@@ -252,6 +252,48 @@
   @include option-item-row(var(--fillcraft-surface-subtle), 12px);
 }
 
+.parameter-pane__option-item--readonly {
+  color: var(--wa-color-text-quiet);
+}
+
+.parameter-pane__listset-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs, 8px);
+  padding: var(--wa-space-xs, 8px);
+  border: var(--wa-border-width-s) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  border-radius: 6px;
+  background-color: var(--fillcraft-surface-subtle);
+  @include theme-transition;
+}
+
+.parameter-pane__listset-header {
+  @include flex-between;
+  gap: var(--wa-space-xs, 8px);
+}
+
+.parameter-pane__listset-info {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 6px);
+  min-width: 0;
+  color: var(--wa-color-text-normal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.parameter-pane__listset-name {
+  @include text-ellipsis;
+}
+
+.parameter-pane__listset-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs, 4px);
+  flex-shrink: 0;
+}
+
 .parameter-pane__option-actions {
   display: flex;
   align-items: center;
