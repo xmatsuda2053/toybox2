@@ -379,7 +379,7 @@ describe("Settings View & Editor Dialogs Compliance Tests", () => {
     );
     expect(dialogHtml).toContain("その他情報を編集");
     expect(dialogHtml).toContain('label="会社名 *"');
-    expect(dialogHtml).toContain('label="担当者名"');
+    expect(dialogHtml).toContain('label="担当者名 *"');
     expect(dialogHtml).toContain('label="所属"');
     expect(dialogHtml).toContain('label="役職"');
     expect(dialogHtml).toContain('label="電話番号"');

@@ -16,7 +16,7 @@ import {
  * - 仕様2: validateStaffInput で氏名未入力時にエラーを返し、有効入力時は空配列を返すこと
  * - 仕様3: validateOrganizationInput で所属未入力時にエラーを返し、有効入力時は空配列を返すこと
  * - 仕様4: normalizeStaffInput / normalizeOrganizationInput で前後余白がトリミングされること
- * - 仕様5: validateOtherInput で会社名未入力時にエラーを返し、会社名のみ必須で有効入力時は空配列を返すこと
+ * - 仕様5: validateOtherInput で会社名・担当者名未入力時にそれぞれエラーを返し、両方入力時は空配列を返すこと
  * - 仕様6: normalizeOtherInput で各フィールドの余白トリミングと空メール除外ができること
  */
 describe("Directory Validation Utils Tests", () => {
@@ -136,7 +136,7 @@ describe("Directory Validation Utils Tests", () => {
     });
   });
 
-  it("validateOtherInput で会社名が空の場合にエラーを返し、会社名入力時は空配列を返すこと", () => {
+  it("validateOtherInput で会社名・担当者名が空の場合にそれぞれエラーを返し、両方入力時は空配列を返すこと", () => {
     expect(
       validateOtherInput({
         companyName: "   ",
@@ -152,7 +152,31 @@ describe("Directory Validation Utils Tests", () => {
     expect(
       validateOtherInput({
         companyName: "株式会社サンプル",
+        contactName: "   ",
+        department: "",
+        title: "",
+        phoneNumber: "",
+        faxNumber: "",
+        emails: [],
+      }),
+    ).toEqual(["担当者名は必須です。"]);
+
+    expect(
+      validateOtherInput({
+        companyName: "",
         contactName: "",
+        department: "",
+        title: "",
+        phoneNumber: "",
+        faxNumber: "",
+        emails: [],
+      }),
+    ).toEqual(["会社名は必須です。", "担当者名は必須です。"]);
+
+    expect(
+      validateOtherInput({
+        companyName: "株式会社サンプル",
+        contactName: "山田 太郎",
         department: "",
         title: "",
         phoneNumber: "",
