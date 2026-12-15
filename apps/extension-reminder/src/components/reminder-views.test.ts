@@ -40,6 +40,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
  *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
+ *    - 5-2. 通知ポップアップのヘッダー行上下余白（var(--wa-space-xs)）およびカード下部アクション行の上部余白（var(--wa-space-s)）が適用されていること
  *
  * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除） & アイコン最適化
  *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
@@ -745,6 +746,26 @@ describe("Reminder UI Views", () => {
     for (const tag of tooltips) {
       expect(tag).toMatch(/trigger=["']hover["']/);
     }
+  });
+
+  it("5-2. 通知ポップアップのヘッダー行上下余白とカードアクション行上部余白が適切に定義されていること", () => {
+    const scssPath = fileURLToPath(
+      new URL("../notification-popup-app.scss", import.meta.url),
+    );
+    const compiled = sass.compile(scssPath).css;
+
+    const barMatch = compiled.match(/\.notification-popup__bar\s*\{([^}]+)\}/);
+    expect(barMatch).not.toBeNull();
+    expect(barMatch![1]).toMatch(/height:\s*auto/);
+    expect(barMatch![1]).toMatch(
+      /padding:\s*var\(--wa-space-xs\)\s+var\(--wa-space-m\)/,
+    );
+
+    const actionsMatch = compiled.match(
+      /\.notification-card__actions\s*\{([^}]+)\}/,
+    );
+    expect(actionsMatch).not.toBeNull();
+    expect(actionsMatch![1]).toMatch(/padding-top:\s*var\(--wa-space-s\)/);
   });
 
   it("6-1 / 6-2. バレル @shared/components を使わずサブパスのみを参照し、webawesome.ts に未使用コンポーネントが含まれないこと", () => {
