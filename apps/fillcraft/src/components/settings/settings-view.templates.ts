@@ -87,14 +87,21 @@ function renderTagRowActions(
   `;
 }
 
+function renderTagColorSample(
+  colorVariant: TagColorVariant,
+): HTMLTemplateResult {
+  return html`<span
+    class="settings-view__tag-sample fillcraft-tag fillcraft-tag--${colorVariant}"
+    aria-hidden="true"
+  ></span>`;
+}
+
 function renderTagRow(tag: TagRecord, cb: TagTabCallbacks): HTMLTemplateResult {
   const id = tag.id;
   if (id === undefined) return html``;
   return html`
     <div class="settings-view__item">
-      <wa-tag size="s" class="fillcraft-tag fillcraft-tag--${tag.colorVariant}">
-        ${tag.name}
-      </wa-tag>
+      ${renderTagColorSample(tag.colorVariant)}
       <wa-input
         class="settings-view__grow"
         size="s"
@@ -122,6 +129,7 @@ function renderNewTagCard(
         <span>タグを追加</span>
       </div>
       <div class="settings-view__row">
+        ${renderTagColorSample(draftColor)}
         <wa-input
           id="settings-new-tag-name"
           class="settings-view__grow"

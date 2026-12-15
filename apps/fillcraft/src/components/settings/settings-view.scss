@@ -133,6 +133,15 @@
   min-width: 160px;
 }
 
+.settings-view__tag-sample {
+  display: inline-block;
+  width: 28px;
+  font-size: var(--wa-font-size-s);
+  height: var(--wa-form-control-height);
+  border-radius: var(--wa-form-control-border-radius, 6px);
+  flex-shrink: 0;
+}
+
 .settings-view__list {
   display: flex;
   flex-direction: column;
