@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { flattenTemplate } from "@shared/utils";
 import type { FillCraftController } from "../../controllers/fillcraft.controller";
@@ -10,6 +12,7 @@ import { SettingsView } from "./settings-view";
  * 1. ヘッダーに「ワークスペースへ戻る」アイコンボタン（#btn-settings-back, trigger="hover"）が描画されること
  * 2. タグ設定タブ（settingsTab="tags"）でタグ追加フォーム・既存タグ一覧（色選択・削除、手動上下移動ボタンなし）を描画すること
  * 3. リストセット設定タブ（settingsTab="listSets"）でリストセット追加フォーム・選択肢編集UIを描画すること
+ * 4. タグ設定画面の色確認サンプル（.settings-view__tag-sample）が文字なし・固定幅要素として新規タグ追加フォームおよび登録済みタグ一覧の両方に描画されること
  */
 
 describe("SettingsView Component", () => {
@@ -129,5 +132,43 @@ describe("SettingsView Component", () => {
     expect(htmlStr).toContain("高");
     expect(htmlStr).toContain("リストセットを追加");
     expect(htmlStr).not.toContain("初期項目を追加");
+  });
+
+  it("新規タグ追加フォームおよび登録済みタグ一覧に文字なしの固定幅カラーサンプルを描画すること", () => {
+    const htmlStr = flattenTemplate(view.render());
+
+    const createCardMatch = htmlStr.match(
+      /<div class="settings-view__card settings-view__card--create">([\s\S]*?)<\/div>\s*<div class="settings-view__card">/,
+    );
+    const createCardHtml = createCardMatch?.[1] ?? "";
+    expect(createCardHtml).toContain(
+      'class="settings-view__tag-sample fillcraft-tag fillcraft-tag--brand"',
+    );
+    expect(createCardHtml).toMatch(
+      /<span[^>]*class="settings-view__tag-sample fillcraft-tag fillcraft-tag--brand"[^>]*>\s*<\/span>/,
+    );
+
+    const listMatch = htmlStr.match(
+      /<div class="settings-view__list">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<\/wa-tab-panel>/,
+    );
+    const listHtml = listMatch?.[1] ?? "";
+    expect(listHtml).not.toContain("<wa-tag");
+    expect(listHtml).toMatch(
+      /<span[^>]*class="settings-view__tag-sample fillcraft-tag fillcraft-tag--danger"[^>]*>\s*<\/span>/,
+    );
+
+    (view as unknown as { draftTagColor: string }).draftTagColor = "success";
+    const updatedHtml = flattenTemplate(view.render());
+    expect(updatedHtml).toContain(
+      'class="settings-view__tag-sample fillcraft-tag fillcraft-tag--success"',
+    );
+
+    const scss = fs.readFileSync(
+      path.resolve(__dirname, "settings-view.scss"),
+      "utf-8",
+    );
+    expect(scss).toMatch(
+      /\.settings-view__tag-sample\s*\{[^}]*width:\s*\d+px;[^}]*font-size:\s*var\(--wa-font-size-s\);[^}]*height:\s*var\(--wa-form-control-height\);[^}]*flex-shrink:\s*0;/s,
+    );
   });
 });
