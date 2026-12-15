@@ -86,7 +86,8 @@ describe("Reminder UI Views", () => {
     expect(scheduledHtml).not.toContain('aria-label="スヌーズ"');
     expect(scheduledHtml).toContain('aria-label="編集"');
     expect(scheduledHtml).toContain('aria-label="完了"');
-    expect(scheduledHtml).toContain('name="circle-check-solid-full"');
+    expect(scheduledHtml).toContain('name="calendar-check-solid-full"');
+    expect(scheduledHtml).not.toContain('name="circle-check-solid-full"');
     expect(scheduledHtml).toContain("完了へ移動");
     expect(scheduledHtml).not.toContain("ゴミ箱へ移動");
 
@@ -313,7 +314,8 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).not.toContain("ゴミ箱");
     expect(htmlStr).toContain("calendar-solid-full");
     expect(htmlStr).toContain("bell-solid-full");
-    expect(htmlStr).toContain("circle-check-solid-full");
+    expect(htmlStr).toContain("calendar-check-solid-full");
+    expect(htmlStr).not.toContain("circle-check-solid-full");
     expect(htmlStr).toContain("reminder-add-btn");
     expect(htmlStr).toContain("reminder-settings-btn");
     expect(htmlStr).toContain("<search-input");
@@ -733,7 +735,7 @@ describe("Reminder UI Views", () => {
       /<wa-button[\s\S]*?id="popup-dismiss-pop-1"[\s\S]*?aria-label="閉じる"[\s\S]*?>\s*<wa-icon name="check-solid-full"><\/wa-icon>\s*<\/wa-button>/,
     );
     expect(htmlStr).toMatch(
-      /<wa-button[\s\S]*?id="popup-delete-pop-1"[\s\S]*?variant="neutral"[\s\S]*?aria-label="完了へ移動"[\s\S]*?>\s*<wa-icon name="circle-check-solid-full"><\/wa-icon>\s*<\/wa-button>/,
+      /<wa-button[\s\S]*?id="popup-delete-pop-1"[\s\S]*?variant="neutral"[\s\S]*?aria-label="完了へ移動"[\s\S]*?>\s*<wa-icon name="calendar-check-solid-full"><\/wa-icon>\s*<\/wa-button>/,
     );
     expect(htmlStr).toContain("完了へ移動");
     expect(htmlStr).not.toContain("ゴミ箱へ移動");
@@ -801,6 +803,14 @@ describe("Reminder UI Views", () => {
         path.join(iconDir, "clock-rotate-left-solid-full.svg"),
         "utf-8",
       ),
+      "calendar-check-solid-full": fs.readFileSync(
+        path.join(iconDir, "calendar-check-solid-full.svg"),
+        "utf-8",
+      ),
+      "calendar-solid-full": fs.readFileSync(
+        path.join(iconDir, "calendar-solid-full.svg"),
+        "utf-8",
+      ),
     });
 
     expect(merged["circle-check-solid-full"]).toContain(
@@ -809,6 +819,17 @@ describe("Reminder UI Views", () => {
     expect(merged["circle-check-solid-full"]).not.toContain(
       'viewBox="0 0 640 640"',
     );
+    expect(merged["calendar-check-solid-full"]).toContain(
+      'viewBox="96 64 448 480"',
+    );
+    expect(merged["calendar-check-solid-full"]).not.toContain(
+      'viewBox="0 0 640 640"',
+    );
+    expect(merged["calendar-solid-full"]).toContain('viewBox="96 64 448 480"');
+    expect(merged["calendar-solid-full"]).not.toContain(
+      'viewBox="0 0 640 640"',
+    );
+    expect(merged["bell-solid-full"]).toContain('viewBox="0 0 448 512"');
     expect(merged["pen-to-square-solid-full"]).toContain(
       'viewBox="64 63 513 513"',
     );
