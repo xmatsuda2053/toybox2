@@ -8,7 +8,7 @@
   @include mixins.full-column-shell;
 
   &__bar {
-    @include mixins.shell-bar;
+    @include mixins.shell-bar(auto, var(--wa-space-xs) var(--wa-space-m));
   }
 
   &__title-group {
@@ -85,7 +85,7 @@
 
   &__actions {
     @include mixins.shell-actions(var(--wa-space-xs), flex-end);
-    padding-top: var(--wa-space-2xs);
+    padding-top: var(--wa-space-s);
     border-top: var(--wa-border-width-s) solid var(--wa-color-surface-border);
   }
 }
