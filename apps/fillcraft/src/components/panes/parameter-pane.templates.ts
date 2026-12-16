@@ -329,7 +329,7 @@ export function renderParameterInputField(
       }}
     >
       <div class="parameter-pane__card-header">
-        <span class="parameter-pane__param-name">{{${param.name}}}</span>
+        <span class="parameter-pane__param-name">${param.name}</span>
       </div>
       ${renderInputControlByType(param, value, listSets, cb)}
     </div>
@@ -1147,7 +1147,7 @@ export function renderParameterConfigCard(
   return html`
     <div class="parameter-pane__card">
       <div class="parameter-pane__card-header">
-        <span class="parameter-pane__param-name">{{${param.name}}}</span>
+        <span class="parameter-pane__param-name">${param.name}</span>
         <wa-select
           size="s"
           aria-label="${param.name} の属性"
