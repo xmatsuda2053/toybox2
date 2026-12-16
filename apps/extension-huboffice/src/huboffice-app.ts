@@ -109,7 +109,7 @@ export class HubOfficeApp extends LitElement {
           <wa-button
             id="huboffice-home-btn"
             class="huboffice-shell__bar-btn"
-            size="xs"
+            size="s"
             variant="neutral"
             appearance="outlined"
             aria-label="ホームへ戻る"
@@ -164,7 +164,7 @@ export class HubOfficeApp extends LitElement {
           <wa-button
             id="huboffice-settings-btn"
             class="huboffice-shell__bar-btn"
-            size="xs"
+            size="s"
             variant=${isSettings ? "brand" : "neutral"}
             appearance=${isSettings ? "filled" : "outlined"}
             aria-label="設定"
