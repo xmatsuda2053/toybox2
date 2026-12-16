@@ -13,13 +13,14 @@ import { shouldBlurParamOnFocusOut } from "./parameter-pane.templates";
  * テスト仕様一覧:
  * 1. 作成モード（templateMode="create"）:
  *    - ペインヘッダーにラベルなしの「パラメータ入力値をリセット」アイコンボタン（#btn-reset-params, trigger="hover"）が描画され、押下で resetParamValues が呼ばれること
- *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）が .parameter-pane__card カードレイアウト（ヘッダーに {{パラメータ名}}）で描画され、重複ラベルを排除し aria-label が付与されること
+ *    - 5種類のパラメータ（1行/複数行 text, radio, select, date, datetime）が .parameter-pane__card カードレイアウト（ヘッダーに {{}} なしのパラメータ名）で描画され、重複ラベルを排除し aria-label が付与されること
  *    - activeParamName と一致するパラメータカードに .parameter-pane__card--active が付与され、カード内フォーカス遷移では編集中状態が解除されないこと
  *    - parameter-pane.scss にカード共通のホバー（--fillcraft-border-hover）および編集中・フォーカス中（:focus-within / .parameter-pane__card--active）強調スタイルが定義されていること
  *    - date には <datepicker-input>、datetime には enable-time 付き <datepicker-input> を再利用し、右隣に現在日付／現在日時リセットボタン（trigger="hover"ツールチップ付き）を描画すること
  *    - 箇条書き有効な date / datetime では複数行の入力 UI、各行のリセット・削除ボタン（1行のみ時は削除不可、trigger="hover"ツールチップ付き）、および行追加ボタンを描画し、各操作ハンドラがコントローラーを呼ぶこと
  *    - リストセット紐づけ時はセット登録項目のみ選択肢に描画し、未使用時はインライン選択肢を描画すること
  *    - 編集モード（templateMode="edit"）:
+ *    - 各パラメータ属性設定カードのヘッダー（.parameter-pane__param-name）に {{}} を含まないパラメータ名のみが表示されること
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット紐づけ／変更／解除・日付初期値切替 UI を描画すること
  *    - date / datetime の属性設定が「初期値」「出力形式」「出力オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、「箇条書き」「範囲指定」スイッチ、範囲指定有効時の日数・時間数値入力欄（.parameter-pane__sub-option）、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
  *    - 文字列パラメータ（1行／複数行）の属性設定が「入力設定」「文字種変換」「整形オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
@@ -662,7 +663,7 @@ describe("ParameterPane Component", () => {
     expect(scss).not.toContain("@extend");
   });
 
-  it("作成モードで全パラメータがカードレイアウト（{{パラメータ名}}ヘッダー）で描画され、重複labelを持たずaria-labelが付与されること", () => {
+  it("作成モードで全パラメータがカードレイアウト（{{}}なしパラメータ名ヘッダー）で描画され、重複labelを持たずaria-labelが付与されること", () => {
     const htmlStr = flattenTemplate(pane.render());
     const cardMatches = htmlStr.match(/class="parameter-pane__card"/g);
     expect(cardMatches).toHaveLength(6);
@@ -673,12 +674,12 @@ describe("ParameterPane Component", () => {
       ),
     ).map((m) => m[1]);
     expect(headerNames).toEqual([
-      "{{件名}}",
-      "{{詳細}}",
-      "{{区分}}",
-      "{{優先度}}",
-      "{{日付}}",
-      "{{日時}}",
+      "件名",
+      "詳細",
+      "区分",
+      "優先度",
+      "日付",
+      "日時",
     ]);
 
     expect(htmlStr).toContain('aria-label="件名"');
@@ -692,12 +693,32 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).not.toContain('class="parameter-pane__label"');
   });
 
+  it("編集モードで全パラメータ属性設定カードのヘッダーに {{}} を含まないパラメータ名のみが表示されること", () => {
+    mockLayout.state.templateMode = "edit";
+    const htmlStr = flattenTemplate(pane.render());
+    const headerNames = Array.from(
+      htmlStr.matchAll(
+        /<span[^>]*class="parameter-pane__param-name"[^>]*>\s*([^<]+?)\s*<\/span\s*>/g,
+      ),
+    ).map((m) => m[1]);
+    expect(headerNames).toEqual([
+      "件名",
+      "詳細",
+      "区分",
+      "優先度",
+      "日付",
+      "日時",
+    ]);
+  });
+
   it("作成モードで activeParamName と一致するカードに .parameter-pane__card--active が付与されること", () => {
     mockFillCraft.state.activeParamName = "詳細";
     const htmlStr = flattenTemplate(pane.render());
     const activeCards = htmlStr.match(/parameter-pane__card--active/g);
     expect(activeCards).toHaveLength(1);
-    expect(htmlStr).toMatch(/parameter-pane__card--active[\s\S]*?\{\{詳細\}\}/);
+    expect(htmlStr).toMatch(
+      /parameter-pane__card--active[\s\S]*?class="parameter-pane__param-name"[^>]*>\s*詳細\s*<\/span/,
+    );
   });
 
   it("カード内の別要素への focusout では解除せず、カード外への focusout のみ解除と判定すること", () => {
