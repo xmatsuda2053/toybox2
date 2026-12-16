@@ -73,14 +73,30 @@
   flex-shrink: 0;
 }
 
-.task-contact__btn-move {
+@mixin contact-action-button($hover-color) {
   @include flex-center;
-  @include task-contact-action-icon(var(--wa-color-text-normal));
+  @include task-contact-action-icon($hover-color);
   padding: var(--wa-space-3xs, 2px);
   border: none;
   border-radius: var(--wa-border-radius-s);
   background: transparent;
   font-size: var(--wa-font-size-s, 13px);
+}
+
+.task-contact__btn-copy {
+  @include contact-action-button(
+    var(--wa-color-brand-60, var(--wa-color-text-normal))
+  );
+}
+
+.task-contact__btn-paste {
+  @include contact-action-button(
+    var(--wa-color-brand-60, var(--wa-color-text-normal))
+  );
+}
+
+.task-contact__btn-move {
+  @include contact-action-button(var(--wa-color-text-normal));
 
   &:disabled {
     opacity: 0.35;

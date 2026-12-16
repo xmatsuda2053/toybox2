@@ -84,6 +84,7 @@ describe("Web Awesome ローカル SVG アイコン登録基盤", () => {
       expect(hasIcon("arrow-down-1-9-solid-full")).toBe(true);
       expect(hasIcon("arrow-down-wide-short-solid-full")).toBe(true);
       expect(hasIcon("arrow-up-from-bracket-solid-full")).toBe(true);
+      expect(hasIcon("paste-regular-full")).toBe(true);
       for (let i = 0; i <= 9; i++) {
         expect(hasIcon(`number-${i}-solid-full`)).toBe(true);
       }
@@ -118,6 +119,11 @@ describe("Web Awesome ローカル SVG アイコン登録基盤", () => {
 
       const houseSvg = getIconSvg("house-solid-full");
       expect(houseSvg).toBeDefined();
+      expect(houseSvg).toContain("<svg");
+
+      const pasteSvg = getIconSvg("paste-regular-full");
+      expect(pasteSvg).toBeDefined();
+      expect(pasteSvg).toContain("<svg");
       expect(houseSvg).toContain("<svg");
 
       const houseRegularSvg = getIconSvg("house-regular-full");
