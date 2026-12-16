@@ -30,6 +30,7 @@ export const GUIDE_TABS: readonly GuideTab[] = [
   "choice",
   "date",
   "datetime",
+  "fiscalYear",
 ] as const;
 
 export const GUIDE_TAB_LABELS: Readonly<Record<GuideTab, string>> = {
@@ -37,6 +38,7 @@ export const GUIDE_TAB_LABELS: Readonly<Record<GuideTab, string>> = {
   choice: "選択肢（ラジオ・ドロップダウン）",
   date: "日付（曜日含む）",
   datetime: "日時（曜日含む）",
+  fiscalYear: "年度",
 };
 
 const TEXT_GUIDE_CONTENT: GuideTabContent = {
@@ -266,11 +268,50 @@ const DATETIME_GUIDE_CONTENT: GuideTabContent = {
   ],
 };
 
+const FISCAL_YEAR_GUIDE_CONTENT: GuideTabContent = {
+  tab: "fiscalYear",
+  title: "年度",
+  summary:
+    "4/1〜翌年 3/31 を 1 年度として現在年度を初期選択し、前後 5 年（計 11 年分・昇順）からリストボックスで選択して出力する属性です。",
+  purpose:
+    "契約年度や事業年度などの表記を毎年手動更新せずに素早く選択し、西暦・和暦・和暦略称や全角表記を統一して出力するために使用します。",
+  sections: [
+    {
+      title: "出力形式（西暦／和暦／和暦略称）",
+      description:
+        "出力形式は「西暦」「和暦」「和暦略称」から選択できます。リストボックス内の選択肢表示も選択中の出力形式に合わせて切り替わります。",
+      examples: [
+        {
+          label: "西暦・和暦・和暦略称の変換例",
+          settingSummary: "対象年度: 2026年度",
+          before: "リストボックスから 2026 年度を選択",
+          after: "西暦: 2026年度\n和暦: 令和8年度\n和暦略称: R8年度",
+          note: "改元初年（1年目）は和暦が「令和元年度」、和暦略称が「R1年度」となります。",
+        },
+      ],
+    },
+    {
+      title: "全角変換とクリア操作",
+      description:
+        "「全角変換」スイッチをオンにすると数字やアルファベット略称を全角へ変換します。作成画面のリストボックスはクリアボタン（with-clear）で未選択（{{パラメータ名}}）へ戻すことも可能です。",
+      examples: [
+        {
+          label: "全角変換の適用",
+          settingSummary: "全角変換: ON（西暦 / 和暦 / 和暦略称）",
+          before: "対象年度: 2026年度",
+          after: "西暦: ２０２６年度\n和暦: 令和８年度\n和暦略称: Ｒ８年度",
+        },
+      ],
+    },
+  ],
+};
+
 const GUIDE_CONTENT_MAP: Readonly<Record<GuideTab, GuideTabContent>> = {
   text: TEXT_GUIDE_CONTENT,
   choice: CHOICE_GUIDE_CONTENT,
   date: DATE_GUIDE_CONTENT,
   datetime: DATETIME_GUIDE_CONTENT,
+  fiscalYear: FISCAL_YEAR_GUIDE_CONTENT,
 };
 
 /** 指定したタブに対応するパラメータ属性説明コンテンツを返す */

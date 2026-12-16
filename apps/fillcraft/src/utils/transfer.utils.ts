@@ -1,4 +1,5 @@
 import {
+  FISCAL_YEAR_OUTPUT_FORMATS,
   TAG_COLOR_VARIANTS,
   TEXT_CASE_MODES,
 } from "../constants/template.constants";
@@ -11,6 +12,8 @@ import type {
   DateDefaultMode,
   DateOutputFormat,
   DateParameterDefinition,
+  FiscalYearOutputFormat,
+  FiscalYearParameterDefinition,
   ParameterDefinition,
   TagColorVariant,
   TextCaseMode,
@@ -65,6 +68,32 @@ function normalizeDateOutputFormat(value: unknown): DateOutputFormat {
     return value;
   }
   return "western";
+}
+
+function normalizeFiscalYearOutputFormat(
+  value: unknown,
+): FiscalYearOutputFormat {
+  if (
+    typeof value === "string" &&
+    (FISCAL_YEAR_OUTPUT_FORMATS as readonly string[]).includes(value)
+  ) {
+    return value as FiscalYearOutputFormat;
+  }
+  return "western";
+}
+
+function parseFiscalYearParameter(
+  name: string,
+  raw: Record<string, unknown>,
+): FiscalYearParameterDefinition {
+  return {
+    name,
+    type: "fiscalYear",
+    fiscalYearOutputFormat: normalizeFiscalYearOutputFormat(
+      raw.fiscalYearOutputFormat,
+    ),
+    fullwidth: raw.fullwidth === true,
+  };
 }
 
 function normalizeTextCaseMode(value: unknown): TextCaseMode {
@@ -168,6 +197,9 @@ function parseParameterDefinition(raw: unknown): ParameterDefinition | null {
   }
   if (type === "date" || type === "datetime") {
     return parseDateParameter(name, type, raw);
+  }
+  if (type === "fiscalYear") {
+    return parseFiscalYearParameter(name, raw);
   }
   return parseTextParameter(name, raw);
 }

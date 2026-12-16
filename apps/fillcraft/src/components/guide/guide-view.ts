@@ -16,6 +16,7 @@ import {
   updateGuideDatePreviewRow,
   type ChoiceGuidePreviewState,
   type DateGuidePreviewState,
+  type FiscalYearGuidePreviewState,
   type GuidePreviewState,
   type TextGuidePreviewState,
 } from "../../utils/guide.utils";
@@ -102,6 +103,13 @@ export class GuideView extends WithLayoutUiController(SubscriberElement) {
       }),
     onResetDateAll: (kind) =>
       this.updateDateState(kind, createInitialGuidePreviewState()[kind]),
+    onUpdateFiscalYear: (patch) => this.updateFiscalYearPreview(patch),
+    onResetFiscalYear: () => {
+      this.previewState = {
+        ...this.previewState,
+        fiscalYear: createInitialGuidePreviewState().fiscalYear,
+      };
+    },
   };
 
   public updateTextPreview(patch: Partial<TextGuidePreviewState>): void {
@@ -132,6 +140,15 @@ export class GuideView extends WithLayoutUiController(SubscriberElement) {
     this.previewState = {
       ...this.previewState,
       [kind]: { ...this.previewState[kind], ...patch },
+    };
+  }
+
+  public updateFiscalYearPreview(
+    patch: Partial<FiscalYearGuidePreviewState>,
+  ): void {
+    this.previewState = {
+      ...this.previewState,
+      fiscalYear: { ...this.previewState.fiscalYear, ...patch },
     };
   }
 

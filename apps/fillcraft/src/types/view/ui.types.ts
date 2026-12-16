@@ -15,7 +15,7 @@ export type TemplatePaneMode = "create" | "edit";
 export type SettingsTab = "tags" | "listSets";
 
 /** パラメータ属性説明画面のタブ種別 */
-export type GuideTab = "text" | "choice" | "date" | "datetime";
+export type GuideTab = "text" | "choice" | "date" | "datetime" | "fiscalYear";
 
 /** データ入出力ダイアログのモード */
 export type TransferMode = "export" | "import";

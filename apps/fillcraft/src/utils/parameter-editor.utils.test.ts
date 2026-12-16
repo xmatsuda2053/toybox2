@@ -18,7 +18,7 @@ import type {
 /**
  * テスト仕様一覧:
  * 1. changeParameterType:
- *    - パラメータ名を引き継いで、5属性（text/radio/select/date/datetime）の適切な初期構成へ変換すること
+ *    - パラメータ名を引き継いで、6属性（text/radio/select/date/datetime/fiscalYear）の適切な初期構成へ変換すること
  *    - radio <-> select 間の変換では既存の選択肢設定（listSetId, inlineOptions, defaultValue）を保持すること
  *    - date <-> datetime 間の変換では既存の日付設定（dateDefaultMode, dateOutputFormat, bulleted, rangeEnabled, rangeDays, rangeHours）を引き継ぐこと
  *    - text（bulleted=true）等から date / datetime へ変換したときは bulleted をオフにすること
@@ -63,6 +63,12 @@ describe("parameter-editor.utils", () => {
         type: "radio",
         inlineOptions: [],
         defaultValue: "",
+      });
+      expect(changeParameterType(base, "fiscalYear")).toEqual({
+        name: "対象日",
+        type: "fiscalYear",
+        fiscalYearOutputFormat: "western",
+        fullwidth: false,
       });
     });
 

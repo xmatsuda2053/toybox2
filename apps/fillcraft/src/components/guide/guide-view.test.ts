@@ -9,7 +9,7 @@ import { GuideView } from "./guide-view";
 /**
  * テスト仕様一覧:
  * 1. ヘッダーに「パラメータ属性説明」タイトルと「ワークスペースへ戻る」ボタン（#btn-guide-back, trigger="hover"）が描画されること
- * 2. 左タブ（placement="start"）で「文字列」「選択肢」「日付」「日時」の4タブが描画されること
+ * 2. 左タブ（placement="start"）で「文字列」「選択肢」「日付」「日時」「年度」の5タブが描画されること
  * 3. 各タブで機能概要・目的・Before/After 具体例・インタラクティブプレビュー領域が描画されること
  * 4. 戻る操作で layoutUiController.openWorkspace() が呼び出されること
  * 5. guide-view.scss にカラー直値・!important・@extend が含まれず、theme-transition が適用されていること
@@ -56,6 +56,7 @@ describe("GuideView Component", () => {
     expect(htmlStr).toContain('panel="choice"');
     expect(htmlStr).toContain('panel="date"');
     expect(htmlStr).toContain('panel="datetime"');
+    expect(htmlStr).toContain('panel="fiscalYear"');
     expect(htmlStr).toContain("guide-view__example");
     expect(htmlStr).toContain("guide-view__preview");
     expect(htmlStr).toContain("文字種変換");
@@ -123,6 +124,14 @@ describe("GuideView Component", () => {
     expect(datetimeHtml).toContain("経過時間");
     expect(datetimeHtml).toContain("guide-view__sub-option");
     expect(datetimeHtml).toContain("作成画面での表示イメージ");
+
+    mockLayout.state.guideTab = "fiscalYear";
+    const fiscalYearHtml = flattenTemplate(view.render());
+    expect(fiscalYearHtml).toContain("和暦略称");
+    expect(fiscalYearHtml).toContain("全角変換");
+    expect(fiscalYearHtml).toContain("4/1");
+    expect(fiscalYearHtml).toContain("作成画面での表示イメージ");
+    expect(fiscalYearHtml).toContain("<wa-select");
   });
 
   it("戻るボタンハンドラでワークスペースへ戻ること", () => {

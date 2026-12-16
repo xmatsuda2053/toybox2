@@ -136,12 +136,12 @@ export function getYearList(
 
 /**
  * 現在の年度（4月始まり）を返す。
+ * @param date - 基準日時（省略時は現在時刻）
  * @returns 年度（YYYY形式）
  */
-export function getCurrentFiscalYear(): number {
-  const now = new Date();
-  const month = now.getMonth();
-  const year = now.getFullYear();
+export function getCurrentFiscalYear(date: Date = new Date()): number {
+  const month = date.getMonth();
+  const year = date.getFullYear();
 
   return month < 3 ? year - 1 : year;
 }
@@ -186,7 +186,43 @@ export function getJapaneseEraYear(date: Date): string {
   }).format(date);
 }
 
-const MODERN_JAPANESE_ERAS = new Set(["明治", "大正", "昭和", "平成", "令和"]);
+const JAPANESE_ERA_SHORT_MAP: Readonly<Record<string, string>> = {
+  明治: "M",
+  大正: "T",
+  昭和: "S",
+  平成: "H",
+  令和: "R",
+};
+
+/** 和暦の元号・略称・和暦年情報 */
+export interface JapaneseEraInfo {
+  era: string;
+  eraShort: string;
+  year: number;
+}
+
+/**
+ * 指定された日付の和暦情報（元号・略称・和暦年数）を取得する。
+ * 明治改元前など対象外の日付の場合は null を返す。
+ */
+export function getJapaneseEraInfo(date: Date): JapaneseEraInfo | null {
+  if (date.getFullYear() < 1868) return null;
+
+  const parts = new Intl.DateTimeFormat("ja-JP-u-ca-japanese", {
+    era: "long",
+    year: "numeric",
+  }).formatToParts(date);
+
+  const era = parts.find((p) => p.type === "era")?.value ?? "";
+  const rawYear = parts.find((p) => p.type === "year")?.value ?? "";
+  const eraShort = JAPANESE_ERA_SHORT_MAP[era];
+  if (!eraShort || !rawYear) return null;
+
+  const year = rawYear === "元" || rawYear === "元年" ? 1 : Number(rawYear);
+  if (!Number.isInteger(year) || year <= 0) return null;
+
+  return { era, eraShort, year };
+}
 
 /**
  * 指定された日付の和暦年月日表記（例: "令和8年12月9日", 1年目は "元年"）を取得する。
@@ -207,7 +243,7 @@ export function formatJapaneseEraDate(date: Date): string | null {
   const month = parts.find((p) => p.type === "month")?.value ?? "";
   const day = parts.find((p) => p.type === "day")?.value ?? "";
 
-  if (!MODERN_JAPANESE_ERAS.has(era) || !year || !month || !day) {
+  if (!(era in JAPANESE_ERA_SHORT_MAP) || !year || !month || !day) {
     return null;
   }
 

@@ -1,7 +1,10 @@
 import {
   format,
   formatJapaneseEraDate,
+  getCurrentFiscalYear,
+  getJapaneseEraInfo,
   getJapaneseWeekday,
+  getYearList,
 } from "@shared/utils";
 import {
   DATE_COMPACT_FORMAT,
@@ -10,16 +13,21 @@ import {
   DATETIME_COMPACT_FORMAT,
   DATETIME_OUTPUT_FORMAT,
   DEFAULT_BULLET_PREFIX,
+  FISCAL_YEAR_OFFSET_RANGE,
   PARAMETER_PLACEHOLDER_REGEX,
 } from "../constants/template.constants";
 import type {
   DateOutputFormat,
   DateParameterDefinition,
+  FiscalYearOutputFormat,
   OutputMetrics,
   OutputSegment,
   ParameterDefinition,
 } from "../types/domain/template.type";
-import { formatTextParameterValue } from "./text-format.utils";
+import {
+  convertToFullWidth,
+  formatTextParameterValue,
+} from "./text-format.utils";
 
 const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_TIME_REGEX =
@@ -259,6 +267,48 @@ export function buildNextDateListItemValue(
   return buildCurrentDateInputValue(param.type, nextDate);
 }
 
+/**
+ * 指定基準日の現在年度から前後5年（計11年分・昇順）の年度リストを返す
+ */
+export function getFiscalYearOptions(now: Date = new Date()): number[] {
+  const current = getCurrentFiscalYear(now);
+  return getYearList(
+    current - FISCAL_YEAR_OFFSET_RANGE,
+    current + FISCAL_YEAR_OFFSET_RANGE,
+    "asc",
+  );
+}
+
+function formatFiscalYearBase(
+  fiscalYear: number,
+  outputFormat: FiscalYearOutputFormat,
+): string {
+  if (outputFormat === "western") {
+    return `${fiscalYear}年度`;
+  }
+  const eraInfo = getJapaneseEraInfo(new Date(fiscalYear, 11, 31));
+  if (!eraInfo) {
+    return `${fiscalYear}年度`;
+  }
+  if (outputFormat === "japaneseShort") {
+    return `${eraInfo.eraShort}${eraInfo.year}年度`;
+  }
+  const yearLabel = eraInfo.year === 1 ? "元" : String(eraInfo.year);
+  return `${eraInfo.era}${yearLabel}年度`;
+}
+
+/**
+ * 年度数値を指定の出力形式および全角変換有無に従って整形する
+ */
+export function formatFiscalYearValue(
+  fiscalYear: number,
+  outputFormat: FiscalYearOutputFormat = "western",
+  fullwidth: boolean = false,
+): string {
+  const base = formatFiscalYearBase(fiscalYear, outputFormat);
+  return fullwidth ? convertToFullWidth(base) : base;
+}
+
 function resolveInitialParameterValue(
   param: ParameterDefinition,
   now: Date,
@@ -267,6 +317,8 @@ function resolveInitialParameterValue(
     case "date":
     case "datetime":
       return resolveDefaultDateInputValue(param, now);
+    case "fiscalYear":
+      return String(getCurrentFiscalYear(now));
     case "text":
     case "radio":
     case "select":
@@ -365,6 +417,16 @@ export function resolveParameterOutputText(
   }
   if (param.type === "date" || param.type === "datetime") {
     return resolveDateOutputText(param, rawValue);
+  }
+  if (param.type === "fiscalYear") {
+    const trimmed = rawValue.trim();
+    const parsedYear = Number(trimmed);
+    if (!trimmed || !Number.isInteger(parsedYear)) return "";
+    return formatFiscalYearValue(
+      parsedYear,
+      param.fiscalYearOutputFormat ?? "western",
+      Boolean(param.fullwidth),
+    );
   }
   return rawValue;
 }

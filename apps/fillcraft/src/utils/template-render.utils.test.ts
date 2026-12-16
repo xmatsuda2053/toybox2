@@ -3,6 +3,8 @@ import {
   buildNextDateListItemValue,
   formatBulletedText,
   formatDateParameterValue,
+  formatFiscalYearValue,
+  getFiscalYearOptions,
   parseDateListValues,
   serializeDateListValues,
   getInitialParameterValues,
@@ -770,6 +772,58 @@ describe("template-render.utils", () => {
         lineCount: 5,
       });
       expect(countOutputMetrics("")).toEqual({ charCount: 0, lineCount: 0 });
+    });
+  });
+
+  describe("年度（fiscalYear）パラメータ", () => {
+    it("getFiscalYearOptions が 4/1〜3/31 基準の現在年度から前後5年（計11件・昇順）を返すこと", () => {
+      expect(getFiscalYearOptions(new Date(2026, 3, 1))).toEqual([
+        2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031,
+      ]);
+      expect(getFiscalYearOptions(new Date(2026, 2, 31))).toEqual([
+        2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030,
+      ]);
+    });
+
+    it("formatFiscalYearValue が西暦・和暦・和暦略称および全角変換を正しく整形すること（1年目は元年/1）", () => {
+      expect(formatFiscalYearValue(2026, "western", false)).toBe("2026年度");
+      expect(formatFiscalYearValue(2026, "japanese", false)).toBe("令和8年度");
+      expect(formatFiscalYearValue(2026, "japaneseShort", false)).toBe(
+        "R8年度",
+      );
+
+      expect(formatFiscalYearValue(2019, "japanese", false)).toBe("令和元年度");
+      expect(formatFiscalYearValue(2019, "japaneseShort", false)).toBe(
+        "R1年度",
+      );
+      expect(formatFiscalYearValue(1867, "japanese", false)).toBe("1867年度");
+
+      expect(formatFiscalYearValue(2026, "western", true)).toBe("２０２６年度");
+      expect(formatFiscalYearValue(2026, "japanese", true)).toBe("令和８年度");
+      expect(formatFiscalYearValue(2026, "japaneseShort", true)).toBe(
+        "Ｒ８年度",
+      );
+    });
+
+    it("getInitialParameterValues と resolveParameterOutputText が fiscalYear の初期値・出力・空値を正しく扱うこと", () => {
+      const fiscalParam: ParameterDefinition = {
+        name: "対象年度",
+        type: "fiscalYear",
+        fiscalYearOutputFormat: "japanese",
+        fullwidth: true,
+      };
+      expect(
+        getInitialParameterValues([fiscalParam], new Date(2026, 2, 31)),
+      ).toEqual({ 対象年度: "2025" });
+      expect(
+        getInitialParameterValues([fiscalParam], new Date(2026, 3, 1)),
+      ).toEqual({ 対象年度: "2026" });
+
+      expect(resolveParameterOutputText(fiscalParam, "2026")).toBe(
+        "令和８年度",
+      );
+      expect(resolveParameterOutputText(fiscalParam, "")).toBe("");
+      expect(resolveParameterOutputText(fiscalParam, "invalid")).toBe("");
     });
   });
 });

@@ -8,25 +8,32 @@ import {
 import {
   DATE_OUTPUT_FORMATS,
   DATE_OUTPUT_FORMAT_LABELS,
+  FISCAL_YEAR_OUTPUT_FORMATS,
+  FISCAL_YEAR_OUTPUT_FORMAT_LABELS,
   TEXT_CASE_MODES,
   TEXT_CASE_MODE_LABELS,
 } from "../../constants/template.constants";
 import type {
   DateOutputFormat,
+  FiscalYearOutputFormat,
   TextCaseMode,
 } from "../../types/domain/template.type";
 import type { GuideTab } from "../../types/view/ui.types";
 import {
   normalizeSingleLinePreviewText,
   resolveDateGuidePreviewOutput,
+  resolveFiscalYearGuidePreviewOutput,
   resolveTextGuidePreviewOutput,
   type ChoiceGuidePreviewState,
   type DateGuidePreviewState,
+  type FiscalYearGuidePreviewState,
   type GuidePreviewState,
   type TextGuidePreviewState,
 } from "../../utils/guide.utils";
 import {
   buildCurrentDateInputValue,
+  formatFiscalYearValue,
+  getFiscalYearOptions,
   parseDateListValues,
 } from "../../utils/template-render.utils";
 
@@ -52,6 +59,8 @@ export interface GuidePreviewCallbacks {
   ) => void;
   onResetDateRow: (kind: "date" | "datetime", index?: number) => void;
   onResetDateAll: (kind: "date" | "datetime") => void;
+  onUpdateFiscalYear: (patch: Partial<FiscalYearGuidePreviewState>) => void;
+  onResetFiscalYear: () => void;
 }
 
 function readValue(e: Event): string {
@@ -888,6 +897,106 @@ function renderDatePreviewPanel(
   `;
 }
 
+function renderFiscalYearPreviewOptions(
+  state: FiscalYearGuidePreviewState,
+  cb: GuidePreviewCallbacks,
+): HTMLTemplateResult {
+  return html`
+    <div class="guide-view__groups">
+      <section class="guide-view__group">
+        <span class="guide-view__group-title">出力形式</span>
+        <wa-radio-group
+          aria-label="年度プレビューの出力形式"
+          orientation="horizontal"
+          size="s"
+          .value=${state.fiscalYearOutputFormat}
+          @change=${(e: Event) =>
+            cb.onUpdateFiscalYear({
+              fiscalYearOutputFormat: readValue(e) as FiscalYearOutputFormat,
+            })}
+        >
+          ${FISCAL_YEAR_OUTPUT_FORMATS.map(
+            (fmt) =>
+              html`<wa-radio value="${fmt}"
+                >${FISCAL_YEAR_OUTPUT_FORMAT_LABELS[fmt]}</wa-radio
+              >`,
+          )}
+        </wa-radio-group>
+      </section>
+      <section class="guide-view__group">
+        <span class="guide-view__group-title">出力オプション</span>
+        <div class="guide-view__switches">
+          <wa-switch
+            ?checked=${state.fullwidth}
+            @change=${(e: Event) =>
+              cb.onUpdateFiscalYear({ fullwidth: readChecked(e) })}
+          >
+            全角変換
+          </wa-switch>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderFiscalYearPreviewInput(
+  state: FiscalYearGuidePreviewState,
+  cb: GuidePreviewCallbacks,
+): HTMLTemplateResult {
+  const options = getFiscalYearOptions();
+  return html`
+    <div class="guide-view__date-field">
+      <span class="guide-view__label">作成画面での表示イメージ</span>
+      <wa-select
+        aria-label="年度プレビュー入力"
+        size="s"
+        with-clear
+        .value=${state.rawValue}
+        @change=${(e: Event) =>
+          cb.onUpdateFiscalYear({ rawValue: readValue(e) })}
+        @wa-clear=${() => cb.onUpdateFiscalYear({ rawValue: "" })}
+      >
+        ${options.map(
+          (year) => html`
+            <wa-option value="${String(year)}">
+              ${formatFiscalYearValue(
+                year,
+                state.fiscalYearOutputFormat,
+                state.fullwidth,
+              )}
+            </wa-option>
+          `,
+        )}
+      </wa-select>
+    </div>
+  `;
+}
+
+function renderFiscalYearPreviewPanel(
+  state: FiscalYearGuidePreviewState,
+  cb: GuidePreviewCallbacks,
+): HTMLTemplateResult {
+  const output = resolveFiscalYearGuidePreviewOutput(state);
+  return html`
+    <section class="guide-view__card guide-view__preview">
+      ${renderPreviewHeader(
+        "動作を試す（年度プレビュー）",
+        "btn-guide-reset-fiscal-year",
+        cb.onResetFiscalYear,
+      )}
+      <div class="guide-view__preview-grid">
+        <div class="guide-view__preview-input">
+          ${renderFiscalYearPreviewOptions(state, cb)}
+        </div>
+        <div class="guide-view__preview-output">
+          ${renderFiscalYearPreviewInput(state, cb)}
+          ${renderPreviewOutputControl(output, false, "（未選択）")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 function renderInteractivePreviewByTab(
   tab: GuideTab,
   preview: GuidePreviewState,
@@ -902,6 +1011,8 @@ function renderInteractivePreviewByTab(
       return renderDatePreviewPanel(preview.date, cb);
     case "datetime":
       return renderDatePreviewPanel(preview.datetime, cb);
+    case "fiscalYear":
+      return renderFiscalYearPreviewPanel(preview.fiscalYear, cb);
   }
 }
 

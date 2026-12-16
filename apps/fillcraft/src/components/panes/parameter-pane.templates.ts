@@ -7,6 +7,8 @@ import {
   DEFAULT_LEADING_SPACE_LENGTH,
   DEFAULT_RANGE_DAYS,
   DEFAULT_RANGE_HOURS,
+  FISCAL_YEAR_OUTPUT_FORMATS,
+  FISCAL_YEAR_OUTPUT_FORMAT_LABELS,
   PARAMETER_TYPES,
   PARAMETER_TYPE_LABELS,
   TEXT_CASE_MODES,
@@ -18,13 +20,19 @@ import type {
   DateDefaultMode,
   DateOutputFormat,
   DateParameterDefinition,
+  FiscalYearOutputFormat,
+  FiscalYearParameterDefinition,
   ParameterDefinition,
   ParameterType,
   TextCaseMode,
   TextParameterDefinition,
 } from "../../types/domain/template.type";
 import { resolveChoiceOptions } from "../../utils/parameter-editor.utils";
-import { parseDateListValues } from "../../utils/template-render.utils";
+import {
+  formatFiscalYearValue,
+  getFiscalYearOptions,
+  parseDateListValues,
+} from "../../utils/template-render.utils";
 
 export interface ParameterInputCallbacks {
   onChangeValue: (name: string, value: string) => void;
@@ -288,6 +296,35 @@ function renderDateInputField(
   return renderSingleDateInputField(param, value, cb);
 }
 
+function renderFiscalYearInputField(
+  param: FiscalYearParameterDefinition,
+  value: string,
+  cb: ParameterInputCallbacks,
+): HTMLTemplateResult {
+  const options = getFiscalYearOptions();
+  const outputFormat = param.fiscalYearOutputFormat ?? "western";
+  const fullwidth = Boolean(param.fullwidth);
+  return html`
+    <wa-select
+      data-param-name="${param.name}"
+      aria-label="${param.name}"
+      size="s"
+      with-clear
+      .value=${value}
+      @change=${(e: Event) => cb.onChangeValue(param.name, readInputValue(e))}
+      @wa-clear=${() => cb.onChangeValue(param.name, "")}
+    >
+      ${options.map(
+        (year) => html`
+          <wa-option value="${String(year)}">
+            ${formatFiscalYearValue(year, outputFormat, fullwidth)}
+          </wa-option>
+        `,
+      )}
+    </wa-select>
+  `;
+}
+
 function renderInputControlByType(
   param: ParameterDefinition,
   value: string,
@@ -304,6 +341,8 @@ function renderInputControlByType(
     case "date":
     case "datetime":
       return renderDateInputField(param, value, cb);
+    case "fiscalYear":
+      return renderFiscalYearInputField(param, value, cb);
   }
 }
 
@@ -1121,6 +1160,77 @@ function renderDateConfigBody(
   `;
 }
 
+function renderFiscalYearFormatGroup(
+  param: FiscalYearParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const currentFormat = param.fiscalYearOutputFormat ?? "western";
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "fiscal-year-format",
+    title: "出力形式",
+    content: html`
+      <wa-radio-group
+        aria-label="${param.name} の出力形式"
+        orientation="horizontal"
+        size="s"
+        .value=${currentFormat}
+        @change=${(e: Event) => {
+          const fiscalYearOutputFormat = readInputValue(
+            e,
+          ) as FiscalYearOutputFormat;
+          cb.onUpdateParam(param.name, { ...param, fiscalYearOutputFormat });
+        }}
+      >
+        ${FISCAL_YEAR_OUTPUT_FORMATS.map(
+          (fmt) =>
+            html`<wa-radio value="${fmt}"
+              >${FISCAL_YEAR_OUTPUT_FORMAT_LABELS[fmt]}</wa-radio
+            >`,
+        )}
+      </wa-radio-group>
+    `,
+  });
+}
+
+function renderFiscalYearOptionsGroup(
+  param: FiscalYearParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return renderConfigGroup({
+    paramName: param.name,
+    groupKey: "fiscal-year-options",
+    title: "出力オプション",
+    content: html`
+      <div class="parameter-pane__switches">
+        <wa-switch
+          aria-label="${param.name} の全角変換"
+          ?checked=${Boolean(param.fullwidth)}
+          @change=${(e: Event) =>
+            cb.onUpdateParam(param.name, {
+              ...param,
+              fullwidth: readChecked(e),
+            })}
+        >
+          全角変換
+        </wa-switch>
+      </div>
+    `,
+  });
+}
+
+function renderFiscalYearConfigBody(
+  param: FiscalYearParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  return html`
+    <div class="parameter-pane__groups">
+      ${renderFiscalYearFormatGroup(param, cb)}
+      ${renderFiscalYearOptionsGroup(param, cb)}
+    </div>
+  `;
+}
+
 function renderConfigBodyByType(
   param: ParameterDefinition,
   listSets: readonly ListSetRecord[],
@@ -1135,6 +1245,8 @@ function renderConfigBodyByType(
     case "date":
     case "datetime":
       return renderDateConfigBody(param, cb);
+    case "fiscalYear":
+      return renderFiscalYearConfigBody(param, cb);
   }
 }
 

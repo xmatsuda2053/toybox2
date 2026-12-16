@@ -545,4 +545,47 @@ describe("FillCraftController", () => {
       "テンプレート10",
     ]);
   });
+
+  it("fiscalYear パラメータの初期値が現在年度になり、形式変更時は選択値を維持し、クリアとリセットが正しく動作すること", async () => {
+    const now = new Date();
+    const expectedYear = String(
+      now.getMonth() < 3 ? now.getFullYear() - 1 : now.getFullYear(),
+    );
+    await templateRepo.add({
+      title: "年度テンプレート",
+      content: "対象: {{年度}}",
+      tagIds: [],
+      parameters: [
+        {
+          name: "年度",
+          type: "fiscalYear",
+          fiscalYearOutputFormat: "western",
+          fullwidth: false,
+        },
+      ],
+    });
+
+    await controller.loadAll();
+    expect(controller.state.paramValues["年度"]).toBe(expectedYear);
+    expect(controller.state.outputPlainText).toBe(`対象: ${expectedYear}年度`);
+
+    controller.setParamValue("年度", "2028");
+    await controller.updateTemplateDraft({
+      parameters: [
+        {
+          name: "年度",
+          type: "fiscalYear",
+          fiscalYearOutputFormat: "japaneseShort",
+          fullwidth: true,
+        },
+      ],
+    });
+    expect(controller.state.paramValues["年度"]).toBe("2028");
+
+    controller.setParamValue("年度", "");
+    expect(controller.state.outputPlainText).toBe("対象: {{年度}}");
+
+    controller.resetParamValues();
+    expect(controller.state.paramValues["年度"]).toBe(expectedYear);
+  });
 });

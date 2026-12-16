@@ -746,4 +746,64 @@ describe("ParameterPane Component", () => {
     expect(scss).toContain("var(--fillcraft-card-focus-ring)");
     expect(scss).toContain("var(--fillcraft-highlight-active-color)");
   });
+
+  it("作成モードで fiscalYear パラメータが前後5年・昇順・with-clear付きリストボックス（設定形式・全角反映ラベル）で描画されること", () => {
+    const now = new Date();
+    const currentYear =
+      now.getMonth() < 3 ? now.getFullYear() - 1 : now.getFullYear();
+    const template = createSampleTemplate();
+    template.content = "{{対象年度}}";
+    template.parameters = [
+      {
+        name: "対象年度",
+        type: "fiscalYear",
+        fiscalYearOutputFormat: "japaneseShort",
+        fullwidth: true,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+    mockFillCraft.state.paramValues = { 対象年度: String(currentYear) };
+
+    const htmlStr = flattenTemplate(pane.render());
+    const selectMatch = htmlStr.match(
+      /<wa-select[^>]*data-param-name="対象年度"[^>]*>([\s\S]*?)<\/wa-select>/,
+    );
+    expect(selectMatch).not.toBeNull();
+    expect(selectMatch?.[0]).toContain("with-clear");
+
+    const options = Array.from(
+      (selectMatch?.[1] ?? "").matchAll(
+        /<wa-option[^>]*value="(\d+)"[^>]*>\s*([^<]+?)\s*<\/wa-option>/g,
+      ),
+    );
+    expect(options).toHaveLength(11);
+    expect(Number(options[0]?.[1])).toBe(currentYear - 5);
+    expect(Number(options[10]?.[1])).toBe(currentYear + 5);
+    expect(options[5]?.[2]).toMatch(/^[ＭＴＳＨＲ][０-９]+年度$/);
+  });
+
+  it("編集モードで fiscalYear パラメータの属性選択肢および「出力形式」「出力オプション（全角変換）」サブカードが描画されること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.content = "{{対象年度}}";
+    template.parameters = [
+      {
+        name: "対象年度",
+        type: "fiscalYear",
+        fiscalYearOutputFormat: "japanese",
+        fullwidth: true,
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toContain('<wa-option value="fiscalYear"');
+    expect(htmlStr).toContain("年度");
+    expect(htmlStr).toContain('aria-label="対象年度 の出力形式"');
+    expect(htmlStr).toContain("西暦");
+    expect(htmlStr).toContain("和暦");
+    expect(htmlStr).toContain("和暦略称");
+    expect(htmlStr).toContain('aria-label="対象年度 の全角変換"');
+    expect(htmlStr).toContain("全角変換");
+  });
 });
