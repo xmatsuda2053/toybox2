@@ -19,17 +19,18 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  * 2. 一覧表示（1件表示・複数件アコーディオン表示・上下移動ボタン）の描画
  *    - 2-1. contacts が1件の場合、行（.task-contact__row）が1件レンダリングされ、アコーディオントグル（.task-contact__toggle）および上下移動ボタン（.task-contact__btn-move）が存在しないこと
  *    - 2-2. 各行に 所属（div）、氏名（name）、連絡先（tel）の入力欄が存在し、値が反映されること
- *    - 2-3. 各行に削除用アイコン（wa-icon.task-contact__btn-remove）が存在し、name="circle-xmark-solid-full" が設定されていること
+ *    - 2-3. 各行に削除ボタン（wa-button.task-contact__btn-remove, appearance="plain", size="s", variant="neutral"）が存在し、内部に name="circle-xmark-solid-full" の wa-icon および trigger="hover" 指定の wa-tooltip が描画されること
  *    - 2-4. 一覧時にもフッター領域（.task-contact__footer）が出力されず、無駄な余白が排除されていること
  *    - 2-5. 要素が存在する場合、空状態メッセージ（.task-contact__empty）が存在しないこと
  *    - 2-6. 所属、氏名、連絡先のラベル（.task-contact__label）が存在せず、プレースホルダーのみで明示されていること
  *    - 2-7. 各入力欄（所属: building-solid-full、氏名: user-solid-full、連絡先: phone-solid-full）の slot="start" に対応する wa-icon が描画されること
  *    - 2-8. 各入力欄（所属、氏名、連絡先）が Web Awesome の新仕様 size="s" でレンダリングされること
- *    - 2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降の入力欄は非表示となり、トグルボタン（.task-contact__toggle）に件数（「他 N 件を表示」）と aria-expanded="false" が設定され、上下移動ボタンは両方 disabled であること
+ *    - 2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降の入力欄は非表示となり、トグルボタン（.task-contact__toggle）に件数（「他 N 件を表示」）と aria-expanded="false" が設定され、上下移動の wa-button は両方 disabled であること
  *    - 2-10. contacts が2件以上で展開時（expanded = true）は、全件の行がレンダリングされ、2件目以降が .task-contact__extra-container 内に表示され、トグルボタンに「2件目以降を折りたたむ」と aria-expanded="true" が設定されること
- *    - 2-11. contacts が2件以上で展開時、各行の削除アイコン左隣に上へ移動（.task-contact__btn-move--up, angle-up-solid-full）と下へ移動（.task-contact__btn-move--down, angle-down-solid-full）ボタンが表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること
- *    - 2-12. 各行のアクション領域にコピーボタン（.task-contact__btn-copy, copy-solid-full）および trigger="hover" 指定の wa-tooltip が描画されること
- *    - 2-13. 各行のアクション領域のコピーボタン右隣にペーストボタン（.task-contact__btn-paste, paste-regular-full）および trigger="hover" 指定の wa-tooltip が描画されること
+ *    - 2-11. contacts が2件以上で展開時、各行の削除ボタン左隣に上へ移動（.task-contact__btn-move--up, angle-up-solid-full）と下へ移動（.task-contact__btn-move--down, angle-down-solid-full）の wa-button（appearance="plain", size="s", variant="neutral"）と trigger="hover" 指定の wa-tooltip が表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること
+ *    - 2-12. 各行のアクション領域にコピーボタン（wa-button.task-contact__btn-copy, appearance="plain", size="s", variant="neutral", copy-solid-full）および trigger="hover" 指定の wa-tooltip が描画されること
+ *    - 2-13. 各行のアクション領域のコピーボタン右隣にペーストボタン（wa-button.task-contact__btn-paste, appearance="plain", size="s", variant="neutral", paste-regular-full）および trigger="hover" 指定の wa-tooltip が描画されること
+ *    - 2-14. 各行のアクション領域に単一の wa-button-group（.task-contact__action-group, label="関係者操作"）が描画され、グループ内部には wa-button のみが配置され、wa-tooltip は wa-button-group の外側に配置されること
  *
  * 3. ユーザーインタラクションとイベント発火
  *    - 3-1. handleAdd 実行時に空行が追加された contacts 配列とともに contacts-change イベント（action: 'add'）がディスパッチされること
@@ -52,13 +53,13 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 4-3. task-contact.scss に !important 宣言が一切含まれていないこと
  *    - 4-4. task-contact.scss に @extend が一切含まれていないこと
  *    - 4-5. task-contact.scss 全体においてハードコードされたカラーコード（#[0-9a-fA-F]{3,8}, rgba(...)）が 0 件（完全ゼロ）であること
- *    - 4-6. task-contact.scss において .task-contact__btn-remove に cursor: pointer およびホバー時のトークン色が定義されていること
+ *    - 4-6. task-contact.scss において .task-contact__btn-remove のホバー時トークン色（var(--quick-access-icon-overdue)）、.task-contact__action-group の極薄枠線（var(--wa-color-surface-border)）、および ::part(button) のコンパクト調整（padding-inline）が定義されていること
  *    - 4-7. task-contact.scss において .task-contact__footer および .task-contact__btn-add が存在しないこと
  *    - 4-8. task-contact.scss において .task-contact__empty が定義されていること
  *    - 4-9. task-contact.scss において .task-contact__input-icon に文字色トークンおよびサイズが定義されていること
  *    - 4-10. task-contact.scss に .task-contact__toggle、.task-contact__extra-container、.task-contact__btn-move、およびアコーディオン開閉キーフレームと prefers-reduced-motion 対応が定義されていること
- *    - 4-11. task-contact.scss に .task-contact__btn-copy が定義され、カーソル・ホバー色が設定されていること
- *    - 4-12. task-contact.scss に .task-contact__btn-paste が定義され、カーソル・ホバー色が設定されていること
+ *    - 4-11. task-contact.scss に .task-contact__btn-copy が定義され、ホバー時のブランド色トークンが設定されていること
+ *    - 4-12. task-contact.scss に .task-contact__btn-paste が定義され、ホバー時のブランド色トークンが設定されていること
  */
 describe("TaskContact Component", () => {
   let element: TaskContact;
@@ -128,13 +129,16 @@ describe("TaskContact Component", () => {
       expect(htmlStr).toContain("090-9876-5432");
     });
 
-    it('2-3. 各行に削除用アイコン（wa-icon.task-contact__btn-remove）が存在し、name="circle-xmark-solid-full" が設定されていること', () => {
+    it('2-3. 各行に削除ボタン（wa-button.task-contact__btn-remove, appearance="plain", size="s", variant="neutral"）が存在し、name="circle-xmark-solid-full" および wa-tooltip が設定されていること', () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toMatch(
-        /<wa-icon[^>]*class="[^"]*task-contact__btn-remove[^"]*"[^>]*name="circle-xmark-solid-full"/,
+        /<wa-button[^>]*id="task-contact-btn-remove-0"[^>]*class="[^"]*task-contact__btn-remove[^"]*"[^>]*variant="neutral"[^>]*appearance="plain"[^>]*size="s"/,
       );
-      expect(htmlStr).not.toMatch(
-        /<wa-button[^>]*class="[^"]*task-contact__btn-remove/,
+      expect(htmlStr).toMatch(
+        /<wa-button[^>]*class="[^"]*task-contact__btn-remove[^"]*"[\s\S]*?<wa-icon[^>]*name="circle-xmark-solid-full"/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tooltip[^>]*for="task-contact-btn-remove-0"[^>]*trigger=["']?hover["']?[^>]*>/,
       );
     });
 
@@ -183,7 +187,7 @@ describe("TaskContact Component", () => {
       );
     });
 
-    it("2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降は非表示となり、トグルに「他 1 件を表示」が表示され、上下移動ボタンは両方 disabled であること", () => {
+    it("2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降は非表示となり、トグルに「他 1 件を表示」が表示され、上下移動の wa-button は両方 disabled であること", () => {
       const htmlStr = flattenTemplate(element.render());
       const rowMatches = htmlStr.match(/class="[^"]*task-contact__row[^"]*"/g);
       expect(rowMatches?.length).toBe(1);
@@ -193,10 +197,10 @@ describe("TaskContact Component", () => {
       expect(htmlStr).toMatch(/aria-expanded=["']?false["']?/);
       expect(htmlStr).toContain("他 1 件を表示");
       expect(htmlStr).toMatch(
-        /<button[^>]*class="[^"]*task-contact__btn-move--up[^"]*"[^>]*disabled/,
+        /<wa-button[^>]*class="[^"]*task-contact__btn-move--up[^"]*"[^>]*disabled/,
       );
       expect(htmlStr).toMatch(
-        /<button[^>]*class="[^"]*task-contact__btn-move--down[^"]*"[^>]*disabled/,
+        /<wa-button[^>]*class="[^"]*task-contact__btn-move--down[^"]*"[^>]*disabled/,
       );
     });
 
@@ -210,7 +214,7 @@ describe("TaskContact Component", () => {
       expect(htmlStr).toContain("2件目以降を折りたたむ");
     });
 
-    it("2-11. contacts が2件以上で展開時、各行の削除アイコン左隣に上へ移動・下へ移動ボタンが表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること", () => {
+    it('2-11. contacts が2件以上で展開時、各行の削除ボタン左隣に上へ移動・下へ移動の wa-button（plain, size="s", variant="neutral"）と wa-tooltip が表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること', () => {
       element.expanded = true;
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain("task-contact__btn-move--up");
@@ -218,37 +222,81 @@ describe("TaskContact Component", () => {
       expect(htmlStr).toContain('name="angle-up-solid-full"');
       expect(htmlStr).toContain('name="angle-down-solid-full"');
       expect(htmlStr).toMatch(
-        /task-contact__btn-move--up[^>]*task-contact__btn-move--down|task-contact__btn-move--up[\s\S]*task-contact__btn-remove/,
+        /task-contact__btn-move--up[\s\S]*task-contact__btn-move--down[\s\S]*task-contact__btn-remove/,
       );
       const upButtons =
         htmlStr.match(
-          /<button[^>]*class="[^"]*task-contact__btn-move--up[^"]*"[^>]*>/g,
+          /<wa-button[^>]*class="[^"]*task-contact__btn-move--up[^"]*"[^>]*>/g,
         ) ?? [];
       const downButtons =
         htmlStr.match(
-          /<button[^>]*class="[^"]*task-contact__btn-move--down[^"]*"[^>]*>/g,
+          /<wa-button[^>]*class="[^"]*task-contact__btn-move--down[^"]*"[^>]*>/g,
         ) ?? [];
+      expect(upButtons.length).toBe(2);
+      expect(downButtons.length).toBe(2);
+      expect(upButtons[0]).toContain('appearance="plain"');
+      expect(upButtons[0]).toContain('size="s"');
+      expect(upButtons[0]).toContain('variant="neutral"');
       expect(upButtons[0]).toContain("disabled");
       expect(upButtons[1]).not.toContain("disabled");
       expect(downButtons[0]).not.toContain("disabled");
       expect(downButtons[1]).toContain("disabled");
+      expect(htmlStr).toMatch(
+        /<wa-tooltip[^>]*for="task-contact-btn-move-up-0"[^>]*trigger=["']?hover["']?[^>]*>/,
+      );
+      expect(htmlStr).toMatch(
+        /<wa-tooltip[^>]*for="task-contact-btn-move-down-0"[^>]*trigger=["']?hover["']?[^>]*>/,
+      );
     });
 
-    it('2-12. 各行のアクション領域にコピーボタン（.task-contact__btn-copy, copy-solid-full）および trigger="hover" 指定の wa-tooltip が描画されること', () => {
+    it('2-12. 各行のアクション領域にコピーボタン（wa-button.task-contact__btn-copy, plain, size="s", copy-solid-full）および trigger="hover" 指定の wa-tooltip が描画されること', () => {
       const htmlStr = flattenTemplate(element.render());
-      expect(htmlStr).toContain("task-contact__btn-copy");
+      expect(htmlStr).toMatch(
+        /<wa-button[^>]*id="task-contact-btn-copy-0"[^>]*class="[^"]*task-contact__btn-copy[^"]*"[^>]*variant="neutral"[^>]*appearance="plain"[^>]*size="s"/,
+      );
       expect(htmlStr).toContain('name="copy-solid-full"');
-      expect(htmlStr).toMatch(/<wa-tooltip[^>]*trigger=["']?hover["']?[^>]*>/);
+      expect(htmlStr).toMatch(
+        /<wa-tooltip[^>]*for="task-contact-btn-copy-0"[^>]*trigger=["']?hover["']?[^>]*>/,
+      );
     });
 
-    it('2-13. 各行のアクション領域のコピーボタン右隣にペーストボタン（.task-contact__btn-paste, paste-regular-full）および trigger="hover" 指定の wa-tooltip が描画されること', () => {
+    it('2-13. 各行のアクション領域のコピーボタン右隣にペーストボタン（wa-button.task-contact__btn-paste, plain, size="s", paste-regular-full）および trigger="hover" 指定の wa-tooltip が描画されること', () => {
       const htmlStr = flattenTemplate(element.render());
-      expect(htmlStr).toContain("task-contact__btn-paste");
+      expect(htmlStr).toMatch(
+        /<wa-button[^>]*id="task-contact-btn-paste-0"[^>]*class="[^"]*task-contact__btn-paste[^"]*"[^>]*variant="neutral"[^>]*appearance="plain"[^>]*size="s"/,
+      );
       expect(htmlStr).toContain('name="paste-regular-full"');
       expect(htmlStr).toMatch(
         /task-contact__btn-copy[\s\S]*task-contact__btn-paste/,
       );
-      expect(htmlStr).toMatch(/<wa-tooltip[^>]*trigger=["']?hover["']?[^>]*>/);
+      expect(htmlStr).toMatch(
+        /<wa-tooltip[^>]*for="task-contact-btn-paste-0"[^>]*trigger=["']?hover["']?[^>]*>/,
+      );
+    });
+
+    it('2-14. 各行のアクション領域に単一の wa-button-group（.task-contact__action-group, label="関係者操作"）が描画され、グループ内部には wa-button のみが配置され、wa-tooltip は wa-button-group の外側に配置されること', () => {
+      element.expanded = true;
+      const htmlStr = flattenTemplate(element.render());
+      const groupMatches = [
+        ...htmlStr.matchAll(
+          /<wa-button-group[^>]*class="[^"]*task-contact__action-group[^"]*"[^>]*label="関係者操作"[^>]*>([\s\S]*?)<\/wa-button-group>/g,
+        ),
+      ];
+      expect(groupMatches.length).toBe(2);
+
+      for (const match of groupMatches) {
+        const groupInner = match[1];
+        expect(groupInner).not.toContain("<wa-tooltip");
+        expect(groupInner).toContain("<wa-button");
+        expect(groupInner.trim()).toMatch(/^<wa-button\b/);
+        expect(groupInner.trim()).toMatch(/<\/wa-button>$/);
+      }
+
+      const firstGroupEnd =
+        htmlStr.indexOf("</wa-button-group>") + "</wa-button-group>".length;
+      const secondRowStart = htmlStr.indexOf("task-contact-btn-copy-1");
+      const afterFirstGroup = htmlStr.slice(firstGroupEnd, secondRowStart);
+      expect(afterFirstGroup).toContain("<wa-tooltip");
     });
   });
 
@@ -573,11 +621,15 @@ describe("TaskContact Component", () => {
       expect(rgbMatches.length).toBe(0);
     });
 
-    it("4-6. task-contact.scss において .task-contact__btn-remove に cursor: pointer およびホバー時のトークン色が定義されていること", () => {
+    it("4-6. task-contact.scss において .task-contact__btn-remove のホバー時トークン色、.task-contact__action-group の極薄枠線、および ::part(button) のコンパクト調整が定義されていること", () => {
+      const content = fs.readFileSync(scssPath, "utf-8");
+      expect(content).toContain(".task-contact__action-group");
+      expect(content).toContain("::part(button)");
       const compiledCss = sass.compile(scssPath).css;
       expect(compiledCss).toMatch(
-        /\.task-contact__btn-remove\s*\{[^}]*cursor:\s*pointer;/,
+        /\.task-contact__action-group\s*\{[^}]*border:\s*1px solid var\(--wa-color-surface-border\)/,
       );
+      expect(compiledCss).toContain("padding-inline");
       expect(compiledCss).toContain("var(--quick-access-icon-overdue)");
     });
 
@@ -613,18 +665,16 @@ describe("TaskContact Component", () => {
       expect(content).toContain("prefers-reduced-motion: reduce");
     });
 
-    it("4-11. task-contact.scss に .task-contact__btn-copy が定義され、カーソル・ホバー色が設定されていること", () => {
+    it("4-11. task-contact.scss に .task-contact__btn-copy が定義され、ホバー時のブランド色トークンが設定されていること", () => {
       const compiledCss = sass.compile(scssPath).css;
-      expect(compiledCss).toMatch(
-        /\.task-contact__btn-copy\s*\{[^}]*cursor:\s*pointer;/,
-      );
+      expect(compiledCss).toMatch(/\.task-contact__btn-copy/);
+      expect(compiledCss).toContain("var(--wa-color-brand-60");
     });
 
-    it("4-12. task-contact.scss に .task-contact__btn-paste が定義され、カーソル・ホバー色が設定されていること", () => {
+    it("4-12. task-contact.scss に .task-contact__btn-paste が定義され、ホバー時のブランド色トークンが設定されていること", () => {
       const compiledCss = sass.compile(scssPath).css;
-      expect(compiledCss).toMatch(
-        /\.task-contact__btn-paste\s*\{[^}]*cursor:\s*pointer;/,
-      );
+      expect(compiledCss).toMatch(/\.task-contact__btn-paste/);
+      expect(compiledCss).toContain("var(--wa-color-brand-60");
     });
   });
 });
