@@ -22,8 +22,9 @@
  *   - markdown-preview.scss 内に 3階層以上の深いセレクタネストおよび raw_tag_selector 違反が存在しないこと
  * 9. Table 偶数行背景および境界線のトークン参照
  *   - Table 偶数行背景（--bgColor-muted）および境界線がセマンティックトークンを参照していること
- * 10. コードブロック（pre / code）のトークン参照
+ * 10. コードブロック（pre / code）のトークン参照と背景色統一
  *   - pre および code の背景色がセマンティックトークンを参照していること
+ *   - pre code の背景色に transparent が設定され、pre の背景色と一致していること
  * 11. Table セル（th / td）および行境界線の明示定義
  *   - Table セルおよび行のボーダーが明示的にセマンティックトークンを参照していること
  * 12. color-scheme 明示制御によるチェックボックス暗化防止
@@ -205,6 +206,12 @@ describe("MarkdownPreview (<markdown-preview>)", () => {
       );
       expect(scssContent).toMatch(
         /code[\s\S]*?background-color:\s*var\(--stepnote-markdown-code-bg\)/,
+      );
+    });
+
+    it("コードブロック内の code（pre code）に background-color: transparent が設定され、pre の背景色と一致すること", () => {
+      expect(scssContent).toMatch(
+        /pre\s+code\s*\{[^}]*background-color:\s*transparent;/,
       );
     });
 
