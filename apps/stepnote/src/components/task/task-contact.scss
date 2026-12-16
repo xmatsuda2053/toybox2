@@ -39,6 +39,7 @@
   display: flex;
   align-items: center;
   gap: var(--wa-space-2xs);
+  padding-bottom: var(--wa-space-2xs);
   border-bottom: 1px solid var(--wa-color-border-subtle);
   @include theme-transition;
 }
@@ -69,18 +70,38 @@
 .task-contact__actions {
   display: flex;
   align-items: center;
-  gap: var(--wa-space-3xs, 2px);
   flex-shrink: 0;
 }
 
+.task-contact__action-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(
+    --wa-form-control-border-radius,
+    var(--wa-border-radius-s)
+  );
+  @include theme-transition;
+}
+
 @mixin contact-action-button($hover-color) {
-  @include flex-center;
-  @include task-contact-action-icon($hover-color);
-  padding: var(--wa-space-3xs, 2px);
-  border: none;
-  border-radius: var(--wa-border-radius-s);
-  background: transparent;
-  font-size: var(--wa-font-size-s, 13px);
+  @include theme-transition;
+
+  &::part(button) {
+    width: auto;
+    aspect-ratio: auto;
+    min-width: 26px;
+    height: calc(var(--wa-form-control-height) - 2px);
+    min-height: 0;
+    padding-inline: var(--wa-space-2xs, 6px);
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-xs, 12px);
+    @include theme-transition;
+  }
+
+  &:not([disabled]):hover::part(button) {
+    color: $hover-color;
+  }
 }
 
 .task-contact__btn-copy {
@@ -97,16 +118,10 @@
 
 .task-contact__btn-move {
   @include contact-action-button(var(--wa-color-text-normal));
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    color: var(--wa-color-text-quiet);
-  }
 }
 
 .task-contact__btn-remove {
-  @include task-contact-action-icon(var(--quick-access-icon-overdue));
+  @include contact-action-button(var(--quick-access-icon-overdue));
 }
 
 .task-contact__toggle {

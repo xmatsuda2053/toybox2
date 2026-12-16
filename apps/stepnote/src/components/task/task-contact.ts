@@ -39,6 +39,17 @@ export interface ContactsExpandedChangeEventDetail {
 }
 
 /**
+ * 関係者行の操作ボタン定義
+ */
+interface ContactRowAction {
+  id: string;
+  className: string;
+  iconName: string;
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}
+/**
  * 入力フィールドに対応するアイコン名マッピング
  */
 const CONTACT_FIELD_ICONS: Record<keyof Contact, string> = {
@@ -376,90 +387,105 @@ export class TaskContact extends LitElement {
   }
 
   /**
-   * クリップボード操作ボタン（コピー・ペースト）の共通描画
+   * 行の操作ボタン定義一覧を生成する
    */
-  private renderClipboardActionButton(options: {
-    id: string;
-    className: string;
-    iconName: string;
-    label: string;
-    onClick: () => void;
-  }): HTMLTemplateResult {
+  private buildRowActions(index: number): ContactRowAction[] {
+    const moveActions: ContactRowAction[] = shouldShowContactAccordion(
+      this.contacts,
+    )
+      ? [
+          {
+            id: `task-contact-btn-move-up-${index}`,
+            className: "task-contact__btn-move task-contact__btn-move--up",
+            iconName: "angle-up-solid-full",
+            label: "上へ移動",
+            disabled: !this.expanded || index === 0,
+            onClick: () => this.handleMove(index, "up"),
+          },
+          {
+            id: `task-contact-btn-move-down-${index}`,
+            className: "task-contact__btn-move task-contact__btn-move--down",
+            iconName: "angle-down-solid-full",
+            label: "下へ移動",
+            disabled: !this.expanded || index === this.contacts.length - 1,
+            onClick: () => this.handleMove(index, "down"),
+          },
+        ]
+      : [];
+
+    return [
+      {
+        id: `task-contact-btn-copy-${index}`,
+        className: "task-contact__btn-copy",
+        iconName: "copy-solid-full",
+        label: "この関係者をコピー",
+        onClick: () => void this.handleCopy(index),
+      },
+      {
+        id: `task-contact-btn-paste-${index}`,
+        className: "task-contact__btn-paste",
+        iconName: "paste-regular-full",
+        label: "この行に貼り付け",
+        onClick: () => void this.handlePaste(index),
+      },
+      ...moveActions,
+      {
+        id: `task-contact-btn-remove-${index}`,
+        className: "task-contact__btn-remove",
+        iconName: "circle-xmark-solid-full",
+        label: "削除",
+        onClick: () => this.handleRemove(index),
+      },
+    ];
+  }
+
+  /**
+   * グループ内の単一操作ボタンを描画する
+   */
+  private renderActionButton(action: ContactRowAction): HTMLTemplateResult {
     return html`
-      <wa-tooltip for="${options.id}" trigger="hover">
-        ${options.label}
-      </wa-tooltip>
-      <button
-        type="button"
-        id="${options.id}"
-        class="${options.className}"
-        aria-label="${options.label}"
-        @click=${options.onClick}
+      <wa-button
+        id="${action.id}"
+        class="${action.className}"
+        variant="neutral"
+        appearance="plain"
+        size="s"
+        aria-label="${action.label}"
+        ?disabled=${Boolean(action.disabled)}
+        @click=${action.onClick}
       >
-        <wa-icon library="my-icons" name="${options.iconName}"></wa-icon>
-      </button>
+        <wa-icon
+          library="my-icons"
+          name="${action.iconName}"
+          label="${action.label}"
+        ></wa-icon>
+      </wa-button>
     `;
   }
 
   /**
-   * コピーアイコンボタンの描画
+   * 操作ボタンに対応するホバーツールチップを描画する
    */
-  private renderCopyButton(index: number): HTMLTemplateResult {
-    return this.renderClipboardActionButton({
-      id: `task-contact-btn-copy-${index}`,
-      className: "task-contact__btn-copy",
-      iconName: "copy-solid-full",
-      label: "この関係者をコピー",
-      onClick: () => void this.handleCopy(index),
-    });
-  }
-
-  /**
-   * ペーストアイコンボタンの描画
-   */
-  private renderPasteButton(index: number): HTMLTemplateResult {
-    return this.renderClipboardActionButton({
-      id: `task-contact-btn-paste-${index}`,
-      className: "task-contact__btn-paste",
-      iconName: "paste-regular-full",
-      label: "この行に貼り付け",
-      onClick: () => void this.handlePaste(index),
-    });
-  }
-
-  /**
-   * 上下移動アイコンボタンの描画（2件以上登録時のみ表示）
-   */
-  private renderMoveButtons(
-    index: number,
-  ): HTMLTemplateResult | typeof nothing {
-    if (!shouldShowContactAccordion(this.contacts)) {
-      return nothing;
-    }
-    const isUpDisabled = !this.expanded || index === 0;
-    const isDownDisabled = !this.expanded || index === this.contacts.length - 1;
-
+  private renderActionTooltip(action: ContactRowAction): HTMLTemplateResult {
     return html`
-      <button
-        type="button"
-        class="task-contact__btn-move task-contact__btn-move--up"
-        aria-label="上へ移動"
-        title="上へ移動"
-        ?disabled=${isUpDisabled}
-        @click=${() => this.handleMove(index, "up")}
-      >
-        <wa-icon library="my-icons" name="angle-up-solid-full"></wa-icon>
-      </button>
-      <button
-        type="button"
-        class="task-contact__btn-move task-contact__btn-move--down"
-        aria-label="下へ移動"
-        title="下へ移動"
-        ?disabled=${isDownDisabled}
-        @click=${() => this.handleMove(index, "down")}
-      >
-        <wa-icon library="my-icons" name="angle-down-solid-full"></wa-icon>
-      </button>
+      <wa-tooltip for="${action.id}" trigger="hover">
+        ${action.label}
+      </wa-tooltip>
+    `;
+  }
+
+  /**
+   * 行の操作ボタングループおよびツールチップを描画する
+   */
+  private renderContactActions(index: number): HTMLTemplateResult {
+    const actions = this.buildRowActions(index);
+    return html`
+      <div class="task-contact__actions">
+        <wa-button-group class="task-contact__action-group" label="関係者操作">
+          ${actions.map((action) => this.renderActionButton(action))}
+        </wa-button-group>
+        ${actions.map((action) => this.renderActionTooltip(action))}
+      </div>
     `;
   }
 
@@ -475,21 +501,7 @@ export class TaskContact extends LitElement {
         ${this.renderInputField("div", contact.div, "所属", index)}
         ${this.renderInputField("name", contact.name, "氏名", index)}
         ${this.renderInputField("tel", contact.tel, "連絡先", index)}
-        <div class="task-contact__actions">
-          ${this.renderCopyButton(index)} ${this.renderPasteButton(index)}
-          ${this.renderMoveButtons(index)}
-          <wa-icon
-            class="task-contact__btn-remove"
-            library="my-icons"
-            name="circle-xmark-solid-full"
-            aria-label="削除"
-            role="button"
-            tabindex="0"
-            @click=${() => this.handleRemove(index)}
-            @keydown=${(e: KeyboardEvent) =>
-              (e.key === "Enter" || e.key === " ") && this.handleRemove(index)}
-          ></wa-icon>
-        </div>
+        ${this.renderContactActions(index)}
       </div>
     `;
   }
