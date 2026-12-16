@@ -20,7 +20,7 @@ import { TOOL_REGISTRY } from "./tools/tool-registry";
  * - 仕様7: 既存 5 ツールすべてに :host の container-type: inline-size と @container による大画面向けレスポンシブレイアウトが適用されていること
  * - 仕様8: バレル @shared/components を使用せず、webawesome.ts に未使用コンポーネントが含まれず、ツール・設定画面・qr-code の動的インポートが維持されていること
  * - 仕様9: ダークモードでも QR コードの色反転しない不変トークン、設定画面のログ保持件数設定、配布用 ZIP 構造が維持されていること
- * - 仕様10: ヘッダタイトルの text-box: trim-both cap alphabetic 適用と、リーディング領域・左右アイコンボタンの 32×32px サイズ統一が維持されていること
+ * - 仕様10: ヘッダタイトルの text-box: trim-both cap alphabetic 適用と、左右アイコンボタン（戻る・設定）の他拡張機能統一サイズ（size="s"）が維持されていること (#790)
  * - 仕様11: 処理結果通知が独自実装・wa-callout ではなく Web Awesome の wa-toast（placement="bottom-end"・種別/アイコン/2200ms指定）に統一されていること (#748)
  */
 describe("HubOffice Standalone Tab Shell & Responsive Layout Tests", () => {
@@ -400,7 +400,7 @@ describe("HubOffice Standalone Tab Shell & Responsive Layout Tests", () => {
     expect(zipBuf.includes(Buffer.from("dist\\manifest.json"))).toBe(false);
   });
 
-  it("ヘッダタイトルの縦位置トリミングと左右ボタン・リーディング領域のサイズ（32px）が統一されていること", () => {
+  it("ヘッダタイトルの縦位置トリミングと左右ボタンの他拡張機能統一サイズ（size='s'）が適用されていること", () => {
     const appScss = readFileSync(
       resolve(srcRoot, "huboffice-app.scss"),
       "utf-8",
@@ -408,26 +408,28 @@ describe("HubOffice Standalone Tab Shell & Responsive Layout Tests", () => {
     expect(appScss).toMatch(
       /\.huboffice-shell__title\s*\{[^}]*text-box:\s*trim-both\s+cap\s+alphabetic\b/s,
     );
-    expect(appScss).toMatch(
-      /\.huboffice-shell__leading\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;/s,
+    expect(appScss).not.toMatch(
+      /\.huboffice-shell__leading\s*\{[^}]*(?:width|height):\s*(?:28|32)px/s,
     );
-    expect(appScss).toMatch(
-      /\.huboffice-shell__bar-btn\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;/s,
+    expect(appScss).not.toMatch(
+      /\.huboffice-shell__bar-btn\s*\{[^}]*(?:width|height):\s*(?:28|32)px/s,
     );
-    expect(appScss).toMatch(
-      /\.huboffice-shell__bar-btn::part\(button\)\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*padding:\s*0;/s,
-    );
-    expect(appScss).not.toMatch(/width:\s*28px|height:\s*28px/);
+    expect(appScss).not.toMatch(/\.huboffice-shell__bar-btn::part\(button\)/);
 
     const app = new HubOfficeApp();
     const homeHtml = flattenTemplate(app.render());
-    expect(homeHtml).toContain('id="huboffice-settings-btn"');
-    expect(homeHtml).toContain("huboffice-shell__bar-btn");
+    const settingsBtnTag =
+      homeHtml.match(/<wa-button[^>]*id="huboffice-settings-btn"[^>]*>/)?.[0] ??
+      "";
+    expect(settingsBtnTag).toContain('size="s"');
+    expect(settingsBtnTag).toContain("huboffice-shell__bar-btn");
 
     app.controller.activeView = "wareki-converter";
     const toolHtml = flattenTemplate(app.render());
-    expect(toolHtml).toContain('id="huboffice-home-btn"');
-    expect(toolHtml).toContain("huboffice-shell__bar-btn");
+    const homeBtnTag =
+      toolHtml.match(/<wa-button[^>]*id="huboffice-home-btn"[^>]*>/)?.[0] ?? "";
+    expect(homeBtnTag).toContain('size="s"');
+    expect(homeBtnTag).toContain("huboffice-shell__bar-btn");
   });
 
   it("処理結果通知が wa-toast（placement='bottom-end'・種別/アイコン/2200ms）に統一され独自実装が廃止されていること", () => {

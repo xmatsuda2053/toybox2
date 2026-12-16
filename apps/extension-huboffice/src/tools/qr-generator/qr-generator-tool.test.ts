@@ -25,6 +25,9 @@ import { QrGeneratorTool } from "./qr-generator-tool";
  *    - 4-2. バーコードモード切替時に文字列表示スイッチ（wa-switch）が描画され、有効な ASCII 入力でプレビュー canvas と S/M/L 出力行が描画されること
  *    - 4-3. バーコードモードで非対応文字（日本語等）や文字数超過を入力すると wa-callout(danger) が表示されプレビューが描画されないこと
  *    - 4-4. バーコード下部文字列表示スイッチと任意文字列入力欄がカードグループ内に配置され、スイッチ OFF 時も入力欄が非表示にならず disabled になること
+ *
+ * 5. プレビューフレーム下部影・不要ボーダー除去仕様 (#790)
+ *    - 5-1. .qr-tool__qr-frame に不要な box-shadow および border が定義されていないこと
  */
 
 describe("QrGeneratorTool コンポーネント仕様", () => {
@@ -228,5 +231,18 @@ describe("QrGeneratorTool コンポーネント仕様", () => {
     expect(scssContent).toMatch(
       /\.qr-tool__preview-card\s*\{[^}]*flex:\s*1;[^}]*min-height:\s*290px;/s,
     );
+  });
+
+  it("5-1. .qr-tool__qr-frame に不要な box-shadow および border が定義されていないこと", () => {
+    const scssPath = path.resolve(__dirname, "qr-generator-tool.scss");
+    const scssContent = fs.readFileSync(scssPath, "utf-8");
+    const frameBlockMatch = scssContent.match(
+      /\.qr-tool__qr-frame\s*\{([^}]*)\}/s,
+    );
+    expect(frameBlockMatch).not.toBeNull();
+    const frameBlock = frameBlockMatch![1];
+    expect(frameBlock).not.toMatch(/\bbox-shadow\s*:/);
+    expect(frameBlock).not.toMatch(/(?:^|[\s;])border\s*:/);
+    expect(frameBlock).not.toMatch(/\bborder-bottom\s*:/);
   });
 });
