@@ -310,4 +310,49 @@ describe("transfer.utils", () => {
       defaultValue: "中",
     });
   });
+
+  it("parseTransferImportJson で fiscalYear パラメータの設定を保持し不正値を既定値へ正規化すること", () => {
+    const rawPayload = {
+      kind: "fillcraft-template",
+      version: 1,
+      exportedAt: now.toISOString(),
+      template: {
+        title: "年度テンプレート",
+        content: "{{年度A}} {{年度B}}",
+        parameters: [
+          {
+            name: "年度A",
+            type: "fiscalYear",
+            fiscalYearOutputFormat: "japaneseShort",
+            fullwidth: true,
+          },
+          {
+            name: "年度B",
+            type: "fiscalYear",
+            fiscalYearOutputFormat: "invalid",
+            fullwidth: "yes",
+          },
+        ],
+      },
+    };
+
+    const parsed = parseTransferImportJson(JSON.stringify(rawPayload));
+    expect(parsed.kind).toBe("fillcraft-template");
+    if (parsed.kind === "fillcraft-template") {
+      expect(parsed.template.parameters).toEqual([
+        {
+          name: "年度A",
+          type: "fiscalYear",
+          fiscalYearOutputFormat: "japaneseShort",
+          fullwidth: true,
+        },
+        {
+          name: "年度B",
+          type: "fiscalYear",
+          fiscalYearOutputFormat: "western",
+          fullwidth: false,
+        },
+      ]);
+    }
+  });
 });

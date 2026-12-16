@@ -21,6 +21,7 @@ export const PARAMETER_TYPES = [
   "select",
   "date",
   "datetime",
+  "fiscalYear",
 ] as const;
 
 export const PARAMETER_TYPE_LABELS = {
@@ -29,6 +30,7 @@ export const PARAMETER_TYPE_LABELS = {
   select: "ドロップダウンリスト",
   date: "日付（曜日含む）",
   datetime: "日時（曜日含む）",
+  fiscalYear: "年度",
 } as const;
 
 export const DATE_OUTPUT_FORMATS = ["western", "japanese", "compact"] as const;
@@ -69,5 +71,19 @@ export const DEFAULT_LEADING_SPACE_LENGTH = 2 as const;
 export const DATE_RANGE_SEPARATOR = " ～ " as const;
 export const DEFAULT_RANGE_DAYS = 0 as const;
 export const DEFAULT_RANGE_HOURS = 0 as const;
+
+export const FISCAL_YEAR_OUTPUT_FORMATS = [
+  "western",
+  "japanese",
+  "japaneseShort",
+] as const;
+
+export const FISCAL_YEAR_OUTPUT_FORMAT_LABELS = {
+  western: "西暦",
+  japanese: "和暦",
+  japaneseShort: "和暦略称",
+} as const;
+
+export const FISCAL_YEAR_OFFSET_RANGE = 5 as const;
 
 export const PARAMETER_PLACEHOLDER_REGEX = /\{\{([^}\r\n]+)\}\}/g;

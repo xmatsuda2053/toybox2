@@ -11,26 +11,35 @@ import {
   normalizeSingleLinePreviewText,
   removeChoiceGuidePreviewOption,
   resolveDateGuidePreviewOutput,
+  resolveFiscalYearGuidePreviewOutput,
   resolveTextGuidePreviewOutput,
 } from "./guide.utils";
 
 /**
  * テスト仕様一覧:
- * 1. GUIDE_TABS に text / choice / date / datetime の4タブが定義され、表示ラベルが取得できること
- * 2. getGuideTabContent が各タブ（全5属性を網羅）の機能概要・目的・具体的な Before/After 編集結果例を返すこと
+ * 1. GUIDE_TABS に text / choice / date / datetime / fiscalYear の5タブが定義され、表示ラベルが取得できること
+ * 2. getGuideTabContent が各タブ（全6属性を網羅）の機能概要・目的・具体的な Before/After 編集結果例を返すこと
  * 3. createInitialGuidePreviewState が各属性のインタラクティブプレビュー用初期状態を返すこと
  * 4. resolveTextGuidePreviewOutput が文字種変換・カンマ区切り・箇条書き・自動改行・先頭空白を適用した結果を返すこと
  * 5. addChoiceGuidePreviewOption / moveChoiceGuidePreviewOption / removeChoiceGuidePreviewOption が本番同等に追加・重複除外・並び替え・削除時選択値補正を行うこと
  * 6. resolveDateGuidePreviewOutput が日付・日時の出力形式・箇条書き・範囲指定を適用した結果を返すこと
+ * 7. resolveFiscalYearGuidePreviewOutput が年度の出力形式（西暦/和暦/和暦略称）および全角変換を適用した結果を返すこと
  */
 
 describe("guide.utils & guide.constants", () => {
-  it("4つのタブ定義と各タブの機能概要・目的・Before/After 具体例を取得できること", () => {
-    expect(GUIDE_TABS).toEqual(["text", "choice", "date", "datetime"]);
+  it("5つのタブ定義と各タブの機能概要・目的・Before/After 具体例を取得できること", () => {
+    expect(GUIDE_TABS).toEqual([
+      "text",
+      "choice",
+      "date",
+      "datetime",
+      "fiscalYear",
+    ]);
     expect(GUIDE_TAB_LABELS.text).toBe("文字列");
     expect(GUIDE_TAB_LABELS.choice).toContain("選択肢");
     expect(GUIDE_TAB_LABELS.date).toContain("日付");
     expect(GUIDE_TAB_LABELS.datetime).toContain("日時");
+    expect(GUIDE_TAB_LABELS.fiscalYear).toBe("年度");
 
     for (const tab of GUIDE_TABS) {
       const content = getGuideTabContent(tab);
@@ -151,5 +160,33 @@ describe("guide.utils & guide.constants", () => {
       rangeEnabled: false,
     });
     expect(singleFromMultiRow).toBe("2026/04/01 (水)");
+  });
+
+  it("年度プレビューが出力形式・全角変換に応じて変換結果を返すこと", () => {
+    const initial = createInitialGuidePreviewState();
+    expect(
+      resolveFiscalYearGuidePreviewOutput({
+        ...initial.fiscalYear,
+        rawValue: "2026",
+        fiscalYearOutputFormat: "western",
+        fullwidth: false,
+      }),
+    ).toBe("2026年度");
+    expect(
+      resolveFiscalYearGuidePreviewOutput({
+        ...initial.fiscalYear,
+        rawValue: "2026",
+        fiscalYearOutputFormat: "japanese",
+        fullwidth: false,
+      }),
+    ).toBe("令和8年度");
+    expect(
+      resolveFiscalYearGuidePreviewOutput({
+        ...initial.fiscalYear,
+        rawValue: "2026",
+        fiscalYearOutputFormat: "japaneseShort",
+        fullwidth: true,
+      }),
+    ).toBe("Ｒ８年度");
   });
 });

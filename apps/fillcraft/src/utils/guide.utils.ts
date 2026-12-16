@@ -1,3 +1,4 @@
+import { getCurrentFiscalYear } from "@shared/utils";
 import {
   DEFAULT_AUTO_WRAP_LENGTH,
   DEFAULT_LEADING_SPACE_LENGTH,
@@ -8,6 +9,8 @@ import type {
   ChoiceParameterDefinition,
   DateOutputFormat,
   DateParameterDefinition,
+  FiscalYearOutputFormat,
+  FiscalYearParameterDefinition,
   TextCaseMode,
   TextParameterDefinition,
 } from "../types/domain/template.type";
@@ -58,12 +61,20 @@ export interface DateGuidePreviewState {
   rangeHours: number;
 }
 
+/** 年度属性インタラクティブプレビュー状態 */
+export interface FiscalYearGuidePreviewState {
+  rawValue: string;
+  fiscalYearOutputFormat: FiscalYearOutputFormat;
+  fullwidth: boolean;
+}
+
 /** パラメータ属性説明画面のプレビュー状態全体 */
 export interface GuidePreviewState {
   text: TextGuidePreviewState;
   choice: ChoiceGuidePreviewState;
   date: DateGuidePreviewState;
   datetime: DateGuidePreviewState;
+  fiscalYear: FiscalYearGuidePreviewState;
 }
 
 const SAMPLE_DATE = "2026-04-01";
@@ -106,6 +117,11 @@ export function createInitialGuidePreviewState(): GuidePreviewState {
       rangeEnabled: true,
       rangeDays: DEFAULT_RANGE_DAYS,
       rangeHours: 2,
+    },
+    fiscalYear: {
+      rawValue: String(getCurrentFiscalYear()),
+      fiscalYearOutputFormat: "western",
+      fullwidth: false,
     },
   };
 }
@@ -252,4 +268,17 @@ export function removeGuideDatePreviewRow(
   index: number,
 ): string {
   return removeDateListItemValue(rawValue, index);
+}
+
+/** 年度属性プレビューの出力文字列を計算する */
+export function resolveFiscalYearGuidePreviewOutput(
+  state: FiscalYearGuidePreviewState,
+): string {
+  const param: FiscalYearParameterDefinition = {
+    name: "preview",
+    type: "fiscalYear",
+    fiscalYearOutputFormat: state.fiscalYearOutputFormat,
+    fullwidth: state.fullwidth,
+  };
+  return resolveParameterOutputText(param, state.rawValue);
 }

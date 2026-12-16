@@ -11,6 +11,7 @@ import {
   getJapaneseWeekday,
   getFiscalYearRange,
   formatJapaneseEraDate,
+  getJapaneseEraInfo,
 } from "./date.utils";
 
 /**
@@ -336,6 +337,47 @@ describe("date.utils (システム時刻依存メソッド群)", () => {
 
       vi.setSystemTime(new Date(2026, 3, 1, 0, 0, 0));
       expect(getCurrentFiscalYear()).toBe(2026);
+    });
+
+    it("引数に任意の日付を渡した場合、その日付の年度を返すこと", () => {
+      expect(getCurrentFiscalYear(new Date(2026, 2, 31))).toBe(2025);
+      expect(getCurrentFiscalYear(new Date(2026, 3, 1))).toBe(2026);
+    });
+  });
+
+  describe("getJapaneseEraInfo", () => {
+    it("明治以降の日付から元号・略称・和暦年数を返し、1868年未満は null を返すこと", () => {
+      expect(getJapaneseEraInfo(new Date(2026, 11, 31))).toEqual({
+        era: "令和",
+        eraShort: "R",
+        year: 8,
+      });
+      expect(getJapaneseEraInfo(new Date(2019, 11, 31))).toEqual({
+        era: "令和",
+        eraShort: "R",
+        year: 1,
+      });
+      expect(getJapaneseEraInfo(new Date(1989, 11, 31))).toEqual({
+        era: "平成",
+        eraShort: "H",
+        year: 1,
+      });
+      expect(getJapaneseEraInfo(new Date(1926, 11, 31))).toEqual({
+        era: "昭和",
+        eraShort: "S",
+        year: 1,
+      });
+      expect(getJapaneseEraInfo(new Date(1912, 11, 31))).toEqual({
+        era: "大正",
+        eraShort: "T",
+        year: 1,
+      });
+      expect(getJapaneseEraInfo(new Date(1868, 11, 31))).toEqual({
+        era: "明治",
+        eraShort: "M",
+        year: 1,
+      });
+      expect(getJapaneseEraInfo(new Date(1867, 11, 31))).toBeNull();
     });
   });
 });

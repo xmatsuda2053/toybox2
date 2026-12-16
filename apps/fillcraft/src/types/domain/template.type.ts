@@ -2,13 +2,14 @@ import {
   TAG_COLOR_VARIANTS,
   PARAMETER_TYPES,
   DATE_OUTPUT_FORMATS,
+  FISCAL_YEAR_OUTPUT_FORMATS,
   TEXT_CASE_MODES,
 } from "../../constants/template.constants";
 
 /** タグカラーバリアント */
 export type TagColorVariant = (typeof TAG_COLOR_VARIANTS)[number];
 
-/** パラメータ属性種別（5属性） */
+/** パラメータ属性種別（6属性） */
 export type ParameterType = (typeof PARAMETER_TYPES)[number];
 
 /** 文字列パラメータの文字種変換モード */
@@ -19,6 +20,10 @@ export type DateDefaultMode = "today" | "empty";
 
 /** 日付・日時パラメータの出力形式 */
 export type DateOutputFormat = (typeof DATE_OUTPUT_FORMATS)[number];
+
+/** 年度パラメータの出力形式 */
+export type FiscalYearOutputFormat =
+  (typeof FISCAL_YEAR_OUTPUT_FORMATS)[number];
 
 /** 文字列パラメータ定義 */
 export interface TextParameterDefinition {
@@ -56,9 +61,20 @@ export interface DateParameterDefinition {
   rangeHours?: number;
 }
 
+/** 年度パラメータ定義 */
+export interface FiscalYearParameterDefinition {
+  name: string;
+  type: "fiscalYear";
+  fiscalYearOutputFormat?: FiscalYearOutputFormat;
+  fullwidth?: boolean;
+}
+
 /** パラメータ定義ユニオン型 */
 export type ParameterDefinition =
-  TextParameterDefinition | ChoiceParameterDefinition | DateParameterDefinition;
+  | TextParameterDefinition
+  | ChoiceParameterDefinition
+  | DateParameterDefinition
+  | FiscalYearParameterDefinition;
 
 /** テンプレート絞り込み条件 */
 export interface TemplateFilterOptions {

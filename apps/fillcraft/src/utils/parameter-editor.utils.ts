@@ -39,6 +39,15 @@ export function changeParameterType(
     };
   }
 
+  if (nextType === "fiscalYear") {
+    return {
+      name: param.name,
+      type: "fiscalYear",
+      fiscalYearOutputFormat: "western",
+      fullwidth: false,
+    };
+  }
+
   if (param.type === "radio" || param.type === "select") {
     return {
       ...param,
