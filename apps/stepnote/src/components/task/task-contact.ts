@@ -14,6 +14,10 @@ import {
   getExtraContactsCount,
   getContactsAccordionToggleLabel,
   shouldShowContactAccordion,
+  formatContactForClipboard,
+  parseContactFromClipboard,
+  replaceContactAtIndex,
+  dispatchContactToast,
   type ContactMoveDirection,
 } from "./task-contact.utils.js";
 import styles from "./task-contact.scss?inline";
@@ -185,6 +189,88 @@ export class TaskContact extends LitElement {
   };
 
   /**
+   * 行コピーハンドラー
+   */
+  public handleCopy = async (index: number): Promise<void> => {
+    const contact = this.contacts[index];
+    if (!contact) {
+      return;
+    }
+    if (!navigator.clipboard?.writeText) {
+      dispatchContactToast(
+        this,
+        "クリップボードへのコピーに対応していません",
+        "warning",
+      );
+      return;
+    }
+    try {
+      const text = formatContactForClipboard(contact);
+      await navigator.clipboard.writeText(text);
+      dispatchContactToast(
+        this,
+        "関係者をクリップボードにコピーしました",
+        "success",
+      );
+    } catch {
+      dispatchContactToast(
+        this,
+        "クリップボードへのコピーに失敗しました",
+        "warning",
+      );
+    }
+  };
+
+  /**
+   * 行ペーストハンドラー（クリップボードの定型データで指定行を上書き）
+   */
+  public handlePaste = async (index: number): Promise<void> => {
+    if (index < 0 || index >= this.contacts.length) {
+      return;
+    }
+    if (!navigator.clipboard?.readText) {
+      dispatchContactToast(
+        this,
+        "クリップボードの読み取りに対応していません",
+        "warning",
+      );
+      return;
+    }
+
+    let clipboardText: string;
+    try {
+      clipboardText = await navigator.clipboard.readText();
+    } catch {
+      dispatchContactToast(
+        this,
+        "クリップボードの読み取りに失敗しました",
+        "warning",
+      );
+      return;
+    }
+
+    const parsed = parseContactFromClipboard(clipboardText);
+    if (!parsed) {
+      dispatchContactToast(
+        this,
+        "クリップボードに関係者の定型データが見つかりませんでした",
+        "warning",
+      );
+      return;
+    }
+
+    const nextContacts = replaceContactAtIndex(this.contacts, index, parsed);
+    dispatchCustomEvent<ContactsChangeEventDetail>(this, "contacts-change", {
+      detail: {
+        contacts: nextContacts,
+        action: "update",
+        index,
+      },
+    });
+    dispatchContactToast(this, "関係者を貼り付けました", "success");
+  };
+
+  /**
    * 入力変更ハンドラー
    */
   public handleInputChange = (
@@ -290,6 +376,58 @@ export class TaskContact extends LitElement {
   }
 
   /**
+   * クリップボード操作ボタン（コピー・ペースト）の共通描画
+   */
+  private renderClipboardActionButton(options: {
+    id: string;
+    className: string;
+    iconName: string;
+    label: string;
+    onClick: () => void;
+  }): HTMLTemplateResult {
+    return html`
+      <wa-tooltip for="${options.id}" trigger="hover">
+        ${options.label}
+      </wa-tooltip>
+      <button
+        type="button"
+        id="${options.id}"
+        class="${options.className}"
+        aria-label="${options.label}"
+        @click=${options.onClick}
+      >
+        <wa-icon library="my-icons" name="${options.iconName}"></wa-icon>
+      </button>
+    `;
+  }
+
+  /**
+   * コピーアイコンボタンの描画
+   */
+  private renderCopyButton(index: number): HTMLTemplateResult {
+    return this.renderClipboardActionButton({
+      id: `task-contact-btn-copy-${index}`,
+      className: "task-contact__btn-copy",
+      iconName: "copy-solid-full",
+      label: "この関係者をコピー",
+      onClick: () => void this.handleCopy(index),
+    });
+  }
+
+  /**
+   * ペーストアイコンボタンの描画
+   */
+  private renderPasteButton(index: number): HTMLTemplateResult {
+    return this.renderClipboardActionButton({
+      id: `task-contact-btn-paste-${index}`,
+      className: "task-contact__btn-paste",
+      iconName: "paste-regular-full",
+      label: "この行に貼り付け",
+      onClick: () => void this.handlePaste(index),
+    });
+  }
+
+  /**
    * 上下移動アイコンボタンの描画（2件以上登録時のみ表示）
    */
   private renderMoveButtons(
@@ -338,6 +476,7 @@ export class TaskContact extends LitElement {
         ${this.renderInputField("name", contact.name, "氏名", index)}
         ${this.renderInputField("tel", contact.tel, "連絡先", index)}
         <div class="task-contact__actions">
+          ${this.renderCopyButton(index)} ${this.renderPasteButton(index)}
           ${this.renderMoveButtons(index)}
           <wa-icon
             class="task-contact__btn-remove"

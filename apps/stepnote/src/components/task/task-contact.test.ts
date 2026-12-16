@@ -28,6 +28,8 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 2-9. contacts が2件以上で折りたたみ時（初期状態）は、1件目の行のみ表示され、2件目以降の入力欄は非表示となり、トグルボタン（.task-contact__toggle）に件数（「他 N 件を表示」）と aria-expanded="false" が設定され、上下移動ボタンは両方 disabled であること
  *    - 2-10. contacts が2件以上で展開時（expanded = true）は、全件の行がレンダリングされ、2件目以降が .task-contact__extra-container 内に表示され、トグルボタンに「2件目以降を折りたたむ」と aria-expanded="true" が設定されること
  *    - 2-11. contacts が2件以上で展開時、各行の削除アイコン左隣に上へ移動（.task-contact__btn-move--up, angle-up-solid-full）と下へ移動（.task-contact__btn-move--down, angle-down-solid-full）ボタンが表示され、先頭の上ボタン・末尾の下ボタンのみ disabled であること
+ *    - 2-12. 各行のアクション領域にコピーボタン（.task-contact__btn-copy, copy-solid-full）および trigger="hover" 指定の wa-tooltip が描画されること
+ *    - 2-13. 各行のアクション領域のコピーボタン右隣にペーストボタン（.task-contact__btn-paste, paste-regular-full）および trigger="hover" 指定の wa-tooltip が描画されること
  *
  * 3. ユーザーインタラクションとイベント発火
  *    - 3-1. handleAdd 実行時に空行が追加された contacts 配列とともに contacts-change イベント（action: 'add'）がディスパッチされること
@@ -39,6 +41,10 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 3-7. handleMove 実行時、展開中（expanded = true）は入れ替わった contacts 配列とともに contacts-change イベント（action: 'reorder'）がディスパッチされ、折りたたみ中（expanded = false）は何も起きないこと
  *    - 3-8. taskId が別タスクへ変更された場合、展開状態が折りたたみ（expanded = false）にリセットされること
  *    - 3-9. contacts が1件の状態で expanded = true が設定された後、contacts が2件に増えても展開状態が維持されること
+ *    - 3-10. handleCopy 実行時に定型レイアウトでクリップボードへ書き込み、成功トースト（request-toast, variant: 'success'）を発火すること
+ *    - 3-11. handleCopy 実行時にクリップボード書き込み失敗または非対応時は警告トースト（request-toast, variant: 'warning'）を発火すること
+ *    - 3-12. handlePaste 実行時にクリップボードの定型データを解析し、指定行を上書きした contacts 配列とともに contacts-change イベント（action: 'update'）および成功トーストを発火すること
+ *    - 3-13. handlePaste 実行時にクリップボード内容が定型外または読み取り失敗時は contacts-change を発火せず警告トースト（variant: 'warning'）を発火すること
  *
  * 4. BEM設計およびSCSSスタイルの検証
  *    - 4-1. SCSSスタイルシート（task-contact.scss）が存在し、ルートブロック .task-contact および主要BEMセレクタが定義されていること
@@ -51,6 +57,8 @@ import { TaskContact, type ContactsChangeEventDetail } from "./task-contact.js";
  *    - 4-8. task-contact.scss において .task-contact__empty が定義されていること
  *    - 4-9. task-contact.scss において .task-contact__input-icon に文字色トークンおよびサイズが定義されていること
  *    - 4-10. task-contact.scss に .task-contact__toggle、.task-contact__extra-container、.task-contact__btn-move、およびアコーディオン開閉キーフレームと prefers-reduced-motion 対応が定義されていること
+ *    - 4-11. task-contact.scss に .task-contact__btn-copy が定義され、カーソル・ホバー色が設定されていること
+ *    - 4-12. task-contact.scss に .task-contact__btn-paste が定義され、カーソル・ホバー色が設定されていること
  */
 describe("TaskContact Component", () => {
   let element: TaskContact;
@@ -225,6 +233,23 @@ describe("TaskContact Component", () => {
       expect(downButtons[0]).not.toContain("disabled");
       expect(downButtons[1]).toContain("disabled");
     });
+
+    it('2-12. 各行のアクション領域にコピーボタン（.task-contact__btn-copy, copy-solid-full）および trigger="hover" 指定の wa-tooltip が描画されること', () => {
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain("task-contact__btn-copy");
+      expect(htmlStr).toContain('name="copy-solid-full"');
+      expect(htmlStr).toMatch(/<wa-tooltip[^>]*trigger=["']?hover["']?[^>]*>/);
+    });
+
+    it('2-13. 各行のアクション領域のコピーボタン右隣にペーストボタン（.task-contact__btn-paste, paste-regular-full）および trigger="hover" 指定の wa-tooltip が描画されること', () => {
+      const htmlStr = flattenTemplate(element.render());
+      expect(htmlStr).toContain("task-contact__btn-paste");
+      expect(htmlStr).toContain('name="paste-regular-full"');
+      expect(htmlStr).toMatch(
+        /task-contact__btn-copy[\s\S]*task-contact__btn-paste/,
+      );
+      expect(htmlStr).toMatch(/<wa-tooltip[^>]*trigger=["']?hover["']?[^>]*>/);
+    });
   });
 
   describe("3. ユーザーインタラクションとイベント発火", () => {
@@ -381,6 +406,134 @@ describe("TaskContact Component", () => {
       const htmlStr = flattenTemplate(element.render());
       expect(htmlStr).toContain("佐藤花子");
     });
+
+    it("3-10. handleCopy 実行時に定型レイアウトでクリップボードへ書き込み、成功トースト（request-toast, variant: 'success'）を発火すること", async () => {
+      element.contacts = [...sampleContacts];
+      const writeTextMock = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", {
+        clipboard: { writeText: writeTextMock },
+      });
+      const toastListener = vi.fn();
+      element.addEventListener("request-toast", toastListener);
+
+      await (
+        element as unknown as { handleCopy: (index: number) => Promise<void> }
+      ).handleCopy(0);
+
+      expect(writeTextMock).toHaveBeenCalledWith(
+        "所属: システム開発部\n氏名: 山田太郎\n連絡先: 03-1234-5678",
+      );
+      expect(toastListener).toHaveBeenCalledTimes(1);
+      const toastEvent = toastListener.mock.calls[0][0] as CustomEvent<{
+        message: string;
+        variant: string;
+      }>;
+      expect(toastEvent.bubbles).toBe(true);
+      expect(toastEvent.composed).toBe(true);
+      expect(toastEvent.detail.variant).toBe("success");
+      vi.unstubAllGlobals();
+    });
+
+    it("3-11. handleCopy 実行時にクリップボード書き込み失敗または非対応時は警告トースト（request-toast, variant: 'warning'）を発火すること", async () => {
+      element.contacts = [...sampleContacts];
+      vi.stubGlobal("navigator", {
+        clipboard: {
+          writeText: vi.fn().mockRejectedValue(new Error("Permission denied")),
+        },
+      });
+      const toastListener = vi.fn();
+      element.addEventListener("request-toast", toastListener);
+
+      await (
+        element as unknown as { handleCopy: (index: number) => Promise<void> }
+      ).handleCopy(0);
+
+      expect(toastListener).toHaveBeenCalledTimes(1);
+      const toastEvent = toastListener.mock.calls[0][0] as CustomEvent<{
+        message: string;
+        variant: string;
+      }>;
+      expect(toastEvent.detail.variant).toBe("warning");
+      vi.unstubAllGlobals();
+    });
+
+    it("3-12. handlePaste 実行時にクリップボードの定型データを解析し、指定行を上書きした contacts 配列とともに contacts-change イベント（action: 'update'）および成功トーストを発火すること", async () => {
+      element.contacts = [...sampleContacts];
+      vi.stubGlobal("navigator", {
+        clipboard: {
+          readText: vi
+            .fn()
+            .mockResolvedValue(
+              "所属: 企画部\n氏名: 高橋一郎\n連絡先: 03-4444-4444",
+            ),
+        },
+      });
+      const changeListener = vi.fn();
+      const toastListener = vi.fn();
+      element.addEventListener("contacts-change", changeListener);
+      element.addEventListener("request-toast", toastListener);
+
+      await (
+        element as unknown as { handlePaste: (index: number) => Promise<void> }
+      ).handlePaste(1);
+
+      expect(changeListener).toHaveBeenCalledTimes(1);
+      const changeEvent = changeListener.mock
+        .calls[0][0] as CustomEvent<ContactsChangeEventDetail>;
+      expect(changeEvent.detail.action).toBe("update");
+      expect(changeEvent.detail.index).toBe(1);
+      expect(changeEvent.detail.contacts).toEqual([
+        sampleContacts[0],
+        { div: "企画部", name: "高橋一郎", tel: "03-4444-4444" },
+      ]);
+      expect(toastListener).toHaveBeenCalledTimes(1);
+      expect(
+        (toastListener.mock.calls[0][0] as CustomEvent<{ variant: string }>)
+          .detail.variant,
+      ).toBe("success");
+      vi.unstubAllGlobals();
+    });
+
+    it("3-13. handlePaste 実行時にクリップボード内容が定型外または読み取り失敗時は contacts-change を発火せず警告トースト（variant: 'warning'）を発火すること", async () => {
+      element.contacts = [...sampleContacts];
+      const changeListener = vi.fn();
+      const toastListener = vi.fn();
+      element.addEventListener("contacts-change", changeListener);
+      element.addEventListener("request-toast", toastListener);
+
+      vi.stubGlobal("navigator", {
+        clipboard: {
+          readText: vi.fn().mockResolvedValue("定型外のテキスト"),
+        },
+      });
+      await (
+        element as unknown as { handlePaste: (index: number) => Promise<void> }
+      ).handlePaste(0);
+
+      expect(changeListener).not.toHaveBeenCalled();
+      expect(toastListener).toHaveBeenCalledTimes(1);
+      expect(
+        (toastListener.mock.calls[0][0] as CustomEvent<{ variant: string }>)
+          .detail.variant,
+      ).toBe("warning");
+
+      vi.stubGlobal("navigator", {
+        clipboard: {
+          readText: vi.fn().mockRejectedValue(new Error("Read denied")),
+        },
+      });
+      await (
+        element as unknown as { handlePaste: (index: number) => Promise<void> }
+      ).handlePaste(0);
+
+      expect(changeListener).not.toHaveBeenCalled();
+      expect(toastListener).toHaveBeenCalledTimes(2);
+      expect(
+        (toastListener.mock.calls[1][0] as CustomEvent<{ variant: string }>)
+          .detail.variant,
+      ).toBe("warning");
+      vi.unstubAllGlobals();
+    });
   });
 
   describe("4. BEM設計およびSCSSスタイルの検証", () => {
@@ -458,6 +611,20 @@ describe("TaskContact Component", () => {
       expect(content).toContain("accordion-expand-frames");
       expect(content).toContain("accordion-collapse-frames");
       expect(content).toContain("prefers-reduced-motion: reduce");
+    });
+
+    it("4-11. task-contact.scss に .task-contact__btn-copy が定義され、カーソル・ホバー色が設定されていること", () => {
+      const compiledCss = sass.compile(scssPath).css;
+      expect(compiledCss).toMatch(
+        /\.task-contact__btn-copy\s*\{[^}]*cursor:\s*pointer;/,
+      );
+    });
+
+    it("4-12. task-contact.scss に .task-contact__btn-paste が定義され、カーソル・ホバー色が設定されていること", () => {
+      const compiledCss = sass.compile(scssPath).css;
+      expect(compiledCss).toMatch(
+        /\.task-contact__btn-paste\s*\{[^}]*cursor:\s*pointer;/,
+      );
     });
   });
 });

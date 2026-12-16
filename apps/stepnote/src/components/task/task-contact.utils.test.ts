@@ -5,6 +5,9 @@ import {
   getExtraContactsCount,
   getContactsAccordionToggleLabel,
   shouldShowContactAccordion,
+  formatContactForClipboard,
+  parseContactFromClipboard,
+  replaceContactAtIndex,
 } from "./task-contact.utils.js";
 
 /**
@@ -27,6 +30,20 @@ import {
  *
  * 4. shouldShowContactAccordion
  *    - 4-1. 0件または1件の場合は false、2件以上の場合は true を返すこと
+ *
+ * 5. formatContactForClipboard
+ *    - 5-1. 所属・氏名・連絡先をラベル付き3行テキスト形式にフォーマットすること
+ *    - 5-2. 値内の改行はスペースに正規化し、未入力項目は空値として出力すること
+ *
+ * 6. parseContactFromClipboard
+ *    - 6-1. 定型3行テキスト形式（LF / CRLF、全角コロン、前後空白対応）から Contact を抽出すること
+ *    - 6-2. ラベル順序が入れ替わっている場合や空行を含む場合でも正しく抽出すること
+ *    - 6-3. 無関係なテキストや定型形式に一致しない文字列の場合は null を返すこと
+ *    - 6-4. 定型ラベルが一部欠けている、または全項目が空の場合は null を返すこと
+ *
+ * 7. replaceContactAtIndex
+ *    - 7-1. 指定インデックスの関係者をペーストされたデータで上書きした新しい配列を返すこと（他の行および元配列は非破壊）
+ *    - 7-2. 範囲外のインデックスが指定された場合、元の要素を変更せず新しい配列を返すこと
  */
 describe("task-contact.utils", () => {
   const contacts: Contact[] = [
@@ -107,6 +124,99 @@ describe("task-contact.utils", () => {
       expect(shouldShowContactAccordion([])).toBe(false);
       expect(shouldShowContactAccordion([contacts[0]])).toBe(false);
       expect(shouldShowContactAccordion(contacts.slice(0, 2))).toBe(true);
+    });
+  });
+
+  describe("5. formatContactForClipboard", () => {
+    it("5-1. 所属・氏名・連絡先をラベル付き3行テキスト形式にフォーマットすること", () => {
+      const text = formatContactForClipboard(contacts[0]);
+      expect(text).toBe("所属: 開発部\n氏名: 山田太郎\n連絡先: 03-1111-1111");
+    });
+
+    it("5-2. 値内の改行はスペースに正規化し、未入力項目は空値として出力すること", () => {
+      const text = formatContactForClipboard({
+        div: "企画部\r\n広報課",
+        name: "",
+        tel: "03-0000-0000\n内線123",
+      });
+      expect(text).toBe(
+        "所属: 企画部 広報課\n氏名: \n連絡先: 03-0000-0000 内線123",
+      );
+    });
+  });
+
+  describe("6. parseContactFromClipboard", () => {
+    it("6-1. 定型3行テキスト形式（LF / CRLF、全角コロン、前後空白対応）から Contact を抽出すること", () => {
+      expect(
+        parseContactFromClipboard(
+          "所属: 開発部\n氏名: 山田太郎\n連絡先: 03-1111-1111",
+        ),
+      ).toEqual({
+        div: "開発部",
+        name: "山田太郎",
+        tel: "03-1111-1111",
+      });
+
+      expect(
+        parseContactFromClipboard(
+          "  所属 ： 営業部 \r\n氏名： 佐藤花子\r\n連絡先:  090-1234-5678  ",
+        ),
+      ).toEqual({
+        div: "営業部",
+        name: "佐藤花子",
+        tel: "090-1234-5678",
+      });
+    });
+
+    it("6-2. ラベル順序が入れ替わっている場合や空行を含む場合でも正しく抽出すること", () => {
+      expect(
+        parseContactFromClipboard(
+          "\n氏名: 鈴木次郎\n\n連絡先: 03-3333-3333\n所属: 総務部\n",
+        ),
+      ).toEqual({
+        div: "総務部",
+        name: "鈴木次郎",
+        tel: "03-3333-3333",
+      });
+    });
+
+    it("6-3. 無関係なテキストや定型形式に一致しない文字列の場合は null を返すこと", () => {
+      expect(parseContactFromClipboard("")).toBeNull();
+      expect(parseContactFromClipboard("   \n  ")).toBeNull();
+      expect(parseContactFromClipboard("山田太郎 03-1111-1111")).toBeNull();
+      expect(
+        parseContactFromClipboard(
+          "所属: 開発部\n氏名: 山田太郎\n連絡先: 03-1111-1111\n備考: 無関係な行",
+        ),
+      ).toBeNull();
+    });
+
+    it("6-4. 定型ラベルが一部欠けている、または全項目が空の場合は null を返すこと", () => {
+      expect(
+        parseContactFromClipboard("所属: 開発部\n氏名: 山田太郎"),
+      ).toBeNull();
+      expect(parseContactFromClipboard("所属: \n氏名: \n連絡先: ")).toBeNull();
+    });
+  });
+
+  describe("7. replaceContactAtIndex", () => {
+    const pasted: Contact = {
+      div: "人事部",
+      name: "高橋一郎",
+      tel: "03-4444-4444",
+    };
+
+    it("7-1. 指定インデックスの関係者をペーストされたデータで上書きした新しい配列を返すこと（他の行および元配列は非破壊）", () => {
+      const current = [contacts[0], contacts[1]];
+      const result = replaceContactAtIndex(current, 1, pasted);
+      expect(result).toEqual([contacts[0], pasted]);
+      expect(current).toEqual([contacts[0], contacts[1]]);
+    });
+
+    it("7-2. 範囲外のインデックスが指定された場合、元の要素を変更せず新しい配列を返すこと", () => {
+      expect(replaceContactAtIndex([], 0, pasted)).toEqual([]);
+      expect(replaceContactAtIndex(contacts, -1, pasted)).toEqual(contacts);
+      expect(replaceContactAtIndex(contacts, 5, pasted)).toEqual(contacts);
     });
   });
 });
