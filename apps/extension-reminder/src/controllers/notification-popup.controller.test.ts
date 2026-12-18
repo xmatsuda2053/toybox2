@@ -13,6 +13,10 @@ import {
   type StorageOnChangedLike,
 } from "../storage/reminder-storage";
 import { REMINDER_NOTIFICATION_PREFIX } from "../background";
+import {
+  consumePendingEditId,
+  type SessionStorageAreaLike,
+} from "../storage/pending-edit-storage";
 
 /**
  * 【NotificationPopupController 仕様 (常駐通知ポップアップ状態管理)】
@@ -20,11 +24,12 @@ import { REMINDER_NOTIFICATION_PREFIX } from "../background";
  * 1. 初期化および表示対象抽出（initialize / refresh）
  *    - 1-1. popupIds に含まれ notified 状態のリマインダー・設定・テーマを読み込んで保持すること
  *
- * 2. 通知ポップアップ上の操作（snooze / dismiss / deleteItem / dismissAll）
+ * 2. 通知ポップアップ上の操作（snooze / dismiss / deleteItem / dismissAll / openEditInBoard）
  *    - 2-1. snooze で対象リマインダーを再スケジュールし、popupIds 除外・OS通知クリアし、残件0件時に onCloseWindow を呼ぶこと
  *    - 2-2. dismiss で対象IDを popupIds から除外・OS通知クリアし、残件がある間はウィンドウを閉じず、0件時に onCloseWindow を呼ぶこと
  *    - 2-3. deleteItem で論理削除し、popupIds 除外・OS通知クリアし、0件時に onCloseWindow を呼ぶこと
  *    - 2-4. dismissAll で全 popupIds と対象 OS 通知をクリアし、onCloseWindow を呼ぶこと
+ *    - 2-5. openEditInBoard で対象IDを pending-edit-storage へ保存して管理ボードタブを開き（ポップアップ自体は閉じず維持）、存在しないID時は false を返すこと
  *
  * 3. 外部変更同期（subscribeReminderStorage）
  *    - 3-1. 外部操作でアクティブなポップアップ項目が 0 件になった場合、自動的に onCloseWindow を呼ぶこと
@@ -41,7 +46,7 @@ function createHost(): ReactiveControllerHost & {
   };
 }
 
-function createMemoryStorage(): LocalStorageAreaLike {
+function createMemoryStorage(): LocalStorageAreaLike & SessionStorageAreaLike {
   const store = new Map<string, unknown>();
   return {
     get: async (key: string) => ({ [key]: store.get(key) }),
@@ -50,11 +55,15 @@ function createMemoryStorage(): LocalStorageAreaLike {
         store.set(k, v);
       }
     },
+    remove: async (key: string) => {
+      store.delete(key);
+    },
   };
 }
 
 describe("NotificationPopupController", () => {
-  let localStorage: LocalStorageAreaLike;
+  let localStorage: LocalStorageAreaLike & SessionStorageAreaLike;
+  let sessionStorage: SessionStorageAreaLike;
   let host: ReturnType<typeof createHost>;
   let clearNotification: ReturnType<
     typeof vi.fn<(notificationId: string) => Promise<unknown>>
@@ -63,6 +72,7 @@ describe("NotificationPopupController", () => {
 
   beforeEach(async () => {
     localStorage = createMemoryStorage();
+    sessionStorage = createMemoryStorage();
     host = createHost();
     clearNotification = vi
       .fn<(notificationId: string) => Promise<unknown>>()
@@ -171,6 +181,30 @@ describe("NotificationPopupController", () => {
       `${REMINDER_NOTIFICATION_PREFIX}r-2`,
     );
     expect(onCloseWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it("2-5. openEditInBoard で対象IDを保存して管理ボードタブを開き、ポップアップ表示は維持すること", async () => {
+    const openBoardTab = vi.fn<() => Promise<void>>().mockResolvedValue();
+    const controller = new NotificationPopupController(host, {
+      localStorage,
+      sessionStorage,
+      clearNotification,
+      onCloseWindow,
+      openBoardTab,
+      now: () => 30_000,
+    });
+    await controller.initialize();
+
+    expect(await controller.openEditInBoard("missing-id")).toBe(false);
+    expect(openBoardTab).not.toHaveBeenCalled();
+
+    expect(await controller.openEditInBoard("r-1")).toBe(true);
+    expect(openBoardTab).toHaveBeenCalledTimes(1);
+    const pending = await consumePendingEditId(sessionStorage);
+    expect(pending?.id).toBe("r-1");
+    expect(controller.items.map((item) => item.id)).toEqual(["r-1", "r-2"]);
+    expect(clearNotification).not.toHaveBeenCalled();
+    expect(onCloseWindow).not.toHaveBeenCalled();
   });
 
   it("3-1. 外部変更でアクティブなポップアップ項目が0件になったら自動的に onCloseWindow を呼ぶこと", async () => {

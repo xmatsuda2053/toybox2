@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactiveControllerHost } from "lit";
 import { ReminderPanelController } from "./reminder-panel.controller";
+import { REMINDER_NOTIFICATION_PREFIX } from "../models/reminder.model";
 import {
   addReminder,
+  appendPopupIds,
+  loadPopupIds,
   loadReminders,
   loadSettings,
   markRemindersNotified,
@@ -16,13 +19,19 @@ import {
   savePendingDraftText,
   type SessionStorageAreaLike,
 } from "../storage/pending-draft-storage";
+import {
+  PENDING_EDIT_ID_STORAGE_KEY,
+  savePendingEditId,
+} from "../storage/pending-edit-storage";
 
 /**
  * 【ReminderPanelController 仕様 (Side Panel 状態管理)】
  *
- * 1. 初期化・右クリック選択文字列の引き継ぎ
+ * 1. 初期化・右クリック選択文字列および通知ポップアップからの編集遷移引き継ぎ
  *    - 1-1. 初期化時に pending-draft-storage の選択文字列を消費し、新規登録画面を開いて初期値へ反映すること（設定ドロワーが開いていれば閉じること）
  *    - 1-2. 起動後に storage.onChanged で選択文字列ドラフトが届いた場合も新規登録画面を開くこと
+ *    - 1-3. 初期化時に pending-edit-storage の対象IDを消費し、該当リマインダーの編集ダイアログを開くこと（設定ドロワーが開いていれば閉じること）
+ *    - 1-4. 起動後に storage.onChanged で編集対象IDが届いた場合も、該当リマインダーの編集ダイアログを開くこと
  *
  * 2. 一覧管理・フォーム操作・設定・カンバンD&D移動
  *    - 2-1 / 2-2. 新規作成・編集・スヌーズ・論理削除・復元・完全削除が一貫して状態・ストレージへ反映されること
@@ -32,6 +41,7 @@ import {
  *    - 2-6. 初期化時に reminder:settings のストレージ読み込みが 1 回のみで完了し重複取得されないこと
  *    - 2-7. ペイン間D&D移動（moveReminderByDrop）で、通知済/ゴミ箱への移動は即確定し、予定への移動は編集ダイアログが開き保存後に確定すること
  *    - 2-8. toggleSettings / openSettings / closeSettings で設定ドロワーを開閉でき、編集ダイアログ起動時に閉じること
+ *    - 2-9. 通知済みリマインダーを編集保存して予定状態へ戻した際、popupIds から除外され OS 通知もクリアされること
  */
 
 function createHostStub(): ReactiveControllerHost {
@@ -122,6 +132,77 @@ describe("Reminder Controllers", () => {
       expect(controller.isEditorOpen).toBe(true);
       expect(controller.editingId).toBeNull();
       expect(controller.editorDescription).toBe("あとで確認\nURLメモ");
+      controller.hostDisconnected();
+    });
+
+    it("1-3. 初期化時に pending-edit-storage の対象IDを消費し、該当リマインダーの編集ダイアログを開くこと", async () => {
+      const scheduledAt = new Date(2026, 11, 3, 10, 30).getTime();
+      await addReminder(
+        { description: "会議資料\n要修正", scheduledAt },
+        { storage: localStorage, now: 1_000, createId: () => "edit-1" },
+      );
+      await markRemindersNotified(["edit-1"], {
+        storage: localStorage,
+        now: 2_000,
+      });
+      await savePendingEditId("edit-1", sessionStorage);
+
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+        sessionStorage,
+      });
+      controller.openSettings();
+
+      await controller.initialize();
+
+      expect(controller.isSettingsOpen).toBe(false);
+      expect(controller.isEditorOpen).toBe(true);
+      expect(controller.editingId).toBe("edit-1");
+      expect(controller.editorDescription).toBe("会議資料\n要修正");
+      expect(controller.editorDateTimeValue).toBe("2026-12-03 10:30");
+    });
+
+    it("1-4. 起動後に storage.onChanged で編集対象IDが届いた場合も該当リマインダーの編集ダイアログを開くこと", async () => {
+      const scheduledAt = new Date(2026, 11, 4, 15, 0).getTime();
+      await addReminder(
+        { description: "定期連絡\n週次報告", scheduledAt },
+        { storage: localStorage, now: 1_000, createId: () => "edit-2" },
+      );
+      const listeners = new Set<
+        (changes: Record<string, StorageChangeRecord>, areaName: string) => void
+      >();
+      const onChanged: StorageOnChangedLike = {
+        addListener: (cb) => listeners.add(cb),
+        removeListener: (cb) => listeners.delete(cb),
+      };
+
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+        sessionStorage,
+        pendingDraftAreaName: "session",
+        onChanged,
+      });
+
+      controller.hostConnected();
+      await controller.initialize();
+      expect(controller.isEditorOpen).toBe(false);
+
+      await savePendingEditId("edit-2", sessionStorage);
+      for (const listener of listeners) {
+        listener(
+          {
+            [PENDING_EDIT_ID_STORAGE_KEY]: {
+              newValue: { id: "edit-2", requestedAt: 200 },
+            },
+          },
+          "session",
+        );
+      }
+
+      expect(controller.isEditorOpen).toBe(true);
+      expect(controller.editingId).toBe("edit-2");
+      expect(controller.editorDescription).toBe("定期連絡\n週次報告");
+      expect(controller.editorDateTimeValue).toBe("2026-12-04 15:00");
       controller.hostDisconnected();
     });
   });
@@ -399,6 +480,44 @@ describe("Reminder Controllers", () => {
       expect(controller.isSettingsOpen).toBe(true);
       controller.closeSettings();
       expect(controller.isSettingsOpen).toBe(false);
+    });
+
+    it("2-9. 通知済みリマインダーを編集保存して予定状態へ戻した際、popupIds から除外され OS 通知もクリアされること", async () => {
+      const clearNotification = vi
+        .fn<(notificationId: string) => Promise<unknown>>()
+        .mockResolvedValue(true);
+      await addReminder(
+        {
+          description: "再通知テスト",
+          scheduledAt: new Date(2026, 11, 3, 9, 0).getTime(),
+        },
+        { storage: localStorage, now: 1_000, createId: () => "sync-1" },
+      );
+      await markRemindersNotified(["sync-1"], {
+        storage: localStorage,
+        now: 2_000,
+      });
+      await appendPopupIds(["sync-1", "other-1"], localStorage);
+
+      const controller = new ReminderPanelController(createHostStub(), {
+        localStorage,
+        clearNotification,
+      });
+      await controller.initialize();
+
+      const saved = await controller.saveReminderForm(
+        {
+          description: "再通知テスト更新",
+          dateTimeValue: "2026-12-05 11:00",
+        },
+        "sync-1",
+      );
+
+      expect(saved).toBe(true);
+      expect(await loadPopupIds(localStorage)).toEqual(["other-1"]);
+      expect(clearNotification).toHaveBeenCalledWith(
+        `${REMINDER_NOTIFICATION_PREFIX}sync-1`,
+      );
     });
   });
 });

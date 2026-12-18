@@ -12,6 +12,7 @@ import {
   loadSettings,
   moveReminderToNotified,
   purgeReminder,
+  removePopupIdFromStorage,
   restoreReminder,
   runLifecycleCleanup,
   saveSettings,
@@ -34,6 +35,14 @@ import {
   type SessionStorageAreaLike,
 } from "../storage/pending-draft-storage";
 import {
+  consumePendingEditId,
+  subscribePendingEditId,
+} from "../storage/pending-edit-storage";
+import {
+  clearReminderOsNotification,
+  type ClearOsNotificationFn,
+} from "../utils/os-notification";
+import {
   filterRemindersByQuery,
   formatReminderDateTimeValue,
   parseReminderDateTimeValue,
@@ -55,6 +64,7 @@ export interface PanelControllerDeps {
   readonly sessionStorage?: SessionStorageAreaLike;
   readonly pendingDraftAreaName?: "session" | "local";
   readonly onChanged?: StorageOnChangedLike;
+  readonly clearNotification?: ClearOsNotificationFn;
   readonly now?: () => number;
 }
 
@@ -66,6 +76,7 @@ export class ReminderPanelController implements ReactiveController {
   private readonly deps: PanelControllerDeps;
   private unsubscribeStorage: (() => void) | null = null;
   private unsubscribeDraft: (() => void) | null = null;
+  private unsubscribeEdit: (() => void) | null = null;
   private isInitializing: boolean = false;
 
   public reminders: ReminderRecord[] = [];
@@ -108,6 +119,19 @@ export class ReminderPanelController implements ReactiveController {
         areaName: this.deps.pendingDraftAreaName,
       },
     );
+    this.unsubscribeEdit = subscribePendingEditId(
+      (pending) => {
+        if (this.isInitializing) {
+          return;
+        }
+        void consumePendingEditId(this.deps.sessionStorage);
+        this.openEditById(pending.id);
+      },
+      {
+        onChanged: this.deps.onChanged,
+        areaName: this.deps.pendingDraftAreaName,
+      },
+    );
     void this.initialize();
   }
 
@@ -116,6 +140,8 @@ export class ReminderPanelController implements ReactiveController {
     this.unsubscribeStorage = null;
     this.unsubscribeDraft?.();
     this.unsubscribeDraft = null;
+    this.unsubscribeEdit?.();
+    this.unsubscribeEdit = null;
   }
 
   private get storageArea(): LocalStorageAreaLike | undefined {
@@ -127,12 +153,13 @@ export class ReminderPanelController implements ReactiveController {
     try {
       const themeArea = resolveStorageArea(this.deps.localStorage);
       const now = (this.deps.now ?? Date.now)();
-      const [theme, settings, currentReminders, pendingDraft] =
+      const [theme, settings, currentReminders, pendingDraft, pendingEdit] =
         await Promise.all([
           loadTheme(themeArea),
           loadSettings(this.storageArea),
           loadReminders(this.storageArea),
           consumePendingDraftText(this.deps.sessionStorage),
+          consumePendingEditId(this.deps.sessionStorage),
         ]);
       const reminders = await runLifecycleCleanup({
         storage: this.storageArea,
@@ -145,6 +172,10 @@ export class ReminderPanelController implements ReactiveController {
       applyThemeToRoot(theme);
       this.settings = settings;
       this.reminders = reminders;
+
+      if (pendingEdit?.id && this.openEditById(pendingEdit.id)) {
+        return;
+      }
 
       if (pendingDraft?.text) {
         this.openCreateEditor(pendingDraft.text);
@@ -298,6 +329,19 @@ export class ReminderPanelController implements ReactiveController {
     this.host.requestUpdate();
   }
 
+  openEditById(id: string): boolean {
+    const record = this.reminders.find((item) => item.id === id);
+    if (!record) {
+      return false;
+    }
+    const formattedDateTime =
+      record.scheduledAt !== null
+        ? formatReminderDateTimeValue(record.scheduledAt)
+        : "";
+    this.openEditEditor(record, formattedDateTime);
+    return true;
+  }
+
   closeEditor(): void {
     this.isEditorOpen = false;
     this.editorError = "";
@@ -359,6 +403,7 @@ export class ReminderPanelController implements ReactiveController {
         { description, scheduledAt },
         { storage: this.storageArea, now },
       );
+      await this.syncEditedNotificationState(targetId);
     } else {
       await addReminder(
         { description, scheduledAt },
@@ -370,6 +415,11 @@ export class ReminderPanelController implements ReactiveController {
     this.editorError = "";
     await this.refresh();
     return true;
+  }
+
+  private async syncEditedNotificationState(targetId: string): Promise<void> {
+    await removePopupIdFromStorage(targetId, this.storageArea);
+    await clearReminderOsNotification(targetId, this.deps.clearNotification);
   }
 
   async snoozeByDefault(id: string): Promise<void> {

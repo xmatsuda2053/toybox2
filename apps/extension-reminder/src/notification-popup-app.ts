@@ -75,10 +75,31 @@ export class NotificationPopupApp extends LitElement {
     `;
   }
 
+  private renderRescheduleButton(record: ReminderRecord): TemplateResult {
+    return html`
+      <wa-button
+        id="popup-reschedule-${record.id}"
+        size="s"
+        appearance="outlined"
+        variant="neutral"
+        aria-label="日時を指定して再通知"
+        @click=${() => {
+          void this.controller.openEditInBoard(record.id);
+        }}
+      >
+        <wa-icon name="calendar-solid-full"></wa-icon>
+      </wa-button>
+      <wa-tooltip for="popup-reschedule-${record.id}" trigger="hover">
+        日時を指定して再通知
+      </wa-tooltip>
+    `;
+  }
+
   private renderCardActions(record: ReminderRecord): TemplateResult {
     return html`
       <div class="notification-card__actions">
         ${this.renderSnoozeButton(record)}
+        ${this.renderRescheduleButton(record)}
         <wa-button
           id="popup-dismiss-${record.id}"
           size="s"
