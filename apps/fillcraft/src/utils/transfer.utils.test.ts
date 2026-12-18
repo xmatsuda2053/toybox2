@@ -20,7 +20,7 @@ import {
  * 3. parseTransferImportJson:
  *    - fillcraft-full および fillcraft-template JSON を正しく検証・パースすること
  *    - 不正な JSON・未知の kind・必須項目欠落時に日本語エラーをスローすること
- *    - date / datetime の dateOutputFormat・bulleted・範囲指定設定（rangeEnabled / rangeDays / rangeHours）を正しく保持し、未指定・不正値時は既定値へ正規化すること
+ *    - date / datetime の dateOutputFormat・includeWeekday・bulleted・範囲指定設定（rangeEnabled / rangeDays / rangeHours）を正しく保持し、未指定・不正値時は既定値へ正規化すること
  *    - text の文字列編集オプション（textCaseMode / commaSeparated / autoWrap / leadingSpace）をインポート時に保持・正規化すること
  * 4. normalizeImportedParameters:
  *    - 1本単位インポート時に参照先の listSet 選択肢を inlineOptions へ重複なく展開し listSetId を除去すること
@@ -220,6 +220,66 @@ describe("transfer.utils", () => {
         {
           name: "r2",
           type: "date",
+          dateDefaultMode: "empty",
+          dateOutputFormat: "western",
+        },
+      ]);
+    }
+  });
+
+  it("date / datetime の includeWeekday=false をインポート時に保持し、true や不正値は既定値（曜日あり）へ正規化すること", () => {
+    const rawPayload = {
+      kind: "fillcraft-template",
+      version: 1,
+      exportedAt: now.toISOString(),
+      template: {
+        title: "曜日有無テスト",
+        content: "{{w1}} {{w2}} {{w3}}",
+        parameters: [
+          {
+            name: "w1",
+            type: "datetime",
+            dateDefaultMode: "today",
+            dateOutputFormat: "western",
+            includeWeekday: false,
+          },
+          {
+            name: "w2",
+            type: "date",
+            dateDefaultMode: "today",
+            dateOutputFormat: "japanese",
+            includeWeekday: true,
+          },
+          {
+            name: "w3",
+            type: "datetime",
+            dateDefaultMode: "empty",
+            dateOutputFormat: "western",
+            includeWeekday: "no",
+          },
+        ],
+      },
+    };
+    const parsed = parseTransferImportJson(JSON.stringify(rawPayload));
+    expect(parsed.kind).toBe("fillcraft-template");
+    if (parsed.kind === "fillcraft-template") {
+      expect(parsed.template.parameters).toEqual([
+        {
+          name: "w1",
+          type: "datetime",
+          dateDefaultMode: "today",
+          dateOutputFormat: "western",
+          includeWeekday: false,
+        },
+        {
+          name: "w2",
+          type: "date",
+          dateDefaultMode: "today",
+          dateOutputFormat: "japanese",
+        },
+        {
+          name: "w3",
+          type: "datetime",
           dateDefaultMode: "empty",
           dateOutputFormat: "western",
         },

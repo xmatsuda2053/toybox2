@@ -22,7 +22,7 @@ import { shouldBlurParamOnFocusOut } from "./parameter-pane.templates";
  *    - 編集モード（templateMode="edit"）:
  *    - 各パラメータ属性設定カードのヘッダー（.parameter-pane__param-name）に {{}} を含まないパラメータ名のみが表示されること
  *    - 各パラメータの属性種別変更・文字列設定（1行/複数行・箇条書き・初期値）・リストセット紐づけ／変更／解除・日付初期値切替 UI を描画すること
- *    - date / datetime の属性設定が「初期値」「出力形式」「出力オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、「箇条書き」「範囲指定」スイッチ、範囲指定有効時の日数・時間数値入力欄（.parameter-pane__sub-option）、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画すること
+ *    - date / datetime の属性設定が「初期値」「出力形式」「出力オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、「曜日を含める」「箇条書き」「範囲指定」スイッチ（compact 選択時は「曜日を含める」無効化）、範囲指定有効時の日数・時間数値入力欄（.parameter-pane__sub-option）、および出力形式ラジオボタン（西暦／和暦／西暦8桁またはタイムスタンプ、初期値 western）を描画し、種別ラベルが「日付」「日時」であること
  *    - 文字列パラメータ（1行／複数行）の属性設定が「入力設定」「文字種変換」「整形オプション」の3つのサブカード（.parameter-pane__group）にグルーピングされ、文字種変換ラジオボタン（デフォルト／全角変換／半角変換）および整形チェックボックス（数値カンマ区切り／自動改行／先頭半角空白＋数値入力欄）を描画すること
  *    - 各サブカードに見出し（.parameter-pane__group-title）のみが描画され（ヒント文は描画しない）、parameter-pane.scss で .parameter-pane__group にサブ背景色・境界線・theme-transition が適用されていること
  *    - 文字列整形オプションの全選択肢が .parameter-pane__checkbox-row で統一され、parameter-pane.scss で行高と共通数値入力欄（.parameter-pane__number-input）の高さが 28px に統一されていること
@@ -805,5 +805,60 @@ describe("ParameterPane Component", () => {
     expect(htmlStr).toContain("和暦略称");
     expect(htmlStr).toContain('aria-label="対象年度 の全角変換"');
     expect(htmlStr).toContain("全角変換");
+  });
+
+  it("編集モードで属性種別ラベルが「日付」「日時」となり、「曜日を含める」スイッチのオン/オフおよび compact 時の無効化が制御されること", () => {
+    mockLayout.state.templateMode = "edit";
+    const template = createSampleTemplate();
+    template.parameters = [
+      {
+        name: "日付A",
+        type: "date",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+      },
+      {
+        name: "日時B",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "japanese",
+        includeWeekday: false,
+      },
+      {
+        name: "日時C",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "compact",
+      },
+    ];
+    mockFillCraft.selectedTemplate = template;
+
+    const htmlStr = flattenTemplate(pane.render());
+    expect(htmlStr).toMatch(
+      /<wa-option value="date"[^>]*>\s*日付\s*<\/wa-option\s*>/,
+    );
+    expect(htmlStr).toMatch(
+      /<wa-option value="datetime"[^>]*>\s*日時\s*<\/wa-option\s*>/,
+    );
+    expect(htmlStr).not.toContain("日付（曜日含む）");
+    expect(htmlStr).not.toContain("日時（曜日含む）");
+
+    const switchA = htmlStr.match(
+      /<wa-switch\b[^>]*aria-label="日付A の曜日を含める"[\s\S]*?<\/wa-switch\s*>/,
+    )?.[0];
+    const switchB = htmlStr.match(
+      /<wa-switch\b[^>]*aria-label="日時B の曜日を含める"[\s\S]*?<\/wa-switch\s*>/,
+    )?.[0];
+    const switchC = htmlStr.match(
+      /<wa-switch\b[^>]*aria-label="日時C の曜日を含める"[\s\S]*?<\/wa-switch\s*>/,
+    )?.[0];
+    expect(switchA).toBeDefined();
+    expect(switchA).toContain("checked");
+    expect(switchA).not.toContain("disabled");
+    expect(switchB).toBeDefined();
+    expect(switchB).not.toContain("checked");
+    expect(switchB).not.toContain("disabled");
+    expect(switchC).toBeDefined();
+    expect(switchC).toContain("disabled");
   });
 });

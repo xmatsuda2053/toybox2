@@ -131,6 +131,9 @@ function parseDateParameter(
     dateDefaultMode: normalizeDateMode(raw.dateDefaultMode),
     dateOutputFormat: normalizeDateOutputFormat(raw.dateOutputFormat),
   };
+  if (raw.includeWeekday === false) {
+    dateParam.includeWeekday = false;
+  }
   if (raw.bulleted === true) {
     dateParam.bulleted = true;
   }

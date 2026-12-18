@@ -824,10 +824,21 @@ function renderDateOptionsConfigGroup(
   cb: GuidePreviewCallbacks,
 ): HTMLTemplateResult {
   const kind = state.type;
+  const isCompact = state.dateOutputFormat === "compact";
   const rangeRow = renderDateRangeInputs(state, cb);
   return html`
     <section class="guide-view__group">
       <span class="guide-view__group-title">出力オプション</span>
+      <div class="guide-view__switches">
+        <wa-switch
+          ?checked=${state.includeWeekday}
+          ?disabled=${isCompact}
+          @change=${(e: Event) =>
+            cb.onUpdateDate(kind, { includeWeekday: readChecked(e) })}
+        >
+          曜日を含める
+        </wa-switch>
+      </div>
       <div class="guide-view__switches">
         <wa-switch
           ?checked=${state.bulleted}

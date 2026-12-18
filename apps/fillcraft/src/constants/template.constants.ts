@@ -28,8 +28,8 @@ export const PARAMETER_TYPE_LABELS = {
   text: "文字列",
   radio: "ラジオボタン",
   select: "ドロップダウンリスト",
-  date: "日付（曜日含む）",
-  datetime: "日時（曜日含む）",
+  date: "日付",
+  datetime: "日時",
   fiscalYear: "年度",
 } as const;
 
@@ -49,6 +49,7 @@ export const DATE_OUTPUT_FORMAT_LABELS = {
 } as const;
 
 export const DATE_OUTPUT_FORMAT = "yyyy/MM/dd (EEE)" as const;
+export const DATE_OUTPUT_FORMAT_NO_WEEKDAY = "yyyy/MM/dd" as const;
 export const DATETIME_OUTPUT_FORMAT = "yyyy/MM/dd (EEE) HH:mm" as const;
 export const DATE_COMPACT_FORMAT = "yyyyMMdd" as const;
 export const DATETIME_COMPACT_FORMAT = "yyyyMMddHHmmssSSS" as const;

@@ -20,7 +20,7 @@ import type {
  * 1. changeParameterType:
  *    - パラメータ名を引き継いで、6属性（text/radio/select/date/datetime/fiscalYear）の適切な初期構成へ変換すること
  *    - radio <-> select 間の変換では既存の選択肢設定（listSetId, inlineOptions, defaultValue）を保持すること
- *    - date <-> datetime 間の変換では既存の日付設定（dateDefaultMode, dateOutputFormat, bulleted, rangeEnabled, rangeDays, rangeHours）を引き継ぐこと
+ *    - date <-> datetime 間の変換では既存の日付設定（dateDefaultMode, dateOutputFormat, includeWeekday, bulleted, rangeEnabled, rangeDays, rangeHours）を引き継ぐこと
  *    - text（bulleted=true）等から date / datetime へ変換したときは bulleted をオフにすること
  * 2. addInlineOption / appendInlineOptions / removeInlineOption / moveInlineOption:
  *    - 空文字・重複を除外して単一または複数の選択肢を追加すること
@@ -87,12 +87,13 @@ describe("parameter-editor.utils", () => {
       });
     });
 
-    it("date と datetime 間の変換時は dateDefaultMode・dateOutputFormat・bulleted・範囲指定設定を引き継ぎ、text からの変換時は引き継がないこと", () => {
+    it("date と datetime 間の変換時は dateDefaultMode・dateOutputFormat・includeWeekday・bulleted・範囲指定設定を引き継ぎ、text からの変換時は引き継がないこと", () => {
       const bulletDateParam: ParameterDefinition = {
         name: "候補日",
         type: "date",
         dateDefaultMode: "empty",
         dateOutputFormat: "japanese",
+        includeWeekday: false,
         bulleted: true,
         rangeEnabled: true,
         rangeDays: 2,
@@ -103,6 +104,7 @@ describe("parameter-editor.utils", () => {
         type: "datetime",
         dateDefaultMode: "empty",
         dateOutputFormat: "japanese",
+        includeWeekday: false,
         bulleted: true,
         rangeEnabled: true,
         rangeDays: 2,

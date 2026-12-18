@@ -55,6 +55,7 @@ export interface DateGuidePreviewState {
   type: "date" | "datetime";
   rawValue: string;
   dateOutputFormat: DateOutputFormat;
+  includeWeekday: boolean;
   bulleted: boolean;
   rangeEnabled: boolean;
   rangeDays: number;
@@ -104,6 +105,7 @@ export function createInitialGuidePreviewState(): GuidePreviewState {
       type: "date",
       rawValue: SAMPLE_DATE,
       dateOutputFormat: "western",
+      includeWeekday: true,
       bulleted: false,
       rangeEnabled: true,
       rangeDays: 2,
@@ -113,6 +115,7 @@ export function createInitialGuidePreviewState(): GuidePreviewState {
       type: "datetime",
       rawValue: SAMPLE_DATETIME,
       dateOutputFormat: "western",
+      includeWeekday: true,
       bulleted: false,
       rangeEnabled: true,
       rangeDays: DEFAULT_RANGE_DAYS,
@@ -224,6 +227,7 @@ export function toDateGuideParamDefinition(
     type: state.type,
     dateDefaultMode: "today",
     dateOutputFormat: state.dateOutputFormat,
+    includeWeekday: state.includeWeekday,
     bulleted: state.bulleted,
     rangeEnabled: state.rangeEnabled,
     rangeDays: state.rangeDays,

@@ -1079,6 +1079,29 @@ function renderDateFormatGroup(
   });
 }
 
+function renderDateWeekdayOptionBlock(
+  param: DateParameterDefinition,
+  cb: ParameterConfigCallbacks,
+): HTMLTemplateResult {
+  const isCompact = param.dateOutputFormat === "compact";
+  return html`
+    <div class="parameter-pane__switches">
+      <wa-switch
+        aria-label="${param.name} の曜日を含める"
+        ?checked=${param.includeWeekday !== false}
+        ?disabled=${isCompact}
+        @change=${(e: Event) =>
+          cb.onUpdateParam(param.name, {
+            ...param,
+            includeWeekday: readChecked(e),
+          })}
+      >
+        曜日を含める
+      </wa-switch>
+    </div>
+  `;
+}
+
 function renderDateBulletedOptionBlock(
   param: DateParameterDefinition,
   cb: ParameterConfigCallbacks,
@@ -1142,6 +1165,7 @@ function renderDateOptionsGroup(
     groupKey: "date-options",
     title: "出力オプション",
     content: html`
+      ${renderDateWeekdayOptionBlock(param, cb)}
       ${renderDateBulletedOptionBlock(param, cb)}
       ${renderDateRangeOptionBlock(param, cb)}
     `,
