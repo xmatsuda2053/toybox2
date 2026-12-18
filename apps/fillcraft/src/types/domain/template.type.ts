@@ -55,6 +55,7 @@ export interface DateParameterDefinition {
   type: "date" | "datetime";
   dateDefaultMode: DateDefaultMode;
   dateOutputFormat?: DateOutputFormat;
+  includeWeekday?: boolean;
   bulleted?: boolean;
   rangeEnabled?: boolean;
   rangeDays?: number;

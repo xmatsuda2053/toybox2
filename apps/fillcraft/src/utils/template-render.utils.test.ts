@@ -22,8 +22,9 @@ import type { ParameterDefinition } from "../types/domain/template.type";
  *    - すでに「・」で始まる行には二重付与しないこと
  *    - 空行や空白のみの行には「・」を付与しないこと
  * 2. formatDateParameterValue:
- *    - date / datetime を指定フォーマット（western / japanese / compact）へ変換すること
+ *    - date / datetime を指定フォーマット（western / japanese / compact）および曜日有無（includeWeekday）に応じて変換すること
  *    - 和暦の1年目は「元年」と表記し、明治より前は西暦へフォールバックすること
+ *    - includeWeekday=false 時は western / japanese から曜日表記を除外すること（compact には影響しないこと）
  *    - compact の datetime では秒・ミリ秒を含む場合はその値を、未指定時は 00000 を出力すること
  *    - 空文字または不正な日付文字列の場合は空文字を返すこと
  * 3. getInitialParameterValues:
@@ -112,6 +113,37 @@ describe("template-render.utils", () => {
       expect(
         formatDateParameterValue("2026-12-09 22:17", "datetime", "compact"),
       ).toBe("20261209221700000");
+    });
+
+    it("includeWeekday=false を指定した場合、western / japanese から曜日表記を除外すること（compact は不変）", () => {
+      expect(
+        formatDateParameterValue("2026-12-09", "date", "western", false),
+      ).toBe("2026/12/09");
+      expect(
+        formatDateParameterValue(
+          "2026-12-09 22:17",
+          "datetime",
+          "western",
+          false,
+        ),
+      ).toBe("2026/12/09 22:17");
+      expect(
+        formatDateParameterValue("2026-12-09", "date", "japanese", false),
+      ).toBe("令和8年12月9日");
+      expect(
+        formatDateParameterValue(
+          "2026-12-09 22:17",
+          "datetime",
+          "japanese",
+          false,
+        ),
+      ).toBe("令和8年12月9日 22:17");
+      expect(
+        formatDateParameterValue("1867-12-31", "date", "japanese", false),
+      ).toBe("1867/12/31");
+      expect(
+        formatDateParameterValue("2026-12-09", "date", "compact", false),
+      ).toBe("20261209");
     });
 
     it("空文字または不正な日付文字列の場合は空文字を返すこと", () => {
@@ -631,6 +663,41 @@ describe("template-render.utils", () => {
         "・2026/12/11 (金) 10:00 ～ 12:00\n・2026/12/12 (土) 14:00 ～ 16:00",
       );
       expect(resolveParameterOutputText(bulletRangeDateTime, "\n")).toBe("");
+    });
+
+    it("date / datetime で includeWeekday=false の場合、単発・範囲指定・箇条書きのすべてで曜日なし出力となること（同日日時範囲の終了側時刻のみ出力は維持）", () => {
+      const noWeekdayDate: ParameterDefinition = {
+        name: "日付曜日なし",
+        type: "date",
+        dateDefaultMode: "today",
+        dateOutputFormat: "western",
+        includeWeekday: false,
+        rangeEnabled: true,
+        rangeDays: 2,
+      };
+      expect(resolveParameterOutputText(noWeekdayDate, "2026-12-11")).toBe(
+        "2026/12/11 ～ 2026/12/13",
+      );
+
+      const noWeekdayDateTimeSameDay: ParameterDefinition = {
+        name: "同日日時曜日なし",
+        type: "datetime",
+        dateDefaultMode: "today",
+        dateOutputFormat: "japanese",
+        includeWeekday: false,
+        bulleted: true,
+        rangeEnabled: true,
+        rangeDays: 0,
+        rangeHours: 2,
+      };
+      expect(
+        resolveParameterOutputText(
+          noWeekdayDateTimeSameDay,
+          "2026-12-11 10:00\n2026-12-12 14:00",
+        ),
+      ).toBe(
+        "・令和8年12月11日 10:00 ～ 12:00\n・令和8年12月12日 14:00 ～ 16:00",
+      );
     });
   });
 

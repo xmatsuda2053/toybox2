@@ -73,20 +73,20 @@ export class GuideView extends WithLayoutUiController(SubscriberElement) {
         choice: createInitialGuidePreviewState().choice,
       };
     },
-    onUpdateDate: (kind, patch) => this.updateDateState(kind, patch),
+    onUpdateDate: (kind, patch) => this.updateDatePreview(kind, patch),
     onAddDateRow: (kind) =>
-      this.updateDateState(kind, {
+      this.updateDatePreview(kind, {
         rawValue: appendGuideDatePreviewRow(this.previewState[kind]),
       }),
     onRemoveDateRow: (kind, index) =>
-      this.updateDateState(kind, {
+      this.updateDatePreview(kind, {
         rawValue: removeGuideDatePreviewRow(
           this.previewState[kind].rawValue,
           index,
         ),
       }),
     onChangeDateRow: (kind, index, value) =>
-      this.updateDateState(kind, {
+      this.updateDatePreview(kind, {
         rawValue: updateGuideDatePreviewRow(
           this.previewState[kind].rawValue,
           index,
@@ -94,7 +94,7 @@ export class GuideView extends WithLayoutUiController(SubscriberElement) {
         ),
       }),
     onResetDateRow: (kind, index = 0) =>
-      this.updateDateState(kind, {
+      this.updateDatePreview(kind, {
         rawValue: updateGuideDatePreviewRow(
           this.previewState[kind].rawValue,
           index,
@@ -102,7 +102,7 @@ export class GuideView extends WithLayoutUiController(SubscriberElement) {
         ),
       }),
     onResetDateAll: (kind) =>
-      this.updateDateState(kind, createInitialGuidePreviewState()[kind]),
+      this.updateDatePreview(kind, createInitialGuidePreviewState()[kind]),
     onUpdateFiscalYear: (patch) => this.updateFiscalYearPreview(patch),
     onResetFiscalYear: () => {
       this.previewState = {
@@ -133,7 +133,7 @@ export class GuideView extends WithLayoutUiController(SubscriberElement) {
     };
   }
 
-  private updateDateState(
+  public updateDatePreview(
     kind: "date" | "datetime",
     patch: Partial<DateGuidePreviewState>,
   ): void {

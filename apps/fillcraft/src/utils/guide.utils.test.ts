@@ -22,7 +22,7 @@ import {
  * 3. createInitialGuidePreviewState が各属性のインタラクティブプレビュー用初期状態を返すこと
  * 4. resolveTextGuidePreviewOutput が文字種変換・カンマ区切り・箇条書き・自動改行・先頭空白を適用した結果を返すこと
  * 5. addChoiceGuidePreviewOption / moveChoiceGuidePreviewOption / removeChoiceGuidePreviewOption が本番同等に追加・重複除外・並び替え・削除時選択値補正を行うこと
- * 6. resolveDateGuidePreviewOutput が日付・日時の出力形式・箇条書き・範囲指定を適用した結果を返すこと
+ * 6. resolveDateGuidePreviewOutput が日付・日時の出力形式・曜日有無・箇条書き・範囲指定を適用した結果を返すこと
  * 7. resolveFiscalYearGuidePreviewOutput が年度の出力形式（西暦/和暦/和暦略称）および全角変換を適用した結果を返すこと
  */
 
@@ -37,9 +37,12 @@ describe("guide.utils & guide.constants", () => {
     ]);
     expect(GUIDE_TAB_LABELS.text).toBe("文字列");
     expect(GUIDE_TAB_LABELS.choice).toContain("選択肢");
-    expect(GUIDE_TAB_LABELS.date).toContain("日付");
-    expect(GUIDE_TAB_LABELS.datetime).toContain("日時");
+    expect(GUIDE_TAB_LABELS.date).toBe("日付");
+    expect(GUIDE_TAB_LABELS.datetime).toBe("日時");
     expect(GUIDE_TAB_LABELS.fiscalYear).toBe("年度");
+
+    expect(getGuideTabContent("date").title).toBe("日付");
+    expect(getGuideTabContent("datetime").title).toBe("日時");
 
     for (const tab of GUIDE_TABS) {
       const content = getGuideTabContent(tab);
@@ -160,6 +163,29 @@ describe("guide.utils & guide.constants", () => {
       rangeEnabled: false,
     });
     expect(singleFromMultiRow).toBe("2026/04/01 (水)");
+
+    expect(initial.date.includeWeekday).toBe(true);
+    expect(initial.datetime.includeWeekday).toBe(true);
+
+    const dateNoWeekday = resolveDateGuidePreviewOutput({
+      ...initial.date,
+      rawValue: "2026-04-01",
+      dateOutputFormat: "western",
+      includeWeekday: false,
+      bulleted: false,
+      rangeEnabled: false,
+    });
+    expect(dateNoWeekday).toBe("2026/04/01");
+
+    const datetimeNoWeekday = resolveDateGuidePreviewOutput({
+      ...initial.datetime,
+      rawValue: "2026-04-01 09:00",
+      dateOutputFormat: "japanese",
+      includeWeekday: false,
+      bulleted: false,
+      rangeEnabled: false,
+    });
+    expect(datetimeNoWeekday).toBe("令和8年4月1日 09:00");
   });
 
   it("年度プレビューが出力形式・全角変換に応じて変換結果を返すこと", () => {

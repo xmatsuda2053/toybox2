@@ -10,7 +10,7 @@ import { GuideView } from "./guide-view";
  * テスト仕様一覧:
  * 1. ヘッダーに「パラメータ属性説明」タイトルと「ワークスペースへ戻る」ボタン（#btn-guide-back, trigger="hover"）が描画されること
  * 2. 左タブ（placement="start"）で「文字列」「選択肢」「日付」「日時」「年度」の5タブが描画されること
- * 3. 各タブで機能概要・目的・Before/After 具体例・インタラクティブプレビュー領域が描画されること
+ * 3. 各タブで機能概要・目的・Before/After 具体例・インタラクティブプレビュー領域が描画され、日付・日時タブでは「曜日を含める」スイッチが描画（compact 時は無効化）されること
  * 4. 戻る操作で layoutUiController.openWorkspace() が呼び出されること
  * 5. guide-view.scss にカラー直値・!important・@extend が含まれず、theme-transition が適用されていること
  */
@@ -117,6 +117,7 @@ describe("GuideView Component", () => {
     expect(dateHtml).toContain("guide-view__sub-option");
     expect(dateHtml).toContain("作成画面での表示イメージ");
     expect(dateHtml).toContain("<datepicker-input");
+    expect(dateHtml).toContain("曜日を含める");
 
     mockLayout.state.guideTab = "datetime";
     const datetimeHtml = flattenTemplate(view.render());
@@ -124,6 +125,19 @@ describe("GuideView Component", () => {
     expect(datetimeHtml).toContain("経過時間");
     expect(datetimeHtml).toContain("guide-view__sub-option");
     expect(datetimeHtml).toContain("作成画面での表示イメージ");
+    expect(datetimeHtml).toContain("曜日を含める");
+
+    view.updateDatePreview("datetime", { dateOutputFormat: "compact" });
+    const compactDatetimeHtml = flattenTemplate(view.render());
+    const datetimePanelHtml =
+      compactDatetimeHtml.match(
+        /<wa-tab-panel[^>]*name="datetime"[^>]*>([\s\S]*?)<\/wa-tab-panel/,
+      )?.[1] ?? "";
+    const weekdaySwitchMatch = datetimePanelHtml.match(
+      /<wa-switch\b(?:(?!<\/wa-switch)[\s\S])*?曜日を含める[\s\S]*?<\/wa-switch\s*>/,
+    );
+    expect(weekdaySwitchMatch).not.toBeNull();
+    expect(weekdaySwitchMatch?.[0]).toContain("disabled");
 
     mockLayout.state.guideTab = "fiscalYear";
     const fiscalYearHtml = flattenTemplate(view.render());

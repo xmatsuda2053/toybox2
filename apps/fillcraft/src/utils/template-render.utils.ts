@@ -9,6 +9,7 @@ import {
 import {
   DATE_COMPACT_FORMAT,
   DATE_OUTPUT_FORMAT,
+  DATE_OUTPUT_FORMAT_NO_WEEKDAY,
   DATE_RANGE_SEPARATOR,
   DATETIME_COMPACT_FORMAT,
   DATETIME_OUTPUT_FORMAT,
@@ -76,19 +77,36 @@ function formatTimeHHmm(date: Date): string {
   return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
-function formatJapaneseDateValue(date: Date, isDateTime: boolean): string {
-  const eraDate = formatJapaneseEraDate(date);
-  if (!eraDate) {
+function formatWesternDateValue(
+  date: Date,
+  isDateTime: boolean,
+  includeWeekday: boolean,
+): string {
+  if (includeWeekday) {
     return format(
       date,
       isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT,
     );
   }
-  const weekday = getJapaneseWeekday(date, "short");
-  if (!isDateTime) {
-    return `${eraDate}（${weekday}）`;
+  const datePart = format(date, DATE_OUTPUT_FORMAT_NO_WEEKDAY);
+  return isDateTime ? `${datePart} ${formatTimeHHmm(date)}` : datePart;
+}
+
+function formatJapaneseDateValue(
+  date: Date,
+  isDateTime: boolean,
+  includeWeekday: boolean,
+): string {
+  const eraDate = formatJapaneseEraDate(date);
+  if (!eraDate) {
+    return formatWesternDateValue(date, isDateTime, includeWeekday);
   }
-  return `${eraDate}（${weekday}）${formatTimeHHmm(date)}`;
+  const datePart = includeWeekday
+    ? `${eraDate}（${getJapaneseWeekday(date, "short")}）`
+    : eraDate;
+  if (!isDateTime) return datePart;
+  const timePart = formatTimeHHmm(date);
+  return includeWeekday ? `${datePart}${timePart}` : `${datePart} ${timePart}`;
 }
 
 /**
@@ -109,9 +127,10 @@ function formatParsedDateValue(
   date: Date,
   isDateTime: boolean,
   outputFormat: DateOutputFormat,
+  includeWeekday: boolean = true,
 ): string {
   if (outputFormat === "japanese") {
-    return formatJapaneseDateValue(date, isDateTime);
+    return formatJapaneseDateValue(date, isDateTime, includeWeekday);
   }
   if (outputFormat === "compact") {
     return format(
@@ -119,7 +138,7 @@ function formatParsedDateValue(
       isDateTime ? DATETIME_COMPACT_FORMAT : DATE_COMPACT_FORMAT,
     );
   }
-  return format(date, isDateTime ? DATETIME_OUTPUT_FORMAT : DATE_OUTPUT_FORMAT);
+  return formatWesternDateValue(date, isDateTime, includeWeekday);
 }
 
 function toNonNegativeInt(value: number | undefined): number {
@@ -156,13 +175,19 @@ export function formatDateParameterValue(
   rawValue: string,
   type: "date" | "datetime",
   outputFormat: DateOutputFormat = "western",
+  includeWeekday: boolean = true,
 ): string {
   if (!rawValue.trim()) return "";
   const isDateTime = type === "datetime";
   const parsed = parseLocalDateValue(rawValue, isDateTime);
   if (!parsed) return "";
 
-  return formatParsedDateValue(parsed, isDateTime, outputFormat);
+  return formatParsedDateValue(
+    parsed,
+    isDateTime,
+    outputFormat,
+    includeWeekday,
+  );
 }
 
 /**
@@ -353,6 +378,7 @@ function formatRangeEndValue(
   end: Date,
   isDateTime: boolean,
   outputFormat: DateOutputFormat,
+  includeWeekday: boolean,
 ): string {
   if (
     isDateTime &&
@@ -361,7 +387,7 @@ function formatRangeEndValue(
   ) {
     return formatTimeHHmm(end);
   }
-  return formatParsedDateValue(end, isDateTime, outputFormat);
+  return formatParsedDateValue(end, isDateTime, outputFormat, includeWeekday);
 }
 
 function formatDateLineOutput(
@@ -370,11 +396,17 @@ function formatDateLineOutput(
 ): string {
   if (!rawLine.trim()) return "";
   const outputFormat = param.dateOutputFormat ?? "western";
+  const includeWeekday = param.includeWeekday !== false;
   const isDateTime = param.type === "datetime";
   const start = parseLocalDateValue(rawLine, isDateTime);
   if (!start) return "";
 
-  const startText = formatParsedDateValue(start, isDateTime, outputFormat);
+  const startText = formatParsedDateValue(
+    start,
+    isDateTime,
+    outputFormat,
+    includeWeekday,
+  );
   if (!param.rangeEnabled) return startText;
 
   const end = addDateRangeOffset(
@@ -383,7 +415,13 @@ function formatDateLineOutput(
     param.rangeDays,
     param.rangeHours,
   );
-  const endText = formatRangeEndValue(start, end, isDateTime, outputFormat);
+  const endText = formatRangeEndValue(
+    start,
+    end,
+    isDateTime,
+    outputFormat,
+    includeWeekday,
+  );
   return `${startText}${DATE_RANGE_SEPARATOR}${endText}`;
 }
 
