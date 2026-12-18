@@ -1,11 +1,15 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { resolveDefaultSessionStorage } from "@shared/utils";
 import {
   DEFAULT_REMINDER_SETTINGS,
-  REMINDER_NOTIFICATION_PREFIX,
   type ReminderRecord,
   type ReminderSettings,
   type ThemeMode,
 } from "../models/reminder.model";
+import {
+  savePendingEditId,
+  type SessionStorageAreaLike,
+} from "../storage/pending-edit-storage";
 import {
   clearPopupIds,
   loadPopupIds,
@@ -23,27 +27,21 @@ import {
   loadTheme,
   resolveStorageArea,
 } from "../storage/theme-storage";
+import { openOrFocusBoardTab } from "../utils/board-navigation";
+import {
+  clearReminderOsNotification,
+  type ClearOsNotificationFn,
+} from "../utils/os-notification";
 import { resolvePopupReminderItems } from "../utils/reminder.utils";
 
 export interface NotificationPopupControllerDeps {
   readonly localStorage?: LocalStorageAreaLike;
+  readonly sessionStorage?: SessionStorageAreaLike;
   readonly onChanged?: StorageOnChangedLike;
-  readonly clearNotification?: (notificationId: string) => Promise<unknown>;
+  readonly clearNotification?: ClearOsNotificationFn;
+  readonly openBoardTab?: () => Promise<void>;
   readonly onCloseWindow?: () => void;
   readonly now?: () => number;
-}
-
-interface ChromeNotificationGlobalLike {
-  notifications?: {
-    clear: (notificationId: string) => Promise<boolean> | void;
-  };
-}
-
-function defaultClearNotification(notificationId: string): Promise<unknown> {
-  const api = (globalThis as { chrome?: ChromeNotificationGlobalLike }).chrome
-    ?.notifications;
-  if (!api) return Promise.resolve();
-  return Promise.resolve(api.clear(notificationId));
 }
 
 function defaultCloseWindow(): void {
@@ -101,10 +99,7 @@ export class NotificationPopupController implements ReactiveController {
   }
 
   private clearOsNotification(id: string): Promise<unknown> {
-    const clearFn = this.deps.clearNotification ?? defaultClearNotification;
-    return clearFn(`${REMINDER_NOTIFICATION_PREFIX}${id}`).catch(
-      () => undefined,
-    );
+    return clearReminderOsNotification(id, this.deps.clearNotification);
   }
 
   private async syncFromStorage(isInitial: boolean): Promise<void> {
@@ -151,6 +146,20 @@ export class NotificationPopupController implements ReactiveController {
       now,
     });
     await this.finalizeItemAction(id);
+  }
+
+  async openEditInBoard(id: string): Promise<boolean> {
+    if (!this.items.some((item) => item.id === id)) {
+      return false;
+    }
+
+    const sessionArea =
+      this.deps.sessionStorage ?? resolveDefaultSessionStorage().storage;
+    await savePendingEditId(id, sessionArea);
+
+    const openBoard = this.deps.openBoardTab ?? (() => openOrFocusBoardTab());
+    await openBoard();
+    return true;
   }
 
   async dismiss(id: string): Promise<void> {

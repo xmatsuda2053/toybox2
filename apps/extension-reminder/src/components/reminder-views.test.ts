@@ -40,8 +40,9 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-11. 編集・登録ダイアログにクラス reminder-shell__editor-dialog（--width: 640px）と説明欄 rows="6" が設定されていること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
- *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
+ *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/日時指定再通知/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
  *    - 5-2. 通知ポップアップのヘッダー行上下余白（var(--wa-space-xs)）およびカード下部アクション行の上部余白（var(--wa-space-s)）が適用されていること
+ *    - 5-3. 通知ポップアップの各カードに日時を指定して再通知ボタン（管理ボードの編集画面を開くトリガー）が描画され、wa-tooltip に trigger="hover" が指定されていること
  *
  * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除） & アイコン最適化
  *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
@@ -787,6 +788,39 @@ describe("Reminder UI Views", () => {
     );
     expect(actionsMatch).not.toBeNull();
     expect(actionsMatch![1]).toMatch(/padding-top:\s*var\(--wa-space-s\)/);
+  });
+
+  it("5-3. 通知ポップアップの各カードに日時指定再通知ボタン（calendar-solid-full / trigger=hover）が描画されること", async () => {
+    const { NotificationPopupApp } = await import("../notification-popup-app");
+    const popup = new NotificationPopupApp();
+    popup.controller.settings = { ...DEFAULT_REMINDER_SETTINGS };
+    popup.controller.items = [
+      {
+        id: "pop-1",
+        description: "定例会議\n資料を準備する",
+        scheduledAt: new Date(2026, 11, 5, 14, 30).getTime(),
+        notifiedAt: new Date(2026, 11, 5, 14, 30).getTime(),
+        snoozedCount: 1,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+        status: "notified",
+      },
+    ];
+
+    const htmlStr = flattenTemplate(popup.render());
+    expect(htmlStr).toContain("popup-reschedule-pop-1");
+    expect(htmlStr).toMatch(
+      /<wa-button[\s\S]*?id="popup-reschedule-pop-1"[\s\S]*?aria-label="日時を指定して再通知"[\s\S]*?>\s*<wa-icon name="calendar-solid-full"><\/wa-icon>\s*<\/wa-button>/,
+    );
+    expect(htmlStr).toContain("日時を指定して再通知");
+    expect(htmlStr).not.toContain("<datepicker-input");
+
+    const tooltips = htmlStr.match(/<wa-tooltip[^>]*>/g) || [];
+    expect(tooltips.length).toBeGreaterThan(0);
+    for (const tag of tooltips) {
+      expect(tag).toMatch(/trigger=["']hover["']/);
+    }
   });
 
   it("6-1 / 6-2. バレル @shared/components を使わずサブパスのみを参照し、webawesome.ts に未使用コンポーネントが含まれないこと", () => {

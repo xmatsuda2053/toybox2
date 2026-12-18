@@ -4,10 +4,8 @@ import {
   type ContextMenusApiLike,
   type ContextMenusCreateProperties,
 } from "@shared/utils";
-import {
-  REMINDER_BOARD_COMMAND,
-  REMINDER_BOARD_PAGE,
-} from "./models/reminder.model";
+import { REMINDER_BOARD_COMMAND } from "./models/reminder.model";
+import { openOrFocusBoardTab } from "./utils/board-navigation";
 import {
   REMINDERS_STORAGE_KEY,
   type StorageChangeRecord,
@@ -51,6 +49,8 @@ export type {
   WindowsApiLike,
 };
 
+export { openOrFocusBoardTab };
+
 export {
   ensureCleanupAlarm,
   handleAlarm,
@@ -73,55 +73,6 @@ const CONTEXT_MENU_ITEMS: readonly ContextMenusCreateProperties[] = [
     contexts: ["selection"],
   },
 ];
-
-function resolveBoardUrl(deps?: BackgroundDeps): string {
-  const chromeApi = getChromeBackgroundApi();
-  return (
-    deps?.runtime?.getURL?.(REMINDER_BOARD_PAGE) ??
-    chromeApi?.runtime?.getURL?.(REMINDER_BOARD_PAGE) ??
-    REMINDER_BOARD_PAGE
-  );
-}
-
-async function findExistingBoardContext(
-  boardUrl: string,
-  runtime: RuntimeApiLike | undefined,
-): Promise<RuntimeContextLike | undefined> {
-  if (!runtime?.getContexts) {
-    return undefined;
-  }
-  const contexts = await runtime.getContexts({
-    contextTypes: ["TAB"],
-    documentUrls: [boardUrl],
-  });
-  return contexts.find(
-    (ctx) => typeof ctx.tabId === "number" && ctx.tabId >= 0,
-  );
-}
-
-/**
- * 独自タブ管理画面を開くか、既に開いている場合はそのタブ・ウィンドウを前面フォーカスする
- */
-export async function openOrFocusBoardTab(
-  deps?: BackgroundDeps,
-): Promise<void> {
-  const chromeApi = getChromeBackgroundApi();
-  const tabsApi = deps?.tabs ?? chromeApi?.tabs;
-  const windowsApi = deps?.windows ?? chromeApi?.windows;
-  const runtimeApi = deps?.runtime ?? chromeApi?.runtime;
-  const boardUrl = resolveBoardUrl(deps);
-
-  const existing = await findExistingBoardContext(boardUrl, runtimeApi);
-  if (existing && typeof existing.tabId === "number") {
-    await tabsApi?.update?.(existing.tabId, { active: true });
-    if (typeof existing.windowId === "number" && existing.windowId >= 0) {
-      await windowsApi?.update?.(existing.windowId, { focused: true });
-    }
-    return;
-  }
-
-  await tabsApi?.create?.({ url: boardUrl });
-}
 
 /**
  * 拡張機能アイコン押下時のハンドラ
