@@ -127,7 +127,7 @@ import{a as e,c as t,d as n,i as r,n as i,o as a,s as o,t as s,u as c}from"./os-
     <div class="reminder-list">
       ${e.items.map(t=>U(t,e))}
     </div>
-  `}var Y;function ae(){return Y??=Promise.all([o(()=>import(`./drawer.js`),__vite__mapDeps([0,1,2])),o(()=>import(`./extension-settings-view.js`),__vite__mapDeps([3,4,1,5,6]))]).then(()=>void 0),Y}var oe=`1.3.0`;function X(e){return l`
+  `}var Y;function ae(){return Y??=Promise.all([o(()=>import(`./drawer.js`),__vite__mapDeps([0,1,2])),o(()=>import(`./extension-settings-view.js`),__vite__mapDeps([3,4,1,5,6]))]).then(()=>void 0),Y}var oe=`1.4.0`;function X(e){return l`
     <div class="settings-view__field">
       <label class="settings-view__label" for=${e.id}>
         ${e.label}
