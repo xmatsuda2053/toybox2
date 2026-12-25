@@ -89,3 +89,5 @@
     border-top: var(--wa-border-width-s) solid var(--wa-color-surface-border);
   }
 }
+
+@include mixins.action-button-status-hover;

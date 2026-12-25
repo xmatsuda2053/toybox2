@@ -1,5 +1,9 @@
 import { LitElement, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
+import {
+  renderIconActionButton,
+  renderReminderCardActionButtons,
+} from "./components/reminder-action-buttons";
 import { NotificationPopupController } from "./controllers/notification-popup.controller";
 import type { ReminderRecord } from "./models/reminder.model";
 import {
@@ -33,103 +37,38 @@ export class NotificationPopupApp extends LitElement {
           <span class="notification-popup__title">リマインダー通知</span>
           <wa-badge variant="brand" pill>${count}</wa-badge>
         </div>
-        <wa-button
-          id="popup-dismiss-all-btn"
-          size="s"
-          appearance="outlined"
-          variant="neutral"
-          aria-label="すべて閉じる"
-          ?disabled=${count === 0}
-          @click=${() => {
+        ${renderIconActionButton({
+          id: "popup-dismiss-all-btn",
+          icon: "xmark-solid-full",
+          buttonClass: "reminder-action-btn--notified",
+          label: "すべて閉じる",
+          disabled: count === 0,
+          onClick: () => {
             void this.controller.dismissAll();
-          }}
-        >
-          <wa-icon name="xmark-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="popup-dismiss-all-btn" trigger="hover">
-          すべて閉じる
-        </wa-tooltip>
+          },
+        })}
       </header>
-    `;
-  }
-
-  private renderSnoozeButton(record: ReminderRecord): TemplateResult {
-    const snoozeMin = this.controller.settings.snoozeMinutes;
-
-    return html`
-      <wa-button
-        id="popup-snooze-${record.id}"
-        size="s"
-        appearance="outlined"
-        variant="neutral"
-        @click=${() => {
-          void this.controller.snooze(record.id);
-        }}
-      >
-        <wa-icon slot="start" name="clock-rotate-left-solid-full"></wa-icon>
-        ${snoozeMin}分スヌーズ
-      </wa-button>
-      <wa-tooltip for="popup-snooze-${record.id}" trigger="hover">
-        ${snoozeMin}分後に再通知します
-      </wa-tooltip>
-    `;
-  }
-
-  private renderRescheduleButton(record: ReminderRecord): TemplateResult {
-    return html`
-      <wa-button
-        id="popup-reschedule-${record.id}"
-        size="s"
-        appearance="outlined"
-        variant="neutral"
-        aria-label="日時を指定して再通知"
-        @click=${() => {
-          void this.controller.openEditInBoard(record.id);
-        }}
-      >
-        <wa-icon name="calendar-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="popup-reschedule-${record.id}" trigger="hover">
-        日時を指定して再通知
-      </wa-tooltip>
     `;
   }
 
   private renderCardActions(record: ReminderRecord): TemplateResult {
     return html`
       <div class="notification-card__actions">
-        ${this.renderSnoozeButton(record)}
-        ${this.renderRescheduleButton(record)}
-        <wa-button
-          id="popup-dismiss-${record.id}"
-          size="s"
-          variant="brand"
-          aria-label="閉じる"
-          @click=${() => {
+        ${renderReminderCardActionButtons({
+          recordId: record.id,
+          idPrefix: "popup-",
+          snoozeMinutes: this.controller.settings.snoozeMinutes,
+          showSnooze: true,
+          onSnooze: () => {
+            void this.controller.snooze(record.id);
+          },
+          onEdit: () => {
+            void this.controller.openEditInBoard(record.id);
+          },
+          onDismiss: () => {
             void this.controller.dismiss(record.id);
-          }}
-        >
-          <wa-icon name="check-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="popup-dismiss-${record.id}" trigger="hover">
-          確認して閉じる
-        </wa-tooltip>
-
-        <wa-button
-          id="popup-delete-${record.id}"
-          size="s"
-          appearance="outlined"
-          variant="neutral"
-          aria-label="完了へ移動"
-          @click=${() => {
-            void this.controller.deleteItem(record.id);
-          }}
-        >
-          <wa-icon name="calendar-check-solid-full"></wa-icon>
-        </wa-button>
-        <wa-tooltip for="popup-delete-${record.id}" trigger="hover">
-          完了へ移動
-        </wa-tooltip>
+          },
+        })}
       </div>
     `;
   }

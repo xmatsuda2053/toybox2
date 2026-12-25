@@ -305,6 +305,8 @@ extension-settings-view:not(:defined) {
   display: none;
 }
 
+@include mixins.action-button-status-hover;
+
 @media (prefers-reduced-motion: reduce) {
   .kanban-column,
   .reminder-card {

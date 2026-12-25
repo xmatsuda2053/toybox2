@@ -43,6 +43,32 @@
   height: 100%;
 }
 
+@mixin action-button-status-hover {
+  .reminder-action-btn--scheduled:not([disabled]):hover::part(base) {
+    background-color: var(--wa-color-brand-fill-loud);
+    border-color: var(--wa-color-brand-fill-loud);
+    color: var(--wa-color-brand-on-loud);
+  }
+
+  .reminder-action-btn--notified:not([disabled]):hover::part(base) {
+    background-color: var(--wa-color-warning-fill-loud);
+    border-color: var(--wa-color-warning-fill-loud);
+    color: var(--wa-color-warning-on-loud);
+  }
+
+  .reminder-action-btn--deleted:not([disabled]):hover::part(base) {
+    background-color: var(--wa-color-success-fill-loud);
+    border-color: var(--wa-color-success-fill-loud);
+    color: var(--wa-color-success-on-loud);
+  }
+
+  .reminder-action-btn--danger:not([disabled]):hover::part(base) {
+    background-color: var(--wa-color-danger-fill-loud);
+    border-color: var(--wa-color-danger-fill-loud);
+    color: var(--wa-color-danger-on-loud);
+  }
+}
+
 @mixin custom-scrollbar {
   --scrollbar-thumb-color: var(--wa-color-neutral-border-loud);
   --scrollbar-track-color: transparent;

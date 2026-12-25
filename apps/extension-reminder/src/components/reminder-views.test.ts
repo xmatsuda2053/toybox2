@@ -16,7 +16,7 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *
  * 1. カンバンペイン内一覧ビュー（renderReminderListView / renderDragOverlayCard）
  *    - 1-1. 説明の1行目をタイトルとして表示し、2行目以降の概要と日時を表示し、ドラッグ中元カードにプレースホルダー用クラスが付与されること
- *    - 1-2. 予定ペインは編集/完了のみ（スヌーズ非表示）、通知済ペインはスヌーズ/編集/完了、完了ペインは復元/完全削除のアイコンボタンが表示され、wa-tooltip に trigger="hover" が指定されていること
+ *    - 1-2. 予定ペインは「編集」「完了にする」、通知済ペインは「スヌーズ」「編集」「完了にする」、完了ペインは「完了から復元」「完全に削除する」のアイコンボタン（すべて size="s" / appearance="outlined" / variant="neutral"）が統一された並び順・ツールチップ（trigger="hover"）・hover時のみ移動先ペイン色または危険色（完全削除）の高コントラスト配色になるボタンクラスで描画されること
  *
  * 2. 設定ビュー（renderSettingsView）
  *    - 2-1. スヌーズ時間（分）・自動完了までの日数・完全削除までの日数・テーマ切替が表示されること
@@ -40,9 +40,9 @@ import { DEFAULT_REMINDER_SETTINGS } from "../models/reminder.model";
  *    - 4-11. 編集・登録ダイアログにクラス reminder-shell__editor-dialog（--width: 640px）と説明欄 rows="6" が設定されていること
  *
  * 5. 常駐通知ポップアップ画面（NotificationPopupApp）
- *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード（スヌーズ/日時指定再通知/閉じる/完了へ移動）が描画され、wa-tooltip に trigger="hover" が指定されていること
+ *    - 5-1. 通知ヘッダー・すべて閉じるボタン・各通知カード操作ボタン（スヌーズ/編集/閉じる）が統一スタイル（size="s"/outlined/neutral/trigger="hover"）とhover時の移動先ペイン準拠背景色（予定: brand / 通知済: warning）で描画され、完了にするボタンが廃止されていること
  *    - 5-2. 通知ポップアップのヘッダー行上下余白（var(--wa-space-xs)）およびカード下部アクション行の上部余白（var(--wa-space-s)）が適用されていること
- *    - 5-3. 通知ポップアップの各カードに日時を指定して再通知ボタン（管理ボードの編集画面を開くトリガー）が描画され、wa-tooltip に trigger="hover" が指定されていること
+ *    - 5-3. 通知ポップアップの各カードに管理ボードの編集画面を開く「編集」ボタン（pen-to-square-solid-full / trigger="hover"）が描画されること
  *
  * 6. 不要インポート排除（@shared/components サブパス参照 & 未使用 Web Awesome 排除） & アイコン最適化
  *    - 6-1. バレル @shared/components を使用せずサブパスのみを参照していること
@@ -86,13 +86,28 @@ describe("Reminder UI Views", () => {
     expect(scheduledHtml).toContain("2行目の詳細メモ");
     expect(scheduledHtml).toContain("スヌーズ 1回");
     expect(scheduledHtml).toContain("reminder-card--dragging");
-    expect(scheduledHtml).not.toContain('aria-label="スヌーズ"');
-    expect(scheduledHtml).toContain('aria-label="編集"');
-    expect(scheduledHtml).toContain('aria-label="完了"');
-    expect(scheduledHtml).toContain('name="calendar-check-solid-full"');
-    expect(scheduledHtml).not.toContain('name="circle-check-solid-full"');
-    expect(scheduledHtml).toContain("完了へ移動");
+    expect(scheduledHtml).not.toMatch(/aria-label=["']?スヌーズ["']?/);
+    expect(scheduledHtml).toMatch(/aria-label=["']?編集["']?/);
+    expect(scheduledHtml).toMatch(/aria-label=["']?完了にする["']?/);
+    expect(scheduledHtml).toMatch(/name=["']?pen-to-square-solid-full["']?/);
+    expect(scheduledHtml).toMatch(/name=["']?calendar-check-solid-full["']?/);
+    expect(scheduledHtml).not.toMatch(/name=["']?circle-check-solid-full["']?/);
+    expect(scheduledHtml).toMatch(
+      /<wa-button[^>]*id=["']?delete-r1["']?[^>]*class=["']?reminder-action-btn--deleted["']?[^>]*>/,
+    );
+    expect(scheduledHtml).not.toMatch(/reminder-action-icon--/);
+    expect(scheduledHtml).not.toMatch(
+      /class=["']?reminder-action-btn--scheduled["']?/,
+    );
+    expect(scheduledHtml).not.toMatch(
+      /class=["']?reminder-action-btn--notified["']?/,
+    );
+    expect(scheduledHtml).toContain("完了にする");
+    expect(scheduledHtml).not.toContain("完了へ移動");
     expect(scheduledHtml).not.toContain("ゴミ箱へ移動");
+    expect(scheduledHtml.search(/id=["']?edit-r1["']?/)).toBeLessThan(
+      scheduledHtml.search(/id=["']?delete-r1["']?/),
+    );
 
     const overlayHtml = flattenTemplate(
       renderDragOverlayCard({
@@ -140,9 +155,26 @@ describe("Reminder UI Views", () => {
         onPurge: vi.fn(),
       }),
     );
-    expect(notifiedHtml).toContain('aria-label="スヌーズ"');
-    expect(notifiedHtml).toContain('aria-label="編集"');
-    expect(notifiedHtml).toContain('aria-label="完了"');
+    expect(notifiedHtml).toMatch(/aria-label=["']?スヌーズ["']?/);
+    expect(notifiedHtml).toMatch(/aria-label=["']?編集["']?/);
+    expect(notifiedHtml).toMatch(/aria-label=["']?完了にする["']?/);
+    expect(notifiedHtml).toMatch(
+      /<wa-button[^>]*id=["']?snooze-r1n["']?[^>]*class=["']?reminder-action-btn--scheduled["']?[^>]*>/,
+    );
+    expect(notifiedHtml).toMatch(
+      /<wa-button[^>]*id=["']?delete-r1n["']?[^>]*class=["']?reminder-action-btn--deleted["']?[^>]*>/,
+    );
+    expect(notifiedHtml).not.toMatch(/reminder-action-icon--/);
+    expect(notifiedHtml).not.toMatch(
+      /class=["']?reminder-action-btn--notified["']?/,
+    );
+    expect(notifiedHtml).toContain("10分後にスヌーズ");
+    expect(notifiedHtml.search(/id=["']?snooze-r1n["']?/)).toBeLessThan(
+      notifiedHtml.search(/id=["']?edit-r1n["']?/),
+    );
+    expect(notifiedHtml.search(/id=["']?edit-r1n["']?/)).toBeLessThan(
+      notifiedHtml.search(/id=["']?delete-r1n["']?/),
+    );
 
     const deletedHtml = flattenTemplate(
       renderReminderListView({
@@ -169,11 +201,23 @@ describe("Reminder UI Views", () => {
       }),
     );
     expect(deletedHtml).toContain("完了:");
-    expect(deletedHtml).toContain('aria-label="復元"');
+    expect(deletedHtml).toMatch(/aria-label=["']?完了から復元["']?/);
     expect(deletedHtml).toContain("完了から復元");
-    expect(deletedHtml).toContain('aria-label="完全削除"');
-    expect(deletedHtml).toContain('name="rotate-left-solid-full"');
-    expect(deletedHtml).toContain('name="trash-solid-full"');
+    expect(deletedHtml).toMatch(/aria-label=["']?完全に削除する["']?/);
+    expect(deletedHtml).toContain("完全に削除する");
+    expect(deletedHtml).toMatch(/name=["']?rotate-left-solid-full["']?/);
+    expect(deletedHtml).toMatch(/name=["']?trash-solid-full["']?/);
+    expect(deletedHtml).not.toMatch(/reminder-action-icon--/);
+    expect(deletedHtml).toMatch(
+      /<wa-button[^>]*id=["']?purge-r2["']?[^>]*class=["']?reminder-action-btn--danger["']?[^>]*variant=["']?neutral["']?[^>]*>/,
+    );
+    expect(deletedHtml).not.toMatch(/variant=["']?danger["']?/);
+    expect(deletedHtml).not.toMatch(
+      /class=["']?reminder-action-btn--(scheduled|notified|deleted)["']?/,
+    );
+    expect(deletedHtml.search(/id=["']?restore-r2["']?/)).toBeLessThan(
+      deletedHtml.search(/id=["']?purge-r2["']?/),
+    );
     const deletedTooltips = deletedHtml.match(/<wa-tooltip[^>]*>/g) || [];
     expect(deletedTooltips.length).toBeGreaterThan(0);
     for (const tag of deletedTooltips) {
@@ -557,6 +601,26 @@ describe("Reminder UI Views", () => {
     expect(deletedIconMatch![1]).toMatch(
       /color:\s*var\(--wa-color-success-fill-loud\)/,
     );
+
+    const popupScssPath = fileURLToPath(
+      new URL("../notification-popup-app.scss", import.meta.url),
+    );
+    const compiledPopup = sass.compile(popupScssPath).css;
+    for (const cssText of [compiled, compiledPopup]) {
+      expect(cssText).not.toMatch(/\.reminder-action-icon--/);
+      expect(cssText).toMatch(
+        /\.reminder-action-btn--scheduled:not\(\[disabled\]\):hover::part\(base\)\s*\{[^}]*background-color:\s*var\(--wa-color-brand-fill-loud\)[^}]*border-color:\s*var\(--wa-color-brand-fill-loud\)[^}]*color:\s*var\(--wa-color-brand-on-loud\)/s,
+      );
+      expect(cssText).toMatch(
+        /\.reminder-action-btn--notified:not\(\[disabled\]\):hover::part\(base\)\s*\{[^}]*background-color:\s*var\(--wa-color-warning-fill-loud\)[^}]*border-color:\s*var\(--wa-color-warning-fill-loud\)[^}]*color:\s*var\(--wa-color-warning-on-loud\)/s,
+      );
+      expect(cssText).toMatch(
+        /\.reminder-action-btn--deleted:not\(\[disabled\]\):hover::part\(base\)\s*\{[^}]*background-color:\s*var\(--wa-color-success-fill-loud\)[^}]*border-color:\s*var\(--wa-color-success-fill-loud\)[^}]*color:\s*var\(--wa-color-success-on-loud\)/s,
+      );
+      expect(cssText).toMatch(
+        /\.reminder-action-btn--danger:not\(\[disabled\]\):hover::part\(base\)\s*\{[^}]*background-color:\s*var\(--wa-color-danger-fill-loud\)[^}]*border-color:\s*var\(--wa-color-danger-fill-loud\)[^}]*color:\s*var\(--wa-color-danger-on-loud\)/s,
+      );
+    }
   });
 
   it("4-9. 予定ペインに日時未設定カードが含まれる場合は「未設定（上）」「期日あり（下）」のグループに分けて表示され、未設定が0件の場合はグループ見出しを表示しないこと", () => {
@@ -749,19 +813,45 @@ describe("Reminder UI Views", () => {
     expect(htmlStr).toContain("資料を準備する");
     expect(htmlStr).toContain("popup-dismiss-all-btn");
     expect(htmlStr).toContain("popup-snooze-pop-1");
+    expect(htmlStr).toContain("popup-edit-pop-1");
     expect(htmlStr).toContain("popup-dismiss-pop-1");
-    expect(htmlStr).toContain("popup-delete-pop-1");
-    expect(htmlStr).toMatch(
-      /<wa-button[\s\S]*?id="popup-dismiss-all-btn"[\s\S]*?aria-label="すべて閉じる"[\s\S]*?>\s*<wa-icon name="xmark-solid-full"><\/wa-icon>\s*<\/wa-button>/,
-    );
-    expect(htmlStr).toMatch(
-      /<wa-button[\s\S]*?id="popup-dismiss-pop-1"[\s\S]*?aria-label="閉じる"[\s\S]*?>\s*<wa-icon name="check-solid-full"><\/wa-icon>\s*<\/wa-button>/,
-    );
-    expect(htmlStr).toMatch(
-      /<wa-button[\s\S]*?id="popup-delete-pop-1"[\s\S]*?variant="neutral"[\s\S]*?aria-label="完了へ移動"[\s\S]*?>\s*<wa-icon name="calendar-check-solid-full"><\/wa-icon>\s*<\/wa-button>/,
-    );
-    expect(htmlStr).toContain("完了へ移動");
+    expect(htmlStr).not.toContain("popup-delete-pop-1");
+    expect(htmlStr).not.toMatch(/name=["']?check-solid-full["']?/);
+    expect(htmlStr).not.toMatch(/name=["']?calendar-check-solid-full["']?/);
+    expect(htmlStr).not.toContain("10分スヌーズ");
+    expect(htmlStr).not.toContain("確認して閉じる");
+    expect(htmlStr).not.toContain("完了にする");
+    expect(htmlStr).not.toContain("完了へ移動");
     expect(htmlStr).not.toContain("ゴミ箱へ移動");
+    expect(htmlStr).toMatch(
+      /<wa-button[\s\S]*?id=["']?popup-dismiss-all-btn["']?[\s\S]*?class=["']?reminder-action-btn--notified["']?[\s\S]*?aria-label=["']?すべて閉じる["']?[\s\S]*?>\s*<wa-icon name=["']?xmark-solid-full["']?><\/wa-icon>\s*<\/wa-button>/,
+    );
+    expect(htmlStr).toMatch(
+      /<wa-button[\s\S]*?id=["']?popup-snooze-pop-1["']?[\s\S]*?class=["']?reminder-action-btn--scheduled["']?[\s\S]*?appearance=["']?outlined["']?[\s\S]*?variant=["']?neutral["']?[\s\S]*?aria-label=["']?スヌーズ["']?[\s\S]*?>\s*<wa-icon name=["']?clock-rotate-left-solid-full["']?><\/wa-icon>\s*<\/wa-button>/,
+    );
+    expect(htmlStr).toMatch(
+      /<wa-button[\s\S]*?id=["']?popup-dismiss-pop-1["']?[\s\S]*?class=["']?reminder-action-btn--notified["']?[\s\S]*?appearance=["']?outlined["']?[\s\S]*?variant=["']?neutral["']?[\s\S]*?aria-label=["']?閉じる["']?[\s\S]*?>\s*<wa-icon name=["']?xmark-solid-full["']?><\/wa-icon>\s*<\/wa-button>/,
+    );
+    expect(htmlStr).not.toMatch(/reminder-action-icon--/);
+    expect(htmlStr).not.toMatch(/class=["']?reminder-action-btn--deleted["']?/);
+    expect(htmlStr).toContain("10分後にスヌーズ");
+    expect(htmlStr).toMatch(
+      /<wa-tooltip for=["']?popup-dismiss-pop-1["']? trigger=["']hover["']>閉じる<\/wa-tooltip>/,
+    );
+    expect(htmlStr.search(/id=["']?popup-snooze-pop-1["']?/)).toBeLessThan(
+      htmlStr.search(/id=["']?popup-edit-pop-1["']?/),
+    );
+    expect(htmlStr.search(/id=["']?popup-edit-pop-1["']?/)).toBeLessThan(
+      htmlStr.search(/id=["']?popup-dismiss-pop-1["']?/),
+    );
+
+    const buttons = htmlStr.match(/<wa-button[^>]*>/g) || [];
+    expect(buttons).toHaveLength(4);
+    for (const btn of buttons) {
+      expect(btn).toMatch(/size=["']?s["']?/);
+      expect(btn).toMatch(/appearance=["']?outlined["']?/);
+      expect(btn).toMatch(/variant=["']?neutral["']?/);
+    }
 
     const tooltips = htmlStr.match(/<wa-tooltip[^>]*>/g) || [];
     expect(tooltips.length).toBeGreaterThan(0);
@@ -790,7 +880,7 @@ describe("Reminder UI Views", () => {
     expect(actionsMatch![1]).toMatch(/padding-top:\s*var\(--wa-space-s\)/);
   });
 
-  it("5-3. 通知ポップアップの各カードに日時指定再通知ボタン（calendar-solid-full / trigger=hover）が描画されること", async () => {
+  it("5-3. 通知ポップアップの各カードに編集ボタン（pen-to-square-solid-full / trigger=hover）が描画されること", async () => {
     const { NotificationPopupApp } = await import("../notification-popup-app");
     const popup = new NotificationPopupApp();
     popup.controller.settings = { ...DEFAULT_REMINDER_SETTINGS };
@@ -809,11 +899,14 @@ describe("Reminder UI Views", () => {
     ];
 
     const htmlStr = flattenTemplate(popup.render());
-    expect(htmlStr).toContain("popup-reschedule-pop-1");
+    expect(htmlStr).toContain("popup-edit-pop-1");
+    expect(htmlStr).not.toContain("popup-reschedule-pop-1");
+    expect(htmlStr).not.toMatch(/name=["']?calendar-solid-full["']?/);
+    expect(htmlStr).not.toContain("日時を指定して再通知");
     expect(htmlStr).toMatch(
-      /<wa-button[\s\S]*?id="popup-reschedule-pop-1"[\s\S]*?aria-label="日時を指定して再通知"[\s\S]*?>\s*<wa-icon name="calendar-solid-full"><\/wa-icon>\s*<\/wa-button>/,
+      /<wa-button[\s\S]*?id=["']?popup-edit-pop-1["']?[\s\S]*?appearance=["']?outlined["']?[\s\S]*?variant=["']?neutral["']?[\s\S]*?aria-label=["']?編集["']?[\s\S]*?>\s*<wa-icon name=["']?pen-to-square-solid-full["']?><\/wa-icon>\s*<\/wa-button>/,
     );
-    expect(htmlStr).toContain("日時を指定して再通知");
+    expect(htmlStr).toContain("編集");
     expect(htmlStr).not.toContain("<datepicker-input");
 
     const tooltips = htmlStr.match(/<wa-tooltip[^>]*>/g) || [];
