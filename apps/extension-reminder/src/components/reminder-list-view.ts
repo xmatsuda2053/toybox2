@@ -5,6 +5,10 @@ import {
   extractSummaryPreview,
   formatReminderDisplayDateTime,
 } from "../utils/reminder.utils";
+import {
+  renderIconActionButton,
+  renderReminderCardActionButtons,
+} from "./reminder-action-buttons";
 
 export interface ReminderListViewProps {
   readonly status: ReminderStatus;
@@ -40,54 +44,20 @@ function renderDeletedCardActions(
 ): TemplateResult {
   return html`
     <div class="reminder-card__actions">
-      <wa-button
-        id="restore-${record.id}"
-        size="s"
-        appearance="outlined"
-        variant="neutral"
-        aria-label="復元"
-        @click=${() => props.onRestore(record.id)}
-      >
-        <wa-icon name="rotate-left-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="restore-${record.id}" trigger="hover">
-        完了から復元
-      </wa-tooltip>
-      <wa-button
-        id="purge-${record.id}"
-        size="s"
-        appearance="outlined"
-        variant="danger"
-        aria-label="完全削除"
-        @click=${() => props.onPurge(record.id)}
-      >
-        <wa-icon name="trash-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="purge-${record.id}" trigger="hover">
-        完全に削除する
-      </wa-tooltip>
+      ${renderIconActionButton({
+        id: `restore-${record.id}`,
+        icon: "rotate-left-solid-full",
+        label: "完了から復元",
+        onClick: () => props.onRestore(record.id),
+      })}
+      ${renderIconActionButton({
+        id: `purge-${record.id}`,
+        icon: "trash-solid-full",
+        buttonClass: "reminder-action-btn--danger",
+        label: "完全に削除する",
+        onClick: () => props.onPurge(record.id),
+      })}
     </div>
-  `;
-}
-
-function renderSnoozeActionButton(
-  record: ReminderRecord,
-  props: ReminderListViewProps,
-): TemplateResult {
-  return html`
-    <wa-button
-      id="snooze-${record.id}"
-      size="s"
-      appearance="outlined"
-      variant="neutral"
-      aria-label="スヌーズ"
-      @click=${() => props.onSnooze(record.id)}
-    >
-      <wa-icon name="clock-rotate-left-solid-full"></wa-icon>
-    </wa-button>
-    <wa-tooltip for="snooze-${record.id}" trigger="hover">
-      ${props.snoozeMinutes}分後にスヌーズ
-    </wa-tooltip>
   `;
 }
 
@@ -95,35 +65,16 @@ function renderActiveCardActions(
   record: ReminderRecord,
   props: ReminderListViewProps,
 ): TemplateResult {
-  const showSnooze = props.status === "notified";
-
   return html`
     <div class="reminder-card__actions">
-      ${showSnooze ? renderSnoozeActionButton(record, props) : ""}
-      <wa-button
-        id="edit-${record.id}"
-        size="s"
-        appearance="outlined"
-        variant="neutral"
-        aria-label="編集"
-        @click=${() => props.onEdit(record)}
-      >
-        <wa-icon name="pen-to-square-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="edit-${record.id}" trigger="hover">編集</wa-tooltip>
-      <wa-button
-        id="delete-${record.id}"
-        size="s"
-        appearance="outlined"
-        variant="neutral"
-        aria-label="完了"
-        @click=${() => props.onDelete(record.id)}
-      >
-        <wa-icon name="calendar-check-solid-full"></wa-icon>
-      </wa-button>
-      <wa-tooltip for="delete-${record.id}" trigger="hover">
-        完了へ移動
-      </wa-tooltip>
+      ${renderReminderCardActionButtons({
+        recordId: record.id,
+        snoozeMinutes: props.snoozeMinutes,
+        showSnooze: props.status === "notified",
+        onSnooze: () => props.onSnooze(record.id),
+        onEdit: () => props.onEdit(record),
+        onComplete: () => props.onDelete(record.id),
+      })}
     </div>
   `;
 }
