@@ -18,7 +18,8 @@ toybox2/
 │   ├── stepnote-migrator/       # Step-Note 向けデータ移行ツール（単一 HTML ビルド）
 │   ├── extension-hubaddress/    # Chrome / Edge 向けブラウザ拡張機能「HubAddress」
 │   ├── extension-huboffice/     # Chrome / Edge 向けブラウザ拡張機能「HubOffice」
-│   └── extension-reminder/      # Chrome / Edge 向けブラウザ拡張機能「Reminder」
+│   ├── extension-reminder/      # Chrome / Edge 向けブラウザ拡張機能「Reminder」
+│   └── extension-anchornote/    # Chrome / Edge 向けブラウザ拡張機能「AnchorNote」
 ├── packages/                    # 共有パッケージ群（@shared/*）
 │   ├── components/              # 共通 UI Web Components（@shared/components）
 │   ├── icons/                   # 共通アイコン資産・登録ユーティリティ（@shared/icons）
@@ -31,14 +32,15 @@ toybox2/
 
 ### アプリケーション（`apps/*`）
 
-| アプリ名               | ディレクトリ                | バージョン | 形態                    | 概要                                                                                | 内部依存                                               | 備考 / 成果物                                                           |
-| :--------------------- | :-------------------------- | :--------- | :---------------------- | :---------------------------------------------------------------------------------- | :----------------------------------------------------- | :---------------------------------------------------------------------- |
-| `fillcraft`            | `apps/fillcraft`            | `1.3.0`    | 単一 HTML Web アプリ    | パラメータ差し込みによる対話的な定型文作成・出力ツール（FillCraft）                 | `@shared/components`, `@shared/icons`, `@shared/utils` | `vite-plugin-singlefile` 出力                                           |
-| `stepnote`             | `apps/stepnote`             | `1.5.0`    | 単一 HTML Web アプリ    | スタンドアロン動作するタスク管理・作業記録アプリ（StepNote）                        | `@shared/components`, `@shared/icons`, `@shared/utils` | `vite-plugin-singlefile` 出力                                           |
-| `stepnote-migrator`    | `apps/stepnote-migrator`    | `1.0.1`    | 単一 HTML Web アプリ    | Step-Note データ移行ツール（SnDB to StepNote）                                      | `@shared/components`, `@shared/utils`                  | `vite-plugin-singlefile` 出力                                           |
-| `extension-hubaddress` | `apps/extension-hubaddress` | `1.5.0`    | ブラウザ拡張機能（MV3） | 職員情報・組織情報をサイドパネルで素早く検索・参照できる拡張機能「HubAddress」      | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-hubaddress/dist-zip/hubaddress-extension.zip` |
-| `extension-huboffice`  | `apps/extension-huboffice`  | `1.4.1`    | ブラウザ拡張機能（MV3） | 事務作業で役立つオフラインツールをサイドパネルで一元利用できる拡張機能「HubOffice」 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-huboffice/dist-zip/huboffice-extension.zip`   |
-| `extension-reminder`   | `apps/extension-reminder`   | `1.4.0`    | ブラウザ拡張機能（MV3） | OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー拡張機能「Reminder」 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-reminder/dist-zip/reminder-extension.zip`     |
+| アプリ名               | ディレクトリ                | バージョン | 形態                    | 概要                                                                                           | 内部依存                                               | 備考 / 成果物                                                           |
+| :--------------------- | :-------------------------- | :--------- | :---------------------- | :--------------------------------------------------------------------------------------------- | :----------------------------------------------------- | :---------------------------------------------------------------------- |
+| `fillcraft`            | `apps/fillcraft`            | `1.3.0`    | 単一 HTML Web アプリ    | パラメータ差し込みによる対話的な定型文作成・出力ツール（FillCraft）                            | `@shared/components`, `@shared/icons`, `@shared/utils` | `vite-plugin-singlefile` 出力                                           |
+| `stepnote`             | `apps/stepnote`             | `1.5.0`    | 単一 HTML Web アプリ    | スタンドアロン動作するタスク管理・作業記録アプリ（StepNote）                                   | `@shared/components`, `@shared/icons`, `@shared/utils` | `vite-plugin-singlefile` 出力                                           |
+| `stepnote-migrator`    | `apps/stepnote-migrator`    | `1.0.1`    | 単一 HTML Web アプリ    | Step-Note データ移行ツール（SnDB to StepNote）                                                 | `@shared/components`, `@shared/utils`                  | `vite-plugin-singlefile` 出力                                           |
+| `extension-hubaddress` | `apps/extension-hubaddress` | `1.5.0`    | ブラウザ拡張機能（MV3） | 職員情報・組織情報をサイドパネルで素早く検索・参照できる拡張機能「HubAddress」                 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-hubaddress/dist-zip/hubaddress-extension.zip` |
+| `extension-huboffice`  | `apps/extension-huboffice`  | `1.4.1`    | ブラウザ拡張機能（MV3） | 事務作業で役立つオフラインツールをサイドパネルで一元利用できる拡張機能「HubOffice」            | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-huboffice/dist-zip/huboffice-extension.zip`   |
+| `extension-reminder`   | `apps/extension-reminder`   | `1.4.0`    | ブラウザ拡張機能（MV3） | OS デスクトップ通知・スヌーズを備えたオフライン対応リマインダー拡張機能「Reminder」            | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-reminder/dist-zip/reminder-extension.zip`     |
+| `extension-anchornote` | `apps/extension-anchornote` | `0.1.0`    | ブラウザ拡張機能（MV3） | Web画面のURL・要素に連動して操作メモ・枠線・矢印・操作順ガイドを表示する拡張機能「AnchorNote」 | `@shared/components`, `@shared/icons`, `@shared/utils` | 配布 ZIP: `apps/extension-anchornote/dist-zip/anchornote-extension.zip` |
 
 ### 共有パッケージ（`packages/*`）
 
@@ -92,6 +94,8 @@ npm install
 | `npm run build:migrator`         | `apps/stepnote-migrator` の型チェックおよび単一 HTML ビルドを実行                               |
 | `npm run build:ext-hubaddress`   | `apps/extension-hubaddress` の型チェックおよび拡張機能ビルド（`dist/`）を実行                   |
 | `npm run package:ext-hubaddress` | `apps/extension-hubaddress` をビルドし、配布用 ZIP（`dist-zip/hubaddress-extension.zip`）を生成 |
+| `npm run build:ext-anchornote`   | `apps/extension-anchornote` の型チェックおよび拡張機能ビルド（`dist/`）を実行                   |
+| `npm run package:ext-anchornote` | `apps/extension-anchornote` をビルドし、配布用 ZIP（`dist-zip/anchornote-extension.zip`）を生成 |
 | `npm run build:all`              | 全ワークスペースのビルドを一括実行                                                              |
 
 #### テスト・静的解析・フォーマット
@@ -101,6 +105,7 @@ npm install
 | `npm test`                       | 全ワークスペースの単体テスト（Vitest）を一括実行                     |
 | `npm run test:ext`               | `apps/extension-hubaddress` の単体テストを実行（短縮エイリアス）     |
 | `npm run test:ext-hubaddress`    | `apps/extension-hubaddress` の単体テストを実行                       |
+| `npm run test:ext-anchornote`    | `apps/extension-anchornote` の単体テストを実行                       |
 | `npm run test:watch`             | Vitest UI モードでテストを対話実行                                   |
 | `npm run type-check`             | 全ワークスペースの TypeScript 型チェック（`tsc --noEmit`）を一括実行 |
 | `npm run lint`                   | `apps/` および `packages/` に対して ESLint を実行                    |
