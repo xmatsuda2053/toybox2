@@ -1,0 +1,68 @@
+@use "../../../../packages/components/src/styles/extension-shell.mixins.scss" as
+  ext;
+
+:host {
+  @include ext.extension-shell-host;
+  display: block;
+  width: 340px;
+  min-height: 220px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.popup-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s);
+  padding: var(--wa-space-m);
+}
+
+.popup-shell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wa-space-xs);
+  padding-bottom: var(--wa-space-xs);
+  border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+}
+
+.popup-shell__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wa-space-xs);
+  font-weight: 700;
+  font-size: var(--wa-font-size-m);
+}
+
+.popup-shell__card {
+  @include ext.extension-surface-card;
+}
+
+.popup-shell__muted {
+  margin: 0;
+  font-size: var(--wa-font-size-s);
+  color: var(--wa-color-text-quiet);
+  word-break: break-all;
+}
+
+.popup-shell__modes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--wa-space-xs);
+}
+
+.popup-shell__scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-2xs);
+}
+
+.popup-shell__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--wa-space-xs);
+  padding-top: var(--wa-space-xs);
+  border-top: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+}

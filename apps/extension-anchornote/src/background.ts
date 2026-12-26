@@ -232,6 +232,37 @@ function handleContextMenuClick(
   });
 }
 
+function registerMessageAndPortListeners(
+  chromeApi: ChromeBackgroundGlobalLike,
+): void {
+  chromeApi.runtime?.onMessage?.addListener(
+    (message, _sender, sendResponse) => {
+      if (
+        typeof message === "object" &&
+        message !== null &&
+        (message as { type?: unknown }).type ===
+          ANCHORNOTE_MESSAGE_TYPES.SYNC_CONTENT_SCRIPTS
+      ) {
+        void syncPermittedOriginsFromBrowser()
+          .then(() => sendResponse({ ok: true }))
+          .catch(() => sendResponse({ ok: false }));
+        return true;
+      }
+      return false;
+    },
+  );
+
+  chromeApi.runtime?.onConnect?.addListener((port: SidePanelPortLike) => {
+    if (port.name !== SIDEPANEL_PORT_NAME) {
+      return;
+    }
+    activePorts.add(port);
+    port.onDisconnect.addListener(() => {
+      activePorts.delete(port);
+    });
+  });
+}
+
 function registerBackgroundListeners(): void {
   const chromeApi = getChromeApi();
   if (!chromeApi) {
@@ -272,16 +303,7 @@ function registerBackgroundListeners(): void {
   );
 
   chromeApi.contextMenus?.onClicked?.addListener(handleContextMenuClick);
-
-  chromeApi.runtime?.onConnect?.addListener((port: SidePanelPortLike) => {
-    if (port.name !== SIDEPANEL_PORT_NAME) {
-      return;
-    }
-    activePorts.add(port);
-    port.onDisconnect.addListener(() => {
-      activePorts.delete(port);
-    });
-  });
+  registerMessageAndPortListeners(chromeApi);
 }
 
 registerBackgroundListeners();

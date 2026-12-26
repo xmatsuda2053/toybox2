@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AnchorNote 管理パネル</title>
     <script src="/theme-init.js"></script>
-    <script type="module" crossorigin src="/assets/modulepreload-polyfill.js"></script>
+    <script type="module" crossorigin src="/assets/sidepanel.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/messages.js">
+    <link rel="modulepreload" crossorigin href="/assets/decorate.js">
+    <link rel="modulepreload" crossorigin href="/background.js">
+    <link rel="stylesheet" crossorigin href="/assets/decorate.css">
   </head>
   <body>
-    <main id="anchornote-sidepanel-root">
-      <p>AnchorNote 編集パネル</p>
-    </main>
+    <anchornote-sidepanel-app></anchornote-sidepanel-app>
   </body>
 </html>

@@ -1,0 +1,6 @@
+:where(:root),
+.wa-light,
+.wa-dark .wa-invert {
+  --wa-color-brand-fill-loud: var(--wa-color-teal-40, #0f766e);
+  --wa-color-brand-border-loud: var(--wa-color-teal-40, #0f766e);
+}

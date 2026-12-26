@@ -1,0 +1,89 @@
+@use "../../../../packages/components/src/styles/extension-shell.mixins.scss" as
+  ext;
+
+:host {
+  @include ext.extension-shell-host;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sp-shell__header {
+  @include ext.extension-shell-bar;
+}
+
+.sp-shell__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wa-space-xs);
+  font-weight: 700;
+  font-size: var(--wa-font-size-m);
+}
+
+.sp-shell__tabs {
+  @include ext.extension-shell-bar;
+  gap: var(--wa-space-2xs);
+}
+
+.sp-shell__body {
+  @include ext.extension-shell-body(auto);
+  gap: var(--wa-space-s);
+}
+
+.sp-shell__card {
+  @include ext.extension-surface-card;
+}
+
+.sp-shell__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wa-space-xs);
+}
+
+.sp-shell__actions {
+  @include ext.extension-shell-actions;
+  flex-wrap: wrap;
+}
+
+.sp-shell__muted {
+  margin: 0;
+  font-size: var(--wa-font-size-s);
+  color: var(--wa-color-text-quiet);
+  word-break: break-word;
+}
+
+.sp-shell__step-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-2xs);
+  padding: var(--wa-space-xs);
+  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-s);
+  background-color: var(--wa-color-surface-subtle);
+}
+
+.sp-shell__code {
+  font-family: monospace;
+  font-size: var(--wa-font-size-xs);
+  color: var(--wa-color-text-quiet);
+  word-break: break-all;
+}
+
+.sp-shell__toast {
+  @include ext.extension-shell-toast;
+}
+
+.sp-shell__file-input {
+  display: none;
+}
+
+.sp-shell__select {
+  padding: var(--wa-space-2xs) var(--wa-space-xs);
+  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-s);
+  background-color: var(--wa-color-surface-default);
+  color: var(--wa-color-text-normal);
+  font: inherit;
+  font-size: var(--wa-font-size-s);
+}
