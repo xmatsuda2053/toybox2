@@ -1,0 +1,24 @@
+:host {
+  --an-font-family:
+    "Segoe UI", "BIZ UD Gothic", "Yu Gothic UI", Meiryo, sans-serif;
+  --an-z-index: 2147483647;
+  --an-info-color: #0f766e;
+  --an-info-bg: rgba(15, 118, 110, 0.08);
+  --an-warning-color: #b45309;
+  --an-warning-bg: rgba(180, 83, 9, 0.1);
+  --an-required-color: #b91c1c;
+  --an-required-bg: rgba(185, 28, 28, 0.09);
+  --an-surface: #ffffff;
+  --an-surface-subtle: #f8fafc;
+  --an-text: #0f172a;
+  --an-text-muted: #475569;
+  --an-border: #cbd5e1;
+  --an-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+  --an-code-bg: #f1f5f9;
+  --an-picker-color: #2563eb;
+  --an-picker-bg: rgba(37, 99, 235, 0.12);
+  --an-banner-bg: #0f172a;
+  --an-banner-text: #f8fafc;
+  --an-badge-text: #ffffff;
+  --an-arrow-color: #0f766e;
+}
