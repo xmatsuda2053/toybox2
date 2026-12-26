@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "appName": "AnchorNote",
+  "version": "0.1.0",
+  "totalFiles": 11,
+  "totalBytes": 9648,
+  "files": [
+    {
+      "path": "assets/modulepreload-polyfill.js",
+      "encoding": "utf8",
+      "content": "(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel=\"modulepreload\"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();",
+      "byteLength": 670,
+      "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+    },
+    {
+      "path": "background.js",
+      "encoding": "utf8",
+      "content": "function e(e,t){return t?new Promise(n=>{let r=()=>{for(let n of e)t.create(n);n()},i=t.removeAll(r);i&&typeof i.then==`function`&&i.catch(()=>{r()})}):Promise.resolve()}function t(e,t,n){return e?.open?typeof t?.windowId==`number`?e.open({windowId:t.windowId}):typeof t?.id==`number`?e.open({tabId:t.id}):n?.getLastFocusedWindow?n.getLastFocusedWindow().then(t=>typeof t.id==`number`?e.open({windowId:t.id}):Promise.resolve()):Promise.resolve():Promise.resolve()}var n={TOGGLE_OVERLAY:`anchornote/toggle-overlay`,SET_DISPLAY_MODE:`anchornote/set-display-mode`,SET_ACTIVE_SCENARIO:`anchornote/set-active-scenario`,REFRESH_GUIDES:`anchornote/refresh-guides`,START_PICKER:`anchornote/start-picker`,CANCEL_PICKER:`anchornote/cancel-picker`,PICKER_SELECTED:`anchornote/picker-selected`,GET_TAB_STATUS:`anchornote/get-tab-status`,SYNC_CONTENT_SCRIPTS:`anchornote/sync-content-scripts`};n.TOGGLE_OVERLAY,n.SET_DISPLAY_MODE,n.SET_ACTIVE_SCENARIO,n.REFRESH_GUIDES,n.START_PICKER,n.CANCEL_PICKER,n.PICKER_SELECTED,n.GET_TAB_STATUS,n.SYNC_CONTENT_SCRIPTS;var r=`anchornote-overlay`,i=[{id:`anchornote-open-sidepanel`,title:`AnchorNote 編集パネルを開く`,contexts:[`page`,`editable`]}],a=new Set;function o(){return globalThis.chrome}async function s(e=o()?.sidePanel){e?.setPanelBehavior&&await e.setPanelBehavior({openPanelOnActionClick:!1})}function c(t=o()?.contextMenus){return e(i,t)}async function l(e,r,i){let a=o();if(e===`open-anchornote-sidepanel`){await t(i?.sidePanel??a?.sidePanel,r,{getLastFocusedWindow:i?.getLastFocusedWindow??a?.windows?.getLastFocused});return}e===`toggle-anchornote-overlay`&&typeof r?.id==`number`&&await(i?.tabs??a?.tabs)?.sendMessage(r.id,{type:n.TOGGLE_OVERLAY})}async function u(e,t=o()?.scripting){if(!t)return;let n=Array.from(new Set(e)).filter(e=>e.length>0),i=(await t.getRegisteredScripts({ids:[r]})).some(e=>e.id===r);if(n.length===0){i&&await t.unregisterContentScripts({ids:[r]});return}let a={id:r,matches:n,js:[`content.js`],runAt:`document_idle`,persistAcrossSessions:!0};if(i){await t.updateContentScripts([a]);return}await t.registerContentScripts([a])}async function d(){let e=o();if(!e?.permissions||!e.scripting)return;let{origins:t=[]}=await e.permissions.getAll();await u(t,e.scripting)}function f(e,n){if(e.menuItemId!==`anchornote-open-sidepanel`)return;let r=o();t(r?.sidePanel,n,{getLastFocusedWindow:r?.windows?.getLastFocused}).catch(e=>{console.error(`Failed to open side panel from context menu:`,e)})}function p(){let e=o();e&&(e.runtime?.onInstalled?.addListener(()=>{s().catch(e=>{console.error(`Failed to init side panel behavior:`,e)}),c().catch(e=>{console.error(`Failed to setup context menus:`,e)}),d().catch(e=>{console.error(`Failed to sync content scripts on install:`,e)})}),e.runtime?.onStartup?.addListener(()=>{d().catch(e=>{console.error(`Failed to sync content scripts on startup:`,e)})}),e.permissions?.onAdded?.addListener(()=>{d()}),e.permissions?.onRemoved?.addListener(()=>{d()}),e.commands?.onCommand?.addListener((e,t)=>{l(e,t).catch(e=>{console.error(`Failed to handle command:`,e)})}),e.contextMenus?.onClicked?.addListener(f),e.runtime?.onConnect?.addListener(e=>{e.name===`anchornote-sidepanel`&&(a.add(e),e.onDisconnect.addListener(()=>{a.delete(e)}))}))}p();",
+      "byteLength": 3253,
+      "sha256": "8d59ed1745e35a499a8aad5a8b7dcf203f85f6482fd7d4120681d3e5ce4bba58"
+    },
+    {
+      "path": "content.js",
+      "encoding": "utf8",
+      "content": "(function(){var e=[`hover`,`overview`,`step`,`hidden`],t={TOGGLE_OVERLAY:`anchornote/toggle-overlay`,SET_DISPLAY_MODE:`anchornote/set-display-mode`,SET_ACTIVE_SCENARIO:`anchornote/set-active-scenario`,REFRESH_GUIDES:`anchornote/refresh-guides`,START_PICKER:`anchornote/start-picker`,CANCEL_PICKER:`anchornote/cancel-picker`,PICKER_SELECTED:`anchornote/picker-selected`,GET_TAB_STATUS:`anchornote/get-tab-status`,SYNC_CONTENT_SCRIPTS:`anchornote/sync-content-scripts`};function n(e){return typeof e==`object`&&!!e&&!Array.isArray(e)}function r(e){return Array.isArray(e)&&e.every(e=>typeof e==`string`)}var i=()=>!0,a={[t.TOGGLE_OVERLAY]:i,[t.SET_DISPLAY_MODE]:e=>o(e.mode),[t.SET_ACTIVE_SCENARIO]:e=>e.scenarioId===null||typeof e.scenarioId==`string`,[t.REFRESH_GUIDES]:i,[t.START_PICKER]:i,[t.CANCEL_PICKER]:i,[t.PICKER_SELECTED]:e=>typeof e.selector==`string`&&(e.fallbacks===void 0||r(e.fallbacks)),[t.GET_TAB_STATUS]:i,[t.SYNC_CONTENT_SCRIPTS]:i};function o(t){return typeof t==`string`&&e.includes(t)}function s(e){if(!n(e)||typeof e.type!=`string`)return!1;let t=a[e.type];return t?t(e):!1}function c(){let e=globalThis.chrome?.runtime;e?.onMessage&&e.onMessage.addListener((e,n,r)=>s(e)?e.type===t.GET_TAB_STATUS?(r({ok:!0,injected:!0}),!1):(r({ok:!0}),!1):!1)}c()})();",
+      "byteLength": 1276,
+      "sha256": "3b9d6769745a879406c337f1afdeb0bcdb4243bfbe2c3b39d7ccb7b41466ed70"
+    },
+    {
+      "path": "icons/icon-128.png",
+      "encoding": "base64",
+      "content": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAC3klEQVR4nO2aS04DQQwFcwNuypLrg1iAUCAhM2l3+VNPqh1x3M+1QILLBcjL2+u7/Ia4RUjoIrtC3/Vu6HKmQd/7O3QR0/Hwsl8E+rECSUA/UEAR6EcJKAH9GAEloB8hoAT08gJKQC8tsAT0wgIKQC8roAT0kgJLQC8ooAD0cgJLQC8moAD0UgJLQC8kCiCUAPQyAktALyIKsIVHQ++pAJsPPlWIlgJEh36fAkCH7yhCCwHo0O8fLUCW0D08JQC9ROXDX4fu5ZQE9AJdjv8Vup/WAlQJ3VNLAaqF7quVAFVD99ZCgOqh+ystQJfQPSoAHLrHkgJ0C91nKQG6hu5VAeDQvZYQoHvofscLkP37RwuQqfhMuygAWHbGnRTgiaIjPrNir/ECRJe8+/NH5ytAYLn0nEdmK0BQuZlm3ZqrAEH/w19lpgIUOlbEzPECrEzEzKi5dO/tBIiSKmo23bsCwLPp3hUAnk33rgDwbLp3BYBn070rADyb7j2NABGlrk7H47cWoNJMBfBvAQoQVW6mWbfmKkDSX9p27acAm0qO/tzZ+QoQVPStslf87OqdFCDwP3G77NNegMjSjxSfYQcF2BDyO7OQToDdB9kZulcFgEP3WkaAjhLQfSoAHLrPcgJ0koDusawAHSSg+1MAOHR/5QWoLAHdWxsBKkpA99VOgEoS0D21FSC7CHQvYwTIKAHdxzgBMklA9zBWAFoE+t0KAIlAv1MBIBHodykAIAO9vwKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCyBkBPkMvIeDxFWAuCjAcBRiOAgxHAYajAMNRgOFcfoZeRsDjK8A8FGA4vwRQgjn8eXwFmMNNAZSgP3ePrwD9+VcAJejLQ8dXgp4cOr4C9OOwAErQh1PHV4IePHV8JajNkuMrQU2WHl8JahFyfEXIT/jhlSAvW4+vCHnADn8duohp0Pe+G7qcrtB3XRa6yKwQt/gA1yd8YaK8c+UAAAAASUVORK5CYII=",
+      "byteLength": 791,
+      "sha256": "9b1c587eaf549e405d452e0e6387068fab597af0d70de83577681e75b01e132f"
+    },
+    {
+      "path": "icons/icon-16.png",
+      "encoding": "base64",
+      "content": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR4nGNgQAP8ZXn/8WF09URrxGsQqZoxDMEmiQ5wGkCMZryG4NOMT4ygAfjYRLuAGG9QPwyoYgC28MCZFshNRATTAsUpkSQDKM5MlGRnAIhwDZcw0r0KAAAAAElFTkSuQmCC",
+      "byteLength": 138,
+      "sha256": "5220f1688b47c22b252c75bbc47e4a9b12d29904407540ac3e56e46af08649e6"
+    },
+    {
+      "path": "icons/icon-32.png",
+      "encoding": "base64",
+      "content": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAi0lEQVR4nO3XQRKAIAgFUG/QTVt2/TpAKXz4kMzAjBsX/JflmGMIdVzn7RlSf3qgCxQdvkRkhX8issNfiHKAWYUDtAUB2OEwIiIcQbgAjG/CBEDm3IDZk2nmNAgTAKn6K9C7YIsVsCC0faGDiB0OAxjvnAJgjgbU/CVrAB3w+8Vki6tZFmIZHgGS+j+LSJAFxPnKDAAAAABJRU5ErkJggg==",
+      "byteLength": 196,
+      "sha256": "7f011765296d7a475fc1b8e06236c3254f2ac57aa95e88fda4a6bfb2ac1b317f"
+    },
+    {
+      "path": "icons/icon-48.png",
+      "encoding": "base64",
+      "content": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA3klEQVR4nO3ZMRLCMAxE0dyAm1JyfeiZYEnelVfG0oyrxJP/AhQJ1xWYx+v5XrEiTSWC6SB1MARRR0IIdRyEUEfBCHUQBFDHwAh1SCmANWUB0aEBVoezIRCANQ1QxqOIKUA0KhORAvg+L7pPChgd9+yVAljHUwHWHbSG/SmcB0C+49Y58t+AJ9DaKwf8CvXuKwG4i5nZkwbwBkVmtuNcABOBNJz9QIMiGNde+kDPDE8BjDBZ19n2nVADqqwGqFe/3G1AAzZF/Nd/ZLshbuN3QQzjqyNc8RUh4XA1KNL0ARmber7QKXySAAAAAElFTkSuQmCC",
+      "byteLength": 279,
+      "sha256": "66eba5283af4a45e8f7b8c4d09491258d739b190e8b8d975d052a37b79771895"
+    },
+    {
+      "path": "manifest.json",
+      "encoding": "utf8",
+      "content": "{\n  \"manifest_version\": 3,\n  \"name\": \"AnchorNote\",\n  \"version\": \"0.1.0\",\n  \"description\": \"Web画面のURLや要素をアンカーにして操作メモ・操作順ガイドを重ねて表示・共有できる拡張機能\",\n  \"permissions\": [\"storage\", \"tabs\", \"scripting\", \"sidePanel\", \"contextMenus\"],\n  \"optional_host_permissions\": [\"https://*/*\", \"http://*/*\"],\n  \"side_panel\": {\n    \"default_path\": \"sidepanel.html\"\n  },\n  \"icons\": {\n    \"16\": \"icons/icon-16.png\",\n    \"32\": \"icons/icon-32.png\",\n    \"48\": \"icons/icon-48.png\",\n    \"128\": \"icons/icon-128.png\"\n  },\n  \"action\": {\n    \"default_title\": \"AnchorNote\",\n    \"default_popup\": \"popup.html\",\n    \"default_icon\": {\n      \"16\": \"icons/icon-16.png\",\n      \"32\": \"icons/icon-32.png\",\n      \"48\": \"icons/icon-48.png\",\n      \"128\": \"icons/icon-128.png\"\n    }\n  },\n  \"background\": {\n    \"service_worker\": \"background.js\",\n    \"type\": \"module\"\n  },\n  \"commands\": {\n    \"open-anchornote-sidepanel\": {\n      \"suggested_key\": {\n        \"default\": \"Alt+Shift+A\"\n      },\n      \"description\": \"AnchorNote 編集サイドパネルを開く\"\n    },\n    \"toggle-anchornote-overlay\": {\n      \"suggested_key\": {\n        \"default\": \"Alt+Shift+G\"\n      },\n      \"description\": \"現在のページで AnchorNote ガイド表示を切り替える\"\n    }\n  }\n}\n",
+      "byteLength": 1298,
+      "sha256": "7930314604359ed3951fedceead00288310a10863ee9ee6062058ed90d47bca6"
+    },
+    {
+      "path": "popup.html",
+      "encoding": "utf8",
+      "content": "<!doctype html>\n<html lang=\"ja\" data-theme-key=\"anchornote_theme\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>AnchorNote</title>\n    <script src=\"/theme-init.js\"></script>\n    <script type=\"module\" crossorigin src=\"/assets/modulepreload-polyfill.js\"></script>\n  </head>\n  <body>\n    <main id=\"anchornote-popup-root\">\n      <p>AnchorNote</p>\n    </main>\n  </body>\n</html>\n",
+      "byteLength": 454,
+      "sha256": "ea069af4ccdf1a1a5dca08cbd941767cf09a58ab7e6e84c024871464a66ea599"
+    },
+    {
+      "path": "sidepanel.html",
+      "encoding": "utf8",
+      "content": "<!doctype html>\n<html lang=\"ja\" data-theme-key=\"anchornote_theme\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>AnchorNote 管理パネル</title>\n    <script src=\"/theme-init.js\"></script>\n    <script type=\"module\" crossorigin src=\"/assets/modulepreload-polyfill.js\"></script>\n  </head>\n  <body>\n    <main id=\"anchornote-sidepanel-root\">\n      <p>AnchorNote 編集パネル</p>\n    </main>\n  </body>\n</html>\n",
+      "byteLength": 490,
+      "sha256": "e3cb8c079cd8bad417bb2298238bf754695b47f72165237ca512752d885ad6af"
+    },
+    {
+      "path": "theme-init.js",
+      "encoding": "utf8",
+      "content": "(() => {\n  const root = globalThis.document.documentElement;\n  const key = root.getAttribute(\"data-theme-key\");\n  let mode = \"system\";\n  if (key) {\n    try {\n      const cached = globalThis.localStorage.getItem(`${key}:sync`);\n      if (cached === \"light\" || cached === \"dark\" || cached === \"system\") {\n        mode = cached;\n      }\n    } catch {\n      // ignore storage errors\n    }\n  }\n  const prefersDark =\n    typeof globalThis.matchMedia === \"function\" &&\n    globalThis.matchMedia(\"(prefers-color-scheme: dark)\").matches;\n  const effective = mode === \"system\" ? (prefersDark ? \"dark\" : \"light\") : mode;\n  root.classList.remove(effective === \"dark\" ? \"wa-light\" : \"wa-dark\");\n  root.classList.add(effective === \"dark\" ? \"wa-dark\" : \"wa-light\");\n  root.setAttribute(\"data-theme\", effective);\n})();\n",
+      "byteLength": 803,
+      "sha256": "c4ec68d0561b5704480bed871b8dadf683b70c8b07efa8ac473ebcc2a19d52a9"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extension-anchornote",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --config vite.config.content.ts",
+    "package": "pwsh -NoProfile -Command \"New-Item -ItemType Directory -Force -Path 'dist-zip' | Out-Null; Compress-Archive -Path 'dist/*' -DestinationPath 'dist-zip/anchornote-extension.zip' -Force\" && node ../../scripts/generate-extension-package.mjs --out dist-zip/anchornote-extension-package.json",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@shared/components": "*",
+    "@shared/icons": "*",
+    "@shared/utils": "*"
+  }
+}
